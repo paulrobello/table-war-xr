@@ -141,6 +141,10 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+function isUnsafePropertyKey(key: string): boolean {
+  return key === '__proto__' || key === 'constructor' || key === 'prototype';
+}
+
 function toNonNegInt(value: unknown, fallback = 0): number {
   if (typeof value !== 'number' || !Number.isFinite(value)) return fallback;
   return Math.max(0, Math.floor(value));
@@ -196,9 +200,7 @@ export function normalizeProfile(raw: unknown): PlayerProfileV1 {
     for (const [key, level] of Object.entries(raw.upgradeLevels)) {
       if (
         key.length > 0 &&
-        key !== '__proto__' &&
-        key !== 'constructor' &&
-        key !== 'prototype' &&
+        !isUnsafePropertyKey(key) &&
         typeof level === 'number' &&
         Number.isFinite(level) &&
         level >= 0
@@ -818,6 +820,13 @@ export function createTableWarDb(options: TableWarDbOptions = {}): TableWarDb {
             reason: 'Invalid cost: must be an integer',
           };
         }
+        if (typeof upgradeKey === 'string' && isUnsafePropertyKey(upgradeKey)) {
+          return {
+            ok: false,
+            profile: cloneProfile(currentProfile),
+            reason: 'Invalid upgrade key',
+          };
+        }
         if (currentProfile.metaSouls < cost) {
           return {
             ok: false,
@@ -837,7 +846,10 @@ export function createTableWarDb(options: TableWarDbOptions = {}): TableWarDb {
 
         const nextUpgradeLevels = { ...currentProfile.upgradeLevels };
         if (typeof upgradeKey === 'string' && upgradeKey.length > 0) {
-          nextUpgradeLevels[upgradeKey] = (nextUpgradeLevels[upgradeKey] ?? 0) + 1;
+          const prevLevel = Object.hasOwn(nextUpgradeLevels, upgradeKey)
+            ? nextUpgradeLevels[upgradeKey]
+            : 0;
+          nextUpgradeLevels[upgradeKey] = prevLevel + 1;
         }
 
         const updatedProfile: PlayerProfileV1 = {

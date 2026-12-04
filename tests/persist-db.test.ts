@@ -442,6 +442,15 @@ describe('persist/db & export-import', () => {
     expect(overRes.profile.metaSouls).toBe(100);
     expect(overRes.profile.unlockedNodes).toEqual([]);
 
+    for (const unsafeKey of ['__proto__', 'constructor', 'prototype']) {
+      const unsafeRes = await db1.spendMetaSouls(25, 'blocked_unlock', unsafeKey);
+      expect(unsafeRes.ok).toBe(false);
+      expect(unsafeRes.reason).toBe('Invalid upgrade key');
+      expect(unsafeRes.profile.metaSouls).toBe(100);
+      expect(unsafeRes.profile.unlockedNodes).toEqual([]);
+      expect(Object.hasOwn(unsafeRes.profile.upgradeLevels, unsafeKey)).toBe(false);
+    }
+
     // Valid purchases (including upgrade increments + deduplicated unlockNodeId + cost 0)
     const freeRes = await db1.spendMetaSouls(0, 'bare_hands');
     expect(freeRes.ok).toBe(true);

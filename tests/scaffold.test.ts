@@ -1,5 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import {
+  createHandGestureRecognizer,
+  createVelocityTracker,
+  createVirtualArenaSurface,
+  extractArenaSurface,
+} from '@par/xr-workspace';
 import { describe, expect, it } from 'vitest';
 import { BOOTSTRAP_TITLE, formatBootstrapStatus } from '../src/main.ts';
 
@@ -19,15 +25,22 @@ interface PackageManifest {
   scripts: Record<string, string>;
 }
 
-describe('P0-T1 repository scaffold', () => {
-  it('pins toolkit-release.json to paulrobello/mux-xr 0.4.1', () => {
+describe('P0-T1 repository scaffold & P1-T4 toolkit release', () => {
+  it('pins toolkit-release.json to paulrobello/mux-xr 0.5.0', () => {
     const raw = readFileSync(join(root, 'toolkit-release.json'), 'utf8');
     const release = JSON.parse(raw) as ToolkitRelease;
 
     expect(release.repo).toBe('paulrobello/mux-xr');
-    expect(release.sha).toBe('f332d59ae9fa51b141c5c63bb95844ea18a49814');
+    expect(release.sha).toBe('81e76518b1de70943ffd9b16fe246cb61d7f801b');
     expect(release.sha).toMatch(/^[0-9a-f]{40}$/);
-    expect(release.packageVersion).toBe('0.4.1');
+    expect(release.packageVersion).toBe('0.5.0');
+  });
+
+  it('imports @par/xr-workspace 0.5.0 public helpers cleanly', () => {
+    expect(typeof createHandGestureRecognizer).toBe('function');
+    expect(typeof createVelocityTracker).toBe('function');
+    expect(typeof extractArenaSurface).toBe('function');
+    expect(typeof createVirtualArenaSurface).toBe('function');
   });
 
   it('pins all runtime and tooling dependencies without floating ranges', () => {

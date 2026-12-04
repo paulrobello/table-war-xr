@@ -11,7 +11,7 @@
     "build": "bun run prepare-assets && bun --bun vite build",
     "iwer-build": "bun run prepare-assets && bun --bun vite build --mode iwer --outDir dist-iwer",
     "preview": "bun --bun vite preview --host 0.0.0.0 --port 4275 --strictPort",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.pure.json --noEmit",
     "test": "vitest run",
     "lint": "biome check --error-on-warnings .",
     "fmt": "biome format --write .",

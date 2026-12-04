@@ -530,7 +530,13 @@ describe('src/ui/launch-shell.ts & src/main.ts wiring', () => {
       requestSession: vi.fn(async () => fakeAr.session),
     } as unknown as XRSystem;
 
-    const app = bootTableWarApp(host, { renderer, xr });
+    const app = bootTableWarApp(host, {
+      renderer,
+      xr,
+      enablePerfHud: false,
+      enableServiceWorker: false,
+      enableVersionCheck: false,
+    });
     expect(window.__TABLE_WAR__).toBe(app);
     expect(app.phase).toBe('launch');
 

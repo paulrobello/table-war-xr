@@ -11,7 +11,7 @@ Dark-fantasy WebXR mixed-reality and VR tabletop/floor base defense game with ha
 ## Stack & Ports
 
 - `three` `0.187.0` (WebGL2 + raw `WebXRManager`), `@par/xr-workspace` (`file:../mux-xr/packages/xr-workspace`, pinned SHA in `toolkit-release.json`), `@dimforge/rapier3d-compat` `0.21.0`, `troika-three-text` `0.54.0` (`configureTextBuilder({ useWorker: false })` with staged local fonts).
-- `bun` `1.4.4`, `vite` `8.3.5`, `typescript` `7.0.2` (strict, `noUncheckedIndexedAccess: true`), `@biomejs/biome` `2.5.15`, `vitest` `5.0.3`, `happy-dom` `21.0.4`, `fake-indexeddb` `6.2.8`, `playwright` `1.63.0`, `iwer` `2.8.0`.
+- `bun` `1.4.4`, `vite` `8.3.5`, `typescript` `7.0.2` (strict; `noUncheckedIndexedAccess: false` because `@par/xr-workspace` exports raw `.ts` sources), `@biomejs/biome` `2.5.15`, `vitest` `5.0.3`, `happy-dom` `21.0.4`, `fake-indexeddb` `6.2.8`, `playwright` `1.63.0`, `iwer` `2.8.0`.
 - `../mux-xr` must exist as a sibling checkout: `@par/xr-workspace` is a `file:` dependency. `bun run prepare-assets` stages toolkit fonts and hand models into `public/` (gitignored) and runs automatically before `dev`, `build`, and `iwer-build`.
 - Reserved ports (`~/.claude/used_ports.md`): `4274` (Vite dev server + Quest USB/LAN preview) and `4275` (Vite production preview + isolated Playwright/IWER verification).
 

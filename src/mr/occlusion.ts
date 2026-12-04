@@ -125,6 +125,7 @@ export function createArenaOcclusion(
   const meshOccluderGroup = new THREE.Group();
   meshOccluderGroup.name = 'room-mesh-occluders';
   meshOccluderGroup.visible = false;
+  meshOccluderGroup.userData.skipArenaOcclusion = true;
   if (options.occluderParent) {
     options.occluderParent.add(meshOccluderGroup);
   }
@@ -150,6 +151,8 @@ export function createArenaOcclusion(
 
   const patchedByInput = new WeakMap<THREE.Material, THREE.Material>();
   const patchedOutputs = new WeakSet<THREE.Material>();
+  patchedOutputs.add(occluderMaterial);
+  patchedOutputs.add(baseOccluderMaterial);
 
   const activeOpenings: PortalOpening[] = [];
   const occluders = new Map<XRPlane | XRMesh, OccluderEntry>();
@@ -160,10 +163,14 @@ export function createArenaOcclusion(
 
   let currentMode: RoomOcclusionMode = options.mode ?? 'auto';
   let activeDepthSource: ActiveDepthSource = 'none';
+  let suppressedThreeMesh: THREE.Mesh | null = null;
+  let suppressedThreeMeshPrevVisible: boolean | null = null;
   let disposed = false;
 
   function applyMaterial<T extends THREE.Material>(material: T): T {
-    if (patchedOutputs.has(material)) return material;
+    if (material === occluderMaterial || patchedOutputs.has(material)) {
+      return material;
+    }
     const cached = patchedByInput.get(material);
     if (cached) return cached as T;
     // Exact order required by @par/xr-workspace: depth.material(portal.material(mat))
@@ -195,14 +202,33 @@ export function createArenaOcclusion(
     });
   }
 
+  function restoreThreeDepthMesh(): void {
+    if (suppressedThreeMesh && suppressedThreeMeshPrevVisible !== null) {
+      suppressedThreeMesh.visible = suppressedThreeMeshPrevVisible;
+    }
+    suppressedThreeMesh = null;
+    suppressedThreeMeshPrevVisible = null;
+  }
+
   function clearDepthViews(): void {
     depthOcclusion.update(CLEAR_DEPTH_FRAME, DUMMY_REFERENCE_SPACE);
+    if (options.keepThreeDepthMesh) return;
+    const threeMesh = renderer.xr.getDepthSensingMesh?.() ?? null;
+    if (!threeMesh) return;
+    if (suppressedThreeMesh !== threeMesh) {
+      restoreThreeDepthMesh();
+      suppressedThreeMesh = threeMesh;
+      suppressedThreeMeshPrevVisible = threeMesh.visible;
+    }
+    threeMesh.visible = false;
   }
 
   function setMode(nextMode: RoomOcclusionMode): void {
     if (disposed) return;
     currentMode = nextMode;
-    if (nextMode === 'off') {
+    if (nextMode === 'auto') {
+      restoreThreeDepthMesh();
+    } else if (nextMode === 'off') {
       clearDepthViews();
       meshOccluderGroup.visible = false;
       activeDepthSource = 'none';
@@ -274,6 +300,7 @@ export function createArenaOcclusion(
       mesh.name = `room-occluder-${surface.kind}`;
       mesh.matrixAutoUpdate = false;
       mesh.renderOrder = -100;
+      mesh.userData.skipArenaOcclusion = true;
       meshOccluderGroup.add(mesh);
       entry = {
         mesh,
@@ -391,6 +418,7 @@ export function createArenaOcclusion(
 
     baseOccluderMaterial.dispose();
     depthOcclusion.dispose();
+    restoreThreeDepthMesh();
     portalOcclusion.dispose();
     activeDepthSource = 'none';
   }

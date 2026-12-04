@@ -537,7 +537,8 @@ describe('P1-T5 ArenaManager & ArenaOcclusion', () => {
     const scene = new THREE.Scene();
     const arenaRoot = new THREE.Group();
     scene.add(arenaRoot);
-    const { renderer } = makeMockRenderer();
+    const { renderer, threeDepthMesh } = makeMockRenderer();
+    expect(threeDepthMesh.visible).toBe(true);
 
     const occlusion = createArenaOcclusion(renderer, {
       mode: 'auto',
@@ -602,20 +603,26 @@ describe('P1-T5 ArenaManager & ArenaOcclusion', () => {
     const occluderMat = occluderMesh.material as THREE.MeshBasicMaterial;
     expect(occluderMat.colorWrite).toBe(false);
     expect(occluderMat.depthWrite).toBe(true);
+    expect(occlusion.meshOccluderGroup.userData.skipArenaOcclusion).toBe(true);
+    expect(occluderMesh.userData.skipArenaOcclusion).toBe(true);
 
-    // Explicit mode switching: 'off' disables both depth & mesh occluders
+    // Explicit mode switching: 'off' disables both depth & mesh occluders and suppresses Three's depth mesh
     occlusion.setMode('off');
     expect(occlusion.mode).toBe('off');
+    expect(threeDepthMesh.visible).toBe(false);
     expect(occlusion.update(cpuFrame, referenceSpace, manager.roomScan)).toBe('none');
     expect(occlusion.activeDepthSource).toBe('none');
     expect(occlusion.meshOccluderGroup.visible).toBe(false);
+    expect(threeDepthMesh.visible).toBe(false);
 
-    // Explicit mode switching: 'mesh' forces room-mesh occluders even when CPU depth is available
+    // Explicit mode switching: 'mesh' forces room-mesh occluders and keeps Three's depth mesh hidden
     occlusion.setMode('mesh');
     expect(occlusion.mode).toBe('mesh');
+    expect(threeDepthMesh.visible).toBe(false);
     expect(occlusion.update(cpuFrame, referenceSpace, manager.roomScan)).toBe('mesh');
     expect(occlusion.activeDepthSource).toBe('mesh');
     expect(occlusion.meshOccluderGroup.visible).toBe(true);
+    expect(threeDepthMesh.visible).toBe(false);
 
     // PortalOcclusion aperture registration & removal + applyMaterial(mat) exact composition order
     const portalMouth = new THREE.Object3D();
@@ -628,7 +635,12 @@ describe('P1-T5 ArenaManager & ArenaOcclusion', () => {
     const propMesh = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.2, 0.2), testPropMat);
     const propRoot = new THREE.Group();
     propRoot.add(propMesh);
-    occlusion.maskRoot(propRoot);
+    scene.add(propRoot);
+
+    // maskRoot(scene) masks gameplay meshes while skipping room-mesh depth occluders
+    occlusion.maskRoot(scene);
+    expect(occluderMesh.material).toBe(occluderMat);
+    expect(occlusion.applyMaterial(occluderMat)).toBe(occluderMat);
 
     const maskedMat = propMesh.material as THREE.Material;
     expect(maskedMat).not.toBe(testPropMat);
@@ -681,6 +693,7 @@ describe('P1-T5 ArenaManager & ArenaOcclusion', () => {
     expect(occlusion.shadowCatcher.visible).toBe(false);
 
     occlusion.dispose();
+    expect(threeDepthMesh.visible).toBe(true);
     manager.dispose();
   });
 

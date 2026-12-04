@@ -875,6 +875,7 @@ export function createArenaManager(
 
   function rebuildCandidates(): void {
     candidatesDirty = false;
+    highlightedCandidate = null;
     cachedCandidates.length = 0;
     publicCandidates.length = 0;
     const floorY = resolveEffectiveFloorY();
@@ -1344,13 +1345,17 @@ export function createArenaManager(
     pendingRestoreSpecRefresh = false;
     syncVirtualTableGeometry(null);
     state = 'repositioning';
+    let hitStart: Promise<boolean> | null = null;
     if (mode === 'mr') {
       previewGroup.visible = true;
       if (activeSession) {
-        void hitTest.start(activeSession, 'viewer');
+        hitStart = hitTest.start(activeSession, 'viewer');
       }
     }
     await anchors.detach(arenaRoot, { forget: true });
+    if (hitStart) {
+      await hitStart;
+    }
     if (previousUuid) {
       specStorage?.remove?.(previousUuid);
     }

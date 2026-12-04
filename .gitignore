@@ -1,0 +1,16 @@
+node_modules/
+dist/
+dist-iwer/
+public/fonts/
+public/assets/xr-hands/
+output/
+.local/
+.superpowers/
+.env
+.env.*
+!.env.example
+.DS_Store
+test-results/
+playwright-report/
+coverage/
+*.local.md

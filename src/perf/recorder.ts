@@ -138,6 +138,7 @@ declare global {
 }
 
 const EMPTY_BUCKETS: readonly FrameBucket[] = Object.freeze([]);
+const EMPTY_MARKS: readonly PerfMark[] = Object.freeze([]);
 
 class BoundedRing<T> {
   readonly capacity: number;
@@ -512,7 +513,7 @@ export function createPerfRecorder(options: PerfRecorderOptions = {}): PerfRecor
         ? roundMs((state.frames * 1000) / durationMs)
         : 0;
     const count = state.frames;
-    const bucketMarks = activeMarks.length > 0 ? activeMarks.slice() : [];
+    const bucketMarks = activeMarks.length > 0 ? activeMarks.slice() : EMPTY_MARKS;
 
     return {
       complete,
@@ -667,20 +668,33 @@ export function createPerfRecorder(options: PerfRecorderOptions = {}): PerfRecor
       const raw = storage.getItem(storageKey);
       if (!raw) return;
       const imported = importPerfTrace(raw);
+      let maxHydratedSegmentId = 0;
+
       for (const bucket of imported.completeBuckets) {
         completeRing.push(bucket);
+        if (bucket.segmentId > maxHydratedSegmentId) maxHydratedSegmentId = bucket.segmentId;
       }
       completeRing.setDropped(imported.retention.droppedSeconds);
 
       for (const partial of imported.partialBuckets) {
         partialRing.push(partial);
+        if (partial.segmentId > maxHydratedSegmentId) maxHydratedSegmentId = partial.segmentId;
       }
       partialRing.setDropped(imported.retention.droppedPartialSeconds);
 
+      if (imported.currentBucket && imported.currentBucket.segmentId > maxHydratedSegmentId) {
+        maxHydratedSegmentId = imported.currentBucket.segmentId;
+      }
+
       for (const item of imported.marks) {
         marksRing.push(item);
+        if (item.segmentId > maxHydratedSegmentId) maxHydratedSegmentId = item.segmentId;
       }
       marksRing.setDropped(imported.retention.droppedMarks);
+
+      if (maxHydratedSegmentId >= segmentId) {
+        segmentId = maxHydratedSegmentId + 1;
+      }
     } catch {
       // Ignore corrupt or legacy storage entries.
     }

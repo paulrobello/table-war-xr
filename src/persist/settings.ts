@@ -368,9 +368,9 @@ export function createSettingsStore(options: SettingsStoreOptions = {}): Setting
 
     async save(next: SettingsV1): Promise<SettingsV1> {
       const normalized = normalizeSettings(next);
-      const snapshot = commitLocal(normalized, SETTING_KEYS);
-      await enqueueOp(() => persistSnapshot(snapshot));
-      return { ...snapshot };
+      commitLocal(normalized, SETTING_KEYS);
+      await enqueueOp(() => persistSnapshot({ ...current }));
+      return { ...current };
     },
 
     async patch(partial: SettingsPatch): Promise<SettingsV1> {
@@ -378,15 +378,15 @@ export function createSettingsStore(options: SettingsStoreOptions = {}): Setting
         (key): key is keyof SettingsV1 => key !== 'version' && key in DEFAULT_SETTINGS,
       );
       const normalized = normalizeWithFallback({ ...current, ...partial, version: 1 }, current);
-      const snapshot = commitLocal(normalized, touched);
-      await enqueueOp(() => persistSnapshot(snapshot));
-      return { ...snapshot };
+      commitLocal(normalized, touched);
+      await enqueueOp(() => persistSnapshot({ ...current }));
+      return { ...current };
     },
 
     async reset(): Promise<SettingsV1> {
-      const snapshot = commitLocal({ ...DEFAULT_SETTINGS }, SETTING_KEYS);
-      await enqueueOp(() => persistSnapshot(snapshot));
-      return { ...snapshot };
+      commitLocal({ ...DEFAULT_SETTINGS }, SETTING_KEYS);
+      await enqueueOp(() => persistSnapshot({ ...current }));
+      return { ...current };
     },
 
     getCurrent(): SettingsV1 {

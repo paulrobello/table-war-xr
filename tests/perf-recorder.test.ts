@@ -236,6 +236,41 @@ describe('persist/settings', () => {
     await throwingStore.patch({ goreIntensity: 'reduced' });
     expect(await throwingStore.load()).toMatchObject({ goreIntensity: 'reduced' });
   });
+
+  it('preserves previously-saved keys in IndexedDB when patch() runs concurrently during load()', async () => {
+    const dbName = nextDbName();
+    const store1 = createSettingsStore({ dbName });
+    await store1.save({
+      ...DEFAULT_SETTINGS,
+      tableDistanceCm: 77,
+      qualityTier: 'high',
+      goreIntensity: 'reduced',
+      showFps: false,
+    });
+
+    const store2 = createSettingsStore({ dbName });
+    const loadPromise = store2.load();
+    const patchPromise = store2.patch({ showFps: true });
+    const [loaded, patched] = await Promise.all([loadPromise, patchPromise]);
+    await store2.flushPending();
+
+    expect(loaded).toMatchObject({
+      tableDistanceCm: 77,
+      qualityTier: 'high',
+      goreIntensity: 'reduced',
+      showFps: true,
+    });
+    expect(patched).toEqual(loaded);
+
+    const store3 = createSettingsStore({ dbName });
+    expect(await store3.load()).toEqual({
+      ...DEFAULT_SETTINGS,
+      tableDistanceCm: 77,
+      qualityTier: 'high',
+      goreIntensity: 'reduced',
+      showFps: true,
+    });
+  });
 });
 
 describe('perf/recorder', () => {
@@ -467,6 +502,10 @@ describe('perf/recorder', () => {
     });
     expect(hydrated.snapshot().completeBuckets).toEqual(snap.completeBuckets);
     expect(hydrated.snapshot().partialBuckets).toEqual(snap.partialBuckets);
+
+    // Post-reload segmentId advances past hydrated segmentIds
+    hydrated.recordFrame(makeSample({ nowMs: 2000 }));
+    expect(hydrated.snapshot().currentBucket?.segmentId).toBe(2);
 
     const mockWindow: { __TABLE_WAR_PERF__?: TableWarPerfHandle } = {};
     const handle = installGlobalPerfHandle(recorder, mockWindow);

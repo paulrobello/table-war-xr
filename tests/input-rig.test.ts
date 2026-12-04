@@ -18,11 +18,16 @@ vi.mock('troika-three-text', async (importOriginal) => {
     overflowWrap = '';
     color: number | string = 0;
     depthOffset = 0;
+    textRenderInfo: { blockBounds: [number, number, number, number] } | undefined = undefined;
     constructor() {
       super(new Three.BufferGeometry(), new Three.MeshBasicMaterial());
     }
     sync(callback?: () => void): void {
-      queueMicrotask(() => callback?.());
+      queueMicrotask(() => {
+        const width = Math.max(0.05, this.text.length * 0.04);
+        this.textRenderInfo = { blockBounds: [0, 0, width, 0.08] };
+        callback?.();
+      });
     }
     dispose(): void {
       this.geometry.dispose();
@@ -51,7 +56,7 @@ vi.mock('troika-three-text', async (importOriginal) => {
   };
 });
 
-import { type Handedness, OVERLAY_RENDER_ORDER } from '@par/xr-workspace';
+import { type Handedness, OVERLAY_RENDER_ORDER, waitForLabelSync } from '@par/xr-workspace';
 import { createActionBus, type GameAction } from '../src/core/actions.ts';
 import { createHudPanel } from '../src/xr/hud-panel.ts';
 import {
@@ -835,6 +840,102 @@ describe('P1-T6 WarChestMenu: gesture suppression, 3-branch navigation & ActionB
     chest.dispose();
     rig.dispose();
   });
+
+  it('switches radial branches reliably via createXrRadialMenu when session uptime exceeds 5s', () => {
+    const rightCtrl = makeMockControllerSource('right', new THREE.Vector3(0.25, 1.1, -0.4));
+    const env = makeMockXrEnvironment([rightCtrl.source], [], [rightCtrl]);
+    const rig = createInputRig({ mountVisuals: false });
+    const bus = createActionBus();
+    const chest = createWarChestMenu({
+      actionBus: bus,
+      inputRig: rig,
+    });
+
+    // Advance session clock and menu elapsedTime past 5.0 seconds before opening radial menu.
+    let t = 5.0;
+    const step = (dt = 1 / 60) => {
+      t += dt;
+      const inputState = rig.update(env.session, env.frame, env.referenceSpace, t);
+      chest.update(inputState, env.frame, env.referenceSpace, dt);
+    };
+
+    for (let i = 0; i < 25; i += 1) {
+      step(0.25);
+    }
+
+    // Open root radial wheel via thumbstick click at t > 10s.
+    rightCtrl.stickBtn.pressed = true;
+    step();
+    rightCtrl.stickBtn.pressed = false;
+    expect(chest.isOpen).toBe(true);
+
+    // Wait for open animation, tilt stick clockwise to wedge 1 (branch:fortifications), select it.
+    for (let i = 0; i < 48; i += 1) step();
+    (rightCtrl.source.gamepad?.axes as number[])[2] = Math.sin((2 * Math.PI) / 3);
+    (rightCtrl.source.gamepad?.axes as number[])[3] = -Math.cos((2 * Math.PI) / 3);
+    step();
+    chest.handleSelectStart(rightCtrl.source);
+    expect(chest.handleSelect(rightCtrl.source)).toBe(true);
+    expect(chest.activeBranch).toBe('fortifications');
+
+    // Reopen onto fortifications branch cleanly without dropping requestOpen at t > 11s.
+    step();
+    for (let i = 0; i < 48; i += 1) step();
+    (rightCtrl.source.gamepad?.axes as number[])[2] = 0;
+    (rightCtrl.source.gamepad?.axes as number[])[3] = -1;
+    step();
+    chest.handleSelectStart(rightCtrl.source);
+    expect(chest.handleSelect(rightCtrl.source)).toBe(true);
+    expect(bus.history()).toContainEqual({
+      type: 'place_defense',
+      defenseId: 'wooden_fence',
+      points: [],
+    });
+
+    chest.dispose();
+    rig.dispose();
+  });
+
+  it('gates pressControl on isOpen and isSettingsOpen', () => {
+    const bus = createActionBus();
+    const chest = createWarChestMenu({ actionBus: bus });
+
+    // Closed chest rejects all pressControl activations.
+    expect(chest.isOpen).toBe(false);
+    expect(chest.pressControl('war-chest-spear')).toBe(false);
+    expect(chest.pressControl('spear')).toBe(false);
+    expect(chest.pressControl('war-chest-settings-seatedMode')).toBe(false);
+    expect(bus.history()).toHaveLength(0);
+
+    // Open chest allows branch/item controls, but rejects settings controls while settings panel is closed.
+    chest.open();
+    expect(chest.isSettingsOpen).toBe(false);
+    expect(chest.pressControl('war-chest-settings-seatedMode')).toBe(false);
+    expect(chest.pressControl('war-chest-spear')).toBe(true);
+    expect(bus.history()).toContainEqual({
+      type: 'equip_weapon',
+      weaponId: 'spear',
+      hand: 'right',
+    });
+
+    // Opening settings enables settings controls; closing chest blocks them again.
+    chest.selectBranch('match');
+    expect(chest.pressControl('war-chest-settings')).toBe(true);
+    expect(chest.isSettingsOpen).toBe(true);
+    expect(chest.pressControl('war-chest-settings-seatedMode')).toBe(true);
+    expect(bus.history()).toContainEqual({
+      type: 'update_setting',
+      key: 'seatedMode',
+      value: true,
+    });
+
+    chest.close();
+    expect(chest.isOpen).toBe(false);
+    expect(chest.pressControl('war-chest-spear')).toBe(false);
+    expect(chest.pressControl('war-chest-settings-seatedMode')).toBe(false);
+
+    chest.dispose();
+  });
 });
 
 describe('P1-T6 HudPanel: stats, Keep HP bar, keepAbove & Update: Reload', () => {
@@ -885,6 +986,56 @@ describe('P1-T6 HudPanel: stats, Keep HP bar, keepAbove & Update: Reload', () =>
     expect(hud.updateAvailable).toBe(false);
     expect(reloadMesh?.visible).toBe(false);
     expect(hud.pressControl('hud-update_reload')).toBe(false);
+
+    hud.dispose();
+  });
+
+  it('re-syncs CachedTextBatch memberMatrices with fitted Troika scales after async label sync', async () => {
+    const hud = createHudPanel();
+    const waveCell = hud.panel.root.getObjectByName('hud-wave') as THREE.Mesh;
+    const waveText = waveCell.userData.labelTextObject as THREE.Object3D;
+    const batch = hud.textBatch as unknown as {
+      revision: number;
+      memberMatrices: Map<THREE.Object3D, THREE.Matrix4>;
+    };
+
+    hud.setStats({
+      wave: 12,
+      phase: 'intermission',
+      gold: 420,
+      keepHp: 85,
+      keepMaxHp: 100,
+      metaSouls: 90,
+    });
+
+    const revisionImmediatelyAfterSetStats = batch.revision;
+    const preSyncScale = new THREE.Vector3();
+    const extractedPos = new THREE.Vector3();
+    const extractedQuat = new THREE.Quaternion();
+    batch.memberMatrices.get(waveText)?.decompose(extractedPos, extractedQuat, preSyncScale);
+    expect(preSyncScale.x).toBeCloseTo(1, 4);
+
+    await waitForLabelSync(waveCell);
+    // Allow promise continuation on labelSyncPromise to settle.
+    await Promise.resolve();
+
+    expect(waveText.scale.x).toBeLessThan(1);
+    expect(batch.revision).toBeGreaterThan(revisionImmediatelyAfterSetStats);
+
+    const syncedMatrix = batch.memberMatrices.get(waveText);
+    expect(syncedMatrix).toBeDefined();
+    const extractedScale = new THREE.Vector3();
+    syncedMatrix?.decompose(extractedPos, extractedQuat, extractedScale);
+    expect(extractedScale.x).toBeCloseTo(waveText.scale.x, 4);
+    expect(extractedScale.y).toBeCloseTo(waveText.scale.y, 4);
+
+    // Direct synccomplete event on member text also refreshes memberMatrices and revision.
+    const revBeforeEvent = batch.revision;
+    waveText.scale.setScalar(0.42);
+    waveText.dispatchEvent({ type: 'synccomplete' } as never);
+    expect(batch.revision).toBe(revBeforeEvent + 1);
+    batch.memberMatrices.get(waveText)?.decompose(extractedPos, extractedQuat, extractedScale);
+    expect(extractedScale.x).toBeCloseTo(0.42, 4);
 
     hud.dispose();
   });

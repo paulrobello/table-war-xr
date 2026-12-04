@@ -282,26 +282,9 @@ export function createHudPanel(options: HudPanelOptions = {}): HudPanel {
   root.add(textBatch);
 
   const trackedTexts = new Map<Text, number>();
+  const observedSyncPromises = new WeakSet<Promise<unknown>>();
   const invBatch = new THREE.Matrix4();
   const relMatrix = new THREE.Matrix4();
-
-  const registerTextMembers = (): void => {
-    if (typeof textBatch.addText !== 'function') return;
-    panel.root.traverse((obj) => {
-      const text = obj.userData.labelTextObject as Text | undefined;
-      if (!text || trackedTexts.has(text)) return;
-      trackedTexts.set(text, text.layers?.mask ?? 1);
-      textBatch.addText(text);
-      textBatch.memberMatrices.set(text, new THREE.Matrix4().copy(ZERO_MATRIX));
-    });
-    textBatch.addEventListener('synccomplete', () => {
-      for (const text of trackedTexts.keys()) {
-        if (text.textRenderInfo && text.layers) {
-          text.layers.set(HIDDEN_TEXT_LAYER);
-        }
-      }
-    });
-  };
 
   const syncTextBatchMatrices = (): void => {
     root.updateMatrixWorld(true);
@@ -331,6 +314,49 @@ export function createHudPanel(options: HudPanelOptions = {}): HudPanel {
       }
     }
     textBatch.revision += 1;
+  };
+
+  const onTextSynced = (): void => {
+    if (!disposed) {
+      syncTextBatchMatrices();
+    }
+  };
+
+  const onBatchSynced = (): void => {
+    if (disposed) return;
+    for (const text of trackedTexts.keys()) {
+      if (text.textRenderInfo && text.layers) {
+        text.layers.set(HIDDEN_TEXT_LAYER);
+      }
+    }
+    syncTextBatchMatrices();
+  };
+
+  const watchLabelSyncPromises = (): void => {
+    panel.root.traverse((obj) => {
+      const promise = obj.userData.labelSyncPromise as Promise<unknown> | undefined;
+      if (!promise || observedSyncPromises.has(promise)) return;
+      observedSyncPromises.add(promise);
+      void promise.then(() => {
+        if (!disposed) {
+          syncTextBatchMatrices();
+        }
+      });
+    });
+  };
+
+  const registerTextMembers = (): void => {
+    if (typeof textBatch.addText !== 'function') return;
+    panel.root.traverse((obj) => {
+      const text = obj.userData.labelTextObject as Text | undefined;
+      if (!text || trackedTexts.has(text)) return;
+      trackedTexts.set(text, text.layers?.mask ?? 1);
+      textBatch.addText(text);
+      text.addEventListener('synccomplete', onTextSynced);
+      textBatch.memberMatrices.set(text, new THREE.Matrix4().copy(ZERO_MATRIX));
+    });
+    textBatch.addEventListener('synccomplete', onBatchSynced);
+    watchLabelSyncPromises();
   };
 
   const updateHpBar = (): void => {
@@ -376,6 +402,7 @@ export function createHudPanel(options: HudPanelOptions = {}): HudPanel {
       panel.setLabel('keep_hp', formatKeepHpLabel(stats));
       panel.setLabel('meta_souls', formatSoulsLabel(stats));
       updateHpBar();
+      watchLabelSyncPromises();
       syncTextBatchMatrices();
     },
 
@@ -422,7 +449,9 @@ export function createHudPanel(options: HudPanelOptions = {}): HudPanel {
       if (disposed) return;
       disposed = true;
       stopKeepAbove();
+      textBatch.removeEventListener('synccomplete', onBatchSynced);
       for (const [text, layerMask] of trackedTexts) {
+        text.removeEventListener('synccomplete', onTextSynced);
         if (typeof textBatch.removeText === 'function') {
           textBatch.removeText(text);
         }

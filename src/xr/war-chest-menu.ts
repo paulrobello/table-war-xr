@@ -315,6 +315,7 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
   let disposed = false;
   let radialView: 'root' | 'branch' = 'root';
   let lastRadialSource: XRInputSource | null = null;
+  let pendingRadialReopenSource: XRInputSource | null = null;
 
   const unlockedWeapons = new Set<string>(['bare_hands']);
   if (options.initialUnlockedWeapons) {
@@ -560,7 +561,7 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
       radialItems = buildRadialItems();
       if (lastRadialSource) {
         radialMenu.reset();
-        radialMenu.requestOpen(lastRadialSource);
+        pendingRadialReopenSource = lastRadialSource;
       }
       return;
     }
@@ -569,7 +570,7 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
       radialItems = buildRadialItems();
       if (lastRadialSource) {
         radialMenu.reset();
-        radialMenu.requestOpen(lastRadialSource);
+        pendingRadialReopenSource = lastRadialSource;
       }
       return;
     }
@@ -601,6 +602,7 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
     panelGroup.visible = false;
     isSettingsOpen = false;
     settingsPanel.root.visible = false;
+    pendingRadialReopenSource = null;
     if (radialMenu.isModal) {
       radialMenu.reset();
     }
@@ -820,14 +822,16 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
     },
 
     pressControl(controlId) {
-      if (disposed) return false;
+      if (disposed || !isOpen) return false;
       if (controlId.startsWith('war-chest-settings-')) {
+        if (!isSettingsOpen) return false;
         return settingsPanel.activate(controlId.slice('war-chest-settings-'.length));
       }
       if (controlId.startsWith('war-chest-')) {
         return panel.activate(controlId.slice('war-chest-'.length));
       }
       if (panel.activate(controlId)) return true;
+      if (!isSettingsOpen) return false;
       return settingsPanel.activate(controlId);
     },
 
@@ -892,7 +896,18 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
 
       if (frame && referenceSpace && typeof frame.getViewerPose === 'function') {
         const wasModal = radialMenu.isModal;
-        radialMenu.update(frame, referenceSpace, elapsedTime, radialItems, combatBusy);
+        if (pendingRadialReopenSource) {
+          const reopenSource = pendingRadialReopenSource;
+          pendingRadialReopenSource = null;
+          // Prime previousTime = elapsedTime after reset() so requestOpen() is not dropped when elapsedTime > 1s.
+          radialMenu.update(frame, referenceSpace, elapsedTime, radialItems, combatBusy);
+          if (!combatBusy) {
+            radialMenu.requestOpen(reopenSource);
+            radialMenu.update(frame, referenceSpace, elapsedTime, radialItems, combatBusy);
+          }
+        } else {
+          radialMenu.update(frame, referenceSpace, elapsedTime, radialItems, combatBusy);
+        }
         if (!wasModal && radialMenu.isModal && !isOpen) {
           open();
         } else if (wasModal && !radialMenu.isModal && isOpen) {
@@ -904,6 +919,7 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
     dispose() {
       if (disposed) return;
       disposed = true;
+      pendingRadialReopenSource = null;
       stopKeepAbove();
       handMenuGesture.reset();
       radialMenu.dispose();

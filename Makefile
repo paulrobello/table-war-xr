@@ -46,8 +46,8 @@ dev-restart:
 preview:
 	bun run preview
 
-xr-emu:
-	@echo "xr-emu: wired in P0-T5"
+xr-emu: build iwer-build
+	bun scripts/xr-emu/p0-smoke.spec.ts
 
 quest-perf:
 	bun scripts/perf-quest.ts

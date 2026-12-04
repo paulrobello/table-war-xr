@@ -1,7 +1,9 @@
 import { defineConfig, type UserConfig } from 'vite';
+import { currentBuildId, versionManifestPlugin } from './scripts/build-version.ts';
 
-export default defineConfig(({ mode }): UserConfig => {
+export default defineConfig(({ command, mode }): UserConfig => {
   const isIwer = mode === 'iwer';
+  const buildId = command === 'build' ? currentBuildId() : 'dev';
   return {
     resolve: {
       dedupe: ['three', 'troika-three-text'],
@@ -9,7 +11,9 @@ export default defineConfig(({ mode }): UserConfig => {
     optimizeDeps: {
       exclude: ['@dimforge/rapier3d-compat'],
     },
+    plugins: [versionManifestPlugin(command === 'build' ? buildId : undefined)],
     define: {
+      __APP_BUILD: JSON.stringify(buildId),
       __TABLE_WAR_IWER__: JSON.stringify(isIwer),
     },
     server: {

@@ -1,5 +1,24 @@
-import { defineConfig, type UserConfig } from 'vite';
+import { defineConfig, type Plugin, type UserConfig } from 'vite';
 import { currentBuildId, versionManifestPlugin } from './scripts/build-version.ts';
+
+function iwerEntryPlugin(): Plugin {
+  return {
+    name: 'table-war-xr-iwer-entry',
+    transformIndexHtml: {
+      order: 'pre',
+      handler(html) {
+        const mainScript = '<script type="module" src="/src/main.ts"></script>';
+        if (!html.includes(mainScript)) {
+          throw new Error('Cannot inject IWER entry: index.html is missing /src/main.ts script');
+        }
+        return html.replace(
+          mainScript,
+          `<script type="module" src="/scripts/xr-emu/iwer-entry.ts"></script>\n    ${mainScript}`,
+        );
+      },
+    },
+  };
+}
 
 export default defineConfig(({ command, mode }): UserConfig => {
   const isIwer = mode === 'iwer';
@@ -11,7 +30,10 @@ export default defineConfig(({ command, mode }): UserConfig => {
     optimizeDeps: {
       exclude: ['@dimforge/rapier3d-compat'],
     },
-    plugins: [versionManifestPlugin(command === 'build' ? buildId : undefined)],
+    plugins: [
+      ...(isIwer ? [iwerEntryPlugin()] : []),
+      versionManifestPlugin(command === 'build' ? buildId : undefined),
+    ],
     define: {
       __APP_BUILD: JSON.stringify(buildId),
       __TABLE_WAR_IWER__: JSON.stringify(isIwer),
@@ -47,6 +69,7 @@ export default defineConfig(({ command, mode }): UserConfig => {
         output: {
           codeSplitting: {
             groups: [
+              ...(isIwer ? [{ name: 'iwer', test: /node_modules[\\/]iwer[\\/]/ }] : []),
               { name: 'rapier', test: /node_modules[\\/]@dimforge[\\/]rapier3d-compat/ },
               { name: 'three', test: /node_modules[\\/]three[\\/]/ },
             ],

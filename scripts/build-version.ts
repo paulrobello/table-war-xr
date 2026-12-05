@@ -13,6 +13,8 @@ export const REQUIRED_OFFLINE_ASSETS = [
   'icons/icon-512.png',
   'icons/icon-maskable-512.png',
   'fonts/NotoSans-Regular.ttf',
+  'basis/basis_transcoder.js',
+  'basis/basis_transcoder.wasm',
   'assets/xr-hands/left.glb',
   'assets/xr-hands/right.glb',
 ] as const;

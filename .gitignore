@@ -2,6 +2,7 @@ node_modules/
 dist/
 dist-iwer/
 public/fonts/
+public/basis/
 public/assets/xr-hands/
 output/
 .local/

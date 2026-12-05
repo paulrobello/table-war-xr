@@ -876,8 +876,10 @@ describe('P2-T4 Authoritative Pure-TS Combat Simulation Engine', () => {
     expect(keepHitHp).toBeLessThan(BASE_KEEP_MAX_HP);
     expect(engine.repairKeep().ok).toBe(false);
 
+    let killedInWave1Id = '';
     for (let t = 0; t < 60 * 30; t += 1) {
       for (const e of engine.getSnapshot().activeEnemies) {
+        if (!killedInWave1Id) killedInWave1Id = e.id;
         engine.applyHit({
           enemyId: e.id,
           zone: 'head',
@@ -890,22 +892,67 @@ describe('P2-T4 Authoritative Pure-TS Combat Simulation Engine', () => {
       if (engine.getSnapshot().runState === 'intermission') break;
     }
 
+    expect(killedInWave1Id.length).toBeGreaterThan(0);
+    expect(engine.getEnemy(killedInWave1Id)?.state).toBe('dead');
     expect(engine.getSnapshot().keepHp).toBe(keepHitHp);
     engine.startWave(true);
+    expect(engine.getEnemy(killedInWave1Id)).toBeUndefined();
     expect(engine.getSnapshot().keepHp).toBe(keepHitHp);
 
-    // Test bowling knockback during Wave 2 when 2 enemies are active
-    for (let t = 0; t < 60 * 20; t += 1) {
+    // Test leg severing slows march speed and bowling knockback during Wave 2
+    let orc: SimEnemy | undefined;
+    for (let t = 0; t < 60 * 25; t += 1) {
       engine.step(FIXED_DT);
-      if (engine.getSnapshot().activeEnemies.length >= 2) break;
+      const active = engine.getSnapshot().activeEnemies;
+      if (!orc) {
+        orc = active.find((e) => e.archetype === 'orc_marauder' && e.state === 'marching');
+      }
+      if (orc && active.length >= 2) break;
     }
+    if (!orc) throw new Error('Expected marching Orc Marauder in wave 2');
+    engine.setEnemyPose(orc.id, 0.55, 0, 0.4);
+    const orcBefore = engine.getEnemy(orc.id);
+    engine.step(FIXED_DT);
+    const orcAfterIntactStep = engine.getEnemy(orc.id);
+    if (!orcBefore || !orcAfterIntactStep) throw new Error('Expected orc before/after step');
+    const intactStepDist = Math.hypot(
+      orcAfterIntactStep.x - orcBefore.x,
+      orcAfterIntactStep.z - orcBefore.z,
+    );
+    expect(intactStepDist).toBeGreaterThan(0);
+
+    const legSeverRes = engine.applyHit({
+      enemyId: orc.id,
+      zone: 'left_leg',
+      damage: 32,
+      impulse: [1.5, 0, 0],
+      weaponId: 'spear',
+    });
+    expect(legSeverRes.newlySevered).toEqual(['left_leg']);
+    expect(
+      legSeverRes.events.some(
+        (e) => e.type === 'enemy_dismembered' && e.enemyId === orc?.id && e.zone === 'left_leg',
+      ),
+    ).toBe(true);
+    expect(engine.getEnemy(orc.id)?.state).toBe('marching');
+
+    const orcBeforeSlow = engine.getEnemy(orc.id);
+    engine.step(FIXED_DT);
+    const orcAfterSlow = engine.getEnemy(orc.id);
+    if (!orcBeforeSlow || !orcAfterSlow) throw new Error('Expected orc during slow step');
+    const slowedStepDist = Math.hypot(
+      orcAfterSlow.x - orcBeforeSlow.x,
+      orcAfterSlow.z - orcBeforeSlow.z,
+    );
+    expect(slowedStepDist).toBeCloseTo(intactStepDist * 0.5, 5);
+
     const pair = engine.getSnapshot().activeEnemies;
     const thrown = pair[0];
     const pin = pair[1];
     if (!thrown || !pin) throw new Error('Expected 2 enemies for bowling test');
     engine.setEnemyGrabbed(thrown.id, true);
     engine.setEnemyPose(pin.id, 0.3, 0, 0.3);
-    engine.releaseEnemyThrow(thrown.id, 4, 0.5, 0);
+    expect(engine.releaseEnemyThrow(thrown.id, 4, 0.5, 0).ok).toBe(true);
     const bowlRes = engine.reportThrowImpact(thrown.id, { x: 0.28, y: 0, z: 0.3 }, 4.5);
     expect(bowlRes.ok).toBe(true);
     expect(bowlRes.events.some((e) => e.type === 'enemy_damaged' && e.enemyId === pin.id)).toBe(
@@ -955,6 +1002,7 @@ describe('P2-T4 Authoritative Pure-TS Combat Simulation Engine', () => {
     }
     if (!troll) throw new Error('Expected Troll Brute in wave 5');
     expect(engine.canOneHandGrab(troll.id)).toBe(false);
+    expect(engine.releaseEnemyThrow(troll.id, 3, 1, 0).ok).toBe(false);
 
     // Deliver small damage with high knockback impulse (>= 4.0) to trigger ragdoll_stunned while HP > 45%
     engine.applyHit({

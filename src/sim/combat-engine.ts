@@ -986,10 +986,12 @@ export function createCombatEngine(config: CombatEngineConfig = {}): CombatEngin
     }
 
     // Drop dead enemy records from prior wave so lookup stays bounded.
+    for (const [id, e] of enemyById) {
+      if (e.state === 'dead') enemyById.delete(id);
+    }
     for (let i = enemies.length - 1; i >= 0; i -= 1) {
       const e = enemies[i];
       if (!e || e.state === 'dead') {
-        if (e) enemyById.delete(e.id);
         enemies.splice(i, 1);
       }
     }
@@ -1381,6 +1383,9 @@ export function createCombatEngine(config: CombatEngineConfig = {}): CombatEngin
     const enemy = enemyById.get(enemyId);
     if (!enemy || enemy.state === 'dead') {
       return { ok: false, reason: 'Enemy not found or dead' };
+    }
+    if (enemy.state !== 'grabbed') {
+      return { ok: false, reason: 'Enemy must be grabbed before throwing' };
     }
     const speed = Math.hypot(
       Number.isFinite(vx) ? vx : 0,

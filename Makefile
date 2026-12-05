@@ -24,7 +24,7 @@ fmt:
 typecheck:
 	bun run typecheck
 
-checkall: lint typecheck test concept-check build
+checkall: lint typecheck test concept-check model-check build
 
 checkall-ci: checkall
 	gitleaks dir . --redact --no-banner
@@ -58,4 +58,5 @@ concept-check:
 	python3 assets-source/concepts/verify.py
 
 model-check:
-	@echo "model-check: no Blender GLBs yet (wired in P3)"
+	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_model_check.py -v
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/validate_glbs.py $(MODEL_CHECK_ARGS)

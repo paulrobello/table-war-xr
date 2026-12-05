@@ -18,7 +18,7 @@ Dark-fantasy WebXR mixed-reality and VR tabletop/floor base defense game with ha
 ## Commands
 
 - `make install` — install dependencies (`bun install --frozen-lockfile`)
-- `make checkall` — fast gate (`lint` + `typecheck` + `test` + `build`)
+- `make checkall` — fast gate (`lint` + `typecheck` + `test` + `concept-check` + `model-check` + `build`)
 - `make checkall-ci` — CI-parity gate (`checkall` + `gitleaks dir . --redact --no-banner`)
 - `make pre-commit` — run all pre-commit hooks across tracked files (`pre-commit run --all-files`)
 - `make dev` / `make dev-start` — start Vite dev server on port `4274` (`0.0.0.0`, strictPort)
@@ -27,7 +27,7 @@ Dark-fantasy WebXR mixed-reality and VR tabletop/floor base defense game with ha
 - `make preview` — serve the production build on port `4275` (`0.0.0.0`, strictPort)
 - `make xr-emu` — run local Metal-GPU Playwright + IWER emulated XR suite (wired in `P0-T5`)
 - `make quest-perf` — collect `?perf` + `VrApi` telemetry from Quest 3 over USB (`scripts/perf-quest.ts`)
-- `make model-check` — validate Blender 5.2.2 LTS GLBs against budgets (wired in `P3`)
+- `make model-check` — run GLB/KTX2 mutation tests (`tests/test_model_check.py`) and validate Blender 5.2.2 LTS GLBs against PRD budgets (`scripts/validate_glbs.py`)
 - Single test file: `bun run test -- tests/scaffold.test.ts`
 
 ## Architecture & Constraints

@@ -27,15 +27,18 @@ export default defineConfig(({ command, mode }): UserConfig => {
   if (mode === 'audition') {
     if (
       command === 'build' &&
-      !existsSync('assets-source/audio/sfx/staging/rift-portal-ambient.ogg')
+      (!existsSync('assets-source/audio/sfx/staging/rift-portal-ambient.ogg') ||
+        !existsSync('assets-source/audio/music/staging/catalog.json') ||
+        !existsSync('assets-source/audio/music/staging/tavern-war-room.ogg'))
     ) {
       throw new Error(
-        'The private SFX review audio must be staged before building the audition (run python3 scripts/assets/master-sfx.py --build --verify).',
+        'The private SFX and music review audio must be staged before building the audition (run python3 scripts/assets/master-sfx.py --build --verify && python3 scripts/assets/master-music.py --build --verify).',
       );
     }
     return {
       base: './',
       publicDir: false,
+      assetsInclude: ['**/*.ogg', '**/*.mp3'],
       server: { host: '127.0.0.1', strictPort: true },
       preview: { host: '127.0.0.1', strictPort: true },
       build: {
@@ -75,6 +78,7 @@ export default defineConfig(({ command, mode }): UserConfig => {
           '.yarnrc.yml',
           '**/.git/**',
           '**/assets-source/audio/sfx/**',
+          '**/assets-source/audio/music/**',
           '**/audition.html',
           '**/scripts/audition/**',
           '**/.local/table-war-sfx/**',

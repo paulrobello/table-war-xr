@@ -78,7 +78,14 @@
       "duration_range_seconds": [0.18, 1.15],
       "loop": false,
       "prompt_influence": 0.7,
-      "text": "Heavy bare fist slamming down onto a wooden table with a visceral armor and bone crunch shockwave, dry punchy impact, isolated cue with no music or speech"
+      "text": "Heavy bare fist slamming down onto a wooden table with a visceral armor and bone crunch shockwave, dry punchy impact, isolated cue with no music or speech",
+      "retry_parameters": {
+        "take-02": {
+          "text": "Brutal loud heavy bone-crunching fist smash crushing a small skeleton and armor plates on a hard table, sharp crisp cracking crunch and visceral heavy thud, isolated foley cue with no music or speech",
+          "prompt_influence": 0.78
+        }
+      },
+      "selected_take": "take-02"
     },
     {
       "id": "enemy-splat",
@@ -89,7 +96,14 @@
       "duration_range_seconds": [0.15, 1.05],
       "loop": false,
       "prompt_influence": 0.65,
-      "text": "Small heavy creature body slamming and splatting wetly onto a hard wooden tabletop, crisp impact one-shot, isolated cue with no music or speech"
+      "text": "Small heavy creature body slamming and splatting wetly onto a hard wooden tabletop, crisp impact one-shot, isolated cue with no music or speech",
+      "retry_parameters": {
+        "take-02": {
+          "text": "Wet squishy heavy fleshy splat of a soft creature body slamming flat onto a surface, thick juicy splattering wet impact, no wood knock, isolated foley cue with no music or speech",
+          "prompt_influence": 0.78
+        }
+      },
+      "selected_take": "take-02"
     },
     {
       "id": "limb-sever-01",
@@ -158,7 +172,14 @@
       "duration_range_seconds": [0.15, 1.05],
       "loop": false,
       "prompt_influence": 0.7,
-      "text": "Swift wooden spear thrust piercing iron armor and flesh with a crisp metallic and organic thud, isolated foley cue with no music or speech"
+      "text": "Swift wooden spear thrust piercing iron armor and flesh with a crisp metallic and organic thud, isolated foley cue with no music or speech",
+      "retry_parameters": {
+        "take-02": {
+          "text": "Sharp steel spearhead stabbing forcefully through leather and wet flesh with a deep slicing puncture impact and quick heavy shaft thud, close-miked combat foley, isolated cue with no music or speech",
+          "prompt_influence": 0.78
+        }
+      },
+      "selected_take": "take-02"
     },
     {
       "id": "spear-throw-whoosh",
@@ -169,7 +190,14 @@
       "duration_range_seconds": [0.18, 1.15],
       "loop": false,
       "prompt_influence": 0.65,
-      "text": "Spinning wooden javelin whistling sharply through the air when thrown hard, isolated foley cue with no music or speech"
+      "text": "Spinning wooden javelin whistling sharply through the air when thrown hard, isolated foley cue with no music or speech",
+      "retry_parameters": {
+        "take-02": {
+          "text": "Deep forceful low-pitched heavy wooden spear flying fast through air, clean broad rushing wind whoosh without any high whistling tone, crisp foley one-shot, isolated cue with no music or speech",
+          "prompt_influence": 0.78
+        }
+      },
+      "selected_take": "take-02"
     },
     {
       "id": "spear-recall-chime",
@@ -224,7 +252,14 @@
       "duration_range_seconds": [0.18, 1.15],
       "loop": false,
       "prompt_influence": 0.75,
-      "text": "Punchy black-powder dark-fantasy revolver gunshot crack with crisp mechanical snap and tight wooden hall tail, isolated cue with no music or speech"
+      "text": "Punchy black-powder dark-fantasy revolver gunshot crack with crisp mechanical snap and tight wooden hall tail, isolated cue with no music or speech",
+      "retry_parameters": {
+        "take-02": {
+          "text": "Loud booming heavy caliber revolver gunshot bang with explosive gunpowder crack, deep punchy muzzle blast and short crisp acoustic tail, realistic firearm shot, no toy click, isolated cue with no music or speech",
+          "prompt_influence": 0.8
+        }
+      },
+      "selected_take": "take-02"
     },
     {
       "id": "handgun-reload",
@@ -334,7 +369,14 @@
       "duration_range_seconds": [0.4, 2.1],
       "loop": false,
       "prompt_influence": 0.7,
-      "text": "Booming black-powder wooden keg explosion blasting timber splinters and concussive shockwave, isolated foley cue with no music or speech"
+      "text": "Booming black-powder wooden keg explosion blasting timber splinters and concussive shockwave, isolated foley cue with no music or speech",
+      "retry_parameters": {
+        "take-02": {
+          "text": "Massive fiery black-powder explosion blowing apart a wooden oak barrel with thunderous low blast and flying wood plank splinters shattering outward, no metallic drum, isolated foley cue with no music or speech",
+          "prompt_influence": 0.78
+        }
+      },
+      "selected_take": "take-02"
     },
     {
       "id": "troll-bellow-stomp",
@@ -342,10 +384,18 @@
       "label": "Troll brute bellow & stomp",
       "trigger": "Troll Brute mini-boss enters the arena with a heavy stomp.",
       "duration_seconds": 1.8,
-      "duration_range_seconds": [0.4, 2.1],
+      "duration_range_seconds": [0.4, 2.3],
       "loop": false,
       "prompt_influence": 0.65,
-      "text": "Colossal deep monstrous troll brute bellow paired with a heavy ground-shaking foot stomp, isolated non-verbal cue with no music or ambience"
+      "text": "Colossal deep monstrous troll brute bellow paired with a heavy ground-shaking foot stomp, isolated non-verbal cue with no music or ambience",
+      "retry_parameters": {
+        "take-02": {
+          "text": "Heavy booming earth-shaking giant foot stomp slamming the ground first followed immediately by a deep guttural monstrous troll roar, distinct heavy thud stomp plus bellow, isolated non-verbal cue with no music or ambience",
+          "duration_seconds": 2.0,
+          "prompt_influence": 0.78
+        }
+      },
+      "selected_take": "take-02"
     },
     {
       "id": "rift-portal-tear",
@@ -411,7 +461,14 @@
       "duration_range_seconds": [0.45, 2.3],
       "loop": false,
       "prompt_influence": 0.7,
-      "text": "Resonant dark-fantasy battle horn call announcing an incoming enemy siege wave, isolated cue with no music or speech"
+      "text": "Resonant dark-fantasy battle horn call announcing an incoming enemy siege wave, isolated cue with no music or speech",
+      "retry_parameters": {
+        "take-02": {
+          "text": "Clear resonant medieval brass and animal war horn blowing a sustained steady low battle note, pure deep brass horn call with no drum or explosion, isolated cue with no music or speech",
+          "prompt_influence": 0.8
+        }
+      },
+      "selected_take": "take-02"
     }
   ]
 }

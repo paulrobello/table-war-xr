@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "table-war-xr",
-  "generated_at_utc": "2026-12-05T03:59:17+00:00",
+  "generated_at_utc": "2026-12-05T07:12:00+00:00",
   "approval_status": "pending_owner_review",
   "provider": "ElevenLabs",
   "model_id": "eleven_text_to_sound_v2",
@@ -26,9 +26,9 @@
     "included_credit_limit": 68736,
     "opening_character_count": 12236,
     "opening_observed_at_utc": "2026-12-05T03:53:14+00:00",
-    "final_character_count": 12642,
-    "final_observed_at_utc": "2026-12-05T03:57:43+00:00",
-    "remaining_credits": 56094,
+    "final_character_count": 12759,
+    "final_observed_at_utc": "2026-12-05T07:11:50+00:00",
+    "remaining_credits": 55977,
     "max_credit_limit_extension": 0,
     "can_extend_character_limit": false,
     "overage": {
@@ -37,18 +37,18 @@
     },
     "initial_takes": 32,
     "initial_character_cost_sum": 406,
-    "retry_takes": 2,
-    "retry_character_cost_sum": 16,
-    "total_character_cost_sum": 422,
-    "meter_delta": 406,
+    "retry_takes": 10,
+    "retry_character_cost_sum": 117,
+    "total_character_cost_sum": 523,
+    "meter_delta": 523,
     "reconciliation": "Tracks opening/final subscription meter against sum of HTTP character-cost headers across archived takes."
   },
   "toolchain": {
     "ffmpeg": "ffmpeg version 9.1 Copyright (c) 2000-2026 the FFmpeg developers",
-    "contract_sha256": "54fd471c8addc44fa4442839be3eca3487b2b214b74e7c563070ae8e05563682",
+    "contract_sha256": "cb6526c2c2731d61f0aa33277d5ee307b3c81a3ace95cfb20e11f2e106228abb",
     "mastering_script": "scripts/assets/master-sfx.py",
     "mastering_script_sha256": "14a7ff3d3ab276b860fb8209e89d2078cee3cb4cc6d0091f89f23f022285a370",
-    "catalog_sha256": "9f4589c28fb01e18ec79d15f137aab7017b062808beb4ea65afc37954c963c24"
+    "catalog_sha256": "cef9563da6158005053429078f8ca06f1cbc33d0c6529d6757a06c7fd5edcf47"
   },
   "delivery": {
     "sample_rate_hz": 48000,
@@ -151,37 +151,37 @@
     {
       "id": "fist-smash-crunch",
       "family": "bare-hands",
-      "take": "take-01",
-      "text": "Heavy bare fist slamming down onto a wooden table with a visceral armor and bone crunch shockwave, dry punchy impact, isolated cue with no music or speech",
+      "take": "take-02",
+      "text": "Brutal loud heavy bone-crunching fist smash crushing a small skeleton and armor plates on a hard table, sharp crisp cracking crunch and visceral heavy thud, isolated foley cue with no music or speech",
       "duration_seconds": 0.9,
-      "prompt_influence": 0.7,
+      "prompt_influence": 0.78,
       "loop": false,
-      "peak_limited": true,
+      "peak_limited": false,
       "raw": {
-        "audio_file": "raw/fist-smash-crunch/take-01/response.mp3",
-        "audio_sha256": "79baef541ac8d3376b2ba7f4c6ac2c55c111af2f477be4ce014c35cec3dd0fc3",
-        "request_sha256": "03ba26f2fb29eeaa78a258a099e469da31b864bfca9d40573631c977a675a737",
-        "receipt_sha256": "cea7a72e4dc8dfabc6aca67e59b462040acaabb0be48a6dc95c1813d44a43c98",
+        "audio_file": "raw/fist-smash-crunch/take-02/response.mp3",
+        "audio_sha256": "bd0b80784877e86c25cffda705ff845bd8631b7346a806c9738e48b2039669fe",
+        "request_sha256": "4f2e19afe3f7b57b3eb282f56c577acaf5a78be38ab5f1199f06ccffb4d47a69",
+        "receipt_sha256": "7f0cf4285d69e466e19dfe81d9bf2f2febbee1f42184c8411a09e9607e75c5d5",
         "character_cost": 9
       },
-      "master_sha256": "baf4f00e5298251d36a5023444920fa71b0e2d7f57a7d18557fd9830ee4406ae",
+      "master_sha256": "574c965a38ec2f352c0a979a0877bd1e8af3ce11d641432ed01e282a8c92721e",
       "derivatives": {
         "ogg": {
           "file": "fist-smash-crunch.ogg",
-          "sha256": "fb3b918a5beb85c47eb17c3c71ceac107b1fc834038da70a91312bac6fdfa672",
-          "bytes": 2602,
-          "duration_seconds": 0.272,
-          "integrated_lufs": -18.3,
-          "true_peak_dbtp": -1.5,
+          "sha256": "73b64c642eb8402289a53ebf48de5504b25b039cd2c05022149a9c8f13c941c1",
+          "bytes": 4845,
+          "duration_seconds": 0.517,
+          "integrated_lufs": -16.0,
+          "true_peak_dbtp": -1.2,
           "mono_loss_db": 0.0
         },
         "mp3": {
           "file": "fist-smash-crunch.mp3",
-          "sha256": "c2fb6f5e119ba16bedd5468a78f79f404e0525d16ee0c9af21f2ccfcda24eeb5",
-          "bytes": 5421,
-          "duration_seconds": 0.272,
-          "integrated_lufs": -18.5,
-          "true_peak_dbtp": -1.7,
+          "sha256": "ae8a43f389c940ca9b192f418adec2be20307453b3388dfba6756c5ab76e8743",
+          "bytes": 9261,
+          "duration_seconds": 0.517,
+          "integrated_lufs": -16.4,
+          "true_peak_dbtp": -2.1,
           "mono_loss_db": 0.01
         }
       }
@@ -189,38 +189,38 @@
     {
       "id": "enemy-splat",
       "family": "bare-hands",
-      "take": "take-01",
-      "text": "Small heavy creature body slamming and splatting wetly onto a hard wooden tabletop, crisp impact one-shot, isolated cue with no music or speech",
+      "take": "take-02",
+      "text": "Wet squishy heavy fleshy splat of a soft creature body slamming flat onto a surface, thick juicy splattering wet impact, no wood knock, isolated foley cue with no music or speech",
       "duration_seconds": 0.8,
-      "prompt_influence": 0.65,
+      "prompt_influence": 0.78,
       "loop": false,
-      "peak_limited": true,
+      "peak_limited": false,
       "raw": {
-        "audio_file": "raw/enemy-splat/take-01/response.mp3",
-        "audio_sha256": "54e9c826c99d362ab13f9004346112e47a412460f72c942ed2b272d502cde5d8",
-        "request_sha256": "82244f3691f9ec6788a917c6666fff7df979d5403723eae84923b95aa96497e8",
-        "receipt_sha256": "e30e68ad7f8fcfe121f81e86cc9699a128e329dd39333d846d07d7895b3c4dd9",
+        "audio_file": "raw/enemy-splat/take-02/response.mp3",
+        "audio_sha256": "3fd9e0fb3a0a5b48f8ee353346e4c1740f7ae05a812d5aff85ac7907b05067a5",
+        "request_sha256": "708f5bcd81a575325a4cb9f5acffe6a9b2206919a76032fbe050d74e00656fb5",
+        "receipt_sha256": "b4d70cdb37476eb76043b2b4cbb0b93ffd3af1a5c8af64b029957cf146fb6b24",
         "character_cost": 8
       },
-      "master_sha256": "1e53b0e062012d80dc1834bf94b98eb47bca3ea57e685d79381f622dbe710bd1",
+      "master_sha256": "fde7808e2743109fcccda56c8bcbfe21574eedd55bb542099c5b80f4d222eaad",
       "derivatives": {
         "ogg": {
           "file": "enemy-splat.ogg",
-          "sha256": "93c6523a0d3e543eb6383428c2fdafde15e5350e6590c55ff6b6a8fc20b0dcef",
-          "bytes": 2442,
-          "duration_seconds": 0.217,
-          "integrated_lufs": -19.2,
-          "true_peak_dbtp": -1.2,
-          "mono_loss_db": 0.0
+          "sha256": "85531a13a08890dbe0d9051fd8e46212bcfcbf023f78ca13f4216ca9d1370751",
+          "bytes": 2556,
+          "duration_seconds": 0.15,
+          "integrated_lufs": -16.0,
+          "true_peak_dbtp": -3.6,
+          "mono_loss_db": 0.02
         },
         "mp3": {
           "file": "enemy-splat.mp3",
-          "sha256": "ceec3ddac7c8b13add06e37314b6c6e3f1ae62bee327be6e5afa001fd7035993",
-          "bytes": 4653,
-          "duration_seconds": 0.217,
-          "integrated_lufs": -19.6,
-          "true_peak_dbtp": -1.7,
-          "mono_loss_db": 0.01
+          "sha256": "8e621722fc5e9c17b25c3630a495a7c5ad15bd8e974b43d5e32e348090e295e5",
+          "bytes": 3501,
+          "duration_seconds": 0.15,
+          "integrated_lufs": -16.3,
+          "true_peak_dbtp": -4.6,
+          "mono_loss_db": 0.04
         }
       }
     },
@@ -379,75 +379,75 @@
     {
       "id": "spear-thrust-impale",
       "family": "weapons",
-      "take": "take-01",
-      "text": "Swift wooden spear thrust piercing iron armor and flesh with a crisp metallic and organic thud, isolated foley cue with no music or speech",
+      "take": "take-02",
+      "text": "Sharp steel spearhead stabbing forcefully through leather and wet flesh with a deep slicing puncture impact and quick heavy shaft thud, close-miked combat foley, isolated cue with no music or speech",
       "duration_seconds": 0.8,
-      "prompt_influence": 0.7,
+      "prompt_influence": 0.78,
       "loop": false,
       "peak_limited": true,
       "raw": {
-        "audio_file": "raw/spear-thrust-impale/take-01/response.mp3",
-        "audio_sha256": "34bee19421bc480591aaecced3fcc966d34daf82a2c7f5ae826ce07c8ac6801c",
-        "request_sha256": "f966b275fa3d5e3dd94c28b383aa6740f75926d700162d9a88d40ab928d7b204",
-        "receipt_sha256": "65e40e47c5d85f25640fd0966a4825d234ccc99cb1f44d2d3ceb76d20bd9dc8d",
+        "audio_file": "raw/spear-thrust-impale/take-02/response.mp3",
+        "audio_sha256": "73102201abef054aea3820e609e1e0346d067e4c730b3976b13ab8956f608e53",
+        "request_sha256": "bef133dbc9660989ca00f3bdf9750d9597c8d61fda8e31bc0fc11a87af69633f",
+        "receipt_sha256": "ebd94d918e627bdfd55ec86483e027e2ce41d09771d626007169471b0fcff14b",
         "character_cost": 8
       },
-      "master_sha256": "d1293996dda5587e1f3a590402f4dc7e33f7912ac2284ea1613641383c206a95",
+      "master_sha256": "94cb1718f96c95205dd669a735141ba40a0c8bbabe78b2777c5975793689b0c4",
       "derivatives": {
         "ogg": {
           "file": "spear-thrust-impale.ogg",
-          "sha256": "0e009efee57b78ae11d74a0a61dee1764d0e5263e5551e177fb534f9acbe231c",
-          "bytes": 3211,
-          "duration_seconds": 0.332,
-          "integrated_lufs": -16.3,
-          "true_peak_dbtp": -1.2,
-          "mono_loss_db": 0.01
+          "sha256": "bd11066879d8fba3ae2782a9902db209d71da84d0d0710e2ab4ebc16c9f9da24",
+          "bytes": 2693,
+          "duration_seconds": 0.222,
+          "integrated_lufs": -17.4,
+          "true_peak_dbtp": -1.1,
+          "mono_loss_db": 0.0
         },
         "mp3": {
           "file": "spear-thrust-impale.mp3",
-          "sha256": "edbdc1df8525e4daec8fa48e14905490768d73974c4b1aebf5a402d58d3c8111",
-          "bytes": 6189,
-          "duration_seconds": 0.332,
-          "integrated_lufs": -16.7,
-          "true_peak_dbtp": -1.8,
-          "mono_loss_db": 0.02
+          "sha256": "88308c75b56a27309a830cc3fe2004182743770f5ffec4469a6f8b5dce2cd80f",
+          "bytes": 4653,
+          "duration_seconds": 0.222,
+          "integrated_lufs": -18.0,
+          "true_peak_dbtp": -1.5,
+          "mono_loss_db": 0.0
         }
       }
     },
     {
       "id": "spear-throw-whoosh",
       "family": "weapons",
-      "take": "take-01",
-      "text": "Spinning wooden javelin whistling sharply through the air when thrown hard, isolated foley cue with no music or speech",
+      "take": "take-02",
+      "text": "Deep forceful low-pitched heavy wooden spear flying fast through air, clean broad rushing wind whoosh without any high whistling tone, crisp foley one-shot, isolated cue with no music or speech",
       "duration_seconds": 0.9,
-      "prompt_influence": 0.65,
+      "prompt_influence": 0.78,
       "loop": false,
       "peak_limited": false,
       "raw": {
-        "audio_file": "raw/spear-throw-whoosh/take-01/response.mp3",
-        "audio_sha256": "dacb0bfcee5d96699fd414a33a4380f31a0e6caaec0068d292d05c215f6e81ee",
-        "request_sha256": "e518b81b7e0178465ad7592fee99774f4ea4268b44e2bacaa2648b5a356bc92e",
-        "receipt_sha256": "47575c068f44ffbc3ee9149701c59de30e235d3b4b15c2c096c13d5e1d617cee",
+        "audio_file": "raw/spear-throw-whoosh/take-02/response.mp3",
+        "audio_sha256": "356b191080b93e34e290f6ca13941ff83a3b2f99c4cca95e4d699199e3a6eb01",
+        "request_sha256": "ab8481327b5ea4375fa017736161806a2176fbb4f231de44a02903357bb40751",
+        "receipt_sha256": "e0186fcea937e5e40d624956549fc66b8078b0288e0da9fd34b15d7470c3d0b2",
         "character_cost": 9
       },
-      "master_sha256": "912d50a7a69d0943cf1a55ae11f2c35c125b1a75fa0b56e1f425a2f67dd142b6",
+      "master_sha256": "ba282eaa243acb3523782db11096e2b954e39ace7708cf6ddc91c9266037bd04",
       "derivatives": {
         "ogg": {
           "file": "spear-throw-whoosh.ogg",
-          "sha256": "955f532309e36034ed1aeca1d674046c7cd1a3bdea19a49bbea9213e3a2dc5ad",
-          "bytes": 8650,
-          "duration_seconds": 0.667,
-          "integrated_lufs": -16.0,
-          "true_peak_dbtp": -9.8,
-          "mono_loss_db": 0.0
+          "sha256": "283745644e4cfc04973c5882d3b02b26ca9bb1af48eb220383edbeae75697504",
+          "bytes": 4245,
+          "duration_seconds": 0.462,
+          "integrated_lufs": -15.8,
+          "true_peak_dbtp": -3.0,
+          "mono_loss_db": 0.01
         },
         "mp3": {
           "file": "spear-throw-whoosh.mp3",
-          "sha256": "cdd291b023904138602a4a42864ad5c94a99f1d2377ccf5754b0aa0ed85c2a9b",
-          "bytes": 11565,
-          "duration_seconds": 0.667,
-          "integrated_lufs": -16.5,
-          "true_peak_dbtp": -10.3,
+          "sha256": "ac370806473fdf2be8b6355668af83cccffbb43a18744dd92ad01df69d846456",
+          "bytes": 8493,
+          "duration_seconds": 0.462,
+          "integrated_lufs": -16.4,
+          "true_peak_dbtp": -3.7,
           "mono_loss_db": 0.0
         }
       }
@@ -607,38 +607,38 @@
     {
       "id": "handgun-shot",
       "family": "weapons",
-      "take": "take-01",
-      "text": "Punchy black-powder dark-fantasy revolver gunshot crack with crisp mechanical snap and tight wooden hall tail, isolated cue with no music or speech",
+      "take": "take-02",
+      "text": "Loud booming heavy caliber revolver gunshot bang with explosive gunpowder crack, deep punchy muzzle blast and short crisp acoustic tail, realistic firearm shot, no toy click, isolated cue with no music or speech",
       "duration_seconds": 0.9,
-      "prompt_influence": 0.75,
+      "prompt_influence": 0.8,
       "loop": false,
-      "peak_limited": true,
+      "peak_limited": false,
       "raw": {
-        "audio_file": "raw/handgun-shot/take-01/response.mp3",
-        "audio_sha256": "17be7c71d978bdd65500f6c5ff2f89a315e0c05604df3bafd4869233df484aaf",
-        "request_sha256": "f3eaabd37a36ab4cd967c2d1899c0b1a1d38b87384c5b7de888b54000373e16b",
-        "receipt_sha256": "7ad01643a5bd134e2f05115b214746399189cb8a082e8ac823fcc3cc403e2b7f",
+        "audio_file": "raw/handgun-shot/take-02/response.mp3",
+        "audio_sha256": "3ec1e02b85fec0d0722a3e9cfa23cb15a1b91ac7f097c58c3659bfb6cda40efe",
+        "request_sha256": "d4d4882125afc396fe69e81067470e841218d5ef457727437ea0bc47e8913499",
+        "receipt_sha256": "c1ce2135d8c8de33a1d32f14a519c60a8b10c8ef24fa5f3115a8bf1b70eeb97c",
         "character_cost": 9
       },
-      "master_sha256": "453397293817d9cd038811fa7080ea7c828f4de1ddbfe3be784879690304f0b4",
+      "master_sha256": "e61ee4965ed38758bc16cea35eb3120fac2d90bfcd0a5aaf45cfea16cc27118f",
       "derivatives": {
         "ogg": {
           "file": "handgun-shot.ogg",
-          "sha256": "812c73482c151579d35326e1211fcde88475e31d6a3e7f2ba245ff9e9a061ba3",
-          "bytes": 2653,
-          "duration_seconds": 0.18,
-          "integrated_lufs": -18.5,
-          "true_peak_dbtp": -1.3,
-          "mono_loss_db": 0.01
+          "sha256": "614b102b0235d2fd722e26b8c6345b60b1d8762fc8e822db1edfb9c3559b8eb5",
+          "bytes": 6309,
+          "duration_seconds": 0.557,
+          "integrated_lufs": -16.1,
+          "true_peak_dbtp": -4.8,
+          "mono_loss_db": 1.78
         },
         "mp3": {
           "file": "handgun-shot.mp3",
-          "sha256": "b84072786eba47e668c3d4d69d36dfea09050540bd968b66a718b3d9cdd74f37",
-          "bytes": 3885,
-          "duration_seconds": 0.18,
-          "integrated_lufs": -18.7,
-          "true_peak_dbtp": -1.6,
-          "mono_loss_db": 0.04
+          "sha256": "08b7f886e00bd8ba7e6c103dd9e268c96e8597e95939b6ccb9d63b6142191a82",
+          "bytes": 10029,
+          "duration_seconds": 0.557,
+          "integrated_lufs": -16.5,
+          "true_peak_dbtp": -4.9,
+          "mono_loss_db": 1.79
         }
       }
     },
@@ -987,76 +987,76 @@
     {
       "id": "sapper-explosion",
       "family": "enemies-portals",
-      "take": "take-01",
-      "text": "Booming black-powder wooden keg explosion blasting timber splinters and concussive shockwave, isolated foley cue with no music or speech",
+      "take": "take-02",
+      "text": "Massive fiery black-powder explosion blowing apart a wooden oak barrel with thunderous low blast and flying wood plank splinters shattering outward, no metallic drum, isolated foley cue with no music or speech",
       "duration_seconds": 1.8,
-      "prompt_influence": 0.7,
+      "prompt_influence": 0.78,
       "loop": false,
       "peak_limited": false,
       "raw": {
-        "audio_file": "raw/sapper-explosion/take-01/response.mp3",
-        "audio_sha256": "d53b7cf39e5c05f79a8c22c3392bb883f8d6d075587ec436cab4dbd8b6edea2d",
-        "request_sha256": "999764ca6346e851b3bd5226523d857302b8ef3ae88fcb424d5bbd4c2ae9886e",
-        "receipt_sha256": "be011f2496ad7cfa0f98f69c0ca00bf377bce7684696af276ddf21d9deb7e185",
+        "audio_file": "raw/sapper-explosion/take-02/response.mp3",
+        "audio_sha256": "92129c7d4ed001634e251609e91cb3149f88fb1bbec69b61299bc9246252f033",
+        "request_sha256": "fa6bd7821302032b1a08a350c583c87467331f90113a6bc83de2a251f95cc6b9",
+        "receipt_sha256": "fe64b54a226b3e4640f91fff0f7f29940da80879e602f41884acf81d0c25da22",
         "character_cost": 18
       },
-      "master_sha256": "4738fcf9c23fab28a7222d95baba8845e06eb6efef1c690282215b33e362ebee",
+      "master_sha256": "1f7215d0f5ef836070ce1799a0eb799c3a11617f7dd6782ac3b842be83a58a26",
       "derivatives": {
         "ogg": {
           "file": "sapper-explosion.ogg",
-          "sha256": "19a117a07d65937e9bd2a1658757d8ee3aac17250472452fc3ddd0a619a51286",
-          "bytes": 6504,
-          "duration_seconds": 0.547,
+          "sha256": "5da6c4df44343da658f2825479906762da89cb5c1804e0364f7d29efd0d2e6a2",
+          "bytes": 14612,
+          "duration_seconds": 1.352,
           "integrated_lufs": -16.0,
-          "true_peak_dbtp": -4.6,
-          "mono_loss_db": 0.0
+          "true_peak_dbtp": -3.9,
+          "mono_loss_db": 0.75
         },
         "mp3": {
           "file": "sapper-explosion.mp3",
-          "sha256": "017a43ad7498d6d25ac4eb92d494c1c1f1f79a742597a9043ace668ea068c565",
-          "bytes": 9645,
-          "duration_seconds": 0.547,
-          "integrated_lufs": -16.4,
-          "true_peak_dbtp": -4.9,
-          "mono_loss_db": 0.0
+          "sha256": "90a72ca15a40caea396dc306776141e775bba3205ca4bc8c648c30d2be4c7f03",
+          "bytes": 22701,
+          "duration_seconds": 1.352,
+          "integrated_lufs": -16.5,
+          "true_peak_dbtp": -4.2,
+          "mono_loss_db": 0.75
         }
       }
     },
     {
       "id": "troll-bellow-stomp",
       "family": "enemies-portals",
-      "take": "take-01",
-      "text": "Colossal deep monstrous troll brute bellow paired with a heavy ground-shaking foot stomp, isolated non-verbal cue with no music or ambience",
-      "duration_seconds": 1.8,
-      "prompt_influence": 0.65,
+      "take": "take-02",
+      "text": "Heavy booming earth-shaking giant foot stomp slamming the ground first followed immediately by a deep guttural monstrous troll roar, distinct heavy thud stomp plus bellow, isolated non-verbal cue with no music or ambience",
+      "duration_seconds": 2.0,
+      "prompt_influence": 0.78,
       "loop": false,
       "peak_limited": false,
       "raw": {
-        "audio_file": "raw/troll-bellow-stomp/take-01/response.mp3",
-        "audio_sha256": "6752c6beabc4209d1794905821ae788132055d6e849bfc9581b90923485fe3c0",
-        "request_sha256": "e07c5bb001fa5277a7285b88590f20be56c11f6fb6cb775f1cff1b87fbd6aa84",
-        "receipt_sha256": "e803bcbdade40037f45343752bd4721fa510eb0e61d2a5b202cc883e30f33d4e",
-        "character_cost": 18
+        "audio_file": "raw/troll-bellow-stomp/take-02/response.mp3",
+        "audio_sha256": "661b18d4283ff1d6f58ecd0ed3a94687d763e83cb66db5e161cf92f67cf8fe1e",
+        "request_sha256": "8cb0e2c9684d23e330fa623785768509476b26793f210e40e798dc13802bb300",
+        "receipt_sha256": "c1ece7118dd14c00af15d1fe04c42944254207917e04e0a891d47471d6f940b9",
+        "character_cost": 20
       },
-      "master_sha256": "08bb3bcb40149792e42b9d7fff2e390a9f075a02d65645c878d3dcf263f64b76",
+      "master_sha256": "486c846b582a07435226fd3b5f0610b5487dd152d517331c751cf96a480ff1b6",
       "derivatives": {
         "ogg": {
           "file": "troll-bellow-stomp.ogg",
-          "sha256": "d3ff46691dd648ba487cc9c37e2694f5130256ac72b24521060a96537cf15411",
-          "bytes": 20911,
-          "duration_seconds": 1.717,
+          "sha256": "ecfce4ce0062807a5ab8647c77f3bb4f98e11f6179394811a4f4ab7d47b9593d",
+          "bytes": 14427,
+          "duration_seconds": 1.482,
           "integrated_lufs": -16.0,
-          "true_peak_dbtp": -9.0,
-          "mono_loss_db": 0.24
+          "true_peak_dbtp": -6.2,
+          "mono_loss_db": 0.0
         },
         "mp3": {
           "file": "troll-bellow-stomp.mp3",
-          "sha256": "750e46b6a48c1898946c8af4f41014b4013a2db142cd1df89ab2ac2d1768663e",
-          "bytes": 28461,
-          "duration_seconds": 1.717,
-          "integrated_lufs": -16.4,
-          "true_peak_dbtp": -9.7,
-          "mono_loss_db": 0.24
+          "sha256": "464ab3f44f53179aca65a6ea0d7bc2d95da57e41e5e0f8fd0c38eefd2c556caf",
+          "bytes": 24621,
+          "duration_seconds": 1.482,
+          "integrated_lufs": -16.5,
+          "true_peak_dbtp": -6.9,
+          "mono_loss_db": 0.0
         }
       }
     },
@@ -1253,38 +1253,38 @@
     {
       "id": "wave-horn",
       "family": "ui-economy",
-      "take": "take-01",
-      "text": "Resonant dark-fantasy battle horn call announcing an incoming enemy siege wave, isolated cue with no music or speech",
+      "take": "take-02",
+      "text": "Clear resonant medieval brass and animal war horn blowing a sustained steady low battle note, pure deep brass horn call with no drum or explosion, isolated cue with no music or speech",
       "duration_seconds": 2.0,
-      "prompt_influence": 0.7,
+      "prompt_influence": 0.8,
       "loop": false,
       "peak_limited": false,
       "raw": {
-        "audio_file": "raw/wave-horn/take-01/response.mp3",
-        "audio_sha256": "6def8faf65988ebb7ed872a9b4f9215a5985ef08512325c63f1a1de48f9a7e87",
-        "request_sha256": "3e557003e0735555be54e9ca0b2fd152dfd5b2c8fdd417e809cace42f7022116",
-        "receipt_sha256": "dced5658d7e841b34175e573d8e75baba3d052cd135bb9c5764bb0379b321f6c",
+        "audio_file": "raw/wave-horn/take-02/response.mp3",
+        "audio_sha256": "b1d8b03274c81e34668b34ee70bfaedbfaac941ae1061455cc200b078d62dce2",
+        "request_sha256": "5d6e85f8e8d0e9a0aec88fec8328fa6e25c1333b8d74b4a9fb2a8817c94dc17e",
+        "receipt_sha256": "623ce80bff9ef903f367d0b2ae2b3102b3fc9999210d70400f683cf8e0b1b9d2",
         "character_cost": 20
       },
-      "master_sha256": "0f4f107dc65682b52a4363dfe41cfcc8f4a4fd621186747f07ebc014d8ec2491",
+      "master_sha256": "a8de8ac4b58100bb51bf47c74f2b0459fae48511d7bab13a789c55ba5be312c3",
       "derivatives": {
         "ogg": {
           "file": "wave-horn.ogg",
-          "sha256": "b7daa1d8bfe968a9be081698033a078a13ea5929e75a039b4514d419c2f963b9",
-          "bytes": 16456,
-          "duration_seconds": 1.552,
-          "integrated_lufs": -15.9,
-          "true_peak_dbtp": -7.7,
-          "mono_loss_db": 0.4
+          "sha256": "afe61a3e083ce3d69c00e0ab8d4732a4937423551be8e57f2ca7e2c661ded1c1",
+          "bytes": 22759,
+          "duration_seconds": 1.522,
+          "integrated_lufs": -16.0,
+          "true_peak_dbtp": -8.3,
+          "mono_loss_db": 1.31
         },
         "mp3": {
           "file": "wave-horn.mp3",
-          "sha256": "7f246b2d60c85cc8f4beb32df9cda51a666ba88120cdef93f3f102fad0244239",
-          "bytes": 25773,
-          "duration_seconds": 1.552,
+          "sha256": "6774c234524541242ca9d1d65f7d4fdadd886ffa29d72147945cf44e5c0a91fc",
+          "bytes": 25389,
+          "duration_seconds": 1.522,
           "integrated_lufs": -16.4,
-          "true_peak_dbtp": -8.3,
-          "mono_loss_db": 0.41
+          "true_peak_dbtp": -8.7,
+          "mono_loss_db": 1.31
         }
       }
     }

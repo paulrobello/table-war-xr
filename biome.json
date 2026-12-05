@@ -23,7 +23,10 @@
       "includes": [
         "assets-source/audio/sfx/raw/**",
         "assets-source/audio/sfx/staging/**",
-        "assets-source/audio/sfx/usage.json"
+        "assets-source/audio/sfx/usage.json",
+        "assets-source/audio/music/raw/**",
+        "assets-source/audio/music/staging/**",
+        "assets-source/audio/music/provenance.json"
       ],
       "formatter": { "enabled": false }
     }

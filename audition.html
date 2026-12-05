@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#120e16" />
     <meta name="robots" content="noindex, nofollow" />
-    <title>Spatial SFX Audition · Table War XR</title>
+    <title>Spatial SFX &amp; Music Audition · Table War XR</title>
     <link rel="stylesheet" href="./scripts/audition/audition.css" />
   </head>
   <body>
@@ -13,7 +13,7 @@
       <div class="masthead-inner">
         <div class="masthead-brand">
           <p class="project">Table War XR</p>
-          <span class="subtitle">Phase 4 Spatial SFX Audition</span>
+          <span class="subtitle">Phase 4 Spatial SFX &amp; Music Audition</span>
         </div>
         <p class="review-status" id="approval-badge">Pending Owner Review · Private Audition</p>
       </div>
@@ -22,11 +22,11 @@
     <main>
       <section class="summary-bar" aria-labelledby="title">
         <div class="summary-hero">
-          <h1 id="title">Dark-Fantasy SFX Audition</h1>
+          <h1 id="title">Dark-Fantasy SFX &amp; Music Audition</h1>
           <p class="intro-copy">
-            Compare immutable ElevenLabs takes against mastered 48 kHz stereo Opus and MP3 cues
-            normalized to -16 LUFS with a strict -1.0 dBTP ceiling. Audition isolated attacks and
-            layered Quest 3 combat stress mixes before approving runtime promotion.
+            Compare immutable ElevenLabs takes (including 8 updated Take 2 fixes) and mastered Suno
+            music tracks in 48 kHz stereo Opus and MP3 normalized to -16 LUFS with a strict -1.0
+            dBTP ceiling before approving runtime promotion.
           </p>
         </div>
 
@@ -40,12 +40,12 @@
             <dd id="gate-summary">—</dd>
           </div>
           <div>
-            <dt>Pending Suno Music</dt>
-            <dd>6</dd>
+            <dt>Suno Music</dt>
+            <dd id="music-count">—</dd>
           </div>
           <div>
             <dt>Owner Review</dt>
-            <dd id="review-progress">0 / 32</dd>
+            <dd id="review-progress">0 / 38</dd>
           </div>
         </dl>
       </section>
@@ -53,6 +53,9 @@
       <div class="controls-bar">
         <nav aria-label="Cue families">
           <a href="#stress-mix">Stress Mix</a>
+          <button type="button" id="filter-updated" class="nav-filter" aria-pressed="false">
+            Updated SFX (8)
+          </button>
           <a href="#bare-hands">Bare Hands (4)</a>
           <a href="#gore-dismember">Gore (4)</a>
           <a href="#weapons">Weapons (8)</a>
@@ -95,39 +98,15 @@
       <section class="music-section" id="music" aria-labelledby="music-title">
         <header class="section-header">
           <div>
-            <h2 id="music-title">Suno Dark-Fantasy Music (6 Pending)</h2>
+            <h2 id="music-title">Suno Dark-Fantasy Music (6 Tracks)</h2>
             <p>
-              Prompts authored in <code>suno-music-prompt.md</code> (D minor · 2–6 kHz SFX
-              headroom). Awaiting owner-supplied Suno v6 WAVs for P4-T3 mastering.
+              Mastered 48 kHz stereo Opus &amp; MP3 cues from owner-supplied Suno WAVs (-16 LUFS ±1,
+              strict &le; -1.0 dBTP, 3.0 s equal-power loop crossfades retaining post-intro body).
             </p>
           </div>
         </header>
-        <ul class="music-list">
-          <li>
-            <strong>1. Tavern War-Room</strong>
-            <span>Launch &amp; wave prep loop · 94 BPM · D minor</span>
-          </li>
-          <li>
-            <strong>2. Goblin Skirmish</strong>
-            <span>Early Waves 1–3 loop · 116 BPM · D minor</span>
-          </li>
-          <li>
-            <strong>3. Breach at the Palisade</strong>
-            <span>Mid Waves 4–7 loop · 126 BPM · D minor</span>
-          </li>
-          <li>
-            <strong>4. Troll Onslaught</strong>
-            <span>Heavy / Troll Boss loop · 136 BPM · D minor</span>
-          </li>
-          <li>
-            <strong>5. Keep Holds</strong>
-            <span>5-wave milestone stinger · 6–8 s · D minor → D major</span>
-          </li>
-          <li>
-            <strong>6. The Keep Has Fallen</strong>
-            <span>Defeat stinger · 6–8 s · 78 BPM · D minor</span>
-          </li>
-        </ul>
+        <p id="music-status" role="status">Loading staged music catalog…</p>
+        <div class="music-grid" id="music-grid"></div>
       </section>
     </main>
 

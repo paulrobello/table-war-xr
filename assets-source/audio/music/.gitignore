@@ -1,0 +1,6 @@
+# Raw Suno WAV exports and mastered music binaries are archived locally outside git; commit provenance and catalog metadata only.
+/raw/*.wav
+/staging/*.flac
+/staging/*.ogg
+/staging/*.mp3
+/staging/masters/

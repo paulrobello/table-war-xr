@@ -1,9 +1,9 @@
 # Table War XR — Dark-Fantasy Art Bible
 
-> **Status: Owner Checkpoint #1 — PENDING PAUL APPROVAL.**
-> Do not start Wave 2/3 production (`P3-T2` through `P3-T7`) or promote any asset into `public/assets/` until Paul approves this art bible, the working style board (`moss-bastion`), and the 10 concept sheets below.
+> **Status: Owner Checkpoint #1 — APPROVED BY PAUL ROBELLO (2026-12-05, 11:24 AM PST).**
+> `docs/art-bible.md`, the `moss-bastion` working style board, all 10 concept sheets, `P3-T2` UI/PWA/hero assets, `P3-T3a` PBR materials, `P3-T4` structures, `P3-T5` 3-state defenses, and `P3-T6` weapon sneak peeks were reviewed and approved via the local Art Review gallery. Promotion into `public/assets/` remains gated on final `P3-T8` (`docs/art-review-index.md`) sign-off once `P3-T7` enemies complete.
 >
-> - [ ] **Owner Checkpoint #1:** Paul Robello approves `docs/art-bible.md`, the style-reference direction, and the 10 concept sheets.
+> - [x] **Owner Checkpoint #1:** Paul Robello approves `docs/art-bible.md`, the style-reference direction, and the 10 concept sheets (approved 2026-12-05).
 
 This document locks the visual language, color palette, Cycles PBR/ORM material ranges, stylized gore rules, exact physical meter dimensions (sourced from [`src/render/blockouts.ts`](../src/render/blockouts.ts), [`src/content/defenses.ts`](../src/content/defenses.ts), [`src/content/enemies.ts`](../src/content/enemies.ts), and [`src/mr/arena-manager.ts`](../src/mr/arena-manager.ts)), and the Blender 5.2.2 LTS dismemberment contract for **Table War XR** on Meta Quest 3. All PNG files under `assets-source/concepts/` are immutable provider outputs used as art-direction references only; the numeric contracts below govern production geometry, rigs, and sockets.
 

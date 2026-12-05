@@ -891,6 +891,42 @@ describe('P1-T6 WarChestMenu: gesture suppression, 3-branch navigation & ActionB
       defenseId: 'wooden_fence',
       points: [],
     });
+    // Leaf radial selection closes the menu and resets radialView back to root.
+    expect(chest.isOpen).toBe(false);
+
+    // Reopen radial wheel: reset stick axes and advance one neutral frame so pressed map sees false -> true.
+    (rightCtrl.source.gamepad?.axes as number[])[2] = 0;
+    (rightCtrl.source.gamepad?.axes as number[])[3] = 0;
+    step();
+    rightCtrl.stickBtn.pressed = true;
+    step();
+    rightCtrl.stickBtn.pressed = false;
+    expect(chest.isOpen).toBe(true);
+    const panelGroup = chest.root.getObjectByName('table-war-chest-panels');
+    expect(panelGroup?.visible).toBe(false);
+
+    for (let i = 0; i < 48; i += 1) step();
+    // Tilt down-left toward wedge 2 (Match) at 240 deg: x = sin(4pi/3), y = -cos(4pi/3)
+    (rightCtrl.source.gamepad?.axes as number[])[2] = Math.sin((4 * Math.PI) / 3);
+    (rightCtrl.source.gamepad?.axes as number[])[3] = -Math.cos((4 * Math.PI) / 3);
+    step();
+    chest.handleSelectStart(rightCtrl.source);
+    expect(chest.handleSelect(rightCtrl.source)).toBe(true);
+    expect(chest.activeBranch).toBe('match');
+
+    // Wait for Match branch radial wheel, then select Settings (wedge 1 of 5 in Match) and verify handover to settingsPanel.
+    step();
+    for (let i = 0; i < 48; i += 1) step();
+    (rightCtrl.source.gamepad?.axes as number[])[2] = Math.sin((2 * Math.PI) / 5);
+    (rightCtrl.source.gamepad?.axes as number[])[3] = -Math.cos((2 * Math.PI) / 5);
+    step();
+    chest.handleSelectStart(rightCtrl.source);
+    expect(chest.handleSelect(rightCtrl.source)).toBe(true);
+    step();
+    expect(chest.isOpen).toBe(true);
+    expect(chest.isSettingsOpen).toBe(true);
+    expect(panelGroup?.visible).toBe(true);
+    expect(chest.settingsPanel.root.visible).toBe(true);
 
     chest.dispose();
     rig.dispose();

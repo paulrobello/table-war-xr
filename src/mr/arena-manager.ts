@@ -84,6 +84,7 @@ export interface ArenaManager {
     session?: XRSession | null,
     viewerPose?: ArenaViewerPose,
   ): Promise<void>;
+  exitMode(): Promise<void>;
   tryRestorePersistentAnchor(session: XRSession): Promise<boolean>;
   update(
     frame: XRFrame | null | undefined,
@@ -1252,6 +1253,26 @@ export function createArenaManager(
     }
   }
 
+  async function exitMode(): Promise<void> {
+    if (disposed) return;
+    sessionGeneration += 1;
+    activeSession = null;
+    mode = null;
+    state = 'scanning';
+    roomScanStatus = 'unavailable';
+    currentSpec = null;
+    anchorUuid = null;
+    highlightedCandidate = null;
+    pendingRestoreSpecRefresh = false;
+    hasCapturedXrViewerPose = false;
+    hitTest.stop();
+    previewGroup.visible = false;
+    candidatePreviewRoot.visible = false;
+    syncVirtualTableGeometry(null);
+    vrEnvController.select(null, { enabled: false });
+    await anchors.detach(arenaRoot, { forget: false });
+  }
+
   async function confirmPlacement(
     frame: XRFrame | null | undefined,
     referenceSpace: XRReferenceSpace | null | undefined,
@@ -1523,6 +1544,7 @@ export function createArenaManager(
       return seatedSettings;
     },
     enterMode,
+    exitMode,
     tryRestorePersistentAnchor,
     update,
     confirmPlacement,

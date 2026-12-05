@@ -7,6 +7,7 @@ export type GameAction =
       yawRadians: number;
       surfaceKind: 'table' | 'floor' | 'virtual';
     }
+  | { type: 'reposition_base' }
   | { type: 'start_wave'; early?: boolean }
   | { type: 'equip_weapon'; weaponId: string; hand?: 'left' | 'right' }
   | { type: 'place_defense'; defenseId: string; points: ReadonlyArray<[number, number, number]> }

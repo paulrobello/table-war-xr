@@ -65,7 +65,8 @@ async function handleNavigation(request, scope) {
 async function handleAsset(request) {
   try {
     const cache = await caches.open(CACHE_NAME);
-    const cached = await cache.match(request);
+    const cached =
+      (await cache.match(request)) ?? (await cache.match(request, { ignoreSearch: true }));
     if (cached) {
       return cached;
     }

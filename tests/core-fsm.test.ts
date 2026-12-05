@@ -539,6 +539,12 @@ describe('src/ui/launch-shell.ts & src/main.ts wiring', () => {
     });
     expect(window.__TABLE_WAR__).toBe(app);
     expect(app.phase).toBe('launch');
+    expect(app.arenaManager).toBeDefined();
+    expect(app.arenaOcclusion).toBeDefined();
+    expect(app.inputRig).toBeDefined();
+    expect(app.db).toBeDefined();
+    expect(app.equippedWeapon).toBe('bare_hands');
+    expect(app.activeDefense).toBeNull();
 
     const enterMr = host.querySelector('[data-testid="enter-mr"]') as HTMLButtonElement;
     enterMr.click();
@@ -548,6 +554,31 @@ describe('src/ui/launch-shell.ts & src/main.ts wiring', () => {
 
     expect(app.sessionManager.presenting).toBe(true);
     expect(app.actionBus.history().some((a) => a.type === 'enter_xr')).toBe(true);
+
+    // P1-T7 ActionBus & Settings wiring checks
+    app.actionBus.dispatch({
+      type: 'place_base',
+      position: [0, 0.78, -0.85],
+      yawRadians: 0,
+      surfaceKind: 'table',
+    });
+    expect(app.phase).toBe('prep');
+
+    app.actionBus.dispatch({ type: 'equip_weapon', weaponId: 'spear', hand: 'right' });
+    expect(app.equippedWeapon).toBe('spear');
+
+    app.actionBus.dispatch({ type: 'place_defense', defenseId: 'wooden_fence', points: [] });
+    expect(app.activeDefense).toBe('wooden_fence');
+
+    app.actionBus.dispatch({ type: 'start_wave', early: true });
+    expect(app.phase).toBe('wave');
+
+    app.actionBus.dispatch({ type: 'update_setting', key: 'seatedMode', value: true });
+    app.actionBus.dispatch({ type: 'update_setting', key: 'tableDistanceCm', value: 40 });
+    app.actionBus.dispatch({ type: 'update_setting', key: 'roomOcclusion', value: 'mesh' });
+    expect(app.arenaManager.seatedSettings.seatedMode).toBe(true);
+    expect(app.arenaManager.seatedSettings.tableDistanceCm).toBe(40);
+    expect(app.arenaOcclusion.mode).toBe('mesh');
 
     await app.sessionManager.exit();
     expect(app.phase).toBe('launch');

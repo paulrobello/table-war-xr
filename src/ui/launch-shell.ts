@@ -826,6 +826,7 @@ export function mountLaunchShell(
 
     setActiveMode(mode) {
       currentMode = mode;
+      root.hidden = mode !== null;
       renderStatus();
     },
 

@@ -48,6 +48,7 @@ preview:
 
 xr-emu: build iwer-build
 	bun scripts/xr-emu/p0-smoke.spec.ts
+	bun scripts/xr-emu/p1-arena-and-hands.spec.ts
 
 quest-perf:
 	bun scripts/perf-quest.ts

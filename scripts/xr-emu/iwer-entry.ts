@@ -8,6 +8,7 @@ import {
   NativeMesh,
   NativePlane,
   XRDevice,
+  type XRHandFinger,
   XRSemanticLabels,
 } from 'iwer';
 
@@ -17,6 +18,8 @@ type WebXRFeature = IwerXRDevice['supportedFeatures'][number];
 type RayMatrix = Parameters<SemModule['computeHitTestResults']>[0];
 type HitTestResultMatrices = ReturnType<SemModule['computeHitTestResults']>;
 type DepthData = ReturnType<SemModule['computeDepthBuffer']>;
+
+const IWER_PERSISTENT_ANCHORS_STORAGE_KEY = '@immersive-web-emulation-runtime/persistent-anchors';
 
 export interface IwerLayerMetrics {
   framebufferScales: number[];
@@ -47,13 +50,17 @@ export interface IwerMeshSpec {
   semanticLabel?: XRSemanticLabels | `${XRSemanticLabels}`;
 }
 
+export type IwerHandPoseAlias = 'pinch' | 'fist' | 'pistol' | 'thumbIndexSpan';
+
 export interface IwerHandPoseOptions {
   hand: 'left' | 'right';
   connected?: boolean;
   position?: { x: number; y: number; z: number };
   quaternion?: { x: number; y: number; z: number; w: number };
-  poseId?: BuiltinHandPoseId | string;
+  poseId?: BuiltinHandPoseId | IwerHandPoseAlias | string;
   pinchValue?: number;
+  triggerCurl?: number;
+  fingerPoses?: Partial<Record<XRHandFinger, { poseId: string; weight?: number }>>;
   setPrimaryInputMode?: boolean;
 }
 
@@ -78,9 +85,11 @@ export interface TableWarIwerApi {
     quaternion?: { x: number; y: number; z: number; w: number },
   ): void;
   setHandPose(options: IwerHandPoseOptions): void;
+  setHandTrackingEnabled(enabled: boolean): void;
   setControllerState(options: IwerControllerStateOptions): void;
   setPlanes(planes: ReadonlyArray<NativePlane | IwerPlaneSpec>): void;
   setMeshes(meshes: ReadonlyArray<NativeMesh | IwerMeshSpec>): void;
+  clearPersistentAnchors(): void;
   resetMetrics(): void;
 }
 
@@ -102,6 +111,11 @@ const REQUIRED_EMULATED_FEATURES: readonly WebXRFeature[] = [
   'hand-tracking',
   'depth-sensing',
 ];
+
+const HAND_POSE_ALIASES: Readonly<Record<string, string>> = {
+  pistol: 'finger-gun',
+  thumbIndexSpan: 'open',
+};
 
 function buildPolygonRect(width: number, depth: number): DOMPointReadOnly[] {
   const hw = width / 2;
@@ -222,7 +236,7 @@ class TableWarSyntheticEnvironment implements SemModule {
     const dz = -(m[10] ?? 1);
     if (Math.abs(dy) < 1e-5) return [];
 
-    const hits: HitTestResultMatrices = [];
+    const orderedHits: Array<{ t: number; matrix: HitTestResultMatrices[number] }> = [];
     for (const plane of this.trackedPlanes) {
       const q = plane.transform.orientation;
       const normalY = 1 - 2 * (q.x * q.x + q.z * q.z);
@@ -245,8 +259,9 @@ class TableWarSyntheticEnvironment implements SemModule {
         if (pt.z > maxZ) maxZ = pt.z;
       }
       if (hx >= px + minX && hx <= px + maxX && hz >= pz + minZ && hz <= pz + maxZ) {
-        hits.push(
-          new Float32Array([
+        orderedHits.push({
+          t,
+          matrix: new Float32Array([
             1,
             0,
             0,
@@ -264,10 +279,11 @@ class TableWarSyntheticEnvironment implements SemModule {
             hz,
             1,
           ]) as unknown as HitTestResultMatrices[number],
-        );
+        });
       }
     }
-    return hits;
+    orderedHits.sort((a, b) => a.t - b.t);
+    return orderedHits.map((entry) => entry.matrix);
   }
 
   computeDepthBuffer(
@@ -279,6 +295,20 @@ class TableWarSyntheticEnvironment implements SemModule {
     _depthFar: number,
   ): DepthData {
     return null;
+  }
+}
+
+function removePersistedIwerAnchor(uuid: string): void {
+  try {
+    const raw = localStorage.getItem(IWER_PERSISTENT_ANCHORS_STORAGE_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw) as Record<string, unknown>;
+    if (parsed && typeof parsed === 'object' && uuid in parsed) {
+      delete parsed[uuid];
+      localStorage.setItem(IWER_PERSISTENT_ANCHORS_STORAGE_KEY, JSON.stringify(parsed));
+    }
+  } catch {
+    // Ignore storage cleanup errors in restricted contexts.
   }
 }
 
@@ -302,6 +332,16 @@ function installTableWarIwer(): TableWarIwerApi {
   xrDevice.installSEM(TableWarSyntheticEnvironment);
   xrDevice.installRuntime({ forceInstall: true });
   xrDevice.primaryInputMode = 'controller';
+
+  const xrSessionProto = (globalThis as { XRSession?: { prototype?: Partial<XRSession> } })
+    .XRSession?.prototype;
+  if (xrSessionProto && typeof xrSessionProto.deletePersistentAnchor === 'function') {
+    const rawDeletePersistentAnchor = xrSessionProto.deletePersistentAnchor;
+    xrSessionProto.deletePersistentAnchor = async function (uuid: string) {
+      removePersistedIwerAnchor(uuid);
+      return rawDeletePersistentAnchor.call(this, uuid);
+    };
+  }
 
   const layerMetrics: IwerLayerMetrics = {
     framebufferScales: [],
@@ -468,11 +508,7 @@ function installTableWarIwer(): TableWarIwerApi {
       if (options.setPrimaryInputMode !== false) {
         xrDevice.primaryInputMode = 'hand';
       }
-      if (options.connected !== undefined) {
-        handInput.connected = options.connected;
-      } else {
-        handInput.connected = true;
-      }
+      handInput.connected = options.connected ?? true;
       if (options.position) {
         handInput.position.set(options.position.x, options.position.y, options.position.z);
       }
@@ -485,10 +521,49 @@ function installTableWarIwer(): TableWarIwerApi {
         );
       }
       if (options.poseId) {
-        handInput.poseId = options.poseId;
+        const resolvedPoseId = HAND_POSE_ALIASES[options.poseId] ?? options.poseId;
+        handInput.clearFingerPoses();
+        handInput.poseId = resolvedPoseId;
+        if (options.pinchValue === undefined) {
+          handInput.updatePinchValue(options.poseId === 'pinch' ? 1 : 0);
+        }
+      }
+      if (options.fingerPoses) {
+        for (const [finger, blend] of Object.entries(options.fingerPoses)) {
+          if (blend) {
+            handInput.setFingerPose(
+              finger as XRHandFinger,
+              blend.poseId,
+              blend.weight !== undefined ? blend.weight : 1,
+            );
+          }
+        }
+      }
+      if (options.triggerCurl !== undefined) {
+        const clampedCurl = Math.min(1, Math.max(0, options.triggerCurl));
+        if (clampedCurl > 0) {
+          handInput.setFingerPose('index', 'fist', clampedCurl);
+        } else {
+          handInput.clearFingerPoses('index');
+        }
       }
       if (options.pinchValue !== undefined) {
         handInput.updatePinchValue(options.pinchValue);
+      }
+      handInput.updateHandPose();
+      xrDevice.notifyStateChange();
+    },
+    setHandTrackingEnabled(enabled) {
+      if (enabled) {
+        if (xrDevice.hands.left) xrDevice.hands.left.connected = true;
+        if (xrDevice.hands.right) xrDevice.hands.right.connected = true;
+        xrDevice.primaryInputMode = 'hand';
+      } else {
+        if (xrDevice.hands.left) xrDevice.hands.left.connected = false;
+        if (xrDevice.hands.right) xrDevice.hands.right.connected = false;
+        if (xrDevice.controllers.left) xrDevice.controllers.left.connected = true;
+        if (xrDevice.controllers.right) xrDevice.controllers.right.connected = true;
+        xrDevice.primaryInputMode = 'controller';
       }
       xrDevice.notifyStateChange();
     },
@@ -500,11 +575,7 @@ function installTableWarIwer(): TableWarIwerApi {
       if (options.setPrimaryInputMode !== false) {
         xrDevice.primaryInputMode = 'controller';
       }
-      if (options.connected !== undefined) {
-        controller.connected = options.connected;
-      } else {
-        controller.connected = true;
-      }
+      controller.connected = options.connected ?? true;
       if (options.position) {
         controller.position.set(options.position.x, options.position.y, options.position.z);
       }
@@ -546,6 +617,13 @@ function installTableWarIwer(): TableWarIwerApi {
       sem.trackedMeshes.clear();
       for (const spec of meshes) {
         sem.trackedMeshes.add(toNativeMesh(spec));
+      }
+    },
+    clearPersistentAnchors() {
+      try {
+        localStorage.removeItem(IWER_PERSISTENT_ANCHORS_STORAGE_KEY);
+      } catch {
+        // Ignore storage errors.
       }
     },
     resetMetrics() {

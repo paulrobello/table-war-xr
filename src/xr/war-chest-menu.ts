@@ -286,7 +286,7 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
   const panelGroup = new THREE.Group();
   panelGroup.name = 'table-war-chest-panels';
   panelGroup.visible = false;
-  panelGroup.position.set(0, 1.35, -0.55);
+  panelGroup.position.set(0, 1.38, -0.68);
   root.add(panelGroup);
 
   const stopKeepAbove = keepAbove(panelGroup, options.renderOrder ?? OVERLAY_RENDER_ORDER);
@@ -574,7 +574,20 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
       }
       return;
     }
-    selectItem(actionId as WarChestItemId);
+    const selectedOk = selectItem(actionId as WarChestItemId);
+    if (selectedOk) {
+      if (actionId === 'settings') {
+        if (isSettingsOpen) {
+          pendingRadialReopenSource = null;
+          radialMenu.reset();
+          panelGroup.visible = isOpen;
+        } else {
+          close();
+        }
+      } else {
+        close();
+      }
+    }
   });
 
   const applyAnchorPose = (anchorPose: AnchorPoseLike): void => {
@@ -590,7 +603,7 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
     if (anchorPose) {
       applyAnchorPose(anchorPose);
     }
-    panelGroup.visible = true;
+    panelGroup.visible = !radialMenu.isModal || isSettingsOpen;
     if (!isOpen) {
       isOpen = true;
       options.actionBus.dispatch({ type: 'open_war_chest', open: true });
@@ -603,14 +616,15 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
     isSettingsOpen = false;
     settingsPanel.root.visible = false;
     pendingRadialReopenSource = null;
+    radialView = 'root';
     if (radialMenu.isModal) {
       radialMenu.reset();
     }
     if (isOpen) {
       isOpen = false;
       options.actionBus.dispatch({ type: 'open_war_chest', open: false });
-      refreshPanel();
     }
+    refreshPanel();
   };
 
   const selectBranch = (branch: WarChestBranch): void => {
@@ -910,9 +924,10 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
         }
         if (!wasModal && radialMenu.isModal && !isOpen) {
           open();
-        } else if (wasModal && !radialMenu.isModal && isOpen) {
+        } else if (wasModal && !radialMenu.isModal && isOpen && !isSettingsOpen) {
           close();
         }
+        panelGroup.visible = isOpen && (!radialMenu.isModal || isSettingsOpen);
       }
     },
 

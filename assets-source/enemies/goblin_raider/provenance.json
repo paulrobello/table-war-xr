@@ -1,0 +1,576 @@
+{
+  "schemaVersion": 1,
+  "task": "P3-T7a",
+  "generator": "blender/gen_goblin.py",
+  "kit": "blender/gen_goblin.py",
+  "sharedBuilders": "blender/gen_weapons.py",
+  "materialLibrary": "blender/materials.py",
+  "blenderVersion": "5.2.2 LTS",
+  "ktxVersion": "ktx version: v4.4.2",
+  "textureSize": 1024,
+  "coordinateFrame": "glTF +Y up, +Z forward (character faces +Z, its left is +X), meters, ground at Y = 0",
+  "asset": "goblin_raider",
+  "title": "GOBLIN RAIDER",
+  "heightMeters": 0.13,
+  "restBounds": {
+    "min_y": 0.00019,
+    "max_y": 0.13008,
+    "width_x": 0.07995,
+    "depth_z": 0.0693
+  },
+  "highTriangles": 53980,
+  "lowTriangles": 3276,
+  "zoneTriangles": {
+    "torso": 936,
+    "head": 756,
+    "arm_l": 330,
+    "leg_l": 276,
+    "arm_r": 542,
+    "leg_r": 276,
+    "stump_neck": 32,
+    "stump_shoulder_l": 32,
+    "stump_shoulder_r": 32,
+    "stump_hip_l": 32,
+    "stump_hip_r": 32
+  },
+  "bones": {
+    "torso": {
+      "head": [0.0, 0.0559, 0.00065],
+      "tail": [0.0, 0.1014, 0.00611],
+      "parent": null
+    },
+    "head": {
+      "head": [0.0, 0.1014, 0.00611],
+      "tail": [0.0, 0.1261, 0.0117],
+      "parent": "torso"
+    },
+    "arm_l": {
+      "head": [0.0156, 0.09555, 0.00455],
+      "tail": [0.02795, 0.05265, 0.00884],
+      "parent": "torso"
+    },
+    "arm_r": {
+      "head": [-0.0156, 0.09555, 0.00455],
+      "tail": [-0.02795, 0.05265, 0.00884],
+      "parent": "torso"
+    },
+    "leg_l": {
+      "head": [0.00975, 0.0559, 0.00065],
+      "tail": [0.0143, 0.0078, -0.00065],
+      "parent": "torso"
+    },
+    "leg_r": {
+      "head": [-0.00975, 0.0559, 0.00065],
+      "tail": [-0.0143, 0.0078, -0.00065],
+      "parent": "torso"
+    }
+  },
+  "skinning": "rigid: every vertex of mesh_<zone> weighted 1.0 to bone <zone>; one skin with 6 joints",
+  "seams": {
+    "stump_neck": {
+      "center": [0.0, 0.1014, 0.00611],
+      "axisFromTorso": [0.0, 1.0, 0.0]
+    },
+    "stump_shoulder_l": {
+      "center": [0.0156, 0.09555, 0.00455],
+      "axisFromTorso": [1.0, 0.0, 0.0]
+    },
+    "stump_shoulder_r": {
+      "center": [-0.0156, 0.09555, 0.00455],
+      "axisFromTorso": [-1.0, 0.0, 0.0]
+    },
+    "stump_hip_l": {
+      "center": [0.00975, 0.0559, 0.00065],
+      "axisFromTorso": [0.2425, -0.9701, 0.0]
+    },
+    "stump_hip_r": {
+      "center": [-0.00975, 0.0559, 0.00065],
+      "axisFromTorso": [-0.2425, -0.9701, 0.0]
+    }
+  },
+  "capStyle": "gore",
+  "restCapEnclosure": "attached-limb gore cap dome vertices outside torso shells at rest (must be 0): {\"cap_head\": 0, \"cap_arm_l\": 0, \"cap_leg_l\": 0, \"cap_arm_r\": 0, \"cap_leg_r\": 0}",
+  "rootMotion": "in place: the simulation owns translation, climb ascent along the climb spline and yaw; clips only bob/lean the torso root by a few millimetres",
+  "clips": {
+    "idle": {
+      "seconds": 1.6,
+      "frames": 48,
+      "fps": 30,
+      "loop": true,
+      "note": "loop; breathing sway, head scan"
+    },
+    "run": {
+      "seconds": 0.6,
+      "frames": 18,
+      "fps": 30,
+      "loop": true,
+      "note": "loop; in-place stride, sim owns translation"
+    },
+    "climb_edge": {
+      "seconds": 0.8,
+      "frames": 24,
+      "fps": 30,
+      "loop": false,
+      "note": "one-shot 0.8 s: reach over the table lip, haul up, mantle into the run lean; sim climb spline owns the ascent"
+    },
+    "attack_wall": {
+      "seconds": 0.7,
+      "frames": 21,
+      "fps": 30,
+      "loop": false,
+      "note": "one-shot 0.7 s; overhead dagger stab into a fence/wall segment"
+    },
+    "attack_keep": {
+      "seconds": 0.8,
+      "frames": 24,
+      "fps": 30,
+      "loop": false,
+      "note": "one-shot 0.8 s; alternating frenzy stabs (dagger, then claws) at the Keep"
+    },
+    "flinch": {
+      "seconds": 0.4,
+      "frames": 12,
+      "fps": 30,
+      "loop": false,
+      "note": "one-shot 0.4 s; recoil back, arms flare, returns to rest"
+    }
+  },
+  "sockets": {},
+  "notes": {
+    "silhouette": "hunched back hump, oversized pointed ears, hooked nose, yellow slit eyes, underbite fangs",
+    "dagger": "jagged rusty dagger is part of mesh_arm_r (detaches with the right arm)",
+    "caps": "each limb ends in a sealed glossy crimson gore lens with an ivory bone-ring cross-section; torso stumps match"
+  },
+  "parts": {
+    "torso": {
+      "zone": "torso",
+      "material": "mat_skin_goblin"
+    },
+    "shoulders": {
+      "zone": "torso",
+      "material": "mat_skin_goblin"
+    },
+    "hip_wrap": {
+      "zone": "torso",
+      "material": "mat_cloth_banner"
+    },
+    "belt": {
+      "zone": "torso",
+      "material": "mat_leather_grip"
+    },
+    "loincloth": {
+      "zone": "torso",
+      "material": "mat_cloth_banner"
+    },
+    "strap": {
+      "zone": "torso",
+      "material": "mat_leather_grip"
+    },
+    "head": {
+      "zone": "head",
+      "material": "mat_skin_goblin"
+    },
+    "jaw": {
+      "zone": "head",
+      "material": "mat_skin_goblin"
+    },
+    "nose": {
+      "zone": "head",
+      "material": "mat_skin_goblin"
+    },
+    "brow": {
+      "zone": "head",
+      "material": "mat_skin_goblin"
+    },
+    "ears": {
+      "zone": "head",
+      "material": "mat_skin_goblin"
+    },
+    "eyes": {
+      "zone": "head",
+      "material": "mat_aged_bone"
+    },
+    "fangs": {
+      "zone": "head",
+      "material": "mat_aged_bone"
+    },
+    "cap_head": {
+      "zone": "head",
+      "material": "mat_gore_stump"
+    },
+    "arm_l": {
+      "zone": "arm_l",
+      "material": "mat_skin_goblin"
+    },
+    "fingers_l": {
+      "zone": "arm_l",
+      "material": "mat_skin_goblin"
+    },
+    "claws_l": {
+      "zone": "arm_l",
+      "material": "mat_aged_bone"
+    },
+    "cap_arm_l": {
+      "zone": "arm_l",
+      "material": "mat_gore_stump"
+    },
+    "leg_l": {
+      "zone": "leg_l",
+      "material": "mat_skin_goblin"
+    },
+    "toe_claws_l": {
+      "zone": "leg_l",
+      "material": "mat_aged_bone"
+    },
+    "cap_leg_l": {
+      "zone": "leg_l",
+      "material": "mat_gore_stump"
+    },
+    "arm_r": {
+      "zone": "arm_r",
+      "material": "mat_skin_goblin"
+    },
+    "fingers_r": {
+      "zone": "arm_r",
+      "material": "mat_skin_goblin"
+    },
+    "claws_r": {
+      "zone": "arm_r",
+      "material": "mat_aged_bone"
+    },
+    "cap_arm_r": {
+      "zone": "arm_r",
+      "material": "mat_gore_stump"
+    },
+    "leg_r": {
+      "zone": "leg_r",
+      "material": "mat_skin_goblin"
+    },
+    "toe_claws_r": {
+      "zone": "leg_r",
+      "material": "mat_aged_bone"
+    },
+    "cap_leg_r": {
+      "zone": "leg_r",
+      "material": "mat_gore_stump"
+    },
+    "dagger_grip": {
+      "zone": "arm_r",
+      "material": "mat_leather_grip"
+    },
+    "dagger_iron": {
+      "zone": "arm_r",
+      "material": "mat_forged_iron"
+    },
+    "dagger_blade": {
+      "zone": "arm_r",
+      "material": "mat_forged_iron"
+    },
+    "stump_neck": {
+      "zone": "stump_neck",
+      "material": "mat_gore_stump"
+    },
+    "stump_shoulder_l": {
+      "zone": "stump_shoulder_l",
+      "material": "mat_gore_stump"
+    },
+    "stump_shoulder_r": {
+      "zone": "stump_shoulder_r",
+      "material": "mat_gore_stump"
+    },
+    "stump_hip_l": {
+      "zone": "stump_hip_l",
+      "material": "mat_gore_stump"
+    },
+    "stump_hip_r": {
+      "zone": "stump_hip_r",
+      "material": "mat_gore_stump"
+    }
+  },
+  "atlasUvFill": 0.5419,
+  "atlasTexelCoverage": 0.54,
+  "bakeBackend": "CYCLES_CPU",
+  "bakeSeconds": 23.7,
+  "bakeCageExtrusionM": 0.0012,
+  "bakeMaxRayM": 0.003,
+  "aoDistanceM": 0.01,
+  "ktx2DecodeError": {
+    "basecolor": {
+      "mean": 0.522,
+      "p99": 5
+    },
+    "normal": {
+      "mean": 0.707,
+      "p99": 8
+    },
+    "orm": {
+      "mean": 0.547,
+      "p99": 10
+    },
+    "emissive": {
+      "mean": 0.018,
+      "p99": 1
+    }
+  },
+  "normalBlockRepairs": 6,
+  "normalConditioning": {
+    "z_floor": 0.5,
+    "binomial_passes": 1
+  },
+  "orientationCheckedFaces": 3276,
+  "pbrConformance": {
+    "skin": {
+      "library_material": "mat_skin_goblin",
+      "interior_texels": 286992,
+      "mean_basecolor_lstar": 58.11,
+      "ao": {
+        "art_bible": [0.38, 1.0],
+        "source_png": [0.404, 0.835],
+        "decoded_ktx2": [0.361, 0.843],
+        "decoded_uastc_outlier_texels": 2,
+        "within_codec_tolerance": true
+      },
+      "roughness": {
+        "art_bible": [0.58, 0.76],
+        "source_png": [0.635, 0.694],
+        "decoded_ktx2": [0.631, 0.698],
+        "decoded_uastc_outlier_texels": 0,
+        "within_codec_tolerance": true
+      },
+      "metallic": {
+        "art_bible": [0.0, 0.05],
+        "source_png": [0.012, 0.027],
+        "decoded_ktx2": [0.004, 0.031],
+        "decoded_uastc_outlier_texels": 0,
+        "within_codec_tolerance": true
+      }
+    },
+    "cloth": {
+      "library_material": "mat_cloth_banner",
+      "interior_texels": 41269,
+      "mean_basecolor_lstar": 35.81,
+      "ao": {
+        "art_bible": [0.4, 1.0],
+        "source_png": [0.424, 0.902],
+        "decoded_ktx2": [0.408, 0.902],
+        "decoded_uastc_outlier_texels": 0,
+        "within_codec_tolerance": true
+      },
+      "roughness": {
+        "art_bible": [0.84, 0.95],
+        "source_png": [0.867, 0.922],
+        "decoded_ktx2": [0.859, 0.922],
+        "decoded_uastc_outlier_texels": 0,
+        "within_codec_tolerance": true
+      },
+      "metallic": {
+        "art_bible": [0.0, 0.0],
+        "source_png": [0.0, 0.0],
+        "decoded_ktx2": [0.0, 0.0],
+        "decoded_uastc_outlier_texels": 0,
+        "within_codec_tolerance": true
+      }
+    },
+    "leather": {
+      "library_material": "mat_leather_grip",
+      "interior_texels": 25791,
+      "mean_basecolor_lstar": 32.56,
+      "ao": {
+        "art_bible": [0.35, 1.0],
+        "source_png": [0.373, 0.945],
+        "decoded_ktx2": [0.337, 0.949],
+        "decoded_uastc_outlier_texels": 2,
+        "within_codec_tolerance": true
+      },
+      "roughness": {
+        "art_bible": [0.62, 0.78],
+        "source_png": [0.643, 0.757],
+        "decoded_ktx2": [0.6, 0.824],
+        "decoded_uastc_outlier_texels": 3,
+        "within_codec_tolerance": false
+      },
+      "metallic": {
+        "art_bible": [0.0, 0.04],
+        "source_png": [0.0, 0.027],
+        "decoded_ktx2": [0.0, 0.035],
+        "decoded_uastc_outlier_texels": 0,
+        "within_codec_tolerance": true
+      }
+    },
+    "iron": {
+      "library_material": "mat_forged_iron",
+      "interior_texels": 1297,
+      "mean_basecolor_lstar": 34.15,
+      "ao": {
+        "art_bible": [0.35, 1.0],
+        "source_png": [0.373, 0.867],
+        "decoded_ktx2": [0.369, 0.867],
+        "decoded_uastc_outlier_texels": 0,
+        "within_codec_tolerance": true
+      },
+      "roughness": {
+        "art_bible": [0.34, 0.52],
+        "source_png": [0.365, 0.416],
+        "decoded_ktx2": [0.357, 0.416],
+        "decoded_uastc_outlier_texels": 0,
+        "within_codec_tolerance": true
+      },
+      "metallic": {
+        "art_bible": [0.78, 0.94],
+        "source_png": [0.882, 0.918],
+        "decoded_ktx2": [0.89, 0.925],
+        "decoded_uastc_outlier_texels": 0,
+        "within_codec_tolerance": true
+      }
+    },
+    "rust": {
+      "library_material": "mat_forged_iron",
+      "interior_texels": 1943,
+      "mean_basecolor_lstar": 36.07,
+      "ao": {
+        "art_bible": [0.35, 1.0],
+        "source_png": [0.62, 0.894],
+        "decoded_ktx2": [0.62, 0.894],
+        "decoded_uastc_outlier_texels": 0,
+        "within_codec_tolerance": true
+      },
+      "roughness": {
+        "art_bible": [0.34, 0.52],
+        "source_png": [0.365, 0.42],
+        "decoded_ktx2": [0.365, 0.424],
+        "decoded_uastc_outlier_texels": 0,
+        "within_codec_tolerance": true
+      },
+      "metallic": {
+        "art_bible": [0.78, 0.94],
+        "source_png": [0.918, 0.918],
+        "decoded_ktx2": [0.914, 0.918],
+        "decoded_uastc_outlier_texels": 0,
+        "within_codec_tolerance": true
+      }
+    },
+    "eye": {
+      "library_material": "mat_aged_bone",
+      "interior_texels": 2854,
+      "mean_basecolor_lstar": 79.56,
+      "ao": {
+        "art_bible": [0.35, 1.0],
+        "source_png": [0.373, 0.988],
+        "decoded_ktx2": [0.365, 0.988],
+        "decoded_uastc_outlier_texels": 0,
+        "within_codec_tolerance": true
+      },
+      "roughness": {
+        "art_bible": [0.56, 0.72],
+        "source_png": [0.604, 0.655],
+        "decoded_ktx2": [0.6, 0.647],
+        "decoded_uastc_outlier_texels": 0,
+        "within_codec_tolerance": true
+      },
+      "metallic": {
+        "art_bible": [0.0, 0.04],
+        "source_png": [0.008, 0.024],
+        "decoded_ktx2": [0.008, 0.024],
+        "decoded_uastc_outlier_texels": 0,
+        "within_codec_tolerance": true
+      }
+    },
+    "bone": {
+      "library_material": "mat_aged_bone",
+      "interior_texels": 1946,
+      "mean_basecolor_lstar": 81.17,
+      "ao": {
+        "art_bible": [0.35, 1.0],
+        "source_png": [0.38, 0.988],
+        "decoded_ktx2": [0.392, 0.988],
+        "decoded_uastc_outlier_texels": 0,
+        "within_codec_tolerance": true
+      },
+      "roughness": {
+        "art_bible": [0.56, 0.72],
+        "source_png": [0.604, 0.655],
+        "decoded_ktx2": [0.6, 0.651],
+        "decoded_uastc_outlier_texels": 0,
+        "within_codec_tolerance": true
+      },
+      "metallic": {
+        "art_bible": [0.0, 0.04],
+        "source_png": [0.008, 0.024],
+        "decoded_ktx2": [0.008, 0.024],
+        "decoded_uastc_outlier_texels": 0,
+        "within_codec_tolerance": true
+      }
+    },
+    "gore": {
+      "library_material": "mat_gore_stump",
+      "interior_texels": 27515,
+      "mean_basecolor_lstar": 35.56,
+      "ao": {
+        "art_bible": [0.55, 1.0],
+        "source_png": [0.573, 0.8],
+        "decoded_ktx2": [0.557, 0.8],
+        "decoded_uastc_outlier_texels": 0,
+        "within_codec_tolerance": true
+      },
+      "roughness": {
+        "art_bible": [0.18, 0.28],
+        "source_png": [0.22, 0.239],
+        "decoded_ktx2": [0.22, 0.239],
+        "decoded_uastc_outlier_texels": 0,
+        "within_codec_tolerance": true
+      },
+      "metallic": {
+        "art_bible": [0.02, 0.06],
+        "source_png": [0.035, 0.043],
+        "decoded_ktx2": [0.031, 0.047],
+        "decoded_uastc_outlier_texels": 0,
+        "within_codec_tolerance": true
+      }
+    }
+  },
+  "pngSha256": {
+    "basecolor": "b77d46264afe0d0b3ee4a3a200acf5c11b4fc54785a542869218029688386605",
+    "normal": "13ceb528fce8c8cc8bbf543f053db3e0ba069755d454b19be9da3f8d6d533ad0",
+    "orm": "e437ac4cbb63b98e4a2c226748d13cac2325afbfb6848d7335da4e684c713f57",
+    "emissive": "0b9ef128e8d0554b678473d4fe2f609ebf1b0789cda7d7950d9df06e25ef61d2"
+  },
+  "glbNodes": [
+    "arm_l",
+    "arm_r",
+    "head",
+    "leg_l",
+    "leg_r",
+    "stump_hip_l",
+    "stump_hip_r",
+    "stump_neck",
+    "stump_shoulder_l",
+    "stump_shoulder_r",
+    "torso",
+    "mesh_arm_l",
+    "mesh_arm_r",
+    "mesh_head",
+    "mesh_leg_l",
+    "mesh_leg_r",
+    "mesh_torso",
+    "goblin_raider"
+  ],
+  "sources": {
+    "high": {
+      "file": "blend/goblin_raider_high.blend",
+      "bytes": 1393319,
+      "sha256": "7864b98535747a2e52e144931ebb638b2d7aecfa08951125534df8c05eb2382a"
+    },
+    "low": {
+      "file": "blend/goblin_raider_low.blend",
+      "bytes": 237953,
+      "sha256": "57706825652eb7585511e5e09a672338f30765f35c8c127a8dd8647b6c9ce157"
+    }
+  },
+  "renders": {
+    "turntable": "renders/goblin_raider_turntable.png",
+    "high_vs_low": "renders/goblin_raider_high_vs_low.png",
+    "dismembered": "renders/goblin_raider_dismembered.png",
+    "clips": "renders/goblin_raider_clips.png"
+  },
+  "totalSeconds": 153.6
+}

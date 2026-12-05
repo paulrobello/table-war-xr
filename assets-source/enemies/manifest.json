@@ -1,0 +1,737 @@
+{
+  "version": 1,
+  "textures": [
+    {
+      "file": "goblin_raider/textures/goblin_raider_baseColor.ktx2",
+      "role": "basecolor",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "7bb35ec296558c40f6bbcc836a1f4c4b3bf34cbc5d1007c576a793b7fc30a510",
+      "samples": [
+        {
+          "x": 829,
+          "y": 16,
+          "rgb": [172, 163, 145],
+          "tolerance": 16
+        },
+        {
+          "x": 612,
+          "y": 51,
+          "rgb": [132, 68, 42],
+          "tolerance": 16
+        },
+        {
+          "x": 980,
+          "y": 65,
+          "rgb": [128, 67, 42],
+          "tolerance": 16
+        },
+        {
+          "x": 798,
+          "y": 80,
+          "rgb": [167, 17, 28],
+          "tolerance": 16
+        },
+        {
+          "x": 118,
+          "y": 102,
+          "rgb": [99, 156, 72],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "goblin_raider/textures/goblin_raider_emissive.ktx2",
+      "role": "emissive",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "91daa965324b864bb273542f58ffa15335a7e7b2ef387adc8dcec887bc7708c9",
+      "samples": [
+        {
+          "x": 829,
+          "y": 16,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 612,
+          "y": 51,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 980,
+          "y": 65,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 798,
+          "y": 80,
+          "rgb": [58, 4, 8],
+          "tolerance": 16
+        },
+        {
+          "x": 118,
+          "y": 102,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "goblin_raider/textures/goblin_raider_normal.ktx2",
+      "role": "normal",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "502992968afa0385e6ca431ba161b31b2fcf97f1ef21aa28f50e6c6437264017",
+      "samples": [
+        {
+          "x": 829,
+          "y": 16,
+          "rgb": [116, 99, 251],
+          "tolerance": 16
+        },
+        {
+          "x": 612,
+          "y": 51,
+          "rgb": [134, 136, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 980,
+          "y": 65,
+          "rgb": [133, 141, 254],
+          "tolerance": 16
+        },
+        {
+          "x": 798,
+          "y": 80,
+          "rgb": [127, 108, 253],
+          "tolerance": 16
+        },
+        {
+          "x": 118,
+          "y": 102,
+          "rgb": [116, 132, 254],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "goblin_raider/textures/goblin_raider_orm.ktx2",
+      "role": "orm",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "21c6be2f75dfda4c21db2f5d650d3c5c91366e42113bdec9f090b6b81a238bd3",
+      "samples": [
+        {
+          "x": 829,
+          "y": 16,
+          "rgb": [108, 161, 4],
+          "tolerance": 16
+        },
+        {
+          "x": 612,
+          "y": 51,
+          "rgb": [148, 226, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 798,
+          "y": 80,
+          "rgb": [146, 58, 10],
+          "tolerance": 16
+        },
+        {
+          "x": 118,
+          "y": 102,
+          "rgb": [103, 169, 5],
+          "tolerance": 16
+        },
+        {
+          "x": 902,
+          "y": 122,
+          "rgb": [103, 171, 4],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "skeleton_sapper/textures/skeleton_sapper_baseColor.ktx2",
+      "role": "basecolor",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "3a3706894249c22dc81dc2e5d5bef180bf914f6d7873388051c534fb3fe29ce6",
+      "samples": [
+        {
+          "x": 21,
+          "y": 15,
+          "rgb": [211, 204, 184],
+          "tolerance": 16
+        },
+        {
+          "x": 900,
+          "y": 112,
+          "rgb": [217, 210, 191],
+          "tolerance": 16
+        },
+        {
+          "x": 297,
+          "y": 135,
+          "rgb": [217, 210, 190],
+          "tolerance": 16
+        },
+        {
+          "x": 210,
+          "y": 158,
+          "rgb": [219, 212, 192],
+          "tolerance": 16
+        },
+        {
+          "x": 199,
+          "y": 173,
+          "rgb": [213, 206, 185],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "skeleton_sapper/textures/skeleton_sapper_emissive.ktx2",
+      "role": "emissive",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "d2b2fea5a30c6649474684b056f47f026f0f943e126345f546cff901ebd53268",
+      "samples": [
+        {
+          "x": 21,
+          "y": 15,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 900,
+          "y": 112,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 297,
+          "y": 135,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 210,
+          "y": 158,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 199,
+          "y": 173,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "skeleton_sapper/textures/skeleton_sapper_normal.ktx2",
+      "role": "normal",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "5601e6427c84a217eed21dfb85b2858fe8a0f2606faed87d800ac897079cea2b",
+      "samples": [
+        {
+          "x": 900,
+          "y": 112,
+          "rgb": [117, 111, 254],
+          "tolerance": 16
+        },
+        {
+          "x": 297,
+          "y": 135,
+          "rgb": [89, 125, 249],
+          "tolerance": 16
+        },
+        {
+          "x": 210,
+          "y": 158,
+          "rgb": [126, 162, 250],
+          "tolerance": 16
+        },
+        {
+          "x": 199,
+          "y": 173,
+          "rgb": [122, 103, 253],
+          "tolerance": 16
+        },
+        {
+          "x": 89,
+          "y": 197,
+          "rgb": [126, 130, 255],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "skeleton_sapper/textures/skeleton_sapper_orm.ktx2",
+      "role": "orm",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "5a984392f40d99f05154ce0a6d455b82a9b3878ee307bca0899955375100818b",
+      "samples": [
+        {
+          "x": 21,
+          "y": 15,
+          "rgb": [240, 156, 6],
+          "tolerance": 16
+        },
+        {
+          "x": 900,
+          "y": 112,
+          "rgb": [126, 157, 6],
+          "tolerance": 16
+        },
+        {
+          "x": 297,
+          "y": 135,
+          "rgb": [133, 157, 6],
+          "tolerance": 16
+        },
+        {
+          "x": 210,
+          "y": 158,
+          "rgb": [249, 155, 6],
+          "tolerance": 16
+        },
+        {
+          "x": 199,
+          "y": 173,
+          "rgb": [217, 157, 6],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "orc_marauder/textures/orc_marauder_baseColor.ktx2",
+      "role": "basecolor",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "1a8b684f553fe430f67fea158223cdafde839bd6f4648b339f4042a9892d252a",
+      "samples": [
+        {
+          "x": 46,
+          "y": 25,
+          "rgb": [114, 134, 58],
+          "tolerance": 16
+        },
+        {
+          "x": 462,
+          "y": 74,
+          "rgb": [72, 77, 88],
+          "tolerance": 16
+        },
+        {
+          "x": 122,
+          "y": 110,
+          "rgb": [119, 74, 44],
+          "tolerance": 16
+        },
+        {
+          "x": 259,
+          "y": 116,
+          "rgb": [162, 15, 27],
+          "tolerance": 16
+        },
+        {
+          "x": 260,
+          "y": 122,
+          "rgb": [164, 16, 27],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "orc_marauder/textures/orc_marauder_emissive.ktx2",
+      "role": "emissive",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "6232cb86bbc991c634ed56613ade4ab271eee670e798d1579fb1369282623f3c",
+      "samples": [
+        {
+          "x": 46,
+          "y": 25,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 462,
+          "y": 74,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 122,
+          "y": 110,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 259,
+          "y": 116,
+          "rgb": [55, 3, 7],
+          "tolerance": 16
+        },
+        {
+          "x": 260,
+          "y": 122,
+          "rgb": [56, 3, 7],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "orc_marauder/textures/orc_marauder_normal.ktx2",
+      "role": "normal",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "552bd76a1a51ae32caf27196654f878171d15c2b5985cdb58bde568cfe4bf8ad",
+      "samples": [
+        {
+          "x": 46,
+          "y": 25,
+          "rgb": [119, 147, 253],
+          "tolerance": 16
+        },
+        {
+          "x": 462,
+          "y": 74,
+          "rgb": [124, 137, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 122,
+          "y": 110,
+          "rgb": [125, 125, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 259,
+          "y": 116,
+          "rgb": [134, 124, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 260,
+          "y": 122,
+          "rgb": [135, 130, 255],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "orc_marauder/textures/orc_marauder_orm.ktx2",
+      "role": "orm",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "cbaf939c14907970961c15d90a4f5a93536535165b45327fa9c39025a97b389d",
+      "samples": [
+        {
+          "x": 46,
+          "y": 25,
+          "rgb": [187, 168, 5],
+          "tolerance": 16
+        },
+        {
+          "x": 462,
+          "y": 74,
+          "rgb": [185, 99, 234],
+          "tolerance": 16
+        },
+        {
+          "x": 122,
+          "y": 110,
+          "rgb": [227, 167, 6],
+          "tolerance": 16
+        },
+        {
+          "x": 259,
+          "y": 116,
+          "rgb": [195, 60, 9],
+          "tolerance": 16
+        },
+        {
+          "x": 260,
+          "y": 122,
+          "rgb": [198, 59, 10],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "troll_brute/textures/troll_brute_baseColor.ktx2",
+      "role": "basecolor",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "29defa1986deddc6b979474b78b4092d86aca001fd0c542c7d27eb08f90c1b93",
+      "samples": [
+        {
+          "x": 10,
+          "y": 38,
+          "rgb": [74, 81, 94],
+          "tolerance": 16
+        },
+        {
+          "x": 809,
+          "y": 56,
+          "rgb": [88, 100, 115],
+          "tolerance": 16
+        },
+        {
+          "x": 837,
+          "y": 67,
+          "rgb": [103, 70, 50],
+          "tolerance": 16
+        },
+        {
+          "x": 117,
+          "y": 106,
+          "rgb": [81, 89, 103],
+          "tolerance": 16
+        },
+        {
+          "x": 53,
+          "y": 115,
+          "rgb": [80, 88, 102],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "troll_brute/textures/troll_brute_emissive.ktx2",
+      "role": "emissive",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "d1e2ad5e356c33697c1f89a9571f8f939528824ac935428ff99f5193988c849a",
+      "samples": [
+        {
+          "x": 10,
+          "y": 38,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 809,
+          "y": 56,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 837,
+          "y": 67,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 117,
+          "y": 106,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 53,
+          "y": 115,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "troll_brute/textures/troll_brute_normal.ktx2",
+      "role": "normal",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "9de1e8f1f4ac17f1bceddfa4143039785a7b7432248cd0d0cce0d51048c367af",
+      "samples": [
+        {
+          "x": 10,
+          "y": 38,
+          "rgb": [126, 126, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 809,
+          "y": 56,
+          "rgb": [120, 135, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 837,
+          "y": 67,
+          "rgb": [131, 119, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 117,
+          "y": 106,
+          "rgb": [128, 127, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 53,
+          "y": 115,
+          "rgb": [128, 127, 255],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "troll_brute/textures/troll_brute_orm.ktx2",
+      "role": "orm",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "0e1f83445ed78312e938e74bb2c293a64070b666ccb72acea47c1d64b940203d",
+      "samples": [
+        {
+          "x": 10,
+          "y": 38,
+          "rgb": [198, 95, 234],
+          "tolerance": 16
+        },
+        {
+          "x": 809,
+          "y": 56,
+          "rgb": [197, 168, 5],
+          "tolerance": 16
+        },
+        {
+          "x": 837,
+          "y": 67,
+          "rgb": [232, 171, 5],
+          "tolerance": 16
+        },
+        {
+          "x": 117,
+          "y": 106,
+          "rgb": [216, 93, 234],
+          "tolerance": 16
+        },
+        {
+          "x": 53,
+          "y": 115,
+          "rgb": [211, 93, 234],
+          "tolerance": 16
+        }
+      ]
+    }
+  ],
+  "models": [
+    {
+      "id": "goblin_raider",
+      "lod": 0,
+      "file": "goblin_raider/goblin_raider.glb",
+      "sha256": "d12f03cf20f40f4b1ffaf673ac080bbd5a2224d3ca5edc8f2ba3fc6de506f9d6",
+      "asset_class": "goblin_raider",
+      "dismemberment_contract": true,
+      "limits": {
+        "triangles": 3500,
+        "materials": 2,
+        "bones": 24,
+        "sockets": 0,
+        "texture_size": 1024
+      },
+      "sockets": {},
+      "material_textures": {
+        "goblin_raider_mat": {
+          "basecolor": "goblin_raider/textures/goblin_raider_baseColor.ktx2",
+          "normal": "goblin_raider/textures/goblin_raider_normal.ktx2",
+          "orm": "goblin_raider/textures/goblin_raider_orm.ktx2",
+          "emissive": "goblin_raider/textures/goblin_raider_emissive.ktx2"
+        }
+      },
+      "animations": ["idle", "run", "climb_edge", "attack_wall", "attack_keep", "flinch"]
+    },
+    {
+      "id": "skeleton_sapper",
+      "lod": 0,
+      "file": "skeleton_sapper/skeleton_sapper.glb",
+      "sha256": "a72e2a139212f845921bc1af528a3d35696547d8d13e648a2101c8f6bb919f39",
+      "asset_class": "skeleton_sapper",
+      "dismemberment_contract": true,
+      "limits": {
+        "triangles": 4000,
+        "materials": 2,
+        "bones": 24,
+        "sockets": 1,
+        "texture_size": 1024
+      },
+      "sockets": {
+        "kegSocket": {
+          "parent": "torso",
+          "position": [0.0, 0.084, 0.02625],
+          "tolerance": 0.0005
+        }
+      },
+      "material_textures": {
+        "skeleton_sapper_mat": {
+          "basecolor": "skeleton_sapper/textures/skeleton_sapper_baseColor.ktx2",
+          "normal": "skeleton_sapper/textures/skeleton_sapper_normal.ktx2",
+          "orm": "skeleton_sapper/textures/skeleton_sapper_orm.ktx2",
+          "emissive": "skeleton_sapper/textures/skeleton_sapper_emissive.ktx2"
+        }
+      },
+      "animations": ["idle", "run", "climb_edge", "attack_wall", "attack_keep", "flinch"]
+    },
+    {
+      "id": "orc_marauder",
+      "lod": 0,
+      "file": "orc_marauder/orc_marauder.glb",
+      "sha256": "830cba4a240e82dcd0f00cbb7449008785558bfc5f976d1c698b27728192bd6a",
+      "asset_class": "orc_marauder",
+      "dismemberment_contract": true,
+      "limits": {
+        "triangles": 5500,
+        "materials": 2,
+        "bones": 24,
+        "sockets": 0,
+        "texture_size": 1024
+      },
+      "sockets": {},
+      "material_textures": {
+        "orc_marauder_mat": {
+          "basecolor": "orc_marauder/textures/orc_marauder_baseColor.ktx2",
+          "normal": "orc_marauder/textures/orc_marauder_normal.ktx2",
+          "orm": "orc_marauder/textures/orc_marauder_orm.ktx2",
+          "emissive": "orc_marauder/textures/orc_marauder_emissive.ktx2"
+        }
+      },
+      "animations": ["idle", "run", "climb_edge", "attack_wall", "attack_keep", "flinch"]
+    },
+    {
+      "id": "troll_brute",
+      "lod": 0,
+      "file": "troll_brute/troll_brute.glb",
+      "sha256": "09c424591f237762ddf9626e4c99c1f1a2466d4b0032d78ce7d67c8e433394ba",
+      "asset_class": "troll_brute",
+      "dismemberment_contract": true,
+      "limits": {
+        "triangles": 9500,
+        "materials": 2,
+        "bones": 24,
+        "sockets": 0,
+        "texture_size": 1024
+      },
+      "sockets": {},
+      "material_textures": {
+        "troll_brute_mat": {
+          "basecolor": "troll_brute/textures/troll_brute_baseColor.ktx2",
+          "normal": "troll_brute/textures/troll_brute_normal.ktx2",
+          "orm": "troll_brute/textures/troll_brute_orm.ktx2",
+          "emissive": "troll_brute/textures/troll_brute_emissive.ktx2"
+        }
+      },
+      "animations": ["idle", "run", "climb_edge", "attack_wall", "attack_keep", "flinch"]
+    }
+  ]
+}

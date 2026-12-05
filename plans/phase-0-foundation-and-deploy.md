@@ -1,7 +1,7 @@
 # Phase 0 — Foundation, PWA Shell, Perf Harness & Deploy Pipeline
 
 > **PRD Reference:** [`PRD.md`](../PRD.md) §Phases (P0)  
-> **Goal:** Establish a pinned, verifiable TypeScript + WebXR + Rapier3D repository with `@par/xr-workspace` asset staging, mandatory pre-commit/Gitleaks hygiene, a minimal Quest 3 Launch/Settings/PWA-Install HTML shell (no desktop gameplay mode), `?perf` 1-second monotonic frame recorder + `scripts/perf-quest.ts`, offline-capable build-fingerprinted PWA (`manifest.webmanifest` + `sw.js`) + live `version.json` Reload notice, local Metal-GPU Playwright + IWER emulated XR suite, GitHub Actions CI, and live GitHub Pages deployment at `https://table-war.pardev.net/`.
+> **Goal:** Establish a pinned, verifiable TypeScript + WebXR + Rapier3D repository with `@par/xr-workspace` asset staging, mandatory pre-commit/Gitleaks hygiene, a minimal Quest 3 Launch/Settings/PWA-Install HTML shell (no desktop gameplay mode), `?perf` 1-second monotonic frame recorder + `scripts/perf-quest.ts`, offline-capable build-fingerprinted PWA (`manifest.webmanifest` + `sw.js`) + live `version.json` Reload notice, local Metal-GPU Playwright + IWER emulated XR suite, GitHub Actions CI, and live GitHub Pages deployment at `https://table-war-xr.pardev.net/`.
 
 ---
 
@@ -123,17 +123,17 @@
     4. Full `webxr.md` PWA offline gate in persistent Chromium profile: online load → `navigator.serviceWorker.controller` active → single cache without `version.json` → `Page.getInstallabilityErrors` empty → `Network.clearBrowserCache` + stop server + offline reload succeeds cleanly with zero page errors → negative control (`serviceWorkers: "block"`) fails offline launch.
 - **Verification:** `make xr-emu` passes on local Metal GPU with zero console/page errors and saves evidence JSON/screenshots under `output/xr-emu/`.
 
-#### `P0-T6`: GitHub Actions CI & GitHub Pages Deploy (`table-war.pardev.net`)
+#### `P0-T6`: GitHub Actions CI & GitHub Pages Deploy (`table-war-xr.pardev.net`)
 - **Model Tier:** Standard / Smaller Model
 - **Dependencies:** `P0-T1`, `P0-T4`
 - **Files to Create:**
   - `.github/workflows/ci.yml` — checks out `paulrobello/mux-xr` at the SHA pinned in `toolkit-release.json` into `../mux-xr`, installs `bun@1.4.4`, runs `make checkall-ci` (Biome, strict `tsc`, Vitest, production build, Gitleaks), and publishes `dist/` to GitHub Pages on `main`.
   - Follow the strict `*.pardev.net` custom-domain deployment order (`reference-projects.md`):
-    1. Create DNS-only CNAME `table-war.pardev.net → paulrobello.github.io` in Cloudflare (`pardev.net` zone, token via parvault).
-    2. Commit `public/CNAME` containing `table-war.pardev.net` **only after** DNS resolves cleanly.
+    1. Create DNS-only CNAME `table-war-xr.pardev.net → paulrobello.github.io` in Cloudflare (`pardev.net` zone, token via parvault).
+    2. Commit `public/CNAME` containing `table-war-xr.pardev.net` **only after** DNS resolves cleanly.
     3. Register custom domain explicitly via `PUT /repos/paulrobello/table-war-xr/pages`.
-    4. Verify live HTTPS render in a browser (not merely HTTP 200) and inspect `https://table-war.pardev.net/version.json` and `manifest.webmanifest`.
-- **Verification:** GitHub Actions CI passes on `main`; live browser render of `https://table-war.pardev.net/` loads cleanly over enforced HTTPS with zero console errors.
+    4. Verify live HTTPS render in a browser (not merely HTTP 200) and inspect `https://table-war-xr.pardev.net/version.json` and `manifest.webmanifest`.
+- **Verification:** GitHub Actions CI passes on `main`; live browser render of `https://table-war-xr.pardev.net/` loads cleanly over enforced HTTPS with zero console errors.
 
 ---
 
@@ -141,4 +141,4 @@
 
 - `make checkall`, `make checkall-ci`, and `make pre-commit` pass locally and in CI.
 - `make xr-emu` passes on local Metal GPU proving `immersive-ar` + `immersive-vr` entry, framebuffer scale, fixed foveation, Settings persistence, `?perf` 1 s recorder, build A→B update flow, and PWA offline relaunch gate.
-- `https://table-war.pardev.net/` renders cleanly over enforced HTTPS with valid `manifest.webmanifest`, `sw.js`, and `version.json`.
+- `https://table-war-xr.pardev.net/` renders cleanly over enforced HTTPS with valid `manifest.webmanifest`, `sw.js`, and `version.json`.

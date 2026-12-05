@@ -77,7 +77,7 @@ export interface PerfGroupReport {
 }
 
 const DEFAULT_ORIGIN_PATTERN =
-  /^(https:\/\/table-war\.pardev\.net|https?:\/\/(localhost|127\.0\.0\.1):(4274|4275))(\/|$)/;
+  /^(https:\/\/table-war-xr\.pardev\.net|https?:\/\/(localhost|127\.0\.0\.1):(4274|4275))(\/|$)/;
 
 function parseNumber(raw: string | undefined): number | null {
   if (raw === undefined) return null;
@@ -511,7 +511,7 @@ async function main(): Promise<void> {
     );
     if (targets.length === 0) {
       throw new Error(
-        'No open Table War XR tab found in Quest Browser. Open https://table-war.pardev.net/ or http://localhost:4274/ first.',
+        'No open Table War XR tab found in Quest Browser. Open https://table-war-xr.pardev.net/ or http://localhost:4274/ first.',
       );
     }
 

@@ -2,7 +2,7 @@
 
 > **PRD Reference:** [`PRD.md`](../PRD.md) §Settled Design Decisions (`D11`, `D12`), §Quest 3 Initial Performance Budgets, §Phases (P5)  
 > **Depends On:** [`plans/phase-4-rendering-gore-vfx-and-audio.md`](phase-4-rendering-gore-vfx-and-audio.md) (`P4-T6` green)  
-> **Goal:** Empirically measure and tune **Table War XR** on physical Meta Quest 3 hardware using `gogh-xr` / `audio-probe-xr` instrumentation (`?perf`, `scripts/perf-quest.ts`, `VrApi`, `ovrgpuprofiler`, CDP CPU profiling) to lock quality-tier entity/ragdoll/decal budgets that hold **72 Hz target / >30 delivered FPS hard floor**, validate hand-tracking ergonomics (bare-hand grab/throw, fist smash, thumb-index bow, spear, handgun) in both MR and VR (standing and seated), verify Quest Library offline PWA relaunch and build A→B updates, and ship the verified MVP to `https://table-war.pardev.net/`.
+> **Goal:** Empirically measure and tune **Table War XR** on physical Meta Quest 3 hardware using `gogh-xr` / `audio-probe-xr` instrumentation (`?perf`, `scripts/perf-quest.ts`, `VrApi`, `ovrgpuprofiler`, CDP CPU profiling) to lock quality-tier entity/ragdoll/decal budgets that hold **72 Hz target / >30 delivered FPS hard floor**, validate hand-tracking ergonomics (bare-hand grab/throw, fist smash, thumb-index bow, spear, handgun) in both MR and VR (standing and seated), verify Quest Library offline PWA relaunch and build A→B updates, and ship the verified MVP to `https://table-war-xr.pardev.net/`.
 
 ---
 
@@ -59,11 +59,11 @@
 - **Scope:**
   - Run full local verification suite: `make checkall && make checkall-ci && make model-check && make xr-emu`.
   - Push release commit to `main` (only after Paul's explicit push approval) and watch GitHub Actions CI + GitHub Pages deploy complete cleanly.
-  - Verify live `https://table-war.pardev.net/` in Quest Browser:
+  - Verify live `https://table-war-xr.pardev.net/` in Quest Browser:
     1. Live HTTPS render, valid `manifest.webmanifest`, `sw.js`, and `version.json`.
     2. Install on Quest 3 via Quest Browser **… → Add shortcut to Library**, turn **Quest Wi-Fi OFF**, relaunch from Library, verify full offline boot, XR entry, SDF label fonts, and spatial audio.
     3. Verify live build A→B update transition: launch page auto-reloads when online; active XR session displays the HUD `Update: Reload` control, ends XR cleanly on selection, flushes IndexedDB, and loads the new build.
-- **Verification:** Release smoke evidence recorded in `docs/release-mvp.md`; MVP (`P0–P5`) complete and live on `https://table-war.pardev.net/`.
+- **Verification:** Release smoke evidence recorded in `docs/release-mvp.md`; MVP (`P0–P5`) complete and live on `https://table-war-xr.pardev.net/`.
 
 ---
 
@@ -71,4 +71,4 @@
 
 - Physical Quest 3 load-test report (`docs/perf/quest3-loadtest-report.md`) proves locked entity/ragdoll/decal caps hold **>30 delivered FPS** in every complete 1-second active bin (targeting 72 Hz) in both MR and VR.
 - Physical Quest 3 hand-tracking & controller playtest (`docs/playtesting.md`) passes across MR table, MR floor, VR standing, and VR seated modes.
-- Quest 3 Library PWA offline relaunch (Wi-Fi off) and live build A→B Reload flow pass on `https://table-war.pardev.net/`.
+- Quest 3 Library PWA offline relaunch (Wi-Fi off) and live build A→B Reload flow pass on `https://table-war-xr.pardev.net/`.

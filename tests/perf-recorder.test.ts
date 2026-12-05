@@ -576,12 +576,12 @@ describe('perf/hud', () => {
 
 describe('scripts/perf-quest helpers', () => {
   it('matches Table War XR origins and rejects unrelated URLs', () => {
-    expect(isMatchingTargetUrl('https://table-war.pardev.net/')).toBe(true);
-    expect(isMatchingTargetUrl('https://table-war.pardev.net/?perf')).toBe(true);
+    expect(isMatchingTargetUrl('https://table-war-xr.pardev.net/')).toBe(true);
+    expect(isMatchingTargetUrl('https://table-war-xr.pardev.net/?perf')).toBe(true);
     expect(isMatchingTargetUrl('http://localhost:4274/')).toBe(true);
     expect(isMatchingTargetUrl('http://localhost:4274/?perf')).toBe(true);
     expect(isMatchingTargetUrl('http://127.0.0.1:4275/')).toBe(true);
-    expect(isMatchingTargetUrl('https://table-war.pardev.net.evil.example/')).toBe(false);
+    expect(isMatchingTargetUrl('https://table-war-xr.pardev.net.evil.example/')).toBe(false);
     expect(isMatchingTargetUrl('https://rift-bastion.pardev.net/')).toBe(false);
     expect(isMatchingTargetUrl('http://localhost:4272/')).toBe(false);
     expect(isMatchingTargetUrl('http://192.0.2.42:4274/', '192.0.2.42')).toBe(true);

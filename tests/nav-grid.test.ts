@@ -364,8 +364,10 @@ describe('P2-T2 2D Tabletop Nav-Grid & Breach Flow-Field', () => {
     expect(segments).toHaveLength(24);
     grid.setDefenseSegments(segments);
 
-    // Warm up JIT once before measuring 20 consecutive rebuilds.
-    grid.rebuildFlowField();
+    // Warm up JIT across enough iterations for V8/JSC tier-up before measuring 20 rebuilds.
+    for (let w = 0; w < 20; w += 1) {
+      grid.rebuildFlowField();
+    }
 
     const samplesMs: number[] = [];
     for (let i = 0; i < 20; i += 1) {

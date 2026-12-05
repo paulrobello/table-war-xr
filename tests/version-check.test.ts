@@ -330,7 +330,7 @@ describe('update controller', () => {
       isPresenting: () => false,
       updateServiceWorker,
       reload,
-      getHref: () => 'https://table-war.pardev.net/?perf=1#lobby',
+      getHref: () => 'https://table-war-xr.pardev.net/?perf=1#lobby',
       onNoticeChange,
       fetch: fetchFn,
       search: '',
@@ -338,7 +338,7 @@ describe('update controller', () => {
     await controller.check();
 
     expect(updateServiceWorker).toHaveBeenCalledTimes(1);
-    expect(reload).toHaveBeenCalledWith(`https://table-war.pardev.net/?perf=1&v=${B}#lobby`);
+    expect(reload).toHaveBeenCalledWith(`https://table-war-xr.pardev.net/?perf=1&v=${B}#lobby`);
     expect(onNoticeChange).not.toHaveBeenCalled();
   });
 
@@ -374,7 +374,7 @@ describe('update controller', () => {
       flushStorage,
       updateServiceWorker,
       reload,
-      getHref: () => 'https://table-war.pardev.net/?mode=ar#keep',
+      getHref: () => 'https://table-war-xr.pardev.net/?mode=ar#keep',
       onNoticeChange,
       fetch: fetchFn,
       search: '',
@@ -399,7 +399,7 @@ describe('update controller', () => {
       'endSession:done',
       'flushStorage',
       'updateServiceWorker',
-      `reload:https://table-war.pardev.net/?mode=ar&v=${B}#keep`,
+      `reload:https://table-war-xr.pardev.net/?mode=ar&v=${B}#keep`,
     ]);
     expect(vi.getTimerCount()).toBe(0);
   });
@@ -460,8 +460,8 @@ describe('update controller', () => {
   });
 
   it('preserves query params and fragment in buildReloadUrl', () => {
-    expect(buildReloadUrl('https://table-war.pardev.net/?perf=1&v=old#wave', B)).toBe(
-      `https://table-war.pardev.net/?perf=1&v=${B}#wave`,
+    expect(buildReloadUrl('https://table-war-xr.pardev.net/?perf=1&v=old#wave', B)).toBe(
+      `https://table-war-xr.pardev.net/?perf=1&v=${B}#wave`,
     );
     expect(buildReloadUrl('/play/#hash', B)).toBe(`/play/?v=${B}#hash`);
   });
@@ -556,7 +556,7 @@ describe('build-version & service worker generation', () => {
     // Execute generated SW handlers to confirm cache naming, version.json/sw.js bypass, and offline miss safety.
     const listeners: Record<string, (event: unknown) => void> = {};
     const openedCaches: string[] = [];
-    const scope = 'https://table-war.pardev.net/';
+    const scope = 'https://table-war-xr.pardev.net/';
     const selfMock = {
       registration: { scope },
       location: { href: `${scope}sw.js` },

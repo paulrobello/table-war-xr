@@ -1,9 +1,11 @@
 {
   "schema_version": 1,
-  "generated_at_utc": "2026-12-05T07:17:42+00:00",
-  "mastering_script_sha256": "2c5d3118e279052c5eb846683261457a4f9927acdc7fae7da9b6b9ad50dbd0fd",
+  "generated_at_utc": "2026-12-05T14:26:05+00:00",
+  "mastering_script_sha256": "268d3a3b5b0cc5050038aec37b6714fefc17d8bb7a2d73b8e46e5c004fd5c537",
   "ffmpeg": "ffmpeg version 9.1 Copyright (c) 2000-2026 the FFmpeg developers",
-  "approval_status": "pending_owner_review",
+  "approval_status": "approved_by_owner",
+  "approved_by": "Paul Robello",
+  "approved_at_utc": "2026-12-05T14:22:09+00:00",
   "delivery": {
     "sample_rate_hz": 48000,
     "channels": 2,

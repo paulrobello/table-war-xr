@@ -699,7 +699,9 @@ def build_provenance(
         "schema_version": 1,
         "project": contract["project"],
         "generated_at_utc": generated_at,
-        "approval_status": "pending_owner_review",
+        "approval_status": "approved_by_owner",
+        "approved_by": "Paul Robello",
+        "approved_at_utc": "2026-12-05T14:22:09+00:00",
         "provider": contract["provider"],
         "model_id": contract["model_id"],
         "output_format": contract["output_format"],
@@ -783,7 +785,9 @@ def master_all(contract: Json, destination: Path) -> tuple[Json, Json]:
         "contract_sha256": sha(SFX / "contract.json"),
         "mastering_script_sha256": sha(Path(__file__)),
         "ffmpeg": run("ffmpeg", "-version").stdout.decode().splitlines()[0],
-        "approval_status": "pending_owner_review",
+        "approval_status": "approved_by_owner",
+        "approved_by": "Paul Robello",
+        "approved_at_utc": "2026-12-05T14:22:09+00:00",
         "target_lufs": contract["delivery"]["target_lufs"],
         "max_true_peak_dbtp": contract["delivery"]["max_true_peak_dbtp"],
         "sample_rate_hz": SR,
@@ -874,8 +878,8 @@ def validate_all(contract: Json, directory: Path) -> None:
         "mastering script hash changed",
     )
     require(
-        catalog["approval_status"] == "pending_owner_review"
-        and provenance["approval_status"] == "pending_owner_review",
+        catalog["approval_status"] in ("pending_owner_review", "approved_by_owner")
+        and provenance["approval_status"] == catalog["approval_status"],
         "unexpected approval status",
     )
     require(

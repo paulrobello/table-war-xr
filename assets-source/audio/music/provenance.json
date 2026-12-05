@@ -1,16 +1,18 @@
 {
   "schema_version": 1,
   "project": "table-war-xr",
-  "generated_at_utc": "2026-12-05T07:17:42+00:00",
-  "approval_status": "pending_owner_review",
+  "generated_at_utc": "2026-12-05T14:26:05+00:00",
+  "approval_status": "approved_by_owner",
+  "approved_by": "Paul Robello",
+  "approved_at_utc": "2026-12-05T14:22:09+00:00",
   "provider": "Suno",
   "account_plan": "paid (confirmed by owner)",
   "model": "v6 (from suno-music-prompt.md; confirm if different)",
   "toolchain": {
     "ffmpeg": "ffmpeg version 9.1 Copyright (c) 2000-2026 the FFmpeg developers",
     "mastering_script": "scripts/assets/master-music.py",
-    "mastering_script_sha256": "2c5d3118e279052c5eb846683261457a4f9927acdc7fae7da9b6b9ad50dbd0fd",
-    "catalog_sha256": "c2b0e5a3d11cf6854bc6f41f5e7c11b0bf32ec79d658f238fb693ae80e306317"
+    "mastering_script_sha256": "268d3a3b5b0cc5050038aec37b6714fefc17d8bb7a2d73b8e46e5c004fd5c537",
+    "catalog_sha256": "120b74df3d4813c9b4c8d4122aec4ac71323691a6eba530f0ae18b8cfa963a09"
   },
   "delivery": {
     "sample_rate_hz": 48000,
@@ -34,7 +36,9 @@
       "loop": true,
       "tempo_bpm": 94,
       "musical_key": "D minor",
-      "approval_status": "pending_owner_review",
+      "approval_status": "approved_by_owner",
+      "approved_by": "Paul Robello",
+      "approved_at_utc": "2026-12-05T14:22:09+00:00",
       "suno": {
         "comment": "made with suno; created=2026-12-05T04:01:06Z; id=bfb37992-e29c-4fbb-bae9-41c8d6562178",
         "created_at_utc": "2026-12-05T04:01:06Z",
@@ -132,7 +136,9 @@
       "loop": true,
       "tempo_bpm": 116,
       "musical_key": "D minor",
-      "approval_status": "pending_owner_review",
+      "approval_status": "approved_by_owner",
+      "approved_by": "Paul Robello",
+      "approved_at_utc": "2026-12-05T14:22:09+00:00",
       "suno": {
         "comment": "made with suno; created=2026-12-05T04:01:24Z; id=008a4af0-c6d6-43fc-8871-4669bd5fa48a",
         "created_at_utc": "2026-12-05T04:01:24Z",
@@ -230,7 +236,9 @@
       "loop": true,
       "tempo_bpm": 126,
       "musical_key": "D minor",
-      "approval_status": "pending_owner_review",
+      "approval_status": "approved_by_owner",
+      "approved_by": "Paul Robello",
+      "approved_at_utc": "2026-12-05T14:22:09+00:00",
       "suno": {
         "comment": "made with suno; created=2026-12-05T04:02:22Z; id=cc697ac1-deea-4c1d-96c8-3e7ceb8041b5",
         "created_at_utc": "2026-12-05T04:02:22Z",
@@ -328,7 +336,9 @@
       "loop": true,
       "tempo_bpm": 136,
       "musical_key": "D minor",
-      "approval_status": "pending_owner_review",
+      "approval_status": "approved_by_owner",
+      "approved_by": "Paul Robello",
+      "approved_at_utc": "2026-12-05T14:22:09+00:00",
       "suno": {
         "comment": "made with suno; created=2026-12-05T04:03:31Z; id=544cc69a-3f10-4195-8ef9-f512b65ac82d",
         "created_at_utc": "2026-12-05T04:03:31Z",
@@ -426,7 +436,9 @@
       "loop": false,
       "tempo_bpm": 112,
       "musical_key": "D minor → D major",
-      "approval_status": "pending_owner_review",
+      "approval_status": "approved_by_owner",
+      "approved_by": "Paul Robello",
+      "approved_at_utc": "2026-12-05T14:22:09+00:00",
       "suno": {
         "comment": "made with suno; created=2026-12-05T04:02:12Z; id=b51af1ec-cd18-49b1-a006-3c68670ebb17",
         "created_at_utc": "2026-12-05T04:02:12Z",
@@ -556,7 +568,9 @@
       "loop": false,
       "tempo_bpm": 78,
       "musical_key": "D minor",
-      "approval_status": "pending_owner_review",
+      "approval_status": "approved_by_owner",
+      "approved_by": "Paul Robello",
+      "approved_at_utc": "2026-12-05T14:22:09+00:00",
       "suno": {
         "comment": "made with suno; created=2026-12-05T04:02:05Z; id=23ab5590-0b6e-4c41-a33f-111b27d9d86f",
         "created_at_utc": "2026-12-05T04:02:05Z",

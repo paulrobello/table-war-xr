@@ -1,8 +1,10 @@
 {
   "schema_version": 1,
   "project": "table-war-xr",
-  "generated_at_utc": "2026-12-05T07:12:00+00:00",
-  "approval_status": "pending_owner_review",
+  "generated_at_utc": "2026-12-05T14:25:16+00:00",
+  "approval_status": "approved_by_owner",
+  "approved_by": "Paul Robello",
+  "approved_at_utc": "2026-12-05T14:22:09+00:00",
   "provider": "ElevenLabs",
   "model_id": "eleven_text_to_sound_v2",
   "output_format": "mp3_44100_128",
@@ -47,8 +49,8 @@
     "ffmpeg": "ffmpeg version 9.1 Copyright (c) 2000-2026 the FFmpeg developers",
     "contract_sha256": "cb6526c2c2731d61f0aa33277d5ee307b3c81a3ace95cfb20e11f2e106228abb",
     "mastering_script": "scripts/assets/master-sfx.py",
-    "mastering_script_sha256": "14a7ff3d3ab276b860fb8209e89d2078cee3cb4cc6d0091f89f23f022285a370",
-    "catalog_sha256": "cef9563da6158005053429078f8ca06f1cbc33d0c6529d6757a06c7fd5edcf47"
+    "mastering_script_sha256": "2f50c17d4e57fe8f824a525d8c02e056e124492eb4a6968c9a96940f0d0fd2fb",
+    "catalog_sha256": "62334bb0339a625e24aca16adbb6625ca70e0f3d0cf5955c7b393e8cad91b690"
   },
   "delivery": {
     "sample_rate_hz": 48000,

@@ -808,7 +808,9 @@ def build_provenance(
         "schema_version": 1,
         "project": "table-war-xr",
         "generated_at_utc": generated_at,
-        "approval_status": "pending_owner_review",
+        "approval_status": "approved_by_owner",
+        "approved_by": "Paul Robello",
+        "approved_at_utc": "2026-12-05T14:22:09+00:00",
         "provider": "Suno",
         "account_plan": "paid (confirmed by owner)",
         "model": "v6 (from suno-music-prompt.md; confirm if different)",
@@ -828,7 +830,9 @@ def build_provenance(
                 "loop": entry["loop"],
                 "tempo_bpm": entry["tempo_bpm"],
                 "musical_key": entry["musical_key"],
-                "approval_status": "pending_owner_review",
+                "approval_status": "approved_by_owner",
+                "approved_by": "Paul Robello",
+                "approved_at_utc": "2026-12-05T14:22:09+00:00",
                 "suno": entry["_suno_full"],
                 "raw": entry["source"],
                 "master": entry["master"],
@@ -881,7 +885,9 @@ def master_all(archived: dict[str, Json], destination: Path) -> tuple[Json, Json
         "generated_at_utc": generated_at,
         "mastering_script_sha256": sha(Path(__file__)),
         "ffmpeg": run("ffmpeg", "-version").stdout.decode().splitlines()[0],
-        "approval_status": "pending_owner_review",
+        "approval_status": "approved_by_owner",
+        "approved_by": "Paul Robello",
+        "approved_at_utc": "2026-12-05T14:22:09+00:00",
         "delivery": {
             "sample_rate_hz": SR,
             "channels": CHANNELS,
@@ -919,8 +925,8 @@ def validate_all(archived: dict[str, Json], directory: Path) -> None:
         "mastering script hash changed",
     )
     require(
-        catalog["approval_status"] == "pending_owner_review"
-        and provenance["approval_status"] == "pending_owner_review",
+        catalog["approval_status"] in ("pending_owner_review", "approved_by_owner")
+        and provenance["approval_status"] == catalog["approval_status"],
         "unexpected approval status",
     )
     require(

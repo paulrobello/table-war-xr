@@ -11,7 +11,7 @@
 - **Visual / Modeling Model Requirement:** Every art-direction, Higgsfield concept/icon, Blender 5.2.2 LTS modeling/rigging/animation, and PBR texture task MUST be executed by **`Gemini 4 Neon (high effort)` or `Opus 5.5 (high effort)`**. Validation scripting (`P3-T3b`) and mechanical manifest hashing may run on a Standard / Smaller Model.
 - **Blender:** `/Applications/Blender.app/Contents/MacOS/Blender` (**5.2.2 LTS**); live MCP bridge on TCP `9876` via `python3 ~/.claude/guides/blender-bl.py`.
 - **KTX2 Encoder:** `~/.local/opt/ktx-software-4.4.2/bin/ktx` (**v4.4.2**) — UASTC q2, RDO, Zstd 18, generated mips, top-left glTF orientation (`rd`), `baseColor`/`emissive` as sRGB, `normal`/`ORM` as linear, normalized tangent normals.
-- **Higgsfield CLI:** `/Users/probello/.nvm/versions/node/v24.18.0/bin/higgsfield` (`cinematic_studio_2_5`, `nano_banana_pro`, `image_background_remover`).
+- **Higgsfield CLI:** `~/.nvm/versions/node/v24.18.0/bin/higgsfield` (`cinematic_studio_2_5`, `nano_banana_pro`, `image_background_remover`).
 - **Meshy is NOT authorized.** Immutable sources stay in `assets-source/`; runtime promotion to `public/assets/` occurs only in `P4-T1` after owner approval.
 
 ---

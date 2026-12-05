@@ -1,0 +1,861 @@
+{
+  "schemaVersion": 1,
+  "generator": "blender/gen_weapons.py",
+  "materialLibrary": "blender/materials.py",
+  "blenderVersion": "5.2.2 LTS",
+  "ktxVersion": "ktx version: v4.4.2",
+  "textureSize": 1024,
+  "atlasMarginPx": 8,
+  "coordinateFrame": "glTF +Y up, +Z forward, meters; sockets are exported node positions",
+  "runtimeNotes": {
+    "bow": "Modeled at a nominal 0.12 m thumb-index span; scale local Y by measured span / 0.12. The bowstring stays the dynamic runtime line.",
+    "handgun": "hammer and cylinder are pivot nodes with child meshes; clips hammer_fire (cock back about -X then snap to rest) and cylinder_advance (0 -> +60 deg about +Z) at 30 fps. The rune band is not 6-fold symmetric, so the runtime must accumulate cylinder rotation per shot instead of replaying the clip from rest.",
+    "textures": "GLBs reference sibling KTX2 maps through required KHR_texture_basisu (no PNG fallback)."
+  },
+  "firstPersonRender": "renders/first_person_grips.png",
+  "assets": {
+    "spear": {
+      "title": "DARK-IRON SPEAR",
+      "parts": {
+        "shaft": {
+          "material": "mat_splintered_wood",
+          "pivot": null
+        },
+        "grip_wrap": {
+          "material": "mat_leather_grip",
+          "pivot": null
+        },
+        "collars": {
+          "material": "mat_forged_iron",
+          "pivot": null
+        },
+        "ferrule": {
+          "material": "mat_forged_iron",
+          "pivot": null
+        },
+        "butt_cap": {
+          "material": "mat_forged_iron",
+          "pivot": null
+        },
+        "blade": {
+          "material": "mat_forged_iron",
+          "pivot": null
+        }
+      },
+      "high_triangles": 42572,
+      "low_triangles": 1796,
+      "atlas_uv_fill": 0.602,
+      "atlas_texel_coverage": 0.6021,
+      "bake_backend": "CYCLES_CPU",
+      "bake_seconds": 12.5,
+      "bake_cage_extrusion_m": 0.0015,
+      "bake_max_ray_m": 0.004,
+      "ao_distance_m": 0.012,
+      "ktx2_decode_error": {
+        "basecolor": {
+          "mean": 0.593,
+          "p99": 5
+        },
+        "normal": {
+          "mean": 0.897,
+          "p99": 10
+        },
+        "orm": {
+          "mean": 0.543,
+          "p99": 9
+        },
+        "emissive": {
+          "mean": 0.002,
+          "p99": 0
+        }
+      },
+      "normal_block_repairs": 1,
+      "orientation_checked_faces": 1796,
+      "pbr_conformance": {
+        "ash": {
+          "library_material": "mat_splintered_wood",
+          "interior_texels": 293760,
+          "mean_basecolor_lstar": 57.77,
+          "ao": {
+            "art_bible": [0.4, 1.0],
+            "source_png": [0.424, 0.894],
+            "decoded_ktx2": [0.412, 0.898],
+            "decoded_uastc_outlier_texels": 0,
+            "within_codec_tolerance": true
+          },
+          "roughness": {
+            "art_bible": [0.82, 0.94],
+            "source_png": [0.847, 0.91],
+            "decoded_ktx2": [0.831, 0.922],
+            "decoded_uastc_outlier_texels": 0,
+            "within_codec_tolerance": true
+          },
+          "metallic": {
+            "art_bible": [0.0, 0.02],
+            "source_png": [0.004, 0.008],
+            "decoded_ktx2": [0.0, 0.012],
+            "decoded_uastc_outlier_texels": 0,
+            "within_codec_tolerance": true
+          }
+        },
+        "leather": {
+          "library_material": "mat_leather_grip",
+          "interior_texels": 88499,
+          "mean_basecolor_lstar": 32.67,
+          "ao": {
+            "art_bible": [0.35, 1.0],
+            "source_png": [0.373, 0.957],
+            "decoded_ktx2": [0.361, 0.961],
+            "decoded_uastc_outlier_texels": 0,
+            "within_codec_tolerance": true
+          },
+          "roughness": {
+            "art_bible": [0.62, 0.78],
+            "source_png": [0.643, 0.757],
+            "decoded_ktx2": [0.631, 0.769],
+            "decoded_uastc_outlier_texels": 0,
+            "within_codec_tolerance": true
+          },
+          "metallic": {
+            "art_bible": [0.0, 0.04],
+            "source_png": [0.0, 0.027],
+            "decoded_ktx2": [0.0, 0.035],
+            "decoded_uastc_outlier_texels": 0,
+            "within_codec_tolerance": true
+          }
+        },
+        "iron": {
+          "library_material": "mat_forged_iron",
+          "interior_texels": 121679,
+          "mean_basecolor_lstar": 33.79,
+          "ao": {
+            "art_bible": [0.35, 1.0],
+            "source_png": [0.373, 0.906],
+            "decoded_ktx2": [0.345, 0.906],
+            "decoded_uastc_outlier_texels": 4,
+            "within_codec_tolerance": true
+          },
+          "roughness": {
+            "art_bible": [0.34, 0.52],
+            "source_png": [0.365, 0.451],
+            "decoded_ktx2": [0.353, 0.451],
+            "decoded_uastc_outlier_texels": 0,
+            "within_codec_tolerance": true
+          },
+          "metallic": {
+            "art_bible": [0.78, 0.94],
+            "source_png": [0.827, 0.918],
+            "decoded_ktx2": [0.827, 0.937],
+            "decoded_uastc_outlier_texels": 0,
+            "within_codec_tolerance": true
+          }
+        },
+        "iron_glow": {
+          "library_material": "mat_forged_iron",
+          "interior_texels": 31391,
+          "mean_basecolor_lstar": 32.39,
+          "ao": {
+            "art_bible": [0.35, 1.0],
+            "source_png": [0.412, 0.894],
+            "decoded_ktx2": [0.416, 0.89],
+            "decoded_uastc_outlier_texels": 0,
+            "within_codec_tolerance": true
+          },
+          "roughness": {
+            "art_bible": [0.34, 0.52],
+            "source_png": [0.365, 0.451],
+            "decoded_ktx2": [0.357, 0.447],
+            "decoded_uastc_outlier_texels": 0,
+            "within_codec_tolerance": true
+          },
+          "metallic": {
+            "art_bible": [0.78, 0.94],
+            "source_png": [0.827, 0.918],
+            "decoded_ktx2": [0.827, 0.925],
+            "decoded_uastc_outlier_texels": 0,
+            "within_codec_tolerance": true
+          }
+        }
+      },
+      "png_sha256": {
+        "basecolor": "8d9f9cf1da6240bfe10f71e32ab9c182aebac30d7e2b549403a7eab061b2a5b0",
+        "normal": "886ba53bed6d0a2846352a37cd1fe4771823f5e461dcd4d729a936531155c4ca",
+        "orm": "214d6b4dbb46be5c74f23f7ba49aad10237a14914c51d61cf1079e78b301559c",
+        "emissive": "d0c6762cb84b60712363b568901a59857fe8efede760ba4cd2c9143d353a1c78"
+      },
+      "glb_nodes": [
+        "gripSocket",
+        "impaleSocket0",
+        "impaleSocket1",
+        "spear_mesh",
+        "tipSocket",
+        "spear"
+      ],
+      "glb_animations": [],
+      "sources": {
+        "high": {
+          "file": "blend/spear_high.blend",
+          "bytes": 1249632,
+          "sha256": "2aa269ab6f2aa3716bf2a8e789cc74e2c358d327a06dfa645aa16130a8ceda0a"
+        },
+        "low": {
+          "file": "blend/spear_low.blend",
+          "bytes": 133196,
+          "sha256": "e3d0bec0ef1b0b9e6efcd15035ecb662e72b2b123e7603b94f84560d25613f52"
+        }
+      },
+      "render": "renders/spear_high_vs_low.png",
+      "total_seconds": 55.9
+    },
+    "bow": {
+      "title": "MINIATURE ARCANE BOW",
+      "parts": {
+        "limbs": {
+          "material": "mat_oak_timber",
+          "pivot": null
+        },
+        "riser_wrap": {
+          "material": "mat_leather_grip",
+          "pivot": null
+        },
+        "riser_collars": {
+          "material": "mat_arcane_bronze_runes",
+          "pivot": null
+        },
+        "tip_caps": {
+          "material": "mat_arcane_bronze_runes",
+          "pivot": null
+        }
+      },
+      "high_triangles": 11584,
+      "low_triangles": 988,
+      "atlas_uv_fill": 0.5907,
+      "atlas_texel_coverage": 0.5898,
+      "bake_backend": "CYCLES_CPU",
+      "bake_seconds": 14.5,
+      "bake_cage_extrusion_m": 0.0015,
+      "bake_max_ray_m": 0.004,
+      "ao_distance_m": 0.012,
+      "ktx2_decode_error": {
+        "basecolor": {
+          "mean": 0.672,
+          "p99": 7
+        },
+        "normal": {
+          "mean": 1.083,
+          "p99": 12
+        },
+        "orm": {
+          "mean": 0.608,
+          "p99": 10
+        },
+        "emissive": {
+          "mean": 0.123,
+          "p99": 6
+        }
+      },
+      "normal_block_repairs": 3,
+      "orientation_checked_faces": 988,
+      "pbr_conformance": {
+        "darkwood": {
+          "library_material": "mat_oak_timber",
+          "interior_texels": 304410,
+          "mean_basecolor_lstar": 32.32,
+          "ao": {
+            "art_bible": [0.35, 1.0],
+            "source_png": [0.373, 0.961],
+            "decoded_ktx2": [0.337, 0.976],
+            "decoded_uastc_outlier_texels": 13,
+            "within_codec_tolerance": true
+          },
+          "roughness": {
+            "art_bible": [0.72, 0.88],
+            "source_png": [0.745, 0.855],
+            "decoded_ktx2": [0.718, 0.875],
+            "decoded_uastc_outlier_texels": 0,
+            "within_codec_tolerance": true
+          },
+          "metallic": {
+            "art_bible": [0.0, 0.05],
+            "source_png": [0.0, 0.031],
+            "decoded_ktx2": [0.0, 0.051],
+            "decoded_uastc_outlier_texels": 0,
+            "within_codec_tolerance": true
+          }
+        },
+        "bronze": {
+          "library_material": "mat_arcane_bronze_runes",
+          "interior_texels": 97440,
+          "mean_basecolor_lstar": 50.94,
+          "ao": {
+            "art_bible": [0.36, 1.0],
+            "source_png": [0.384, 0.98],
+            "decoded_ktx2": [0.353, 1.0],
+            "decoded_uastc_outlier_texels": 2,
+            "within_codec_tolerance": true
+          },
+          "roughness": {
+            "art_bible": [0.28, 0.48],
+            "source_png": [0.322, 0.431],
+            "decoded_ktx2": [0.306, 0.431],
+            "decoded_uastc_outlier_texels": 0,
+            "within_codec_tolerance": true
+          },
+          "metallic": {
+            "art_bible": [0.72, 0.94],
+            "source_png": [0.745, 0.918],
+            "decoded_ktx2": [0.722, 0.969],
+            "decoded_uastc_outlier_texels": 13,
+            "within_codec_tolerance": true
+          }
+        },
+        "leather": {
+          "library_material": "mat_leather_grip",
+          "interior_texels": 121085,
+          "mean_basecolor_lstar": 32.68,
+          "ao": {
+            "art_bible": [0.35, 1.0],
+            "source_png": [0.373, 0.957],
+            "decoded_ktx2": [0.353, 0.969],
+            "decoded_uastc_outlier_texels": 0,
+            "within_codec_tolerance": true
+          },
+          "roughness": {
+            "art_bible": [0.62, 0.78],
+            "source_png": [0.643, 0.757],
+            "decoded_ktx2": [0.62, 0.765],
+            "decoded_uastc_outlier_texels": 0,
+            "within_codec_tolerance": true
+          },
+          "metallic": {
+            "art_bible": [0.0, 0.04],
+            "source_png": [0.0, 0.027],
+            "decoded_ktx2": [0.0, 0.035],
+            "decoded_uastc_outlier_texels": 0,
+            "within_codec_tolerance": true
+          }
+        }
+      },
+      "png_sha256": {
+        "basecolor": "7855e065631dbc2065d22a66501af09ed19a0121b5dd0186c9a856dd9c036677",
+        "normal": "e5022e6c159b76c0f6272f15fc00da32ca642c99dca43fb1472d7c5bdcd8bd04",
+        "orm": "1535c645d905151860a1e1e4f0c5470d1b315c47bb36eef461328d832af7af3c",
+        "emissive": "99b2cbffdd8526a65bd39c8c3f34befde1140c37db142ef40612b3eed10fefbd"
+      },
+      "glb_nodes": ["bow_mesh", "indexSocket", "stringMidSocket", "thumbSocket", "bow"],
+      "glb_animations": [],
+      "sources": {
+        "high": {
+          "file": "blend/bow_high.blend",
+          "bytes": 409278,
+          "sha256": "dd5b055912bffb6b525694164d9b27f77d745314fe118bc7bb92b79c3373410d"
+        },
+        "low": {
+          "file": "blend/bow_low.blend",
+          "bytes": 116867,
+          "sha256": "ad5b2789ea61b7a5026125c52a9109a662f36fec9dffe95b24edc6982ff2efd7"
+        }
+      },
+      "render": "renders/bow_high_vs_low.png",
+      "total_seconds": 65.1
+    },
+    "arrow": {
+      "title": "FLETCHED STEEL-TIPPED ARROW",
+      "parts": {
+        "shaft": {
+          "material": "mat_oak_timber",
+          "pivot": null
+        },
+        "nock": {
+          "material": "mat_burnished_brass",
+          "pivot": null
+        },
+        "ferrule": {
+          "material": "mat_forged_iron",
+          "pivot": null
+        },
+        "head": {
+          "material": "mat_forged_iron",
+          "pivot": null
+        },
+        "vanes_red": {
+          "material": "mat_cloth_banner",
+          "pivot": null
+        },
+        "vane_ivory": {
+          "material": "mat_aged_bone",
+          "pivot": null
+        }
+      },
+      "high_triangles": 17904,
+      "low_triangles": 572,
+      "atlas_uv_fill": 0.1635,
+      "atlas_texel_coverage": 0.1633,
+      "bake_backend": "CYCLES_CPU",
+      "bake_seconds": 6.2,
+      "bake_cage_extrusion_m": 0.0006,
+      "bake_max_ray_m": 0.0015,
+      "ao_distance_m": 0.006,
+      "ktx2_decode_error": {
+        "basecolor": {
+          "mean": 0.222,
+          "p99": 5
+        },
+        "normal": {
+          "mean": 0.376,
+          "p99": 8
+        },
+        "orm": {
+          "mean": 0.204,
+          "p99": 6
+        }
+      },
+      "normal_block_repairs": 1,
+      "orientation_checked_faces": 572,
+      "pbr_conformance": {
+        "shaft": {
+          "library_material": "mat_oak_timber",
+          "interior_texels": 92151,
+          "mean_basecolor_lstar": 36.2,
+          "ao": {
+            "art_bible": [0.35, 1.0],
+            "source_png": [0.373, 0.961],
+            "decoded_ktx2": [0.318, 0.976],
+            "decoded_uastc_outlier_texels": 1,
+            "within_codec_tolerance": true
+          },
+          "roughness": {
+            "art_bible": [0.72, 0.88],
+            "source_png": [0.749, 0.851],
+            "decoded_ktx2": [0.714, 0.875],
+            "decoded_uastc_outlier_texels": 12,
+            "within_codec_tolerance": true
+          },
+          "metallic": {
+            "art_bible": [0.0, 0.05],
+            "source_png": [0.0, 0.031],
+            "decoded_ktx2": [0.0, 0.051],
+            "decoded_uastc_outlier_texels": 0,
+            "within_codec_tolerance": true
+          }
+        },
+        "steel": {
+          "library_material": "mat_forged_iron",
+          "interior_texels": 14293,
+          "mean_basecolor_lstar": 50.16,
+          "ao": {
+            "art_bible": [0.35, 1.0],
+            "source_png": [0.373, 0.906],
+            "decoded_ktx2": [0.353, 0.906],
+            "decoded_uastc_outlier_texels": 0,
+            "within_codec_tolerance": true
+          },
+          "roughness": {
+            "art_bible": [0.34, 0.52],
+            "source_png": [0.365, 0.451],
+            "decoded_ktx2": [0.353, 0.447],
+            "decoded_uastc_outlier_texels": 0,
+            "within_codec_tolerance": true
+          },
+          "metallic": {
+            "art_bible": [0.78, 0.94],
+            "source_png": [0.827, 0.918],
+            "decoded_ktx2": [0.827, 0.925],
+            "decoded_uastc_outlier_texels": 0,
+            "within_codec_tolerance": true
+          }
+        },
+        "red": {
+          "library_material": "mat_cloth_banner",
+          "interior_texels": 12059,
+          "mean_basecolor_lstar": 34.72,
+          "ao": {
+            "art_bible": [0.4, 1.0],
+            "source_png": [0.533, 0.894],
+            "decoded_ktx2": [0.529, 0.898],
+            "decoded_uastc_outlier_texels": 0,
+            "within_codec_tolerance": true
+          },
+          "roughness": {
+            "art_bible": [0.84, 0.95],
+            "source_png": [0.871, 0.918],
+            "decoded_ktx2": [0.867, 0.918],
+            "decoded_uastc_outlier_texels": 0,
+            "within_codec_tolerance": true
+          },
+          "metallic": {
+            "art_bible": [0.0, 0.0],
+            "source_png": [0.0, 0.0],
+            "decoded_ktx2": [0.0, 0.0],
+            "decoded_uastc_outlier_texels": 0,
+            "within_codec_tolerance": true
+          }
+        },
+        "ivory": {
+          "library_material": "mat_aged_bone",
+          "interior_texels": 6032,
+          "mean_basecolor_lstar": 79.36,
+          "ao": {
+            "art_bible": [0.35, 1.0],
+            "source_png": [0.584, 0.988],
+            "decoded_ktx2": [0.584, 0.988],
+            "decoded_uastc_outlier_texels": 0,
+            "within_codec_tolerance": true
+          },
+          "roughness": {
+            "art_bible": [0.56, 0.72],
+            "source_png": [0.604, 0.651],
+            "decoded_ktx2": [0.6, 0.651],
+            "decoded_uastc_outlier_texels": 0,
+            "within_codec_tolerance": true
+          },
+          "metallic": {
+            "art_bible": [0.0, 0.04],
+            "source_png": [0.008, 0.024],
+            "decoded_ktx2": [0.008, 0.024],
+            "decoded_uastc_outlier_texels": 0,
+            "within_codec_tolerance": true
+          }
+        },
+        "brass": {
+          "library_material": "mat_burnished_brass",
+          "interior_texels": 6166,
+          "mean_basecolor_lstar": 62.36,
+          "ao": {
+            "art_bible": [0.4, 1.0],
+            "source_png": [0.424, 0.902],
+            "decoded_ktx2": [0.416, 0.902],
+            "decoded_uastc_outlier_texels": 0,
+            "within_codec_tolerance": true
+          },
+          "roughness": {
+            "art_bible": [0.26, 0.42],
+            "source_png": [0.294, 0.322],
+            "decoded_ktx2": [0.29, 0.322],
+            "decoded_uastc_outlier_texels": 0,
+            "within_codec_tolerance": true
+          },
+          "metallic": {
+            "art_bible": [0.85, 0.98],
+            "source_png": [0.957, 0.957],
+            "decoded_ktx2": [0.953, 0.957],
+            "decoded_uastc_outlier_texels": 0,
+            "within_codec_tolerance": true
+          }
+        }
+      },
+      "png_sha256": {
+        "basecolor": "aae6823dd9d0a24d41d101c60faf9b2b1f5f518276c825e6159bd6dfda3c123e",
+        "normal": "43bfc3ec967a291474e92490dac05ae8f08b34e77e953ae0b79cdf7caea61613",
+        "orm": "ffbc1ddc2d4a5d418298ae32e580bab152f17005106cad442d3489efcc983568"
+      },
+      "glb_nodes": ["arrow_mesh", "nockSocket", "tipSocket", "arrow"],
+      "glb_animations": [],
+      "sources": {
+        "high": {
+          "file": "blend/arrow_high.blend",
+          "bytes": 521980,
+          "sha256": "2871a04a52769928aea040c483ccc18d3ff5465470146debec29119b837bfc52"
+        },
+        "low": {
+          "file": "blend/arrow_low.blend",
+          "bytes": 104876,
+          "sha256": "d23526ebedc07e937af93328f0b6421ecf5897c956ca6ac9910c277f82b1a668"
+        }
+      },
+      "render": "renders/arrow_high_vs_low.png",
+      "total_seconds": 32.9
+    },
+    "handgun": {
+      "title": "DARK-FANTASY REVOLVER",
+      "parts": {
+        "barrel": {
+          "material": "mat_forged_iron",
+          "pivot": null
+        },
+        "ejector": {
+          "material": "mat_forged_iron",
+          "pivot": null
+        },
+        "frame": {
+          "material": "mat_forged_iron",
+          "pivot": null
+        },
+        "front_sight": {
+          "material": "mat_forged_iron",
+          "pivot": null
+        },
+        "grip": {
+          "material": "mat_oak_timber",
+          "pivot": null
+        },
+        "trigger": {
+          "material": "mat_burnished_brass",
+          "pivot": null
+        },
+        "trigger_guard": {
+          "material": "mat_burnished_brass",
+          "pivot": null
+        },
+        "cylinder": {
+          "material": "mat_burnished_brass",
+          "pivot": "cylinder"
+        },
+        "hammer": {
+          "material": "mat_forged_iron",
+          "pivot": "hammer"
+        }
+      },
+      "high_triangles": 48000,
+      "low_triangles": 1612,
+      "atlas_uv_fill": 0.5895,
+      "atlas_texel_coverage": 0.5446,
+      "bake_backend": "CYCLES_CPU",
+      "bake_seconds": 20.3,
+      "bake_cage_extrusion_m": 0.001,
+      "bake_max_ray_m": 0.003,
+      "ao_distance_m": 0.008,
+      "ktx2_decode_error": {
+        "basecolor": {
+          "mean": 0.463,
+          "p99": 4
+        },
+        "normal": {
+          "mean": 0.641,
+          "p99": 7
+        },
+        "orm": {
+          "mean": 0.424,
+          "p99": 6
+        },
+        "emissive": {
+          "mean": 0.007,
+          "p99": 0
+        }
+      },
+      "normal_block_repairs": 5,
+      "orientation_checked_faces": 1612,
+      "pbr_conformance": {
+        "iron": {
+          "library_material": "mat_forged_iron",
+          "interior_texels": 231095,
+          "mean_basecolor_lstar": 34.24,
+          "ao": {
+            "art_bible": [0.35, 1.0],
+            "source_png": [0.373, 0.91],
+            "decoded_ktx2": [0.349, 0.906],
+            "decoded_uastc_outlier_texels": 0,
+            "within_codec_tolerance": true
+          },
+          "roughness": {
+            "art_bible": [0.34, 0.52],
+            "source_png": [0.365, 0.451],
+            "decoded_ktx2": [0.345, 0.451],
+            "decoded_uastc_outlier_texels": 0,
+            "within_codec_tolerance": true
+          },
+          "metallic": {
+            "art_bible": [0.78, 0.94],
+            "source_png": [0.827, 0.918],
+            "decoded_ktx2": [0.82, 0.925],
+            "decoded_uastc_outlier_texels": 0,
+            "within_codec_tolerance": true
+          }
+        },
+        "brass": {
+          "library_material": "mat_burnished_brass",
+          "interior_texels": 85037,
+          "mean_basecolor_lstar": 60.53,
+          "ao": {
+            "art_bible": [0.4, 1.0],
+            "source_png": [0.424, 0.886],
+            "decoded_ktx2": [0.4, 0.89],
+            "decoded_uastc_outlier_texels": 0,
+            "within_codec_tolerance": true
+          },
+          "roughness": {
+            "art_bible": [0.26, 0.42],
+            "source_png": [0.294, 0.345],
+            "decoded_ktx2": [0.29, 0.345],
+            "decoded_uastc_outlier_texels": 0,
+            "within_codec_tolerance": true
+          },
+          "metallic": {
+            "art_bible": [0.85, 0.98],
+            "source_png": [0.91, 0.957],
+            "decoded_ktx2": [0.906, 0.965],
+            "decoded_uastc_outlier_texels": 0,
+            "within_codec_tolerance": true
+          }
+        },
+        "brass_plain": {
+          "library_material": "mat_burnished_brass",
+          "interior_texels": 15443,
+          "mean_basecolor_lstar": 62.5,
+          "ao": {
+            "art_bible": [0.4, 1.0],
+            "source_png": [0.424, 0.894],
+            "decoded_ktx2": [0.42, 0.898],
+            "decoded_uastc_outlier_texels": 0,
+            "within_codec_tolerance": true
+          },
+          "roughness": {
+            "art_bible": [0.26, 0.42],
+            "source_png": [0.294, 0.341],
+            "decoded_ktx2": [0.29, 0.345],
+            "decoded_uastc_outlier_texels": 0,
+            "within_codec_tolerance": true
+          },
+          "metallic": {
+            "art_bible": [0.85, 0.98],
+            "source_png": [0.918, 0.957],
+            "decoded_ktx2": [0.914, 0.965],
+            "decoded_uastc_outlier_texels": 0,
+            "within_codec_tolerance": true
+          }
+        },
+        "walnut": {
+          "library_material": "mat_oak_timber",
+          "interior_texels": 122800,
+          "mean_basecolor_lstar": 33.81,
+          "ao": {
+            "art_bible": [0.35, 1.0],
+            "source_png": [0.373, 0.961],
+            "decoded_ktx2": [0.369, 0.969],
+            "decoded_uastc_outlier_texels": 0,
+            "within_codec_tolerance": true
+          },
+          "roughness": {
+            "art_bible": [0.72, 0.88],
+            "source_png": [0.745, 0.851],
+            "decoded_ktx2": [0.737, 0.859],
+            "decoded_uastc_outlier_texels": 0,
+            "within_codec_tolerance": true
+          },
+          "metallic": {
+            "art_bible": [0.0, 0.05],
+            "source_png": [0.0, 0.031],
+            "decoded_ktx2": [0.0, 0.035],
+            "decoded_uastc_outlier_texels": 0,
+            "within_codec_tolerance": true
+          }
+        }
+      },
+      "png_sha256": {
+        "basecolor": "e7938afb7b3b7e37f43f9458b6860702e758ea96ba49fe93f35664e415c3ceea",
+        "normal": "e8161c1d9005f65ae1f42ce7b679bad12204d228f96d9ef529c765184e59f4b7",
+        "orm": "184e9b994b88d496c89da497dd8d42c49fc7e53840dcd04573879c82801c47db",
+        "emissive": "c75fbb65fecd69d348f65faa5d7f25145f0eb0b80ef91b8d7b3f0cc941d73107"
+      },
+      "glb_nodes": [
+        "cylinder_mesh",
+        "cylinder",
+        "ejectSocket",
+        "gripSocket",
+        "hammer_mesh",
+        "hammer",
+        "handgun_mesh",
+        "muzzleSocket",
+        "handgun"
+      ],
+      "glb_animations": ["cylinder_advance", "hammer_fire"],
+      "sources": {
+        "high": {
+          "file": "blend/handgun_high.blend",
+          "bytes": 1478319,
+          "sha256": "3b4d764cffd82ebf01fdb45b337e51569ce994f6141d9dd7c788de7779ee6a82"
+        },
+        "low": {
+          "file": "blend/handgun_low.blend",
+          "bytes": 130807,
+          "sha256": "17a769b7888dc7c36f2152124ac928ac4686c060bf13514f5b49050152e3290a"
+        }
+      },
+      "render": "renders/handgun_high_vs_low.png",
+      "total_seconds": 76.5
+    },
+    "shell": {
+      "title": "BRASS SHELL CASING",
+      "parts": {
+        "casing": {
+          "material": "mat_burnished_brass",
+          "pivot": null
+        }
+      },
+      "high_triangles": 2016,
+      "low_triangles": 128,
+      "atlas_uv_fill": 0.6337,
+      "atlas_texel_coverage": 0.6245,
+      "bake_backend": "CYCLES_CPU",
+      "bake_seconds": 8.2,
+      "bake_cage_extrusion_m": 0.0003,
+      "bake_max_ray_m": 0.0008,
+      "ao_distance_m": 0.002,
+      "ktx2_decode_error": {
+        "basecolor": {
+          "mean": 0.299,
+          "p99": 2
+        },
+        "normal": {
+          "mean": 0.631,
+          "p99": 5
+        },
+        "orm": {
+          "mean": 0.306,
+          "p99": 4
+        }
+      },
+      "normal_block_repairs": 5,
+      "orientation_checked_faces": 128,
+      "pbr_conformance": {
+        "brass": {
+          "library_material": "mat_burnished_brass",
+          "interior_texels": 594694,
+          "mean_basecolor_lstar": 62.17,
+          "ao": {
+            "art_bible": [0.4, 1.0],
+            "source_png": [0.557, 0.894],
+            "decoded_ktx2": [0.569, 0.89],
+            "decoded_uastc_outlier_texels": 0,
+            "within_codec_tolerance": true
+          },
+          "roughness": {
+            "art_bible": [0.26, 0.42],
+            "source_png": [0.29, 0.333],
+            "decoded_ktx2": [0.29, 0.329],
+            "decoded_uastc_outlier_texels": 0,
+            "within_codec_tolerance": true
+          },
+          "metallic": {
+            "art_bible": [0.85, 0.98],
+            "source_png": [0.929, 0.957],
+            "decoded_ktx2": [0.925, 0.961],
+            "decoded_uastc_outlier_texels": 0,
+            "within_codec_tolerance": true
+          }
+        }
+      },
+      "png_sha256": {
+        "basecolor": "1edc20913e3df761a33ea3ff212ab6f352fcb098333f35e7b7125e8e25794166",
+        "normal": "8eaeb14496b5de844d0f0e6133fa43292c154e61b1eda98fa0e3672441bc1f15",
+        "orm": "b9e06974ac1c7fa70d2d52954dfbf0249a2e0afb665679edab33469ab27c3a6e"
+      },
+      "glb_nodes": ["shell_mesh", "shell"],
+      "glb_animations": [],
+      "sources": {
+        "high": {
+          "file": "blend/shell_high.blend",
+          "bytes": 154618,
+          "sha256": "3894fbba88b07a50b61231c2d2e20f89a34bc5ca502d69471f8adf265165762e"
+        },
+        "low": {
+          "file": "blend/shell_low.blend",
+          "bytes": 93436,
+          "sha256": "59eb358701b1cdd3a6e4dde2f5bed2d08adf9f4079ea5988cf489516952ebb93"
+        }
+      },
+      "render": "renders/shell_high_vs_low.png",
+      "total_seconds": 55.7
+    }
+  }
+}

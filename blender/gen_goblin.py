@@ -80,16 +80,15 @@ RuneFn = Callable[[Vector, Vector], tuple[float, float] | None]
 # Mask strip (cells stacked along V): carved/glowing overlays for caps, eyes, teeth
 # ---------------------------------------------------------------------------
 
-MASK_CELLS = ("bone_ring", "pupil", "solid", "teeth", "shatter", "nostril")
+MASK_CELLS = ("bone_core", "pupil", "solid", "teeth", "shatter", "nostril")
 
 
 def _cell_mask(name: str, px: np.ndarray, py: np.ndarray) -> np.ndarray:
     dx, dy = px - 0.5, py - 0.5
     r = np.hypot(dx, dy)
-    if name == "bone_ring":
-        ring = np.clip((0.035 - np.abs(r - 0.235)) / 0.012 + 0.5, 0.0, 1.0)
-        marrow = np.clip((0.06 - r) / 0.012 + 0.5, 0.0, 1.0) * 0.55
-        return np.maximum(ring, marrow)
+    if name == "bone_core":
+        # one solid ivory bone cross-section; concentric rings read as an archery target at 0.13 m
+        return np.clip((0.15 - r) / 0.012 + 0.5, 0.0, 1.0)
     if name == "pupil":
         d = np.hypot(dx / 0.11, dy / 0.36)
         return np.clip((1.0 - d) / 0.12 + 0.5, 0.0, 1.0)
@@ -1365,7 +1364,7 @@ def goblin_cap(zone: str, center: Vec3, axis: Vec3, radius: float, *, stump: boo
     def build(g: PartBuilder) -> None:
         cap_disc(g, center, axis, radius, depth=depth, dome=0.0016)
 
-    part = EnemyPart(f"cap_{zone}", zone, "gore", build, rune=disc_rune(center, axis, radius, "bone_ring"), sharp_deg=70.0)
+    part = EnemyPart(f"cap_{zone}", zone, "gore", build, rune=disc_rune(center, axis, radius, "bone_core"), sharp_deg=70.0)
     part.cap_frame = (center, axis)  # type: ignore[attr-defined]
     return part
 
@@ -1572,7 +1571,7 @@ def goblin_spec() -> EnemySpec:
         notes={
             "silhouette": "hunched back hump, oversized pointed ears, hooked nose, yellow slit eyes, underbite fangs",
             "dagger": "jagged rusty dagger is part of mesh_arm_r (detaches with the right arm)",
-            "caps": "each limb ends in a sealed glossy crimson gore lens with an ivory bone-ring cross-section; torso stumps match",
+            "caps": "each limb ends in a sealed glossy crimson gore lens with a solid ivory bone-core cross-section; torso stumps match",
         },
     )
 

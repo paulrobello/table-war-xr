@@ -64,7 +64,7 @@
       "role": "basecolor",
       "width": 1024,
       "height": 1024,
-      "sha256": "16e6224f889515842506e49efc6b8c991c1acc041a10013514ae0f8a42ca16be",
+      "sha256": "7bb35ec296558c40f6bbcc836a1f4c4b3bf34cbc5d1007c576a793b7fc30a510",
       "samples": [
         {
           "x": 829,
@@ -142,7 +142,7 @@
       "role": "normal",
       "width": 1024,
       "height": 1024,
-      "sha256": "a6795e15e74e13e48b1be12df1b0379babf778dcfca8a171466f8778f99dc64c",
+      "sha256": "502992968afa0385e6ca431ba161b31b2fcf97f1ef21aa28f50e6c6437264017",
       "samples": [
         {
           "x": 829,
@@ -181,7 +181,7 @@
       "role": "orm",
       "width": 1024,
       "height": 1024,
-      "sha256": "748c11019ffcf466985df4ad1dd1995cb2bbf7f2b8f76a9a71c9ac99bfc92e25",
+      "sha256": "21c6be2f75dfda4c21db2f5d650d3c5c91366e42113bdec9f090b6b81a238bd3",
       "samples": [
         {
           "x": 829,

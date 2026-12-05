@@ -139,7 +139,7 @@
   "notes": {
     "silhouette": "hunched back hump, oversized pointed ears, hooked nose, yellow slit eyes, underbite fangs",
     "dagger": "jagged rusty dagger is part of mesh_arm_r (detaches with the right arm)",
-    "caps": "each limb ends in a sealed glossy crimson gore lens with an ivory bone-ring cross-section; torso stumps match"
+    "caps": "each limb ends in a sealed glossy crimson gore lens with a solid ivory bone-core cross-section; torso stumps match"
   },
   "parts": {
     "torso": {
@@ -290,17 +290,17 @@
   "atlasUvFill": 0.5419,
   "atlasTexelCoverage": 0.54,
   "bakeBackend": "CYCLES_CPU",
-  "bakeSeconds": 23.7,
+  "bakeSeconds": 24.6,
   "bakeCageExtrusionM": 0.0012,
   "bakeMaxRayM": 0.003,
   "aoDistanceM": 0.01,
   "ktx2DecodeError": {
     "basecolor": {
-      "mean": 0.522,
+      "mean": 0.483,
       "p99": 5
     },
     "normal": {
-      "mean": 0.707,
+      "mean": 0.689,
       "p99": 8
     },
     "orm": {
@@ -348,11 +348,11 @@
     "cloth": {
       "library_material": "mat_cloth_banner",
       "interior_texels": 41269,
-      "mean_basecolor_lstar": 35.81,
+      "mean_basecolor_lstar": 35.82,
       "ao": {
         "art_bible": [0.4, 1.0],
         "source_png": [0.424, 0.902],
-        "decoded_ktx2": [0.408, 0.902],
+        "decoded_ktx2": [0.412, 0.902],
         "decoded_uastc_outlier_texels": 0,
         "within_codec_tolerance": true
       },
@@ -374,7 +374,7 @@
     "leather": {
       "library_material": "mat_leather_grip",
       "interior_texels": 25791,
-      "mean_basecolor_lstar": 32.56,
+      "mean_basecolor_lstar": 32.54,
       "ao": {
         "art_bible": [0.35, 1.0],
         "source_png": [0.373, 0.945],
@@ -426,7 +426,7 @@
     "rust": {
       "library_material": "mat_forged_iron",
       "interior_texels": 1943,
-      "mean_basecolor_lstar": 36.07,
+      "mean_basecolor_lstar": 36.08,
       "ao": {
         "art_bible": [0.35, 1.0],
         "source_png": [0.62, 0.894],
@@ -478,7 +478,7 @@
     "bone": {
       "library_material": "mat_aged_bone",
       "interior_texels": 1946,
-      "mean_basecolor_lstar": 81.17,
+      "mean_basecolor_lstar": 81.19,
       "ao": {
         "art_bible": [0.35, 1.0],
         "source_png": [0.38, 0.988],
@@ -504,7 +504,7 @@
     "gore": {
       "library_material": "mat_gore_stump",
       "interior_texels": 27515,
-      "mean_basecolor_lstar": 35.56,
+      "mean_basecolor_lstar": 35.16,
       "ao": {
         "art_bible": [0.55, 1.0],
         "source_png": [0.573, 0.8],
@@ -529,9 +529,9 @@
     }
   },
   "pngSha256": {
-    "basecolor": "b77d46264afe0d0b3ee4a3a200acf5c11b4fc54785a542869218029688386605",
-    "normal": "13ceb528fce8c8cc8bbf543f053db3e0ba069755d454b19be9da3f8d6d533ad0",
-    "orm": "e437ac4cbb63b98e4a2c226748d13cac2325afbfb6848d7335da4e684c713f57",
+    "basecolor": "bfd3f52c9c966f991540316acf5f0717ea592131ef2ca9292ef7a81026436dc1",
+    "normal": "03f5ab5160bb5b1417a6cde58ffcc686cfe6be07a75e5349fe87e2cc387f9288",
+    "orm": "58c2d61dfc401cfc83c9ac1ad9d99ca6dca0a0913af801ddd473e0c48109ee4e",
     "emissive": "0b9ef128e8d0554b678473d4fe2f609ebf1b0789cda7d7950d9df06e25ef61d2"
   },
   "glbNodes": [
@@ -557,13 +557,13 @@
   "sources": {
     "high": {
       "file": "blend/goblin_raider_high.blend",
-      "bytes": 1393319,
-      "sha256": "7864b98535747a2e52e144931ebb638b2d7aecfa08951125534df8c05eb2382a"
+      "bytes": 1392098,
+      "sha256": "596c530dcef082e65d327411a6c00d7fbe4ae37c69810666f76b1aa77b961fba"
     },
     "low": {
       "file": "blend/goblin_raider_low.blend",
-      "bytes": 237953,
-      "sha256": "57706825652eb7585511e5e09a672338f30765f35c8c127a8dd8647b6c9ce157"
+      "bytes": 237948,
+      "sha256": "295448b96bb2ebef106530d520142bd4e718168bab18fe60f97a4a9447b8e308"
     }
   },
   "renders": {
@@ -572,5 +572,5 @@
     "dismembered": "renders/goblin_raider_dismembered.png",
     "clips": "renders/goblin_raider_clips.png"
   },
-  "totalSeconds": 153.6
+  "totalSeconds": 149.0
 }

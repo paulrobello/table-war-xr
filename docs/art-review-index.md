@@ -1,6 +1,6 @@
 # Table War XR — Phase 3 Art Review Index (`P3-T8`)
 
-> **Status: AWAITING OWNER SIGN-OFF.** Nothing in this index has been promoted into `public/assets/`. `P4-T1` runtime promotion is blocked until Paul checks the boxes in [§9 Owner Sign-Off](#9-owner-sign-off).
+> **Status: OWNER_SIGN_OFF: APPROVED (2026-12-05, 3:57 PM PST).** Paul Robello reviewed all 62 staged Phase 3 assets via the local Art Review gallery and approved the full batch in [§9 Owner Sign-Off](#9-owner-sign-off) for `P4-T1` runtime promotion into `public/assets/`.
 >
 > Compiled 2026-12-05 on `main` after merging `P3-T7b`. All hashes below are read from the committed manifests and provenance records and were re-verified against the bytes on disk (389 recorded SHA-256 values across 7 asset families: 0 mismatches, 0 missing).
 
@@ -207,29 +207,29 @@ Paul: check each asset you approve for Phase 4 runtime promotion (`P4-T1` → `p
 
 | # | Asset | Independent score | Owner approval |
 | --- | --- | ---: | --- |
-| 1 | Concept boards & 10 concept sheets (`P3-T1`) | 90 | - [ ] Approved |
-| 2 | Shared PBR material library, 14 swatches (`P3-T3a`) | 86 | - [ ] Approved |
-| 3 | 16 War-Chest/HUD icons + atlas (`P3-T2`) | 89 | - [ ] Approved |
-| 4 | Launch hero + PWA 192/512/maskable icons (`P3-T2`) | 88 | - [ ] Approved |
-| 5 | Keep Fortress (`P3-T4`) | 82 | - [ ] Approved |
-| 6 | Dimensional Rift Portal (`P3-T4`) | 84 | - [ ] Approved |
-| 7 | War-Chest prop (`P3-T4`) | 85 | - [ ] Approved |
-| 8 | VR Dungeon War-Table (`P3-T4`) | 81 | - [ ] Approved |
-| 9 | Wooden Fence intact / splintered / breached (`P3-T5`) | 86 | - [ ] Approved |
-| 10 | Wooden Wall intact / splintered / breached (`P3-T5`) | 87 | - [ ] Approved |
-| 11 | Corner post + 3 splinter chips (`P3-T5`) | 82 | - [ ] Approved |
-| 12 | Dark-Iron Spear (`P3-T6`) | 88 | - [ ] Approved |
-| 13 | Arcane Bow (`P3-T6`) | 84 | - [ ] Approved |
-| 14 | Fletched Arrow (`P3-T6`) | 85 | - [ ] Approved |
-| 15 | Dark-Fantasy Revolver (`P3-T6`) | 82 | - [ ] Approved |
-| 16 | Brass Shell Casing (`P3-T6`) | 83 | - [ ] Approved |
-| 17 | Goblin Raider (`P3-T7a`) | 80 | - [ ] Approved |
-| 18 | Skeleton Sapper (`P3-T7a`) | 84 | - [ ] Approved |
-| 19 | Orc Marauder (`P3-T7b`) | 84 | - [ ] Approved |
-| 20 | Troll Brute (`P3-T7b`) | 85 | - [ ] Approved |
+| 1 | Concept boards & 10 concept sheets (`P3-T1`) | 90 | - [x] Approved |
+| 2 | Shared PBR material library, 14 swatches (`P3-T3a`) | 86 | - [x] Approved |
+| 3 | 16 War-Chest/HUD icons + atlas (`P3-T2`) | 89 | - [x] Approved |
+| 4 | Launch hero + PWA 192/512/maskable icons (`P3-T2`) | 88 | - [x] Approved |
+| 5 | Keep Fortress (`P3-T4`) | 82 | - [x] Approved |
+| 6 | Dimensional Rift Portal (`P3-T4`) | 84 | - [x] Approved |
+| 7 | War-Chest prop (`P3-T4`) | 85 | - [x] Approved |
+| 8 | VR Dungeon War-Table (`P3-T4`) | 81 | - [x] Approved |
+| 9 | Wooden Fence intact / splintered / breached (`P3-T5`) | 86 | - [x] Approved |
+| 10 | Wooden Wall intact / splintered / breached (`P3-T5`) | 87 | - [x] Approved |
+| 11 | Corner post + 3 splinter chips (`P3-T5`) | 82 | - [x] Approved |
+| 12 | Dark-Iron Spear (`P3-T6`) | 88 | - [x] Approved |
+| 13 | Arcane Bow (`P3-T6`) | 84 | - [x] Approved |
+| 14 | Fletched Arrow (`P3-T6`) | 85 | - [x] Approved |
+| 15 | Dark-Fantasy Revolver (`P3-T6`) | 82 | - [x] Approved |
+| 16 | Brass Shell Casing (`P3-T6`) | 83 | - [x] Approved |
+| 17 | Goblin Raider (`P3-T7a`) | 80 | - [x] Approved |
+| 18 | Skeleton Sapper (`P3-T7a`) | 84 | - [x] Approved |
+| 19 | Orc Marauder (`P3-T7b`) | 84 | - [x] Approved |
+| 20 | Troll Brute (`P3-T7b`) | 85 | - [x] Approved |
 
-- [ ] **Batch sign-off:** Paul Robello approves the Phase 3 MVP asset batch above for `P4-T1` runtime promotion. Date: ______
+- [x] **Batch sign-off:** Paul Robello approves the Phase 3 MVP asset batch above for `P4-T1` runtime promotion. Date: 2026-12-05 (`OWNER_SIGN_OFF: APPROVED`)
 
 Reviewer notes from Paul:
 
-> _(pending)_
+> All approved (2026-12-05, 3:57 PM PST).

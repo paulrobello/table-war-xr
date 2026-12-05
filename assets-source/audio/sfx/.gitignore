@@ -1,0 +1,4 @@
+# Deterministic mastered audio derivatives and intermediate lossless masters are rebuilt locally from raw takes.
+/staging/*.ogg
+/staging/*.mp3
+/staging/masters/

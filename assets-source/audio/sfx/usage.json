@@ -1,0 +1,26 @@
+{
+  "provider": "ElevenLabs",
+  "tier": "starter",
+  "status": "active",
+  "model_id": "eleven_text_to_sound_v2",
+  "output_format": "mp3_44100_128",
+  "included_credit_limit": 68736,
+  "opening_character_count": 12236,
+  "opening_observed_at_utc": "2026-12-05T03:53:14+00:00",
+  "final_character_count": 12642,
+  "final_observed_at_utc": "2026-12-05T03:57:43+00:00",
+  "remaining_credits": 56094,
+  "max_credit_limit_extension": 0,
+  "can_extend_character_limit": false,
+  "overage": {
+    "amount": "0",
+    "currency": "usd"
+  },
+  "initial_takes": 32,
+  "initial_character_cost_sum": 406,
+  "retry_takes": 2,
+  "retry_character_cost_sum": 16,
+  "total_character_cost_sum": 422,
+  "meter_delta": 406,
+  "reconciliation": "Tracks opening/final subscription meter against sum of HTTP character-cost headers across archived takes."
+}

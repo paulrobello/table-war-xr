@@ -1,5 +1,8 @@
+import { existsSync } from 'node:fs';
 import { defineConfig, type Plugin, type UserConfig } from 'vite';
 import { currentBuildId, versionManifestPlugin } from './scripts/build-version.ts';
+
+const reviewDir = '.local/table-war-sfx/audition-dist';
 
 function iwerEntryPlugin(): Plugin {
   return {
@@ -21,6 +24,27 @@ function iwerEntryPlugin(): Plugin {
 }
 
 export default defineConfig(({ command, mode }): UserConfig => {
+  if (mode === 'audition') {
+    if (
+      command === 'build' &&
+      !existsSync('assets-source/audio/sfx/staging/rift-portal-ambient.ogg')
+    ) {
+      throw new Error(
+        'The private SFX review audio must be staged before building the audition (run python3 scripts/assets/master-sfx.py --build --verify).',
+      );
+    }
+    return {
+      base: './',
+      publicDir: false,
+      server: { host: '127.0.0.1', strictPort: true },
+      preview: { host: '127.0.0.1', strictPort: true },
+      build: {
+        outDir: reviewDir,
+        assetsInlineLimit: 0,
+        rolldownOptions: { input: { audition: 'audition.html' } },
+      },
+    };
+  }
   const isIwer = mode === 'iwer';
   const buildId = command === 'build' ? currentBuildId() : 'dev';
   return {
@@ -50,6 +74,10 @@ export default defineConfig(({ command, mode }): UserConfig => {
           '.npmrc',
           '.yarnrc.yml',
           '**/.git/**',
+          '**/assets-source/audio/sfx/**',
+          '**/audition.html',
+          '**/scripts/audition/**',
+          '**/.local/table-war-sfx/**',
         ],
       },
     },

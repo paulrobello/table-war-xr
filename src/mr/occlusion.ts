@@ -49,6 +49,7 @@ export interface ArenaOcclusion {
     referenceSpace: XRReferenceSpace | null | undefined,
     roomScan?: RoomScan | null,
   ): ActiveDepthSource;
+  resetSession(): void;
   dispose(): void;
 }
 
@@ -223,6 +224,22 @@ export function createArenaOcclusion(
       suppressedThreeMeshPrevVisible = threeMesh.visible;
     }
     threeMesh.visible = false;
+  }
+
+  function resetSession(): void {
+    if (disposed) return;
+    clearDepthViews();
+    restoreThreeDepthMesh();
+    occluders.forEach((entry) => {
+      meshOccluderGroup.remove(entry.mesh);
+      entry.mesh.geometry.dispose();
+    });
+    occluders.clear();
+    staleSources.length = 0;
+    activeTrackedMeshCount = 0;
+    meshOccluderGroup.visible = false;
+    setArenaFootprint(null);
+    activeDepthSource = 'none';
   }
 
   function setMode(nextMode: RoomOcclusionMode): void {
@@ -448,6 +465,7 @@ export function createArenaOcclusion(
     removePortalOpening,
     getPortalOpenings: () => activeOpenings,
     update,
+    resetSession,
     dispose,
   };
 }

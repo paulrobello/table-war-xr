@@ -85,13 +85,18 @@ function createMockRenderer() {
 }
 
 function createFakeXrSession(mode: XRSessionMode) {
-  const endListeners = new Set<() => void>();
+  const listeners = new Map<string, Set<(event?: unknown) => void>>();
   const updateTargetFrameRate = vi.fn(async () => {});
-  const end = vi.fn(async () => {
-    for (const listener of [...endListeners]) {
-      listener();
+  const emit = (type: string, event?: unknown) => {
+    const set = listeners.get(type);
+    if (!set) return;
+    for (const listener of [...set]) {
+      listener(event);
     }
-    endListeners.clear();
+  };
+  const end = vi.fn(async () => {
+    emit('end');
+    listeners.get('end')?.clear();
   });
 
   const session = {
@@ -105,16 +110,21 @@ function createFakeXrSession(mode: XRSessionMode) {
     frameRate: 90,
     requestReferenceSpace: vi.fn(async () => ({}) as XRReferenceSpace),
     updateTargetFrameRate,
-    addEventListener: vi.fn((type: string, cb: () => void) => {
-      if (type === 'end') endListeners.add(cb);
+    addEventListener: vi.fn((type: string, cb: (event?: unknown) => void) => {
+      let set = listeners.get(type);
+      if (!set) {
+        set = new Set();
+        listeners.set(type, set);
+      }
+      set.add(cb);
     }),
-    removeEventListener: vi.fn((type: string, cb: () => void) => {
-      if (type === 'end') endListeners.delete(cb);
+    removeEventListener: vi.fn((type: string, cb: (event?: unknown) => void) => {
+      listeners.get(type)?.delete(cb);
     }),
     end,
   } as unknown as XRSession;
 
-  return { session, updateTargetFrameRate, end };
+  return { session, updateTargetFrameRate, end, emit };
 }
 
 describe('P0-T2 pure core boundary', () => {
@@ -573,12 +583,44 @@ describe('src/ui/launch-shell.ts & src/main.ts wiring', () => {
     app.actionBus.dispatch({ type: 'start_wave', early: true });
     expect(app.phase).toBe('wave');
 
+    // Repositioning is ignored during combat wave (cannot transition wave -> place_base).
+    const repositionSpy = vi.spyOn(app.arenaManager, 'repositionBase');
+    app.actionBus.dispatch({ type: 'reposition_base' });
+    expect(app.phase).toBe('wave');
+    expect(repositionSpy).not.toHaveBeenCalled();
+    repositionSpy.mockRestore();
+
     app.actionBus.dispatch({ type: 'update_setting', key: 'seatedMode', value: true });
     app.actionBus.dispatch({ type: 'update_setting', key: 'tableDistanceCm', value: 40 });
     app.actionBus.dispatch({ type: 'update_setting', key: 'roomOcclusion', value: 'mesh' });
     expect(app.arenaManager.seatedSettings.seatedMode).toBe(true);
     expect(app.arenaManager.seatedSettings.tableDistanceCm).toBe(40);
     expect(app.arenaOcclusion.mode).toBe('mesh');
+
+    const resetSessionSpy = vi.spyOn(app.arenaOcclusion, 'resetSession');
+    await app.sessionManager.exit();
+    expect(resetSessionSpy).toHaveBeenCalledTimes(1);
+    expect(app.arenaOcclusion.shadowCatcher.visible).toBe(false);
+    expect(app.arenaOcclusion.meshOccluderGroup.visible).toBe(false);
+    expect(app.arenaOcclusion.activeDepthSource).toBe('none');
+    expect(app.phase).toBe('launch');
+    resetSessionSpy.mockRestore();
+
+    // VR session entry accepts XR select in place_base to confirm the virtual table into prep.
+    const fakeVr = createFakeXrSession('immersive-vr');
+    (xr.requestSession as ReturnType<typeof vi.fn>).mockResolvedValueOnce(fakeVr.session);
+    const enterVr = host.querySelector('[data-testid="enter-vr"]') as HTMLButtonElement;
+    enterVr.click();
+    await vi.waitFor(() => {
+      expect(app.phase).toBe('place_base');
+      expect(app.arenaManager.mode).toBe('vr');
+      expect(app.arenaManager.state).toBe('placed');
+    });
+
+    fakeVr.emit('select', { inputSource: {} as XRInputSource });
+    await vi.waitFor(() => {
+      expect(app.phase).toBe('prep');
+    });
 
     await app.sessionManager.exit();
     expect(app.phase).toBe('launch');

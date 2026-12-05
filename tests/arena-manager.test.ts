@@ -692,6 +692,25 @@ describe('P1-T5 ArenaManager & ArenaOcclusion', () => {
     occlusion.setArenaFootprint(null);
     expect(occlusion.shadowCatcher.visible).toBe(false);
 
+    // resetSession() clears depth views, hides/clears mesh occluders, clears footprint, and sets activeDepthSource = 'none'
+    occlusion.setMode('auto');
+    occlusion.setArenaFootprint(placedSpec);
+    expect(occlusion.shadowCatcher.visible).toBe(true);
+    expect(occlusion.update(noDepthFrame, referenceSpace, manager.roomScan)).toBe('mesh');
+    expect(occlusion.activeDepthSource).toBe('mesh');
+    expect(occlusion.meshOccluderGroup.visible).toBe(true);
+    expect(occlusion.meshOccluderGroup.children).toHaveLength(1);
+
+    const depthUpdateSpy = vi.spyOn(occlusion.depthOcclusion, 'update');
+    occlusion.resetSession();
+    expect(depthUpdateSpy).toHaveBeenCalled();
+    expect(occlusion.activeDepthSource).toBe('none');
+    expect(occlusion.meshOccluderGroup.visible).toBe(false);
+    expect(occlusion.meshOccluderGroup.children).toHaveLength(0);
+    expect(occlusion.shadowCatcher.visible).toBe(false);
+    expect(threeDepthMesh.visible).toBe(true);
+    depthUpdateSpy.mockRestore();
+
     // Subtrees flagged with skipArenaOcclusion skip descending into children
     const skippedGroup = new THREE.Group();
     skippedGroup.userData.skipArenaOcclusion = true;

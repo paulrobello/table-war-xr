@@ -631,6 +631,39 @@ try {
       );
       await snap(page, '03-vr-seated-85cm.png');
 
+      // Pinch select in VR confirms virtual table and transitions place_base -> prep
+      const vrPhaseBeforeSelect = await page.evaluate(() => window.__TABLE_WAR__?.phase ?? null);
+      await page.evaluate(() => {
+        window.__TABLE_WAR_IWER_API__?.setHandPose({
+          hand: 'right',
+          poseId: 'pinch',
+          pinchValue: 1,
+        });
+      });
+      await page.evaluate(() => window.__TABLE_WAR_IWER_API__?.frames(3));
+      await page.evaluate(() => {
+        window.__TABLE_WAR_IWER_API__?.setHandPose({
+          hand: 'right',
+          poseId: 'open',
+          pinchValue: 0,
+        });
+      });
+      await page.evaluate(() => window.__TABLE_WAR_IWER_API__?.frames(3));
+      const vrConfirmInfo = await page.evaluate(() => {
+        const app = window.__TABLE_WAR__;
+        return {
+          phase: app?.phase ?? null,
+          surfaceKind: app?.arenaManager.spec?.surfaceKind ?? null,
+        };
+      });
+      record(
+        'walk2-vr-confirm-place-base-to-prep',
+        vrPhaseBeforeSelect === 'place_base' &&
+          vrConfirmInfo.phase === 'prep' &&
+          vrConfirmInfo.surfaceKind === 'virtual',
+        { vrPhaseBeforeSelect, ...vrConfirmInfo },
+      );
+
       await page.evaluate(() => window.__TABLE_WAR__?.sessionManager.exit());
       await page.waitForFunction(
         () => window.__TABLE_WAR__?.sessionManager.presenting === false,

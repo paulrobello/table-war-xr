@@ -311,9 +311,7 @@ export function bootTableWarApp(
 
   const onPlacementConfirmed = (spec: ArenaSurfaceSpec | null): void => {
     if (disposed || !spec) return;
-    arenaOcclusion.setArenaFootprint(spec);
     arenaOcclusion.maskRoot(arenaManager.arenaRoot);
-    syncKeepVisual();
     spec.worldMatrix.decompose(scratchPos, scratchQuat, scratchScale);
     scratchEuler.setFromQuaternion(scratchQuat, 'YXZ');
     actionBus.dispatch({
@@ -360,9 +358,10 @@ export function bootTableWarApp(
     const handled = warChestMenu?.handleSelect(event.inputSource) ?? false;
     if (
       !handled &&
-      arenaManager.mode === 'mr' &&
-      (arenaManager.state === 'scanning' || arenaManager.state === 'repositioning') &&
-      fsm.phase === 'place_base'
+      fsm.phase === 'place_base' &&
+      ((arenaManager.mode === 'mr' &&
+        (arenaManager.state === 'scanning' || arenaManager.state === 'repositioning')) ||
+        (arenaManager.mode === 'vr' && arenaManager.state === 'placed'))
     ) {
       void confirmArenaPlacement();
     }
@@ -376,7 +375,7 @@ export function bootTableWarApp(
   };
 
   const runRepositionBase = async (): Promise<void> => {
-    if (disposed) return;
+    if (disposed || (fsm.phase !== 'place_base' && !fsm.canTransition('place_base'))) return;
     arenaOcclusion.setArenaFootprint(null);
     keepVisual.visible = false;
     await arenaManager.repositionBase();
@@ -407,8 +406,10 @@ export function bootTableWarApp(
       xrSession.addEventListener('select', onXrSelect as EventListener);
 
       mrLightGroup.visible = mode === 'mr';
-      if (mode !== 'mr') {
-        arenaOcclusion.meshOccluderGroup.visible = false;
+      if (mode === 'mr') {
+        arenaOcclusion.setMode(settingsStore.getCurrent().roomOcclusion);
+      } else {
+        arenaOcclusion.resetSession();
       }
 
       resetHudPose();
@@ -444,8 +445,7 @@ export function bootTableWarApp(
       keepVisual.visible = false;
       hudPanel?.setVisible(false);
       warChestMenu?.close();
-      arenaOcclusion.setArenaFootprint(null);
-      arenaOcclusion.meshOccluderGroup.visible = false;
+      arenaOcclusion.resetSession();
       void arenaManager.exitMode();
 
       if (fsm.canTransition('launch')) {
@@ -840,6 +840,11 @@ export function bootTableWarApp(
       arenaManager.dispose();
       disposeObjectTree(keepVisual);
       keepVisual.removeFromParent();
+      for (const child of mrLightGroup.children) {
+        if (child instanceof THREE.Light) {
+          child.dispose();
+        }
+      }
       mrLightGroup.clear();
       mrLightGroup.removeFromParent();
       launchShell.dispose();

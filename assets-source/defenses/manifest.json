@@ -1,0 +1,351 @@
+{
+  "version": 1,
+  "models": [
+    {
+      "id": "wooden_fence_intact",
+      "asset_class": "wooden_fence",
+      "fortification_family": "wooden_fence",
+      "damage_state": "intact",
+      "lod": 0,
+      "file": "glb/wooden_fence_intact.glb",
+      "sha256": "8c6af457a9ebfcf30a03792ca67dd4c86a603ee49db6cd3d2395fc2e695707ca",
+      "limits": {
+        "triangles": 1200,
+        "materials": 1,
+        "bones": 0,
+        "sockets": 0,
+        "texture_size": 1024
+      },
+      "material_textures": {
+        "TW_DEF_DefenseTrimAtlas": {
+          "basecolor": "textures/defense_trim_baseColor.ktx2",
+          "normal": "textures/defense_trim_normal.ktx2",
+          "orm": "textures/defense_trim_orm.ktx2"
+        }
+      }
+    },
+    {
+      "id": "wooden_fence_splintered",
+      "asset_class": "wooden_fence",
+      "fortification_family": "wooden_fence",
+      "damage_state": "splintered",
+      "lod": 0,
+      "file": "glb/wooden_fence_splintered.glb",
+      "sha256": "ca1341430170fccefb93ebab18689aa5c16c1c9790dce10f54ea8de4871f9915",
+      "limits": {
+        "triangles": 1200,
+        "materials": 1,
+        "bones": 0,
+        "sockets": 0,
+        "texture_size": 1024
+      },
+      "material_textures": {
+        "TW_DEF_DefenseTrimAtlas": {
+          "basecolor": "textures/defense_trim_baseColor.ktx2",
+          "normal": "textures/defense_trim_normal.ktx2",
+          "orm": "textures/defense_trim_orm.ktx2"
+        }
+      }
+    },
+    {
+      "id": "wooden_fence_breached",
+      "asset_class": "wooden_fence",
+      "fortification_family": "wooden_fence",
+      "damage_state": "breached",
+      "lod": 0,
+      "file": "glb/wooden_fence_breached.glb",
+      "sha256": "33841a6f2a710370808bf849d692e490efcb2eb473acdb3363cc2a0870debf1e",
+      "limits": {
+        "triangles": 1200,
+        "materials": 1,
+        "bones": 0,
+        "sockets": 0,
+        "texture_size": 1024
+      },
+      "material_textures": {
+        "TW_DEF_DefenseTrimAtlas": {
+          "basecolor": "textures/defense_trim_baseColor.ktx2",
+          "normal": "textures/defense_trim_normal.ktx2",
+          "orm": "textures/defense_trim_orm.ktx2"
+        }
+      }
+    },
+    {
+      "id": "wooden_wall_intact",
+      "asset_class": "wooden_wall",
+      "fortification_family": "wooden_wall",
+      "damage_state": "intact",
+      "lod": 0,
+      "file": "glb/wooden_wall_intact.glb",
+      "sha256": "3bc608800dd2af785205ad5d8cfbc6510e1fcf7648a58dab1ea832bff8178039",
+      "limits": {
+        "triangles": 1200,
+        "materials": 1,
+        "bones": 0,
+        "sockets": 0,
+        "texture_size": 1024
+      },
+      "material_textures": {
+        "TW_DEF_DefenseTrimAtlas": {
+          "basecolor": "textures/defense_trim_baseColor.ktx2",
+          "normal": "textures/defense_trim_normal.ktx2",
+          "orm": "textures/defense_trim_orm.ktx2"
+        }
+      }
+    },
+    {
+      "id": "wooden_wall_splintered",
+      "asset_class": "wooden_wall",
+      "fortification_family": "wooden_wall",
+      "damage_state": "splintered",
+      "lod": 0,
+      "file": "glb/wooden_wall_splintered.glb",
+      "sha256": "25606c602cb460cb83fb926048310a33c4679c17f7ee1a36f97b817136411940",
+      "limits": {
+        "triangles": 1200,
+        "materials": 1,
+        "bones": 0,
+        "sockets": 0,
+        "texture_size": 1024
+      },
+      "material_textures": {
+        "TW_DEF_DefenseTrimAtlas": {
+          "basecolor": "textures/defense_trim_baseColor.ktx2",
+          "normal": "textures/defense_trim_normal.ktx2",
+          "orm": "textures/defense_trim_orm.ktx2"
+        }
+      }
+    },
+    {
+      "id": "wooden_wall_breached",
+      "asset_class": "wooden_wall",
+      "fortification_family": "wooden_wall",
+      "damage_state": "breached",
+      "lod": 0,
+      "file": "glb/wooden_wall_breached.glb",
+      "sha256": "7ed6b309ffd657978d0ffc571f7d194fd168f079395e05a9cf7a5f51e2b57a84",
+      "limits": {
+        "triangles": 1200,
+        "materials": 1,
+        "bones": 0,
+        "sockets": 0,
+        "texture_size": 1024
+      },
+      "material_textures": {
+        "TW_DEF_DefenseTrimAtlas": {
+          "basecolor": "textures/defense_trim_baseColor.ktx2",
+          "normal": "textures/defense_trim_normal.ktx2",
+          "orm": "textures/defense_trim_orm.ktx2"
+        }
+      }
+    },
+    {
+      "id": "defense_corner_post",
+      "asset_class": "defense_debris",
+      "lod": 0,
+      "file": "glb/defense_corner_post.glb",
+      "sha256": "08f690004158cf037de35922e84e5a4abecdc0f74579d1897130acd181d262e3",
+      "limits": {
+        "triangles": 300,
+        "materials": 1,
+        "bones": 0,
+        "sockets": 0,
+        "texture_size": 1024
+      },
+      "material_textures": {
+        "TW_DEF_DefenseTrimAtlas": {
+          "basecolor": "textures/defense_trim_baseColor.ktx2",
+          "normal": "textures/defense_trim_normal.ktx2",
+          "orm": "textures/defense_trim_orm.ktx2"
+        }
+      }
+    },
+    {
+      "id": "defense_splinter_chip_a",
+      "asset_class": "defense_debris",
+      "lod": 0,
+      "file": "glb/defense_splinter_chip_a.glb",
+      "sha256": "25a8db76f4091c6b943f69c2403ca53ffb5690438fd87479edc861fdc220b520",
+      "limits": {
+        "triangles": 300,
+        "materials": 1,
+        "bones": 0,
+        "sockets": 0,
+        "texture_size": 1024
+      },
+      "material_textures": {
+        "TW_DEF_DefenseTrimAtlas": {
+          "basecolor": "textures/defense_trim_baseColor.ktx2",
+          "normal": "textures/defense_trim_normal.ktx2",
+          "orm": "textures/defense_trim_orm.ktx2"
+        }
+      }
+    },
+    {
+      "id": "defense_splinter_chip_b",
+      "asset_class": "defense_debris",
+      "lod": 0,
+      "file": "glb/defense_splinter_chip_b.glb",
+      "sha256": "42c7635803ca28b977eb10eb259bdfd54d16208e2ff97d616bd65f7d0b536f70",
+      "limits": {
+        "triangles": 300,
+        "materials": 1,
+        "bones": 0,
+        "sockets": 0,
+        "texture_size": 1024
+      },
+      "material_textures": {
+        "TW_DEF_DefenseTrimAtlas": {
+          "basecolor": "textures/defense_trim_baseColor.ktx2",
+          "normal": "textures/defense_trim_normal.ktx2",
+          "orm": "textures/defense_trim_orm.ktx2"
+        }
+      }
+    },
+    {
+      "id": "defense_splinter_chip_c",
+      "asset_class": "defense_debris",
+      "lod": 0,
+      "file": "glb/defense_splinter_chip_c.glb",
+      "sha256": "5b96c558a30487059e8fbbdf4de7edfe0cb98c85c5f863ebcda7cf61f5f23324",
+      "limits": {
+        "triangles": 300,
+        "materials": 1,
+        "bones": 0,
+        "sockets": 0,
+        "texture_size": 1024
+      },
+      "material_textures": {
+        "TW_DEF_DefenseTrimAtlas": {
+          "basecolor": "textures/defense_trim_baseColor.ktx2",
+          "normal": "textures/defense_trim_normal.ktx2",
+          "orm": "textures/defense_trim_orm.ktx2"
+        }
+      }
+    }
+  ],
+  "textures": [
+    {
+      "file": "textures/defense_trim_baseColor.ktx2",
+      "role": "basecolor",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "e8e9bc6faea7b8434371f199fc1ef16e598ca103f7ae42240bcfb7cc7a0e474d",
+      "samples": [
+        {
+          "x": 170,
+          "y": 170,
+          "rgb": [128, 84, 49],
+          "tolerance": 16
+        },
+        {
+          "x": 512,
+          "y": 512,
+          "rgb": [163, 125, 79],
+          "tolerance": 16
+        },
+        {
+          "x": 853,
+          "y": 853,
+          "rgb": [77, 85, 99],
+          "tolerance": 16
+        },
+        {
+          "x": 853,
+          "y": 256,
+          "rgb": [141, 94, 57],
+          "tolerance": 16
+        },
+        {
+          "x": 256,
+          "y": 768,
+          "rgb": [78, 86, 99],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "textures/defense_trim_normal.ktx2",
+      "role": "normal",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "4726e236eb8eccd177ae919de207f551ddf6de31a3abd0459395cc202dfd6e27",
+      "samples": [
+        {
+          "x": 170,
+          "y": 170,
+          "rgb": [127, 126, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 512,
+          "y": 512,
+          "rgb": [127, 119, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 853,
+          "y": 853,
+          "rgb": [120, 131, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 853,
+          "y": 256,
+          "rgb": [129, 121, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 256,
+          "y": 768,
+          "rgb": [127, 128, 255],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "textures/defense_trim_orm.ktx2",
+      "role": "orm",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "102e62d6491dd74a6854867f99d47d6086dc2cff1b7750c699c750a6b65e63a7",
+      "samples": [
+        {
+          "x": 170,
+          "y": 170,
+          "rgb": [224, 214, 0],
+          "tolerance": 14
+        },
+        {
+          "x": 512,
+          "y": 512,
+          "rgb": [159, 228, 2],
+          "tolerance": 14
+        },
+        {
+          "x": 853,
+          "y": 853,
+          "rgb": [212, 95, 236],
+          "tolerance": 14
+        },
+        {
+          "x": 853,
+          "y": 256,
+          "rgb": [236, 209, 0],
+          "tolerance": 14
+        },
+        {
+          "x": 256,
+          "y": 768,
+          "rgb": [216, 92, 236],
+          "tolerance": 14
+        }
+      ],
+      "orm_ranges": {
+        "ao": [0.35, 1.0],
+        "roughness": [0.34, 0.94],
+        "metallic": [0.0, 0.94]
+      }
+    }
+  ]
+}

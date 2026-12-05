@@ -1,0 +1,312 @@
+{
+  "schemaVersion": 1,
+  "card": "P3-T5",
+  "generator": {
+    "file": "blender/gen_defenses.py",
+    "sha256": "acbbe38e83487928e715e5efbd5f9741aeee68191cc6cf5d871d7c120b07c60e"
+  },
+  "materialLibrary": {
+    "file": "blender/materials.py",
+    "sha256": "3a4478c50b010fc1cf4c85adaabb398dcbb4aec671ca14a6e671afccc2eb8a49"
+  },
+  "blenderVersion": "5.2.2 LTS",
+  "bakeBackend": "CYCLES_CPU_EMIT (1 sample, periodic P3-T3a node groups)",
+  "renderBackend": "CYCLES_CPU 64 samples, OIDN denoise, AgX",
+  "ktxVersion": "ktx version: v4.4.2",
+  "coordinateFrame": "glTF +Y up, X = 0.22 m segment run axis, +Z = outward front (iron straps); rear bracing on -Z",
+  "atlas": {
+    "size": 1024,
+    "material": "TW_DEF_DefenseTrimAtlas",
+    "bands": {
+      "oak": {
+        "material": "mat_oak_timber",
+        "rows": [0, 511],
+        "tile_px": 512,
+        "tile_meters": 0.22,
+        "texel_density_px_per_m": 2327.3,
+        "measured_orm": {
+          "ao": [0.4235, 0.9608],
+          "roughness": [0.7451, 0.8549],
+          "metallic": [0.0, 0.0314]
+        }
+      },
+      "split": {
+        "material": "mat_splintered_wood",
+        "rows": [512, 767],
+        "tile_px": 256,
+        "tile_meters": 0.22,
+        "texel_density_px_per_m": 1163.6,
+        "measured_orm": {
+          "ao": [0.5216, 0.902],
+          "roughness": [0.8471, 0.9098],
+          "metallic": [0.0039, 0.0078]
+        }
+      },
+      "iron": {
+        "material": "mat_forged_iron",
+        "rows": [768, 895],
+        "tile_px": 128,
+        "tile_meters": 0.18,
+        "texel_density_px_per_m": 711.1,
+        "measured_orm": {
+          "ao": [0.6039, 0.9059],
+          "roughness": [0.3608, 0.451],
+          "metallic": [0.8275, 0.9255]
+        }
+      },
+      "leather": {
+        "material": "mat_leather_grip",
+        "rows": [896, 1023],
+        "tile_px": 128,
+        "tile_meters": 0.12,
+        "texel_density_px_per_m": 1066.7,
+        "measured_orm": {
+          "ao": [0.4314, 0.9608],
+          "roughness": [0.6392, 0.7608],
+          "metallic": [0.0, 0.0275]
+        }
+      }
+    },
+    "ktx2": {
+      "basecolor": {
+        "file": "textures/defense_trim_baseColor.ktx2",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 183766,
+        "sha256": "e8e9bc6faea7b8434371f199fc1ef16e598ca103f7ae42240bcfb7cc7a0e474d",
+        "color_space": "srgb"
+      },
+      "normal": {
+        "file": "textures/defense_trim_normal.ktx2",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 203673,
+        "sha256": "4726e236eb8eccd177ae919de207f551ddf6de31a3abd0459395cc202dfd6e27",
+        "color_space": "linear"
+      },
+      "orm": {
+        "file": "textures/defense_trim_orm.ktx2",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 170665,
+        "sha256": "102e62d6491dd74a6854867f99d47d6086dc2cff1b7750c699c750a6b65e63a7",
+        "color_space": "linear"
+      }
+    }
+  },
+  "pieces": {
+    "wooden_fence_intact": {
+      "asset_class": "wooden_fence",
+      "low_triangles": 544,
+      "low_vertices": 1094,
+      "high_triangles": 3260,
+      "pitch_x_m": 0.22,
+      "base_y_m": 0.0,
+      "bounds_min_m": [-0.11, 0.0, -0.02994],
+      "bounds_max_m": [0.11, 0.111, 0.00843],
+      "raw_x_normalization": 1.0,
+      "glb": {
+        "file": "glb/wooden_fence_intact.glb",
+        "bytes": 57828,
+        "sha256": "8c6af457a9ebfcf30a03792ca67dd4c86a603ee49db6cd3d2395fc2e695707ca"
+      }
+    },
+    "wooden_fence_splintered": {
+      "asset_class": "wooden_fence",
+      "low_triangles": 532,
+      "low_vertices": 1088,
+      "high_triangles": 3282,
+      "pitch_x_m": 0.22,
+      "base_y_m": 0.0,
+      "bounds_min_m": [-0.11, 0.0, -0.02994],
+      "bounds_max_m": [0.11, 0.10919, 0.01876],
+      "raw_x_normalization": 0.99822,
+      "glb": {
+        "file": "glb/wooden_fence_splintered.glb",
+        "bytes": 57480,
+        "sha256": "ca1341430170fccefb93ebab18689aa5c16c1c9790dce10f54ea8de4871f9915"
+      }
+    },
+    "wooden_fence_breached": {
+      "asset_class": "wooden_fence",
+      "low_triangles": 554,
+      "low_vertices": 1228,
+      "high_triangles": 3470,
+      "pitch_x_m": 0.22,
+      "base_y_m": 0.0,
+      "bounds_min_m": [-0.11, 0.0, -0.03202],
+      "bounds_max_m": [0.11, 0.03265, 0.03065],
+      "raw_x_normalization": 0.99812,
+      "glb": {
+        "file": "glb/wooden_fence_breached.glb",
+        "bytes": 64324,
+        "sha256": "33841a6f2a710370808bf849d692e490efcb2eb473acdb3363cc2a0870debf1e"
+      }
+    },
+    "wooden_wall_intact": {
+      "asset_class": "wooden_wall",
+      "low_triangles": 958,
+      "low_vertices": 1912,
+      "high_triangles": 5282,
+      "pitch_x_m": 0.22,
+      "base_y_m": 0.0,
+      "bounds_min_m": [-0.11, 0.0, -0.03445],
+      "bounds_max_m": [0.11, 0.16, 0.0117],
+      "raw_x_normalization": 1.0,
+      "glb": {
+        "file": "glb/wooden_wall_intact.glb",
+        "bytes": 99568,
+        "sha256": "3bc608800dd2af785205ad5d8cfbc6510e1fcf7648a58dab1ea832bff8178039"
+      }
+    },
+    "wooden_wall_splintered": {
+      "asset_class": "wooden_wall",
+      "low_triangles": 1102,
+      "low_vertices": 2244,
+      "high_triangles": 6408,
+      "pitch_x_m": 0.22,
+      "base_y_m": 0.0,
+      "bounds_min_m": [-0.11, 0.0, -0.03445],
+      "bounds_max_m": [0.11, 0.16, 0.04132],
+      "raw_x_normalization": 0.99812,
+      "glb": {
+        "file": "glb/wooden_wall_splintered.glb",
+        "bytes": 116384,
+        "sha256": "25606c602cb460cb83fb926048310a33c4679c17f7ee1a36f97b817136411940"
+      }
+    },
+    "wooden_wall_breached": {
+      "asset_class": "wooden_wall",
+      "low_triangles": 1094,
+      "low_vertices": 2128,
+      "high_triangles": 6386,
+      "pitch_x_m": 0.22,
+      "base_y_m": 0.0,
+      "bounds_min_m": [-0.11, 0.0, -0.0433],
+      "bounds_max_m": [0.11, 0.1492, 0.05698],
+      "raw_x_normalization": 1.0,
+      "glb": {
+        "file": "glb/wooden_wall_breached.glb",
+        "bytes": 110764,
+        "sha256": "7ed6b309ffd657978d0ffc571f7d194fd168f079395e05a9cf7a5f51e2b57a84"
+      }
+    },
+    "defense_corner_post": {
+      "asset_class": "defense_debris",
+      "low_triangles": 118,
+      "low_vertices": 208,
+      "high_triangles": 534,
+      "pitch_x_m": 0.0292,
+      "base_y_m": 0.0,
+      "bounds_min_m": [-0.0146, 0.0, -0.0146],
+      "bounds_max_m": [0.0146, 0.165, 0.0146],
+      "raw_x_normalization": 1.0,
+      "glb": {
+        "file": "glb/defense_corner_post.glb",
+        "bytes": 12732,
+        "sha256": "08f690004158cf037de35922e84e5a4abecdc0f74579d1897130acd181d262e3"
+      }
+    },
+    "defense_splinter_chip_a": {
+      "asset_class": "defense_debris",
+      "low_triangles": 20,
+      "low_vertices": 50,
+      "high_triangles": 140,
+      "pitch_x_m": 0.02596,
+      "base_y_m": 0.0,
+      "bounds_min_m": [-0.01298, 0.0, -0.0013],
+      "bounds_max_m": [0.01298, 0.00454, 0.0013],
+      "raw_x_normalization": 1.0,
+      "glb": {
+        "file": "glb/defense_splinter_chip_a.glb",
+        "bytes": 4564,
+        "sha256": "25a8db76f4091c6b943f69c2403ca53ffb5690438fd87479edc861fdc220b520"
+      }
+    },
+    "defense_splinter_chip_b": {
+      "asset_class": "defense_debris",
+      "low_triangles": 32,
+      "low_vertices": 80,
+      "high_triangles": 224,
+      "pitch_x_m": 0.01392,
+      "base_y_m": 0.0,
+      "bounds_min_m": [-0.00696, 0.0, -0.00224],
+      "bounds_max_m": [0.00696, 0.00771, 0.00224],
+      "raw_x_normalization": 1.0,
+      "glb": {
+        "file": "glb/defense_splinter_chip_b.glb",
+        "bytes": 6072,
+        "sha256": "42c7635803ca28b977eb10eb259bdfd54d16208e2ff97d616bd65f7d0b536f70"
+      }
+    },
+    "defense_splinter_chip_c": {
+      "asset_class": "defense_debris",
+      "low_triangles": 32,
+      "low_vertices": 80,
+      "high_triangles": 224,
+      "pitch_x_m": 0.03254,
+      "base_y_m": 0.0,
+      "bounds_min_m": [-0.01627, 0.0, -0.00296],
+      "bounds_max_m": [0.01627, 0.01114, 0.00296],
+      "raw_x_normalization": 1.0,
+      "glb": {
+        "file": "glb/defense_splinter_chip_c.glb",
+        "bytes": 6076,
+        "sha256": "5b96c558a30487059e8fbbdf4de7edfe0cb98c85c5f863ebcda7cf61f5f23324"
+      }
+    }
+  },
+  "blendSources": {
+    "defenses_high.blend": {
+      "file": "blend/defenses_high.blend",
+      "bytes": 1156258,
+      "sha256": "abb739956c2123b3c83c9a4bb68ad345d49478877c3812540b5f98accf08ce08"
+    },
+    "defenses_low.blend": {
+      "file": "blend/defenses_low.blend",
+      "bytes": 287908,
+      "sha256": "b252bea42edad98132c0a40bb35df1157e519451d6ab53b8fd17e932b1854722"
+    }
+  },
+  "renders": {
+    "defense_trim_atlas.png": {
+      "file": "renders/defense_trim_atlas.png",
+      "bytes": 275705,
+      "sha256": "c9eb2b8e40d1d1e0e2783662097ddfcec8ea8599ce1ab4842e177b9c312dc21a"
+    },
+    "wooden_fence_high_vs_low.png": {
+      "file": "renders/wooden_fence_high_vs_low.png",
+      "bytes": 1296935,
+      "sha256": "cbeafb9c99c01c138e76f94bf62bdbb6f7e73956292c618ba7fec87e5538b93f"
+    },
+    "wooden_wall_high_vs_low.png": {
+      "file": "renders/wooden_wall_high_vs_low.png",
+      "bytes": 1368571,
+      "sha256": "d8274491e72c8e98db8947a2731d9b80fd30c7837117fb8b0e58955ac4a88d8f"
+    },
+    "defense_debris_high_vs_low.png": {
+      "file": "renders/defense_debris_high_vs_low.png",
+      "bytes": 1072094,
+      "sha256": "8807b774c9c5b1044920eea171c5022b5572da17c6056547f31a0a6e8b134d65"
+    },
+    "three_state_progression.png": {
+      "file": "renders/three_state_progression.png",
+      "bytes": 1386941,
+      "sha256": "02907dc07ef1485b2329d66294cc636fd9ce4d412ab9bf2460d28f98ad90aaf8"
+    }
+  },
+  "texturePngs": {
+    "baseColor": {
+      "file": "textures/defense_trim_baseColor.png",
+      "sha256": "eda8ff950a6548ea47c3f8664a23a4b8f070a4534adf3a475a086ecad4e504d0"
+    },
+    "normal": {
+      "file": "textures/defense_trim_normal.png",
+      "sha256": "45529f396572327d2eb728f5da8199b6ef3445c411d10efd9083d313eeb449bf"
+    },
+    "orm": {
+      "file": "textures/defense_trim_orm.png",
+      "sha256": "5ab78870849a3a286a492d760c90c47807d27ecba2fe5be07d11001991130e6b"
+    }
+  }
+}

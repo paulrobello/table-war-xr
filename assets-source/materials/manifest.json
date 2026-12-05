@@ -1,0 +1,1831 @@
+{
+  "version": 1,
+  "models": [],
+  "textures": [
+    {
+      "file": "swatches/mat_oak_timber_baseColor.ktx2",
+      "role": "basecolor",
+      "width": 512,
+      "height": 512,
+      "sha256": "fdf426e92a17566b3ebd7f43b37f06e48632713824cd52c7eefe61eb114c0842",
+      "samples": [
+        {
+          "x": 85,
+          "y": 85,
+          "rgb": [146, 99, 60],
+          "tolerance": 16
+        },
+        {
+          "x": 256,
+          "y": 256,
+          "rgb": [141, 94, 56],
+          "tolerance": 16
+        },
+        {
+          "x": 426,
+          "y": 426,
+          "rgb": [131, 87, 51],
+          "tolerance": 16
+        },
+        {
+          "x": 426,
+          "y": 128,
+          "rgb": [145, 98, 60],
+          "tolerance": 16
+        },
+        {
+          "x": 128,
+          "y": 384,
+          "rgb": [121, 79, 46],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "swatches/mat_oak_timber_normal.ktx2",
+      "role": "normal",
+      "width": 512,
+      "height": 512,
+      "sha256": "d467c1e3ab9468d62e706a0e0082d0c49827106df4fe5bf754cb9c036b114885",
+      "samples": [
+        {
+          "x": 85,
+          "y": 85,
+          "rgb": [128, 134, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 256,
+          "y": 256,
+          "rgb": [126, 140, 254],
+          "tolerance": 16
+        },
+        {
+          "x": 426,
+          "y": 426,
+          "rgb": [128, 149, 253],
+          "tolerance": 16
+        },
+        {
+          "x": 426,
+          "y": 128,
+          "rgb": [128, 127, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 128,
+          "y": 384,
+          "rgb": [128, 110, 254],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "swatches/mat_oak_timber_orm.ktx2",
+      "role": "orm",
+      "width": 512,
+      "height": 512,
+      "sha256": "61db8843da6ae9f226f911fd6c17d7eb12a25c3f035c43cdfa8589f8960d3305",
+      "samples": [
+        {
+          "x": 85,
+          "y": 85,
+          "rgb": [241, 206, 1],
+          "tolerance": 14
+        },
+        {
+          "x": 256,
+          "y": 256,
+          "rgb": [235, 209, 0],
+          "tolerance": 14
+        },
+        {
+          "x": 426,
+          "y": 426,
+          "rgb": [226, 211, 1],
+          "tolerance": 14
+        },
+        {
+          "x": 426,
+          "y": 128,
+          "rgb": [241, 207, 0],
+          "tolerance": 14
+        },
+        {
+          "x": 128,
+          "y": 384,
+          "rgb": [219, 215, 0],
+          "tolerance": 14
+        }
+      ],
+      "orm_ranges": {
+        "ao": [0.35, 1.0],
+        "roughness": [0.72, 0.88],
+        "metallic": [0.0, 0.05]
+      }
+    },
+    {
+      "file": "swatches/mat_splintered_wood_baseColor.ktx2",
+      "role": "basecolor",
+      "width": 512,
+      "height": 512,
+      "sha256": "223f2ed9ec302c8134e0bb796fc0d7fa0176528feccd86fd2dbe05faa7424bdc",
+      "samples": [
+        {
+          "x": 85,
+          "y": 85,
+          "rgb": [158, 121, 74],
+          "tolerance": 16
+        },
+        {
+          "x": 256,
+          "y": 256,
+          "rgb": [190, 153, 104],
+          "tolerance": 16
+        },
+        {
+          "x": 426,
+          "y": 426,
+          "rgb": [158, 120, 74],
+          "tolerance": 16
+        },
+        {
+          "x": 426,
+          "y": 128,
+          "rgb": [173, 135, 88],
+          "tolerance": 16
+        },
+        {
+          "x": 128,
+          "y": 384,
+          "rgb": [158, 121, 74],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "swatches/mat_splintered_wood_normal.ktx2",
+      "role": "normal",
+      "width": 512,
+      "height": 512,
+      "sha256": "0aa203dc6068c46f2773ea918c4f031b25b58b24a9656fbdcf17d4fa0a413d34",
+      "samples": [
+        {
+          "x": 85,
+          "y": 85,
+          "rgb": [128, 134, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 256,
+          "y": 256,
+          "rgb": [129, 139, 254],
+          "tolerance": 16
+        },
+        {
+          "x": 426,
+          "y": 426,
+          "rgb": [128, 163, 250],
+          "tolerance": 16
+        },
+        {
+          "x": 426,
+          "y": 128,
+          "rgb": [128, 110, 254],
+          "tolerance": 16
+        },
+        {
+          "x": 128,
+          "y": 384,
+          "rgb": [129, 165, 249],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "swatches/mat_splintered_wood_orm.ktx2",
+      "role": "orm",
+      "width": 512,
+      "height": 512,
+      "sha256": "267f390a08385e72321a76a648b56cd18908b8ff1049aecdef3f4642527888d4",
+      "samples": [
+        {
+          "x": 85,
+          "y": 85,
+          "rgb": [141, 231, 1],
+          "tolerance": 14
+        },
+        {
+          "x": 256,
+          "y": 256,
+          "rgb": [216, 219, 2],
+          "tolerance": 14
+        },
+        {
+          "x": 426,
+          "y": 426,
+          "rgb": [146, 230, 1],
+          "tolerance": 14
+        },
+        {
+          "x": 426,
+          "y": 128,
+          "rgb": [174, 226, 2],
+          "tolerance": 14
+        },
+        {
+          "x": 128,
+          "y": 384,
+          "rgb": [146, 230, 1],
+          "tolerance": 14
+        }
+      ],
+      "orm_ranges": {
+        "ao": [0.4, 1.0],
+        "roughness": [0.82, 0.94],
+        "metallic": [0.0, 0.02]
+      }
+    },
+    {
+      "file": "swatches/mat_mossy_stone_baseColor.ktx2",
+      "role": "basecolor",
+      "width": 512,
+      "height": 512,
+      "sha256": "0a255e2a84f2250e66e0adec84ba0d341df43fdbc6991880277625c4d60f6587",
+      "samples": [
+        {
+          "x": 85,
+          "y": 85,
+          "rgb": [126, 133, 134],
+          "tolerance": 16
+        },
+        {
+          "x": 256,
+          "y": 256,
+          "rgb": [113, 120, 125],
+          "tolerance": 16
+        },
+        {
+          "x": 426,
+          "y": 426,
+          "rgb": [135, 142, 143],
+          "tolerance": 16
+        },
+        {
+          "x": 426,
+          "y": 128,
+          "rgb": [114, 121, 126],
+          "tolerance": 16
+        },
+        {
+          "x": 128,
+          "y": 384,
+          "rgb": [115, 122, 126],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "swatches/mat_mossy_stone_normal.ktx2",
+      "role": "normal",
+      "width": 512,
+      "height": 512,
+      "sha256": "266596d956502aded7d1eb4b00a9fb587a5f714a52e325ce4136335a123931cb",
+      "samples": [
+        {
+          "x": 85,
+          "y": 85,
+          "rgb": [127, 129, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 256,
+          "y": 256,
+          "rgb": [132, 127, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 426,
+          "y": 426,
+          "rgb": [120, 127, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 426,
+          "y": 128,
+          "rgb": [123, 128, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 128,
+          "y": 384,
+          "rgb": [131, 129, 255],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "swatches/mat_mossy_stone_orm.ktx2",
+      "role": "orm",
+      "width": 512,
+      "height": 512,
+      "sha256": "6d8daf929e88563915eaebd84d00880569ca45777d42fbd96b2522c7dd901a4f",
+      "samples": [
+        {
+          "x": 85,
+          "y": 85,
+          "rgb": [229, 211, 7],
+          "tolerance": 14
+        },
+        {
+          "x": 256,
+          "y": 256,
+          "rgb": [229, 212, 0],
+          "tolerance": 14
+        },
+        {
+          "x": 426,
+          "y": 426,
+          "rgb": [231, 212, 8],
+          "tolerance": 14
+        },
+        {
+          "x": 426,
+          "y": 128,
+          "rgb": [230, 212, 0],
+          "tolerance": 14
+        },
+        {
+          "x": 128,
+          "y": 384,
+          "rgb": [228, 211, 0],
+          "tolerance": 14
+        }
+      ],
+      "orm_ranges": {
+        "ao": [0.3, 1.0],
+        "roughness": [0.78, 0.92],
+        "metallic": [0.0, 0.06]
+      }
+    },
+    {
+      "file": "swatches/mat_obsidian_portal_baseColor.ktx2",
+      "role": "basecolor",
+      "width": 512,
+      "height": 512,
+      "sha256": "ed53dfe67ec325908949e1fd1ccf4ba8dc3e15f5cd634bdfb51e73d54b6bf9cd",
+      "samples": [
+        {
+          "x": 85,
+          "y": 85,
+          "rgb": [61, 59, 72],
+          "tolerance": 16
+        },
+        {
+          "x": 256,
+          "y": 256,
+          "rgb": [67, 65, 80],
+          "tolerance": 16
+        },
+        {
+          "x": 426,
+          "y": 426,
+          "rgb": [74, 59, 106],
+          "tolerance": 16
+        },
+        {
+          "x": 426,
+          "y": 128,
+          "rgb": [82, 80, 98],
+          "tolerance": 16
+        },
+        {
+          "x": 128,
+          "y": 384,
+          "rgb": [60, 58, 71],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "swatches/mat_obsidian_portal_normal.ktx2",
+      "role": "normal",
+      "width": 512,
+      "height": 512,
+      "sha256": "6ba59a94c63d62e791e5111d11e18f0e1e182acbe8165848089f9da387b551a0",
+      "samples": [
+        {
+          "x": 85,
+          "y": 85,
+          "rgb": [117, 155, 252],
+          "tolerance": 16
+        },
+        {
+          "x": 256,
+          "y": 256,
+          "rgb": [159, 159, 247],
+          "tolerance": 16
+        },
+        {
+          "x": 426,
+          "y": 426,
+          "rgb": [128, 127, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 426,
+          "y": 128,
+          "rgb": [128, 128, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 128,
+          "y": 384,
+          "rgb": [125, 125, 255],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "swatches/mat_obsidian_portal_orm.ktx2",
+      "role": "orm",
+      "width": 512,
+      "height": 512,
+      "sha256": "64eac614c61a08a753d711b9d4200c81bee5f3ec1ada86761ccd96c44437878a",
+      "samples": [
+        {
+          "x": 85,
+          "y": 85,
+          "rgb": [130, 167, 19],
+          "tolerance": 14
+        },
+        {
+          "x": 256,
+          "y": 256,
+          "rgb": [129, 166, 19],
+          "tolerance": 14
+        },
+        {
+          "x": 426,
+          "y": 426,
+          "rgb": [95, 172, 17],
+          "tolerance": 14
+        },
+        {
+          "x": 426,
+          "y": 128,
+          "rgb": [226, 150, 41],
+          "tolerance": 14
+        },
+        {
+          "x": 128,
+          "y": 384,
+          "rgb": [226, 169, 27],
+          "tolerance": 14
+        }
+      ],
+      "orm_ranges": {
+        "ao": [0.28, 1.0],
+        "roughness": [0.52, 0.72],
+        "metallic": [0.05, 0.18]
+      }
+    },
+    {
+      "file": "swatches/mat_obsidian_portal_emissive.ktx2",
+      "role": "emissive",
+      "width": 512,
+      "height": 512,
+      "sha256": "24dacde5c1152277814b0c0930e96ccfabaee78f0f95acefa75156815d87c533",
+      "samples": [
+        {
+          "x": 85,
+          "y": 85,
+          "rgb": [0, 0, 0],
+          "tolerance": 18
+        },
+        {
+          "x": 256,
+          "y": 256,
+          "rgb": [0, 0, 0],
+          "tolerance": 18
+        },
+        {
+          "x": 426,
+          "y": 426,
+          "rgb": [65, 29, 112],
+          "tolerance": 18
+        },
+        {
+          "x": 426,
+          "y": 128,
+          "rgb": [0, 0, 0],
+          "tolerance": 18
+        },
+        {
+          "x": 128,
+          "y": 384,
+          "rgb": [0, 0, 0],
+          "tolerance": 18
+        }
+      ]
+    },
+    {
+      "file": "swatches/mat_forged_iron_baseColor.ktx2",
+      "role": "basecolor",
+      "width": 512,
+      "height": 512,
+      "sha256": "4829becca36c2d54379e2ce5bd8b3ea4ee118d0983834640a37791511d37dde5",
+      "samples": [
+        {
+          "x": 85,
+          "y": 85,
+          "rgb": [72, 79, 92],
+          "tolerance": 16
+        },
+        {
+          "x": 256,
+          "y": 256,
+          "rgb": [64, 70, 81],
+          "tolerance": 16
+        },
+        {
+          "x": 426,
+          "y": 426,
+          "rgb": [69, 76, 88],
+          "tolerance": 16
+        },
+        {
+          "x": 426,
+          "y": 128,
+          "rgb": [75, 82, 95],
+          "tolerance": 16
+        },
+        {
+          "x": 128,
+          "y": 384,
+          "rgb": [74, 81, 93],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "swatches/mat_forged_iron_normal.ktx2",
+      "role": "normal",
+      "width": 512,
+      "height": 512,
+      "sha256": "20a47c7190cb5298e98b9543c9ac2fdd13531419fd61dd7cbec68cdabb8bce07",
+      "samples": [
+        {
+          "x": 85,
+          "y": 85,
+          "rgb": [126, 127, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 256,
+          "y": 256,
+          "rgb": [123, 139, 254],
+          "tolerance": 16
+        },
+        {
+          "x": 426,
+          "y": 426,
+          "rgb": [122, 133, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 426,
+          "y": 128,
+          "rgb": [132, 140, 254],
+          "tolerance": 16
+        },
+        {
+          "x": 128,
+          "y": 384,
+          "rgb": [135, 128, 255],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "swatches/mat_forged_iron_orm.ktx2",
+      "role": "orm",
+      "width": 512,
+      "height": 512,
+      "sha256": "50cb603d45a8fa809c826dd7e15be9e10d80b00fb8414930ce30ef208f175952",
+      "samples": [
+        {
+          "x": 85,
+          "y": 85,
+          "rgb": [201, 96, 236],
+          "tolerance": 14
+        },
+        {
+          "x": 256,
+          "y": 256,
+          "rgb": [180, 103, 236],
+          "tolerance": 14
+        },
+        {
+          "x": 426,
+          "y": 426,
+          "rgb": [192, 99, 236],
+          "tolerance": 14
+        },
+        {
+          "x": 426,
+          "y": 128,
+          "rgb": [206, 97, 236],
+          "tolerance": 14
+        },
+        {
+          "x": 128,
+          "y": 384,
+          "rgb": [205, 94, 236],
+          "tolerance": 14
+        }
+      ],
+      "orm_ranges": {
+        "ao": [0.35, 1.0],
+        "roughness": [0.34, 0.52],
+        "metallic": [0.78, 0.94]
+      }
+    },
+    {
+      "file": "swatches/mat_burnished_brass_baseColor.ktx2",
+      "role": "basecolor",
+      "width": 512,
+      "height": 512,
+      "sha256": "fcbd6b611255fff118e718be95facec44c20958948768aff4abfd5a593818d10",
+      "samples": [
+        {
+          "x": 85,
+          "y": 85,
+          "rgb": [201, 157, 79],
+          "tolerance": 16
+        },
+        {
+          "x": 256,
+          "y": 256,
+          "rgb": [182, 138, 67],
+          "tolerance": 16
+        },
+        {
+          "x": 426,
+          "y": 426,
+          "rgb": [181, 137, 66],
+          "tolerance": 16
+        },
+        {
+          "x": 426,
+          "y": 128,
+          "rgb": [186, 142, 69],
+          "tolerance": 16
+        },
+        {
+          "x": 128,
+          "y": 384,
+          "rgb": [173, 130, 62],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "swatches/mat_burnished_brass_normal.ktx2",
+      "role": "normal",
+      "width": 512,
+      "height": 512,
+      "sha256": "2f7a7904ac2df7c677a33c623dde6a339cfae828c4415bf15f085c90e64a8062",
+      "samples": [
+        {
+          "x": 85,
+          "y": 85,
+          "rgb": [124, 129, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 256,
+          "y": 256,
+          "rgb": [129, 120, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 426,
+          "y": 426,
+          "rgb": [128, 127, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 426,
+          "y": 128,
+          "rgb": [124, 129, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 128,
+          "y": 384,
+          "rgb": [122, 125, 255],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "swatches/mat_burnished_brass_orm.ktx2",
+      "role": "orm",
+      "width": 512,
+      "height": 512,
+      "sha256": "8038c3df7551cce7a9fb1eb1226e0910d9afcc86bc621e3133f18a842070ce5f",
+      "samples": [
+        {
+          "x": 85,
+          "y": 85,
+          "rgb": [225, 75, 246],
+          "tolerance": 14
+        },
+        {
+          "x": 256,
+          "y": 256,
+          "rgb": [200, 79, 246],
+          "tolerance": 14
+        },
+        {
+          "x": 426,
+          "y": 426,
+          "rgb": [198, 79, 246],
+          "tolerance": 14
+        },
+        {
+          "x": 426,
+          "y": 128,
+          "rgb": [204, 78, 246],
+          "tolerance": 14
+        },
+        {
+          "x": 128,
+          "y": 384,
+          "rgb": [188, 80, 246],
+          "tolerance": 14
+        }
+      ],
+      "orm_ranges": {
+        "ao": [0.4, 1.0],
+        "roughness": [0.26, 0.42],
+        "metallic": [0.85, 0.98]
+      }
+    },
+    {
+      "file": "swatches/mat_arcane_bronze_runes_baseColor.ktx2",
+      "role": "basecolor",
+      "width": 512,
+      "height": 512,
+      "sha256": "6380838c3176a960026dd9d0871958cdc604b9c5cc084bed33045b5e0f46363a",
+      "samples": [
+        {
+          "x": 85,
+          "y": 85,
+          "rgb": [117, 84, 41],
+          "tolerance": 16
+        },
+        {
+          "x": 256,
+          "y": 256,
+          "rgb": [156, 113, 57],
+          "tolerance": 16
+        },
+        {
+          "x": 426,
+          "y": 426,
+          "rgb": [118, 85, 41],
+          "tolerance": 16
+        },
+        {
+          "x": 426,
+          "y": 128,
+          "rgb": [156, 92, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 128,
+          "y": 384,
+          "rgb": [158, 116, 58],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "swatches/mat_arcane_bronze_runes_normal.ktx2",
+      "role": "normal",
+      "width": 512,
+      "height": 512,
+      "sha256": "cb46000c05d62167787f33bad3f5d80cfaf48dedbd1fdae1462e4c054eb55c1d",
+      "samples": [
+        {
+          "x": 85,
+          "y": 85,
+          "rgb": [126, 78, 245],
+          "tolerance": 16
+        },
+        {
+          "x": 256,
+          "y": 256,
+          "rgb": [127, 127, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 426,
+          "y": 426,
+          "rgb": [128, 177, 245],
+          "tolerance": 16
+        },
+        {
+          "x": 426,
+          "y": 128,
+          "rgb": [126, 128, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 128,
+          "y": 384,
+          "rgb": [126, 128, 255],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "swatches/mat_arcane_bronze_runes_orm.ktx2",
+      "role": "orm",
+      "width": 512,
+      "height": 512,
+      "sha256": "1b6b03611cc9914425406628dbdcfbfe2387f6acba9777318de3447f7dfb3b6d",
+      "samples": [
+        {
+          "x": 85,
+          "y": 85,
+          "rgb": [141, 101, 195],
+          "tolerance": 14
+        },
+        {
+          "x": 256,
+          "y": 256,
+          "rgb": [250, 87, 235],
+          "tolerance": 14
+        },
+        {
+          "x": 426,
+          "y": 426,
+          "rgb": [141, 101, 195],
+          "tolerance": 14
+        },
+        {
+          "x": 426,
+          "y": 128,
+          "rgb": [122, 107, 189],
+          "tolerance": 14
+        },
+        {
+          "x": 128,
+          "y": 384,
+          "rgb": [250, 87, 235],
+          "tolerance": 14
+        }
+      ],
+      "orm_ranges": {
+        "ao": [0.36, 1.0],
+        "roughness": [0.28, 0.48],
+        "metallic": [0.72, 0.94]
+      }
+    },
+    {
+      "file": "swatches/mat_arcane_bronze_runes_emissive.ktx2",
+      "role": "emissive",
+      "width": 512,
+      "height": 512,
+      "sha256": "c2915597f6d2dc790620197f7905323d07a2c88b81091a2862ba3f73e5fce72d",
+      "samples": [
+        {
+          "x": 85,
+          "y": 85,
+          "rgb": [0, 0, 0],
+          "tolerance": 18
+        },
+        {
+          "x": 256,
+          "y": 256,
+          "rgb": [0, 0, 0],
+          "tolerance": 18
+        },
+        {
+          "x": 426,
+          "y": 426,
+          "rgb": [0, 0, 0],
+          "tolerance": 18
+        },
+        {
+          "x": 426,
+          "y": 128,
+          "rgb": [212, 168, 255],
+          "tolerance": 18
+        },
+        {
+          "x": 128,
+          "y": 384,
+          "rgb": [0, 0, 0],
+          "tolerance": 18
+        }
+      ]
+    },
+    {
+      "file": "swatches/mat_leather_grip_baseColor.ktx2",
+      "role": "basecolor",
+      "width": 512,
+      "height": 512,
+      "sha256": "2ee49d58bf5baba8c2dcb687724edc299c0f1dac8d705768d5d4794b215d94e2",
+      "samples": [
+        {
+          "x": 85,
+          "y": 85,
+          "rgb": [59, 34, 20],
+          "tolerance": 16
+        },
+        {
+          "x": 256,
+          "y": 256,
+          "rgb": [59, 34, 20],
+          "tolerance": 16
+        },
+        {
+          "x": 426,
+          "y": 426,
+          "rgb": [59, 34, 20],
+          "tolerance": 16
+        },
+        {
+          "x": 426,
+          "y": 128,
+          "rgb": [119, 73, 44],
+          "tolerance": 16
+        },
+        {
+          "x": 128,
+          "y": 384,
+          "rgb": [59, 34, 20],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "swatches/mat_leather_grip_normal.ktx2",
+      "role": "normal",
+      "width": 512,
+      "height": 512,
+      "sha256": "06f7e48ab4bb727bc0af14213db3360162084a1315bb9b1bdd76a467fdc2acf1",
+      "samples": [
+        {
+          "x": 85,
+          "y": 85,
+          "rgb": [127, 126, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 256,
+          "y": 256,
+          "rgb": [129, 129, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 426,
+          "y": 426,
+          "rgb": [126, 127, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 426,
+          "y": 128,
+          "rgb": [133, 124, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 128,
+          "y": 384,
+          "rgb": [127, 133, 255],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "swatches/mat_leather_grip_orm.ktx2",
+      "role": "orm",
+      "width": 512,
+      "height": 512,
+      "sha256": "0f1d664d340b746bbc56e0af7f122e4791cc931a169f52a8204211a43d684220",
+      "samples": [
+        {
+          "x": 85,
+          "y": 85,
+          "rgb": [120, 194, 0],
+          "tolerance": 14
+        },
+        {
+          "x": 256,
+          "y": 256,
+          "rgb": [121, 194, 0],
+          "tolerance": 14
+        },
+        {
+          "x": 426,
+          "y": 426,
+          "rgb": [120, 194, 0],
+          "tolerance": 14
+        },
+        {
+          "x": 426,
+          "y": 128,
+          "rgb": [233, 175, 4],
+          "tolerance": 14
+        },
+        {
+          "x": 128,
+          "y": 384,
+          "rgb": [123, 194, 0],
+          "tolerance": 14
+        }
+      ],
+      "orm_ranges": {
+        "ao": [0.35, 1.0],
+        "roughness": [0.62, 0.78],
+        "metallic": [0.0, 0.04]
+      }
+    },
+    {
+      "file": "swatches/mat_cloth_banner_baseColor.ktx2",
+      "role": "basecolor",
+      "width": 512,
+      "height": 512,
+      "sha256": "02de440e82f5da99605bb71d629dbd001934177f27ebbcad703144758bba2a1b",
+      "samples": [
+        {
+          "x": 85,
+          "y": 85,
+          "rgb": [148, 39, 41],
+          "tolerance": 16
+        },
+        {
+          "x": 256,
+          "y": 256,
+          "rgb": [150, 40, 42],
+          "tolerance": 16
+        },
+        {
+          "x": 426,
+          "y": 426,
+          "rgb": [152, 41, 42],
+          "tolerance": 16
+        },
+        {
+          "x": 426,
+          "y": 128,
+          "rgb": [156, 42, 44],
+          "tolerance": 16
+        },
+        {
+          "x": 128,
+          "y": 384,
+          "rgb": [148, 39, 41],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "swatches/mat_cloth_banner_normal.ktx2",
+      "role": "normal",
+      "width": 512,
+      "height": 512,
+      "sha256": "58cb80a11ee31f03bece9e8a483853035a198360996290253e5822bacbca4b8b",
+      "samples": [
+        {
+          "x": 85,
+          "y": 85,
+          "rgb": [142, 142, 253],
+          "tolerance": 16
+        },
+        {
+          "x": 256,
+          "y": 256,
+          "rgb": [101, 101, 249],
+          "tolerance": 16
+        },
+        {
+          "x": 426,
+          "y": 426,
+          "rgb": [142, 143, 253],
+          "tolerance": 16
+        },
+        {
+          "x": 426,
+          "y": 128,
+          "rgb": [140, 99, 251],
+          "tolerance": 16
+        },
+        {
+          "x": 128,
+          "y": 384,
+          "rgb": [100, 101, 249],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "swatches/mat_cloth_banner_orm.ktx2",
+      "role": "orm",
+      "width": 512,
+      "height": 512,
+      "sha256": "8020390e435841469ec2f3cb933e4a87a7d02ac9e82c66f6a357b6452736e748",
+      "samples": [
+        {
+          "x": 85,
+          "y": 85,
+          "rgb": [185, 229, 0],
+          "tolerance": 14
+        },
+        {
+          "x": 256,
+          "y": 256,
+          "rgb": [185, 228, 0],
+          "tolerance": 14
+        },
+        {
+          "x": 426,
+          "y": 426,
+          "rgb": [186, 227, 0],
+          "tolerance": 14
+        },
+        {
+          "x": 426,
+          "y": 128,
+          "rgb": [193, 226, 0],
+          "tolerance": 14
+        },
+        {
+          "x": 128,
+          "y": 384,
+          "rgb": [180, 229, 0],
+          "tolerance": 14
+        }
+      ],
+      "orm_ranges": {
+        "ao": [0.4, 1.0],
+        "roughness": [0.84, 0.95],
+        "metallic": [0.0, 0.0]
+      }
+    },
+    {
+      "file": "swatches/mat_skin_goblin_baseColor.ktx2",
+      "role": "basecolor",
+      "width": 512,
+      "height": 512,
+      "sha256": "fc8fa9119612fec43bc5c699e75768ae475afbd19bbfb6be67036c16214bf200",
+      "samples": [
+        {
+          "x": 85,
+          "y": 85,
+          "rgb": [99, 156, 72],
+          "tolerance": 16
+        },
+        {
+          "x": 256,
+          "y": 256,
+          "rgb": [94, 151, 68],
+          "tolerance": 16
+        },
+        {
+          "x": 426,
+          "y": 426,
+          "rgb": [93, 150, 67],
+          "tolerance": 16
+        },
+        {
+          "x": 426,
+          "y": 128,
+          "rgb": [95, 152, 69],
+          "tolerance": 16
+        },
+        {
+          "x": 128,
+          "y": 384,
+          "rgb": [91, 148, 66],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "swatches/mat_skin_goblin_normal.ktx2",
+      "role": "normal",
+      "width": 512,
+      "height": 512,
+      "sha256": "96c9f6294dd4c24f929297c8c207f3cd770b5dc4e271278f627bb7c1488860d6",
+      "samples": [
+        {
+          "x": 85,
+          "y": 85,
+          "rgb": [130, 125, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 256,
+          "y": 256,
+          "rgb": [127, 123, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 426,
+          "y": 426,
+          "rgb": [125, 124, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 426,
+          "y": 128,
+          "rgb": [128, 128, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 128,
+          "y": 384,
+          "rgb": [127, 126, 255],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "swatches/mat_skin_goblin_orm.ktx2",
+      "role": "orm",
+      "width": 512,
+      "height": 512,
+      "sha256": "e027d71bdc58a174869a7c9d7a4cc79fb697e4f582a96b6fc7814939dc46e295",
+      "samples": [
+        {
+          "x": 85,
+          "y": 85,
+          "rgb": [189, 168, 5],
+          "tolerance": 14
+        },
+        {
+          "x": 256,
+          "y": 256,
+          "rgb": [174, 172, 4],
+          "tolerance": 14
+        },
+        {
+          "x": 426,
+          "y": 426,
+          "rgb": [169, 173, 4],
+          "tolerance": 14
+        },
+        {
+          "x": 426,
+          "y": 128,
+          "rgb": [178, 171, 4],
+          "tolerance": 14
+        },
+        {
+          "x": 128,
+          "y": 384,
+          "rgb": [165, 174, 4],
+          "tolerance": 14
+        }
+      ],
+      "orm_ranges": {
+        "ao": [0.38, 1.0],
+        "roughness": [0.58, 0.76],
+        "metallic": [0.0, 0.05]
+      }
+    },
+    {
+      "file": "swatches/mat_skin_orc_baseColor.ktx2",
+      "role": "basecolor",
+      "width": 512,
+      "height": 512,
+      "sha256": "1d034790055b8be87cba36bc0450ee7cd335168ec4a4f460894d72b2fd51cfc7",
+      "samples": [
+        {
+          "x": 85,
+          "y": 85,
+          "rgb": [111, 132, 57],
+          "tolerance": 16
+        },
+        {
+          "x": 256,
+          "y": 256,
+          "rgb": [119, 140, 61],
+          "tolerance": 16
+        },
+        {
+          "x": 426,
+          "y": 426,
+          "rgb": [116, 137, 60],
+          "tolerance": 16
+        },
+        {
+          "x": 426,
+          "y": 128,
+          "rgb": [117, 138, 60],
+          "tolerance": 16
+        },
+        {
+          "x": 128,
+          "y": 384,
+          "rgb": [115, 136, 59],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "swatches/mat_skin_orc_normal.ktx2",
+      "role": "normal",
+      "width": 512,
+      "height": 512,
+      "sha256": "a83658b51d760b895fa4acd3a5ae4996b9b8598419a6e30ab2e7a2ec7671cc07",
+      "samples": [
+        {
+          "x": 85,
+          "y": 85,
+          "rgb": [130, 129, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 256,
+          "y": 256,
+          "rgb": [127, 127, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 426,
+          "y": 426,
+          "rgb": [126, 128, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 426,
+          "y": 128,
+          "rgb": [128, 128, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 128,
+          "y": 384,
+          "rgb": [132, 129, 255],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "swatches/mat_skin_orc_orm.ktx2",
+      "role": "orm",
+      "width": 512,
+      "height": 512,
+      "sha256": "2a4c4a9c539c12636c061bddf6951ebc548f84ef4f116f8d177fba5cd0852ce5",
+      "samples": [
+        {
+          "x": 85,
+          "y": 85,
+          "rgb": [176, 171, 4],
+          "tolerance": 14
+        },
+        {
+          "x": 256,
+          "y": 256,
+          "rgb": [203, 165, 6],
+          "tolerance": 14
+        },
+        {
+          "x": 426,
+          "y": 426,
+          "rgb": [193, 167, 5],
+          "tolerance": 14
+        },
+        {
+          "x": 426,
+          "y": 128,
+          "rgb": [195, 167, 5],
+          "tolerance": 14
+        },
+        {
+          "x": 128,
+          "y": 384,
+          "rgb": [186, 169, 5],
+          "tolerance": 14
+        }
+      ],
+      "orm_ranges": {
+        "ao": [0.38, 1.0],
+        "roughness": [0.58, 0.76],
+        "metallic": [0.0, 0.05]
+      }
+    },
+    {
+      "file": "swatches/mat_skin_troll_baseColor.ktx2",
+      "role": "basecolor",
+      "width": 512,
+      "height": 512,
+      "sha256": "052ae1a3e7c0984f377e77e4474f27355fe5e05e14fd4a1f1f32fa5036a892fb",
+      "samples": [
+        {
+          "x": 85,
+          "y": 85,
+          "rgb": [95, 107, 124],
+          "tolerance": 16
+        },
+        {
+          "x": 256,
+          "y": 256,
+          "rgb": [82, 93, 107],
+          "tolerance": 16
+        },
+        {
+          "x": 426,
+          "y": 426,
+          "rgb": [58, 67, 80],
+          "tolerance": 16
+        },
+        {
+          "x": 426,
+          "y": 128,
+          "rgb": [94, 106, 122],
+          "tolerance": 16
+        },
+        {
+          "x": 128,
+          "y": 384,
+          "rgb": [96, 108, 124],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "swatches/mat_skin_troll_normal.ktx2",
+      "role": "normal",
+      "width": 512,
+      "height": 512,
+      "sha256": "43556de32c819553f6d7853a1910ccf44af82ea6c33cbc98ae3663ddcba29f17",
+      "samples": [
+        {
+          "x": 85,
+          "y": 85,
+          "rgb": [130, 125, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 256,
+          "y": 256,
+          "rgb": [145, 137, 254],
+          "tolerance": 16
+        },
+        {
+          "x": 426,
+          "y": 426,
+          "rgb": [127, 126, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 426,
+          "y": 128,
+          "rgb": [126, 129, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 128,
+          "y": 384,
+          "rgb": [124, 125, 255],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "swatches/mat_skin_troll_orm.ktx2",
+      "role": "orm",
+      "width": 512,
+      "height": 512,
+      "sha256": "ff30f29044d08eace47e53a8024bed5c053bb6ccbfbb9ae33d19934d89913a14",
+      "samples": [
+        {
+          "x": 85,
+          "y": 85,
+          "rgb": [206, 170, 5],
+          "tolerance": 14
+        },
+        {
+          "x": 256,
+          "y": 256,
+          "rgb": [184, 168, 5],
+          "tolerance": 14
+        },
+        {
+          "x": 426,
+          "y": 426,
+          "rgb": [160, 168, 5],
+          "tolerance": 14
+        },
+        {
+          "x": 426,
+          "y": 128,
+          "rgb": [198, 173, 4],
+          "tolerance": 14
+        },
+        {
+          "x": 128,
+          "y": 384,
+          "rgb": [202, 171, 4],
+          "tolerance": 14
+        }
+      ],
+      "orm_ranges": {
+        "ao": [0.38, 1.0],
+        "roughness": [0.58, 0.76],
+        "metallic": [0.0, 0.05]
+      }
+    },
+    {
+      "file": "swatches/mat_aged_bone_baseColor.ktx2",
+      "role": "basecolor",
+      "width": 512,
+      "height": 512,
+      "sha256": "4898360bf927f6c68cd5865308ac1f127f30d9ea8f5e2b88a0671958747ef264",
+      "samples": [
+        {
+          "x": 85,
+          "y": 85,
+          "rgb": [219, 212, 192],
+          "tolerance": 16
+        },
+        {
+          "x": 256,
+          "y": 256,
+          "rgb": [217, 210, 191],
+          "tolerance": 16
+        },
+        {
+          "x": 426,
+          "y": 426,
+          "rgb": [219, 213, 193],
+          "tolerance": 16
+        },
+        {
+          "x": 426,
+          "y": 128,
+          "rgb": [221, 214, 195],
+          "tolerance": 16
+        },
+        {
+          "x": 128,
+          "y": 384,
+          "rgb": [209, 201, 181],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "swatches/mat_aged_bone_normal.ktx2",
+      "role": "normal",
+      "width": 512,
+      "height": 512,
+      "sha256": "4252ddb1ca9abbf007dcacbc928ece686fe8a7fadef674a845789752daad4a81",
+      "samples": [
+        {
+          "x": 85,
+          "y": 85,
+          "rgb": [128, 128, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 256,
+          "y": 256,
+          "rgb": [126, 128, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 426,
+          "y": 426,
+          "rgb": [128, 127, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 426,
+          "y": 128,
+          "rgb": [125, 131, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 128,
+          "y": 384,
+          "rgb": [123, 127, 255],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "swatches/mat_aged_bone_orm.ktx2",
+      "role": "orm",
+      "width": 512,
+      "height": 512,
+      "sha256": "64fc8f6b8d5d3d8c21bcf29b7093080a1a5a6c238209d4ddb5bfa0433a264ffc",
+      "samples": [
+        {
+          "x": 85,
+          "y": 85,
+          "rgb": [252, 156, 6],
+          "tolerance": 14
+        },
+        {
+          "x": 256,
+          "y": 256,
+          "rgb": [252, 156, 6],
+          "tolerance": 14
+        },
+        {
+          "x": 426,
+          "y": 426,
+          "rgb": [252, 156, 6],
+          "tolerance": 14
+        },
+        {
+          "x": 426,
+          "y": 128,
+          "rgb": [252, 154, 6],
+          "tolerance": 14
+        },
+        {
+          "x": 128,
+          "y": 384,
+          "rgb": [234, 156, 6],
+          "tolerance": 14
+        }
+      ],
+      "orm_ranges": {
+        "ao": [0.35, 1.0],
+        "roughness": [0.56, 0.72],
+        "metallic": [0.0, 0.04]
+      }
+    },
+    {
+      "file": "swatches/mat_gore_stump_baseColor.ktx2",
+      "role": "basecolor",
+      "width": 512,
+      "height": 512,
+      "sha256": "b4838d5587cd9d89b27e5c9d7688dc910efe0ccfd32c2e0db01ffb7d9324ce41",
+      "samples": [
+        {
+          "x": 85,
+          "y": 85,
+          "rgb": [170, 17, 29],
+          "tolerance": 16
+        },
+        {
+          "x": 256,
+          "y": 256,
+          "rgb": [167, 16, 28],
+          "tolerance": 16
+        },
+        {
+          "x": 426,
+          "y": 426,
+          "rgb": [160, 15, 26],
+          "tolerance": 16
+        },
+        {
+          "x": 426,
+          "y": 128,
+          "rgb": [165, 16, 27],
+          "tolerance": 16
+        },
+        {
+          "x": 128,
+          "y": 384,
+          "rgb": [167, 16, 28],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "swatches/mat_gore_stump_normal.ktx2",
+      "role": "normal",
+      "width": 512,
+      "height": 512,
+      "sha256": "33ba39b0fd975ae6555e669a645a14a3c3212e475da159bf4a729eb2ebeb8e59",
+      "samples": [
+        {
+          "x": 85,
+          "y": 85,
+          "rgb": [127, 126, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 256,
+          "y": 256,
+          "rgb": [124, 126, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 426,
+          "y": 426,
+          "rgb": [126, 128, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 426,
+          "y": 128,
+          "rgb": [129, 129, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 128,
+          "y": 384,
+          "rgb": [130, 129, 255],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "swatches/mat_gore_stump_orm.ktx2",
+      "role": "orm",
+      "width": 512,
+      "height": 512,
+      "sha256": "c8a33c817279d8946f1444644ed71d52c23c6f958409dd3d14b5a1fdb737b730",
+      "samples": [
+        {
+          "x": 85,
+          "y": 85,
+          "rgb": [208, 58, 10],
+          "tolerance": 14
+        },
+        {
+          "x": 256,
+          "y": 256,
+          "rgb": [203, 58, 10],
+          "tolerance": 14
+        },
+        {
+          "x": 426,
+          "y": 426,
+          "rgb": [193, 60, 9],
+          "tolerance": 14
+        },
+        {
+          "x": 426,
+          "y": 128,
+          "rgb": [200, 59, 10],
+          "tolerance": 14
+        },
+        {
+          "x": 128,
+          "y": 384,
+          "rgb": [203, 58, 10],
+          "tolerance": 14
+        }
+      ],
+      "orm_ranges": {
+        "ao": [0.55, 1.0],
+        "roughness": [0.18, 0.28],
+        "metallic": [0.02, 0.06]
+      }
+    },
+    {
+      "file": "swatches/mat_gore_stump_emissive.ktx2",
+      "role": "emissive",
+      "width": 512,
+      "height": 512,
+      "sha256": "03c8e05442e361fb7e469d40c7b6eb10fc59f39af90c2d6e1d35eefaf0dfaac1",
+      "samples": [
+        {
+          "x": 85,
+          "y": 85,
+          "rgb": [59, 4, 8],
+          "tolerance": 18
+        },
+        {
+          "x": 256,
+          "y": 256,
+          "rgb": [58, 4, 8],
+          "tolerance": 18
+        },
+        {
+          "x": 426,
+          "y": 426,
+          "rgb": [54, 3, 7],
+          "tolerance": 18
+        },
+        {
+          "x": 426,
+          "y": 128,
+          "rgb": [57, 3, 7],
+          "tolerance": 18
+        },
+        {
+          "x": 128,
+          "y": 384,
+          "rgb": [58, 4, 8],
+          "tolerance": 18
+        }
+      ]
+    }
+  ]
+}

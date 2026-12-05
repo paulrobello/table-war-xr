@@ -1,0 +1,1247 @@
+{
+  "schemaVersion": 1,
+  "generator": "blender/materials.py",
+  "blenderVersion": "5.2.2 LTS",
+  "bakeBackend": "CYCLES_CPU_EMIT",
+  "ktxVersion": "ktx version: v4.4.2",
+  "swatchSize": 512,
+  "studioSamples": 32,
+  "channelContract": {
+    "basecolor": "sRGB RGB8 -> UASTC q2 RDO Zstd18 KTX2 (rd top-left)",
+    "emissive": "sRGB RGB8 -> UASTC q2 RDO Zstd18 KTX2 (rd top-left)",
+    "normal": "Linear OpenGL +Y tangent-space unit normal -> UASTC q2 RDO-0.5 normalized KTX2",
+    "orm": "Linear RGB8 R=AO / G=Roughness / B=Metallic -> UASTC q2 RDO Zstd18 KTX2"
+  },
+  "blendSource": {
+    "file": "material_library.blend",
+    "bytes": 331449,
+    "sha256": "a972766181d5c51398194cebc4a88a3e364426b714f8d0688145892046d98981"
+  },
+  "previews": {
+    "studio_swatches": {
+      "file": "previews/material-swatches-contact-sheet.png",
+      "bytes": 2542731,
+      "sha256": "0254257047dc3d5faa0e3b5ae981820c33d623451c0753a3f5d02f9d5c736c9e"
+    },
+    "tiling_2x2": {
+      "file": "previews/tiling-2x2-contact-sheet.png",
+      "bytes": 1211643,
+      "sha256": "3de93e24cb3c2b36f7329d8b1b553c9dbf5749ef36c1243d363ee08a488c67df"
+    },
+    "orm_channels": {
+      "file": "previews/orm-channels-contact-sheet.png",
+      "bytes": 893709,
+      "sha256": "28d8be00f054c66537f97b4e02d338adc1982f6eb95514d77b55286789be70c6"
+    }
+  },
+  "materials": {
+    "mat_oak_timber": {
+      "display_name": "Weathered Oak Timber",
+      "category": "structures_defenses",
+      "tile_size_meters": 0.22,
+      "palette_hex": ["#855834", "#9c6b42", "#543720"],
+      "orm_contract": {
+        "ao": [0.35, 1.0],
+        "roughness": [0.72, 0.88],
+        "metallic": [0.0, 0.05]
+      },
+      "measured_source_orm": {
+        "ao": [0.4235, 0.9608, 0.8676],
+        "roughness": [0.7451, 0.8549, 0.8171],
+        "metallic": [0.0, 0.0314, 0.0045]
+      },
+      "mean_basecolor_lstar": 41.49,
+      "has_emissive": false,
+      "bake_seconds": 0.122,
+      "surface_notes": "Bold hand-carved oak planks with slight sheen on worn bevel edges.",
+      "maps": {
+        "basecolor": {
+          "png": "swatches/mat_oak_timber_baseColor.png",
+          "png_bytes": 92120,
+          "png_sha256": "077ec069af5a10eb4dbe45f71df4464d71b025bb945479a3714f7821120b3edd",
+          "color_space": "srgb",
+          "width": 512,
+          "height": 512,
+          "seam_metrics": {
+            "h_seam_mean_diff": 0.1445,
+            "h_interior_mean_diff": 0.1354,
+            "h_seam_ratio": 0.5781,
+            "v_seam_mean_diff": 1.4017,
+            "v_interior_mean_diff": 1.7542,
+            "v_seam_ratio": 0.799,
+            "corner_mean_diff": 0.5
+          },
+          "ktx2": "swatches/mat_oak_timber_baseColor.ktx2",
+          "ktx2_bytes": 108532,
+          "ktx2_sha256": "fdf426e92a17566b3ebd7f43b37f06e48632713824cd52c7eefe61eb114c0842"
+        },
+        "normal": {
+          "png": "swatches/mat_oak_timber_normal.png",
+          "png_bytes": 163015,
+          "png_sha256": "b7bd7b67dd834486766241e433181eb723e1bfcfc4e22ece7d4b420a4eb2a3c9",
+          "color_space": "linear",
+          "width": 512,
+          "height": 512,
+          "seam_metrics": {
+            "h_seam_mean_diff": 0.2161,
+            "h_interior_mean_diff": 0.1863,
+            "h_seam_ratio": 0.8646,
+            "v_seam_mean_diff": 1.5801,
+            "v_interior_mean_diff": 1.7077,
+            "v_seam_ratio": 0.9253,
+            "corner_mean_diff": 0.1667
+          },
+          "ktx2": "swatches/mat_oak_timber_normal.ktx2",
+          "ktx2_bytes": 128861,
+          "ktx2_sha256": "d467c1e3ab9468d62e706a0e0082d0c49827106df4fe5bf754cb9c036b114885"
+        },
+        "orm": {
+          "png": "swatches/mat_oak_timber_orm.png",
+          "png_bytes": 89428,
+          "png_sha256": "c4346d1d8d455429e74acf2b7306f4fba1f5c46a1f58c94d02dae22bf3ed1644",
+          "color_space": "linear",
+          "width": 512,
+          "height": 512,
+          "seam_metrics": {
+            "h_seam_mean_diff": 0.099,
+            "h_interior_mean_diff": 0.091,
+            "h_seam_ratio": 0.3958,
+            "v_seam_mean_diff": 0.6445,
+            "v_interior_mean_diff": 1.2701,
+            "v_seam_ratio": 0.5075,
+            "corner_mean_diff": 0.0
+          },
+          "ktx2": "swatches/mat_oak_timber_orm.ktx2",
+          "ktx2_bytes": 106457,
+          "ktx2_sha256": "61db8843da6ae9f226f911fd6c17d7eb12a25c3f035c43cdfa8589f8960d3305"
+        }
+      }
+    },
+    "mat_splintered_wood": {
+      "display_name": "Splintered Raw Wood",
+      "category": "structures_defenses",
+      "tile_size_meters": 0.22,
+      "palette_hex": ["#b89362", "#d1b182", "#6e4c2a"],
+      "orm_contract": {
+        "ao": [0.4, 1.0],
+        "roughness": [0.82, 0.94],
+        "metallic": [0.0, 0.02]
+      },
+      "measured_source_orm": {
+        "ao": [0.5216, 0.9059, 0.6684],
+        "roughness": [0.8471, 0.9098, 0.8869],
+        "metallic": [0.0039, 0.0078, 0.0064]
+      },
+      "mean_basecolor_lstar": 57.79,
+      "has_emissive": false,
+      "bake_seconds": 0.126,
+      "surface_notes": "Bright exposed fresh-split ash fiber for damaged defenses and spear shaft.",
+      "maps": {
+        "basecolor": {
+          "png": "swatches/mat_splintered_wood_baseColor.png",
+          "png_bytes": 74808,
+          "png_sha256": "9d4892f3234905cdfeb4bb59bdb24b062189543a5236b7948c8ab4451734b29c",
+          "color_space": "srgb",
+          "width": 512,
+          "height": 512,
+          "seam_metrics": {
+            "h_seam_mean_diff": 0.0957,
+            "h_interior_mean_diff": 0.1079,
+            "h_seam_ratio": 0.3828,
+            "v_seam_mean_diff": 1.418,
+            "v_interior_mean_diff": 1.4098,
+            "v_seam_ratio": 1.0058,
+            "corner_mean_diff": 0.1667
+          },
+          "ktx2": "swatches/mat_splintered_wood_baseColor.ktx2",
+          "ktx2_bytes": 93481,
+          "ktx2_sha256": "223f2ed9ec302c8134e0bb796fc0d7fa0176528feccd86fd2dbe05faa7424bdc"
+        },
+        "normal": {
+          "png": "swatches/mat_splintered_wood_normal.png",
+          "png_bytes": 171940,
+          "png_sha256": "77352b29826fa8c02d293286e6c08c81155233806f762a1a6a2308ae95fe2566",
+          "color_space": "linear",
+          "width": 512,
+          "height": 512,
+          "seam_metrics": {
+            "h_seam_mean_diff": 0.1569,
+            "h_interior_mean_diff": 0.1767,
+            "h_seam_ratio": 0.6276,
+            "v_seam_mean_diff": 1.3014,
+            "v_interior_mean_diff": 2.0413,
+            "v_seam_ratio": 0.6376,
+            "corner_mean_diff": 0.1667
+          },
+          "ktx2": "swatches/mat_splintered_wood_normal.ktx2",
+          "ktx2_bytes": 130465,
+          "ktx2_sha256": "0aa203dc6068c46f2773ea918c4f031b25b58b24a9656fbdcf17d4fa0a413d34"
+        },
+        "orm": {
+          "png": "swatches/mat_splintered_wood_orm.png",
+          "png_bytes": 80632,
+          "png_sha256": "a5c2a396d4694e648d88d742156fc669208d6c8e88ef1480c0678fe609731946",
+          "color_space": "linear",
+          "width": 512,
+          "height": 512,
+          "seam_metrics": {
+            "h_seam_mean_diff": 0.0846,
+            "h_interior_mean_diff": 0.091,
+            "h_seam_ratio": 0.3385,
+            "v_seam_mean_diff": 1.2214,
+            "v_interior_mean_diff": 1.2494,
+            "v_seam_ratio": 0.9776,
+            "corner_mean_diff": 0.1667
+          },
+          "ktx2": "swatches/mat_splintered_wood_orm.ktx2",
+          "ktx2_bytes": 89522,
+          "ktx2_sha256": "267f390a08385e72321a76a648b56cd18908b8ff1049aecdef3f4642527888d4"
+        }
+      }
+    },
+    "mat_mossy_stone": {
+      "display_name": "Mossy Keep Stone",
+      "category": "structures_defenses",
+      "tile_size_meters": 0.28,
+      "palette_hex": ["#6e757a", "#8f9694", "#5d7344", "#454b50"],
+      "orm_contract": {
+        "ao": [0.3, 1.0],
+        "roughness": [0.78, 0.92],
+        "metallic": [0.0, 0.06]
+      },
+      "measured_source_orm": {
+        "ao": [0.3922, 0.9451, 0.7831],
+        "roughness": [0.8157, 0.8863, 0.8335],
+        "metallic": [0.0, 0.0392, 0.0099]
+      },
+      "mean_basecolor_lstar": 47.38,
+      "has_emissive": false,
+      "bake_seconds": 0.144,
+      "surface_notes": "Chunky hand-bevelled ashlar blocks with matte sage moss in mortar ledges.",
+      "maps": {
+        "basecolor": {
+          "png": "swatches/mat_mossy_stone_baseColor.png",
+          "png_bytes": 138523,
+          "png_sha256": "d62cc39da6f1b6a6445a973b39f885edf0f833176b6d928c806469107a1d317f",
+          "color_space": "srgb",
+          "width": 512,
+          "height": 512,
+          "seam_metrics": {
+            "h_seam_mean_diff": 0.0684,
+            "h_interior_mean_diff": 0.7163,
+            "h_seam_ratio": 0.0954,
+            "v_seam_mean_diff": 0.1966,
+            "v_interior_mean_diff": 1.3906,
+            "v_seam_ratio": 0.1414,
+            "corner_mean_diff": 0.1667
+          },
+          "ktx2": "swatches/mat_mossy_stone_baseColor.ktx2",
+          "ktx2_bytes": 103962,
+          "ktx2_sha256": "0a255e2a84f2250e66e0adec84ba0d341df43fdbc6991880277625c4d60f6587"
+        },
+        "normal": {
+          "png": "swatches/mat_mossy_stone_normal.png",
+          "png_bytes": 232217,
+          "png_sha256": "efda40cf33dbd3337e5cec5e8f3102b112190f059196483dac19c46ea398efeb",
+          "color_space": "linear",
+          "width": 512,
+          "height": 512,
+          "seam_metrics": {
+            "h_seam_mean_diff": 0.3815,
+            "h_interior_mean_diff": 0.5732,
+            "h_seam_ratio": 0.6656,
+            "v_seam_mean_diff": 0.2708,
+            "v_interior_mean_diff": 0.883,
+            "v_seam_ratio": 0.3067,
+            "corner_mean_diff": 0.6667
+          },
+          "ktx2": "swatches/mat_mossy_stone_normal.ktx2",
+          "ktx2_bytes": 139758,
+          "ktx2_sha256": "266596d956502aded7d1eb4b00a9fb587a5f714a52e325ce4136335a123931cb"
+        },
+        "orm": {
+          "png": "swatches/mat_mossy_stone_orm.png",
+          "png_bytes": 147836,
+          "png_sha256": "9ae1f0453a55d25631351a805e6b5a875c6a4dbc5e912ce37ea804df979cadd2",
+          "color_space": "linear",
+          "width": 512,
+          "height": 512,
+          "seam_metrics": {
+            "h_seam_mean_diff": 0.0951,
+            "h_interior_mean_diff": 0.4267,
+            "h_seam_ratio": 0.2228,
+            "v_seam_mean_diff": 0.0996,
+            "v_interior_mean_diff": 0.7892,
+            "v_seam_ratio": 0.1262,
+            "corner_mean_diff": 0.1667
+          },
+          "ktx2": "swatches/mat_mossy_stone_orm.ktx2",
+          "ktx2_bytes": 111472,
+          "ktx2_sha256": "6d8daf929e88563915eaebd84d00880569ca45777d42fbd96b2522c7dd901a4f"
+        }
+      }
+    },
+    "mat_obsidian_portal": {
+      "display_name": "Obsidian Portal Stone",
+      "category": "structures_defenses",
+      "tile_size_meters": 0.26,
+      "palette_hex": ["#3c3a47", "#565468", "#9c4dff", "#ff4d6d"],
+      "orm_contract": {
+        "ao": [0.28, 1.0],
+        "roughness": [0.52, 0.72],
+        "metallic": [0.05, 0.18]
+      },
+      "measured_source_orm": {
+        "ao": [0.3686, 0.9176, 0.7098],
+        "roughness": [0.5647, 0.6784, 0.6355],
+        "metallic": [0.0667, 0.1647, 0.1091]
+      },
+      "mean_basecolor_lstar": 29.44,
+      "has_emissive": true,
+      "bake_seconds": 0.148,
+      "surface_notes": "Chiseled dark basalt slabs with glowing arcane violet and crimson rift runes.",
+      "maps": {
+        "basecolor": {
+          "png": "swatches/mat_obsidian_portal_baseColor.png",
+          "png_bytes": 134993,
+          "png_sha256": "8a1c7c925d818d2c0fd150f722c0380b52c32807bf725046bdf39863a654b549",
+          "color_space": "srgb",
+          "width": 512,
+          "height": 512,
+          "seam_metrics": {
+            "h_seam_mean_diff": 0.9375,
+            "h_interior_mean_diff": 0.8316,
+            "h_seam_ratio": 1.1274,
+            "v_seam_mean_diff": 1.7682,
+            "v_interior_mean_diff": 0.8127,
+            "v_seam_ratio": 2.1757,
+            "corner_mean_diff": 10.6667
+          },
+          "ktx2": "swatches/mat_obsidian_portal_baseColor.ktx2",
+          "ktx2_bytes": 117107,
+          "ktx2_sha256": "ed53dfe67ec325908949e1fd1ccf4ba8dc3e15f5cd634bdfb51e73d54b6bf9cd"
+        },
+        "normal": {
+          "png": "swatches/mat_obsidian_portal_normal.png",
+          "png_bytes": 306525,
+          "png_sha256": "c3f5f48ae4a1656da75e8373865bfd4681766cff7f8f752f29b9cd3eef0bdc44",
+          "color_space": "linear",
+          "width": 512,
+          "height": 512,
+          "seam_metrics": {
+            "h_seam_mean_diff": 1.099,
+            "h_interior_mean_diff": 0.8881,
+            "h_seam_ratio": 1.2374,
+            "v_seam_mean_diff": 1.0911,
+            "v_interior_mean_diff": 0.8313,
+            "v_seam_ratio": 1.3126,
+            "corner_mean_diff": 0.3333
+          },
+          "ktx2": "swatches/mat_obsidian_portal_normal.ktx2",
+          "ktx2_bytes": 161611,
+          "ktx2_sha256": "6ba59a94c63d62e791e5111d11e18f0e1e182acbe8165848089f9da387b551a0"
+        },
+        "orm": {
+          "png": "swatches/mat_obsidian_portal_orm.png",
+          "png_bytes": 228802,
+          "png_sha256": "dc599ab48d6de44a107593d2412159abda8787a8aacbbcba66803016dcb187ea",
+          "color_space": "linear",
+          "width": 512,
+          "height": 512,
+          "seam_metrics": {
+            "h_seam_mean_diff": 1.293,
+            "h_interior_mean_diff": 0.9774,
+            "h_seam_ratio": 1.3228,
+            "v_seam_mean_diff": 1.6263,
+            "v_interior_mean_diff": 0.9059,
+            "v_seam_ratio": 1.7953,
+            "corner_mean_diff": 0.1667
+          },
+          "ktx2": "swatches/mat_obsidian_portal_orm.ktx2",
+          "ktx2_bytes": 128801,
+          "ktx2_sha256": "64eac614c61a08a753d711b9d4200c81bee5f3ec1ada86761ccd96c44437878a"
+        },
+        "emissive": {
+          "png": "swatches/mat_obsidian_portal_emissive.png",
+          "png_bytes": 34615,
+          "png_sha256": "4c8afe09d00aef84eb9007bd61105c6ea218f8da34ef89dcc7eebcdaf6187db4",
+          "color_space": "srgb",
+          "width": 512,
+          "height": 512,
+          "seam_metrics": {
+            "h_seam_mean_diff": 0.5469,
+            "h_interior_mean_diff": 0.7164,
+            "h_seam_ratio": 0.7634,
+            "v_seam_mean_diff": 2.541,
+            "v_interior_mean_diff": 0.8066,
+            "v_seam_ratio": 3.1501,
+            "corner_mean_diff": 21.6667
+          },
+          "ktx2": "swatches/mat_obsidian_portal_emissive.ktx2",
+          "ktx2_bytes": 26833,
+          "ktx2_sha256": "24dacde5c1152277814b0c0930e96ccfabaee78f0f95acefa75156815d87c533"
+        }
+      }
+    },
+    "mat_forged_iron": {
+      "display_name": "Forged Dark Iron",
+      "category": "metals_weapons",
+      "tile_size_meters": 0.18,
+      "palette_hex": ["#3b404a", "#636c7d", "#c97838"],
+      "orm_contract": {
+        "ao": [0.35, 1.0],
+        "roughness": [0.34, 0.52],
+        "metallic": [0.78, 0.94]
+      },
+      "measured_source_orm": {
+        "ao": [0.6039, 0.9098, 0.7942],
+        "roughness": [0.3608, 0.451, 0.3784],
+        "metallic": [0.8275, 0.9255, 0.9244]
+      },
+      "mean_basecolor_lstar": 34.03,
+      "has_emissive": false,
+      "bake_seconds": 0.563,
+      "surface_notes": "Hammered dark iron with brushed peen bevels and warm ember forge patina.",
+      "maps": {
+        "basecolor": {
+          "png": "swatches/mat_forged_iron_baseColor.png",
+          "png_bytes": 114602,
+          "png_sha256": "59be7c3e1eec3cec6d2d4c7b373588433bfac631a5ba25659289632fe7f15b48",
+          "color_space": "srgb",
+          "width": 512,
+          "height": 512,
+          "seam_metrics": {
+            "h_seam_mean_diff": 0.2474,
+            "h_interior_mean_diff": 0.2446,
+            "h_seam_ratio": 0.9896,
+            "v_seam_mean_diff": 0.3587,
+            "v_interior_mean_diff": 0.4634,
+            "v_seam_ratio": 0.7742,
+            "corner_mean_diff": 0.1667
+          },
+          "ktx2": "swatches/mat_forged_iron_baseColor.ktx2",
+          "ktx2_bytes": 105318,
+          "ktx2_sha256": "4829becca36c2d54379e2ce5bd8b3ea4ee118d0983834640a37791511d37dde5"
+        },
+        "normal": {
+          "png": "swatches/mat_forged_iron_normal.png",
+          "png_bytes": 167769,
+          "png_sha256": "f0a294b00105cb57684642ab941521b5cb4601740b28af141328a6a4f91c8441",
+          "color_space": "linear",
+          "width": 512,
+          "height": 512,
+          "seam_metrics": {
+            "h_seam_mean_diff": 0.1764,
+            "h_interior_mean_diff": 0.1865,
+            "h_seam_ratio": 0.7057,
+            "v_seam_mean_diff": 0.4316,
+            "v_interior_mean_diff": 0.5126,
+            "v_seam_ratio": 0.8421,
+            "corner_mean_diff": 0.3333
+          },
+          "ktx2": "swatches/mat_forged_iron_normal.ktx2",
+          "ktx2_bytes": 126492,
+          "ktx2_sha256": "20a47c7190cb5298e98b9543c9ac2fdd13531419fd61dd7cbec68cdabb8bce07"
+        },
+        "orm": {
+          "png": "swatches/mat_forged_iron_orm.png",
+          "png_bytes": 129438,
+          "png_sha256": "a8c1bcd9e4069e0645db134a29e465eff4ba30182621ff9ab2b887141cae296d",
+          "color_space": "linear",
+          "width": 512,
+          "height": 512,
+          "seam_metrics": {
+            "h_seam_mean_diff": 0.1432,
+            "h_interior_mean_diff": 0.1968,
+            "h_seam_ratio": 0.5729,
+            "v_seam_mean_diff": 0.252,
+            "v_interior_mean_diff": 0.305,
+            "v_seam_ratio": 0.826,
+            "corner_mean_diff": 0.1667
+          },
+          "ktx2": "swatches/mat_forged_iron_orm.ktx2",
+          "ktx2_bytes": 111108,
+          "ktx2_sha256": "50cb603d45a8fa809c826dd7e15be9e10d80b00fb8414930ce30ef208f175952"
+        }
+      }
+    },
+    "mat_burnished_brass": {
+      "display_name": "Burnished Rune Brass",
+      "category": "metals_weapons",
+      "tile_size_meters": 0.15,
+      "palette_hex": ["#b58942", "#d9b263", "#6e4e20"],
+      "orm_contract": {
+        "ao": [0.4, 1.0],
+        "roughness": [0.26, 0.42],
+        "metallic": [0.85, 0.98]
+      },
+      "measured_source_orm": {
+        "ao": [0.6863, 0.902, 0.8101],
+        "roughness": [0.2902, 0.3451, 0.3056],
+        "metallic": [0.9098, 0.9647, 0.964]
+      },
+      "mean_basecolor_lstar": 62.38,
+      "has_emissive": false,
+      "bake_seconds": 0.57,
+      "surface_notes": "Warm satin hammered brass for revolver cylinder, bow caps, rivets, and gold.",
+      "maps": {
+        "basecolor": {
+          "png": "swatches/mat_burnished_brass_baseColor.png",
+          "png_bytes": 91145,
+          "png_sha256": "6e2fb2ea00721300f74614d9656e0b1f0e7c7d4e1408b9741036af118d60d194",
+          "color_space": "srgb",
+          "width": 512,
+          "height": 512,
+          "seam_metrics": {
+            "h_seam_mean_diff": 0.2266,
+            "h_interior_mean_diff": 0.202,
+            "h_seam_ratio": 0.9062,
+            "v_seam_mean_diff": 0.4479,
+            "v_interior_mean_diff": 0.4278,
+            "v_seam_ratio": 1.0469,
+            "corner_mean_diff": 0.5
+          },
+          "ktx2": "swatches/mat_burnished_brass_baseColor.ktx2",
+          "ktx2_bytes": 95829,
+          "ktx2_sha256": "fcbd6b611255fff118e718be95facec44c20958948768aff4abfd5a593818d10"
+        },
+        "normal": {
+          "png": "swatches/mat_burnished_brass_normal.png",
+          "png_bytes": 126985,
+          "png_sha256": "d6fd497ab709e87913dfe5e4fdffce6b69f364a6b212fdc3f3cd4952032f8b7a",
+          "color_space": "linear",
+          "width": 512,
+          "height": 512,
+          "seam_metrics": {
+            "h_seam_mean_diff": 0.1283,
+            "h_interior_mean_diff": 0.136,
+            "h_seam_ratio": 0.513,
+            "v_seam_mean_diff": 0.4824,
+            "v_interior_mean_diff": 0.4129,
+            "v_seam_ratio": 1.1683,
+            "corner_mean_diff": 0.3333
+          },
+          "ktx2": "swatches/mat_burnished_brass_normal.ktx2",
+          "ktx2_bytes": 122488,
+          "ktx2_sha256": "2f7a7904ac2df7c677a33c623dde6a339cfae828c4415bf15f085c90e64a8062"
+        },
+        "orm": {
+          "png": "swatches/mat_burnished_brass_orm.png",
+          "png_bytes": 80130,
+          "png_sha256": "01e03482bf89b49cd75003d0a1dfae05ec9f758895834af17d354b92b09671f7",
+          "color_space": "linear",
+          "width": 512,
+          "height": 512,
+          "seam_metrics": {
+            "h_seam_mean_diff": 0.1387,
+            "h_interior_mean_diff": 0.1241,
+            "h_seam_ratio": 0.5547,
+            "v_seam_mean_diff": 0.2832,
+            "v_interior_mean_diff": 0.2518,
+            "v_seam_ratio": 1.1249,
+            "corner_mean_diff": 0.3333
+          },
+          "ktx2": "swatches/mat_burnished_brass_orm.ktx2",
+          "ktx2_bytes": 82611,
+          "ktx2_sha256": "8038c3df7551cce7a9fb1eb1226e0910d9afcc86bc621e3133f18a842070ce5f"
+        }
+      }
+    },
+    "mat_arcane_bronze_runes": {
+      "display_name": "Arcane Bronze Violet Runes",
+      "category": "metals_weapons",
+      "tile_size_meters": 0.18,
+      "palette_hex": ["#946a36", "#bd904c", "#9c4dff", "#c48aff"],
+      "orm_contract": {
+        "ao": [0.36, 1.0],
+        "roughness": [0.28, 0.48],
+        "metallic": [0.72, 0.94]
+      },
+      "measured_source_orm": {
+        "ao": [0.4784, 0.9804, 0.9266],
+        "roughness": [0.3176, 0.4353, 0.3474],
+        "metallic": [0.7412, 0.9216, 0.902]
+      },
+      "mean_basecolor_lstar": 51.15,
+      "has_emissive": true,
+      "bake_seconds": 0.601,
+      "surface_notes": "Burnished dark-fantasy bronze engraved with glowing arcane violet rune bands.",
+      "maps": {
+        "basecolor": {
+          "png": "swatches/mat_arcane_bronze_runes_baseColor.png",
+          "png_bytes": 167212,
+          "png_sha256": "386d984c33df7ac01c2691365d9036d855e846e7a79603929384249262af715a",
+          "color_space": "srgb",
+          "width": 512,
+          "height": 512,
+          "seam_metrics": {
+            "h_seam_mean_diff": 0.9499,
+            "h_interior_mean_diff": 1.0166,
+            "h_seam_ratio": 0.9343,
+            "v_seam_mean_diff": 0.3665,
+            "v_interior_mean_diff": 1.6127,
+            "v_seam_ratio": 0.2273,
+            "corner_mean_diff": 0.3333
+          },
+          "ktx2": "swatches/mat_arcane_bronze_runes_baseColor.ktx2",
+          "ktx2_bytes": 130992,
+          "ktx2_sha256": "6380838c3176a960026dd9d0871958cdc604b9c5cc084bed33045b5e0f46363a"
+        },
+        "normal": {
+          "png": "swatches/mat_arcane_bronze_runes_normal.png",
+          "png_bytes": 188433,
+          "png_sha256": "4110ab2c7a75c484c3b484118e1b1cfccc4b9231e247e9d3a81df481b2d02600",
+          "color_space": "linear",
+          "width": 512,
+          "height": 512,
+          "seam_metrics": {
+            "h_seam_mean_diff": 0.3678,
+            "h_interior_mean_diff": 0.7353,
+            "h_seam_ratio": 0.5003,
+            "v_seam_mean_diff": 0.2148,
+            "v_interior_mean_diff": 1.3946,
+            "v_seam_ratio": 0.1541,
+            "corner_mean_diff": 0.1667
+          },
+          "ktx2": "swatches/mat_arcane_bronze_runes_normal.ktx2",
+          "ktx2_bytes": 146807,
+          "ktx2_sha256": "cb46000c05d62167787f33bad3f5d80cfaf48dedbd1fdae1462e4c054eb55c1d"
+        },
+        "orm": {
+          "png": "swatches/mat_arcane_bronze_runes_orm.png",
+          "png_bytes": 68825,
+          "png_sha256": "8beeb4cf2572e2b3556c32896dff2a6e4223699b8aaf3208c0d28e5e8c7caa6f",
+          "color_space": "linear",
+          "width": 512,
+          "height": 512,
+          "seam_metrics": {
+            "h_seam_mean_diff": 0.6322,
+            "h_interior_mean_diff": 0.625,
+            "h_seam_ratio": 1.0114,
+            "v_seam_mean_diff": 0.041,
+            "v_interior_mean_diff": 1.6185,
+            "v_seam_ratio": 0.0253,
+            "corner_mean_diff": 0.0
+          },
+          "ktx2": "swatches/mat_arcane_bronze_runes_orm.ktx2",
+          "ktx2_bytes": 52671,
+          "ktx2_sha256": "1b6b03611cc9914425406628dbdcfbfe2387f6acba9777318de3447f7dfb3b6d"
+        },
+        "emissive": {
+          "png": "swatches/mat_arcane_bronze_runes_emissive.png",
+          "png_bytes": 41694,
+          "png_sha256": "1b683e415c95b59a737d2a2736d5386dcfbf3b7a7faa94755f51a6896835be27",
+          "color_space": "srgb",
+          "width": 512,
+          "height": 512,
+          "seam_metrics": {
+            "h_seam_mean_diff": 1.5846,
+            "h_interior_mean_diff": 2.0086,
+            "h_seam_ratio": 0.7889,
+            "v_seam_mean_diff": 0.0,
+            "v_interior_mean_diff": 2.0372,
+            "v_seam_ratio": 0.0,
+            "corner_mean_diff": 0.0
+          },
+          "ktx2": "swatches/mat_arcane_bronze_runes_emissive.ktx2",
+          "ktx2_bytes": 41965,
+          "ktx2_sha256": "c2915597f6d2dc790620197f7905323d07a2c88b81091a2862ba3f73e5fce72d"
+        }
+      }
+    },
+    "mat_leather_grip": {
+      "display_name": "Leather Grip",
+      "category": "metals_weapons",
+      "tile_size_meters": 0.12,
+      "palette_hex": ["#6e4327", "#8c5b39", "#3d2415"],
+      "orm_contract": {
+        "ao": [0.35, 1.0],
+        "roughness": [0.62, 0.78],
+        "metallic": [0.0, 0.04]
+      },
+      "measured_source_orm": {
+        "ao": [0.4235, 0.9608, 0.8573],
+        "roughness": [0.6392, 0.7608, 0.7122],
+        "metallic": [0.0, 0.0275, 0.0112]
+      },
+      "mean_basecolor_lstar": 32.74,
+      "has_emissive": false,
+      "bake_seconds": 0.077,
+      "surface_notes": "Stitched wrapped saddle-brown leather with worn center grip polish.",
+      "maps": {
+        "basecolor": {
+          "png": "swatches/mat_leather_grip_baseColor.png",
+          "png_bytes": 143751,
+          "png_sha256": "4efee8cf2cff6cb828b2b223391129659ed4a02c7e1d57908bac1cc85bc6e5ce",
+          "color_space": "srgb",
+          "width": 512,
+          "height": 512,
+          "seam_metrics": {
+            "h_seam_mean_diff": 1.3099,
+            "h_interior_mean_diff": 1.2705,
+            "h_seam_ratio": 1.031,
+            "v_seam_mean_diff": 1.2572,
+            "v_interior_mean_diff": 1.2698,
+            "v_seam_ratio": 0.9901,
+            "corner_mean_diff": 0.0
+          },
+          "ktx2": "swatches/mat_leather_grip_baseColor.ktx2",
+          "ktx2_bytes": 96665,
+          "ktx2_sha256": "2ee49d58bf5baba8c2dcb687724edc299c0f1dac8d705768d5d4794b215d94e2"
+        },
+        "normal": {
+          "png": "swatches/mat_leather_grip_normal.png",
+          "png_bytes": 254242,
+          "png_sha256": "e02e74271ceb9271dc33b7a3ac30ffadc76f92e9b56cdb7092457c5f185a1dab",
+          "color_space": "linear",
+          "width": 512,
+          "height": 512,
+          "seam_metrics": {
+            "h_seam_mean_diff": 1.3145,
+            "h_interior_mean_diff": 1.2618,
+            "h_seam_ratio": 1.0417,
+            "v_seam_mean_diff": 1.2103,
+            "v_interior_mean_diff": 1.261,
+            "v_seam_ratio": 0.9598,
+            "corner_mean_diff": 2.6667
+          },
+          "ktx2": "swatches/mat_leather_grip_normal.ktx2",
+          "ktx2_bytes": 133889,
+          "ktx2_sha256": "06f7e48ab4bb727bc0af14213db3360162084a1315bb9b1bdd76a467fdc2acf1"
+        },
+        "orm": {
+          "png": "swatches/mat_leather_grip_orm.png",
+          "png_bytes": 168254,
+          "png_sha256": "766582ee46152c449e3d1f5e78a5fab1d950de926d5b1c116ff83e73e70d4dc8",
+          "color_space": "linear",
+          "width": 512,
+          "height": 512,
+          "seam_metrics": {
+            "h_seam_mean_diff": 0.9186,
+            "h_interior_mean_diff": 0.9026,
+            "h_seam_ratio": 1.0178,
+            "v_seam_mean_diff": 0.8971,
+            "v_interior_mean_diff": 0.9013,
+            "v_seam_ratio": 0.9954,
+            "corner_mean_diff": 0.1667
+          },
+          "ktx2": "swatches/mat_leather_grip_orm.ktx2",
+          "ktx2_bytes": 77753,
+          "ktx2_sha256": "0f1d664d340b746bbc56e0af7f122e4791cc931a169f52a8204211a43d684220"
+        }
+      }
+    },
+    "mat_cloth_banner": {
+      "display_name": "Heraldic Cloth Banner",
+      "category": "characters_gore",
+      "tile_size_meters": 0.16,
+      "palette_hex": ["#9e2a2b", "#ba3e3c", "#611b1d"],
+      "orm_contract": {
+        "ao": [0.4, 1.0],
+        "roughness": [0.84, 0.95],
+        "metallic": [0.0, 0.0]
+      },
+      "measured_source_orm": {
+        "ao": [0.5137, 0.9137, 0.7158],
+        "roughness": [0.8667, 0.9216, 0.8947],
+        "metallic": [0.0, 0.0, 0.0]
+      },
+      "mean_basecolor_lstar": 34.26,
+      "has_emissive": false,
+      "bake_seconds": 0.058,
+      "surface_notes": "Matte woven heraldic crimson cloth kept clearly distinct from glossy gore.",
+      "maps": {
+        "basecolor": {
+          "png": "swatches/mat_cloth_banner_baseColor.png",
+          "png_bytes": 97146,
+          "png_sha256": "5cdbc441a8ded87936235f9c6522d82336ce0bd1f69ab41a1c2c7ea397671ec6",
+          "color_space": "srgb",
+          "width": 512,
+          "height": 512,
+          "seam_metrics": {
+            "h_seam_mean_diff": 1.7279,
+            "h_interior_mean_diff": 1.1455,
+            "h_seam_ratio": 1.5084,
+            "v_seam_mean_diff": 1.6777,
+            "v_interior_mean_diff": 1.1454,
+            "v_seam_ratio": 1.4647,
+            "corner_mean_diff": 1.6667
+          },
+          "ktx2": "swatches/mat_cloth_banner_baseColor.ktx2",
+          "ktx2_bytes": 70389,
+          "ktx2_sha256": "02de440e82f5da99605bb71d629dbd001934177f27ebbcad703144758bba2a1b"
+        },
+        "normal": {
+          "png": "swatches/mat_cloth_banner_normal.png",
+          "png_bytes": 220470,
+          "png_sha256": "ea2de9958d26a52dda54bdc92007e2e1efbee5984342d00786779e8b5ec7b058",
+          "color_space": "linear",
+          "width": 512,
+          "height": 512,
+          "seam_metrics": {
+            "h_seam_mean_diff": 0.0007,
+            "h_interior_mean_diff": 2.4282,
+            "h_seam_ratio": 0.0003,
+            "v_seam_mean_diff": 0.0059,
+            "v_interior_mean_diff": 2.4275,
+            "v_seam_ratio": 0.0024,
+            "corner_mean_diff": 0.0
+          },
+          "ktx2": "swatches/mat_cloth_banner_normal.ktx2",
+          "ktx2_bytes": 56587,
+          "ktx2_sha256": "58cb80a11ee31f03bece9e8a483853035a198360996290253e5822bacbca4b8b"
+        },
+        "orm": {
+          "png": "swatches/mat_cloth_banner_orm.png",
+          "png_bytes": 175332,
+          "png_sha256": "a49192a60d4fbf045b39ddd473e40599bf8d9a8b084842bfc0bea7afc37c3c91",
+          "color_space": "linear",
+          "width": 512,
+          "height": 512,
+          "seam_metrics": {
+            "h_seam_mean_diff": 2.6712,
+            "h_interior_mean_diff": 1.7005,
+            "h_seam_ratio": 1.5709,
+            "v_seam_mean_diff": 2.6934,
+            "v_interior_mean_diff": 1.6999,
+            "v_seam_ratio": 1.5844,
+            "corner_mean_diff": 2.5
+          },
+          "ktx2": "swatches/mat_cloth_banner_orm.ktx2",
+          "ktx2_bytes": 81715,
+          "ktx2_sha256": "8020390e435841469ec2f3cb933e4a87a7d02ac9e82c66f6a357b6452736e748"
+        }
+      }
+    },
+    "mat_skin_goblin": {
+      "display_name": "Goblin Stylized Skin",
+      "category": "characters_gore",
+      "tile_size_meters": 0.14,
+      "palette_hex": ["#5b9442", "#7cb85c", "#3b6429"],
+      "orm_contract": {
+        "ao": [0.38, 1.0],
+        "roughness": [0.58, 0.76],
+        "metallic": [0.0, 0.05]
+      },
+      "measured_source_orm": {
+        "ao": [0.5608, 0.8353, 0.7161],
+        "roughness": [0.6353, 0.7059, 0.666],
+        "metallic": [0.0078, 0.0275, 0.0185]
+      },
+      "mean_basecolor_lstar": 58.09,
+      "has_emissive": false,
+      "bake_seconds": 0.477,
+      "surface_notes": "Vibrant leaf-green painted-miniature satin skin for 0.13 m Goblin Raider.",
+      "maps": {
+        "basecolor": {
+          "png": "swatches/mat_skin_goblin_baseColor.png",
+          "png_bytes": 66717,
+          "png_sha256": "b2cfec0fb58db62de2f765a1db87d36e1a1472db8b7796623a854ead82ef2d74",
+          "color_space": "srgb",
+          "width": 512,
+          "height": 512,
+          "seam_metrics": {
+            "h_seam_mean_diff": 0.1374,
+            "h_interior_mean_diff": 0.1194,
+            "h_seam_ratio": 0.5495,
+            "v_seam_mean_diff": 0.1074,
+            "v_interior_mean_diff": 0.1201,
+            "v_seam_ratio": 0.4297,
+            "corner_mean_diff": 0.0
+          },
+          "ktx2": "swatches/mat_skin_goblin_baseColor.ktx2",
+          "ktx2_bytes": 86033,
+          "ktx2_sha256": "fc8fa9119612fec43bc5c699e75768ae475afbd19bbfb6be67036c16214bf200"
+        },
+        "normal": {
+          "png": "swatches/mat_skin_goblin_normal.png",
+          "png_bytes": 140509,
+          "png_sha256": "56c6c6a013d38fc2c6954d01c46d154ef5afca835f0a8722bd2000851643e36f",
+          "color_space": "linear",
+          "width": 512,
+          "height": 512,
+          "seam_metrics": {
+            "h_seam_mean_diff": 0.222,
+            "h_interior_mean_diff": 0.2193,
+            "h_seam_ratio": 0.888,
+            "v_seam_mean_diff": 0.2233,
+            "v_interior_mean_diff": 0.2202,
+            "v_seam_ratio": 0.8932,
+            "corner_mean_diff": 0.3333
+          },
+          "ktx2": "swatches/mat_skin_goblin_normal.ktx2",
+          "ktx2_bytes": 126009,
+          "ktx2_sha256": "96c9f6294dd4c24f929297c8c207f3cd770b5dc4e271278f627bb7c1488860d6"
+        },
+        "orm": {
+          "png": "swatches/mat_skin_goblin_orm.png",
+          "png_bytes": 61359,
+          "png_sha256": "e3fc70f56860abb2af03ce61e122e71d54546092f7a92d8e574d08a3095083e7",
+          "color_space": "linear",
+          "width": 512,
+          "height": 512,
+          "seam_metrics": {
+            "h_seam_mean_diff": 0.1348,
+            "h_interior_mean_diff": 0.1377,
+            "h_seam_ratio": 0.5391,
+            "v_seam_mean_diff": 0.1198,
+            "v_interior_mean_diff": 0.1362,
+            "v_seam_ratio": 0.4792,
+            "corner_mean_diff": 0.1667
+          },
+          "ktx2": "swatches/mat_skin_goblin_orm.ktx2",
+          "ktx2_bytes": 85973,
+          "ktx2_sha256": "e027d71bdc58a174869a7c9d7a4cc79fb697e4f582a96b6fc7814939dc46e295"
+        }
+      }
+    },
+    "mat_skin_orc": {
+      "display_name": "Orc Stylized Skin",
+      "category": "characters_gore",
+      "tile_size_meters": 0.14,
+      "palette_hex": ["#6b7f36", "#8ca34c", "#445320"],
+      "orm_contract": {
+        "ao": [0.38, 1.0],
+        "roughness": [0.58, 0.76],
+        "metallic": [0.0, 0.05]
+      },
+      "measured_source_orm": {
+        "ao": [0.5725, 0.8235, 0.7248],
+        "roughness": [0.6392, 0.702, 0.6638],
+        "metallic": [0.0078, 0.0235, 0.019]
+      },
+      "mean_basecolor_lstar": 52.81,
+      "has_emissive": false,
+      "bake_seconds": 0.464,
+      "surface_notes": "Rugged warm olive painted-miniature hide for 0.17 m Orc Marauder.",
+      "maps": {
+        "basecolor": {
+          "png": "swatches/mat_skin_orc_baseColor.png",
+          "png_bytes": 65879,
+          "png_sha256": "91d79039763695131002c4c3604d4a0921aae222f62b1fec7c7398f1bc210cd2",
+          "color_space": "srgb",
+          "width": 512,
+          "height": 512,
+          "seam_metrics": {
+            "h_seam_mean_diff": 0.1198,
+            "h_interior_mean_diff": 0.1161,
+            "h_seam_ratio": 0.4792,
+            "v_seam_mean_diff": 0.1068,
+            "v_interior_mean_diff": 0.1143,
+            "v_seam_ratio": 0.4271,
+            "corner_mean_diff": 0.0
+          },
+          "ktx2": "swatches/mat_skin_orc_baseColor.ktx2",
+          "ktx2_bytes": 84670,
+          "ktx2_sha256": "1d034790055b8be87cba36bc0450ee7cd335168ec4a4f460894d72b2fd51cfc7"
+        },
+        "normal": {
+          "png": "swatches/mat_skin_orc_normal.png",
+          "png_bytes": 155332,
+          "png_sha256": "9dd86e81405e9cfdaecdaa98b4058166020b21b604511548cf8f7c641fe20cdd",
+          "color_space": "linear",
+          "width": 512,
+          "height": 512,
+          "seam_metrics": {
+            "h_seam_mean_diff": 0.2786,
+            "h_interior_mean_diff": 0.2513,
+            "h_seam_ratio": 1.109,
+            "v_seam_mean_diff": 0.2767,
+            "v_interior_mean_diff": 0.2516,
+            "v_seam_ratio": 1.0997,
+            "corner_mean_diff": 0.3333
+          },
+          "ktx2": "swatches/mat_skin_orc_normal.ktx2",
+          "ktx2_bytes": 122847,
+          "ktx2_sha256": "a83658b51d760b895fa4acd3a5ae4996b9b8598419a6e30ab2e7a2ec7671cc07"
+        },
+        "orm": {
+          "png": "swatches/mat_skin_orc_orm.png",
+          "png_bytes": 59252,
+          "png_sha256": "897b791b59007d009dc01446a818c0122f9809115af47e64039294b169f26812",
+          "color_space": "linear",
+          "width": 512,
+          "height": 512,
+          "seam_metrics": {
+            "h_seam_mean_diff": 0.1595,
+            "h_interior_mean_diff": 0.1382,
+            "h_seam_ratio": 0.638,
+            "v_seam_mean_diff": 0.0625,
+            "v_interior_mean_diff": 0.1287,
+            "v_seam_ratio": 0.25,
+            "corner_mean_diff": 0.1667
+          },
+          "ktx2": "swatches/mat_skin_orc_orm.ktx2",
+          "ktx2_bytes": 85321,
+          "ktx2_sha256": "2a4c4a9c539c12636c061bddf6951ebc548f84ef4f116f8d177fba5cd0852ce5"
+        }
+      }
+    },
+    "mat_skin_troll": {
+      "display_name": "Troll Stone-Hide Skin",
+      "category": "characters_gore",
+      "tile_size_meters": 0.16,
+      "palette_hex": ["#5c6878", "#7b8898", "#586d46", "#3b4452"],
+      "orm_contract": {
+        "ao": [0.38, 1.0],
+        "roughness": [0.58, 0.76],
+        "metallic": [0.0, 0.05]
+      },
+      "measured_source_orm": {
+        "ao": [0.5137, 0.8667, 0.734],
+        "roughness": [0.6431, 0.7059, 0.6667],
+        "metallic": [0.0078, 0.0235, 0.0183]
+      },
+      "mean_basecolor_lstar": 39.43,
+      "has_emissive": false,
+      "bake_seconds": 0.515,
+      "surface_notes": "Craggy weathered slate-blue hide with sage moss patina for 0.26 m Troll Brute.",
+      "maps": {
+        "basecolor": {
+          "png": "swatches/mat_skin_troll_baseColor.png",
+          "png_bytes": 134198,
+          "png_sha256": "31ea5fe7fb77ae5ae16fd9c47b7a967c78b996e4495000e74c1ea707fb6abf1a",
+          "color_space": "srgb",
+          "width": 512,
+          "height": 512,
+          "seam_metrics": {
+            "h_seam_mean_diff": 0.4674,
+            "h_interior_mean_diff": 0.8241,
+            "h_seam_ratio": 0.5672,
+            "v_seam_mean_diff": 1.2233,
+            "v_interior_mean_diff": 0.8004,
+            "v_seam_ratio": 1.5284,
+            "corner_mean_diff": 0.0
+          },
+          "ktx2": "swatches/mat_skin_troll_baseColor.ktx2",
+          "ktx2_bytes": 112537,
+          "ktx2_sha256": "052ae1a3e7c0984f377e77e4474f27355fe5e05e14fd4a1f1f32fa5036a892fb"
+        },
+        "normal": {
+          "png": "swatches/mat_skin_troll_normal.png",
+          "png_bytes": 202964,
+          "png_sha256": "3beb65d28db560a4e702cb7737e21cfd8373d646b2a3d0184b0dd2f0222efd01",
+          "color_space": "linear",
+          "width": 512,
+          "height": 512,
+          "seam_metrics": {
+            "h_seam_mean_diff": 0.3197,
+            "h_interior_mean_diff": 0.57,
+            "h_seam_ratio": 0.5608,
+            "v_seam_mean_diff": 0.8893,
+            "v_interior_mean_diff": 0.5739,
+            "v_seam_ratio": 1.5496,
+            "corner_mean_diff": 0.1667
+          },
+          "ktx2": "swatches/mat_skin_troll_normal.ktx2",
+          "ktx2_bytes": 153005,
+          "ktx2_sha256": "43556de32c819553f6d7853a1910ccf44af82ea6c33cbc98ae3663ddcba29f17"
+        },
+        "orm": {
+          "png": "swatches/mat_skin_troll_orm.png",
+          "png_bytes": 128541,
+          "png_sha256": "319f29373a02ad211f6644d5aa7a3a794c497eb250d91f38a9d9ab89b0296cae",
+          "color_space": "linear",
+          "width": 512,
+          "height": 512,
+          "seam_metrics": {
+            "h_seam_mean_diff": 0.1868,
+            "h_interior_mean_diff": 0.3676,
+            "h_seam_ratio": 0.5084,
+            "v_seam_mean_diff": 0.4857,
+            "v_interior_mean_diff": 0.3565,
+            "v_seam_ratio": 1.3623,
+            "corner_mean_diff": 0.0
+          },
+          "ktx2": "swatches/mat_skin_troll_orm.ktx2",
+          "ktx2_bytes": 110289,
+          "ktx2_sha256": "ff30f29044d08eace47e53a8024bed5c053bb6ccbfbb9ae33d19934d89913a14"
+        }
+      }
+    },
+    "mat_aged_bone": {
+      "display_name": "Aged Ivory Bone",
+      "category": "characters_gore",
+      "tile_size_meters": 0.14,
+      "palette_hex": ["#d9d2be", "#ece6d5", "#8c7d66", "#5c5040"],
+      "orm_contract": {
+        "ao": [0.35, 1.0],
+        "roughness": [0.56, 0.72],
+        "metallic": [0.0, 0.04]
+      },
+      "measured_source_orm": {
+        "ao": [0.5176, 0.9882, 0.9627],
+        "roughness": [0.5961, 0.6588, 0.6121],
+        "metallic": [0.0039, 0.0235, 0.0231]
+      },
+      "mean_basecolor_lstar": 83.09,
+      "has_emissive": false,
+      "bake_seconds": 0.229,
+      "surface_notes": "Semi-matte carved parchment ivory with darkened hairline fracture crevices.",
+      "maps": {
+        "basecolor": {
+          "png": "swatches/mat_aged_bone_baseColor.png",
+          "png_bytes": 116202,
+          "png_sha256": "cf9f00dd4078540ddb09818edcc565881acdd4dc1e9079caa7185be44e6eef2a",
+          "color_space": "srgb",
+          "width": 512,
+          "height": 512,
+          "seam_metrics": {
+            "h_seam_mean_diff": 0.1309,
+            "h_interior_mean_diff": 0.4463,
+            "h_seam_ratio": 0.2932,
+            "v_seam_mean_diff": 0.3685,
+            "v_interior_mean_diff": 0.4256,
+            "v_seam_ratio": 0.8658,
+            "corner_mean_diff": 0.1667
+          },
+          "ktx2": "swatches/mat_aged_bone_baseColor.ktx2",
+          "ktx2_bytes": 104667,
+          "ktx2_sha256": "4898360bf927f6c68cd5865308ac1f127f30d9ea8f5e2b88a0671958747ef264"
+        },
+        "normal": {
+          "png": "swatches/mat_aged_bone_normal.png",
+          "png_bytes": 214707,
+          "png_sha256": "c0c772af8272143dd242ffeede8344a24f861b5f9f6299ad039c3ad890a97a53",
+          "color_space": "linear",
+          "width": 512,
+          "height": 512,
+          "seam_metrics": {
+            "h_seam_mean_diff": 0.2995,
+            "h_interior_mean_diff": 0.5211,
+            "h_seam_ratio": 0.5747,
+            "v_seam_mean_diff": 0.4245,
+            "v_interior_mean_diff": 0.4965,
+            "v_seam_ratio": 0.855,
+            "corner_mean_diff": 0.1667
+          },
+          "ktx2": "swatches/mat_aged_bone_normal.ktx2",
+          "ktx2_bytes": 133493,
+          "ktx2_sha256": "4252ddb1ca9abbf007dcacbc928ece686fe8a7fadef674a845789752daad4a81"
+        },
+        "orm": {
+          "png": "swatches/mat_aged_bone_orm.png",
+          "png_bytes": 67762,
+          "png_sha256": "967401b00316f4a4a06f0cfd5403978aa47ff4081d4c801e45e0ff2045d1337a",
+          "color_space": "linear",
+          "width": 512,
+          "height": 512,
+          "seam_metrics": {
+            "h_seam_mean_diff": 0.0247,
+            "h_interior_mean_diff": 0.1903,
+            "h_seam_ratio": 0.099,
+            "v_seam_mean_diff": 0.1751,
+            "v_interior_mean_diff": 0.1797,
+            "v_seam_ratio": 0.7005,
+            "corner_mean_diff": 0.0
+          },
+          "ktx2": "swatches/mat_aged_bone_orm.ktx2",
+          "ktx2_bytes": 67782,
+          "ktx2_sha256": "64fc8f6b8d5d3d8c21bcf29b7093080a1a5a6c238209d4ddb5bfa0433a264ffc"
+        }
+      }
+    },
+    "mat_gore_stump": {
+      "display_name": "Stylized Crimson Gore Cap",
+      "category": "characters_gore",
+      "tile_size_meters": 0.1,
+      "palette_hex": ["#a10f1a", "#c91e2b", "#6e0911", "#3b0408"],
+      "orm_contract": {
+        "ao": [0.55, 1.0],
+        "roughness": [0.18, 0.28],
+        "metallic": [0.02, 0.06]
+      },
+      "measured_source_orm": {
+        "ao": [0.7294, 0.8784, 0.8014],
+        "roughness": [0.2157, 0.2392, 0.228],
+        "metallic": [0.0353, 0.0431, 0.0392]
+      },
+      "mean_basecolor_lstar": 35.48,
+      "has_emissive": true,
+      "bake_seconds": 0.599,
+      "surface_notes": "Smooth wet glossy painted-toy crimson gore cap with subtle inner crimson glow.",
+      "maps": {
+        "basecolor": {
+          "png": "swatches/mat_gore_stump_baseColor.png",
+          "png_bytes": 27508,
+          "png_sha256": "4f37009fa5363ee51fe848c6ac6a77b033f97081342c0197ae984c6b10a881fb",
+          "color_space": "srgb",
+          "width": 512,
+          "height": 512,
+          "seam_metrics": {
+            "h_seam_mean_diff": 0.0384,
+            "h_interior_mean_diff": 0.0455,
+            "h_seam_ratio": 0.1536,
+            "v_seam_mean_diff": 0.0352,
+            "v_interior_mean_diff": 0.0435,
+            "v_seam_ratio": 0.1406,
+            "corner_mean_diff": 0.1667
+          },
+          "ktx2": "swatches/mat_gore_stump_baseColor.ktx2",
+          "ktx2_bytes": 51049,
+          "ktx2_sha256": "b4838d5587cd9d89b27e5c9d7688dc910efe0ccfd32c2e0db01ffb7d9324ce41"
+        },
+        "normal": {
+          "png": "swatches/mat_gore_stump_normal.png",
+          "png_bytes": 29061,
+          "png_sha256": "7422e1d2d6db24ef05e9b55ab2a61ec9f6ab91c2f809c2ae0e43e642410c34d9",
+          "color_space": "linear",
+          "width": 512,
+          "height": 512,
+          "seam_metrics": {
+            "h_seam_mean_diff": 0.0241,
+            "h_interior_mean_diff": 0.031,
+            "h_seam_ratio": 0.0964,
+            "v_seam_mean_diff": 0.0332,
+            "v_interior_mean_diff": 0.0299,
+            "v_seam_ratio": 0.1328,
+            "corner_mean_diff": 0.1667
+          },
+          "ktx2": "swatches/mat_gore_stump_normal.ktx2",
+          "ktx2_bytes": 62891,
+          "ktx2_sha256": "33ba39b0fd975ae6555e669a645a14a3c3212e475da159bf4a729eb2ebeb8e59"
+        },
+        "orm": {
+          "png": "swatches/mat_gore_stump_orm.png",
+          "png_bytes": 34027,
+          "png_sha256": "d26a2a2b3c6bb0d388761d915acb4d23bd6e48ee9df7fd996173cf3fbd45867a",
+          "color_space": "linear",
+          "width": 512,
+          "height": 512,
+          "seam_metrics": {
+            "h_seam_mean_diff": 0.0443,
+            "h_interior_mean_diff": 0.0625,
+            "h_seam_ratio": 0.1771,
+            "v_seam_mean_diff": 0.056,
+            "v_interior_mean_diff": 0.0595,
+            "v_seam_ratio": 0.224,
+            "corner_mean_diff": 0.1667
+          },
+          "ktx2": "swatches/mat_gore_stump_orm.ktx2",
+          "ktx2_bytes": 54208,
+          "ktx2_sha256": "c8a33c817279d8946f1444644ed71d52c23c6f958409dd3d14b5a1fdb737b730"
+        },
+        "emissive": {
+          "png": "swatches/mat_gore_stump_emissive.png",
+          "png_bytes": 14864,
+          "png_sha256": "1dd4db481031f9fa7e371e63a4d5da81f04b91129f498e99f6f8865b039ef729",
+          "color_space": "srgb",
+          "width": 512,
+          "height": 512,
+          "seam_metrics": {
+            "h_seam_mean_diff": 0.0208,
+            "h_interior_mean_diff": 0.0201,
+            "h_seam_ratio": 0.0833,
+            "v_seam_mean_diff": 0.015,
+            "v_interior_mean_diff": 0.0197,
+            "v_seam_ratio": 0.0599,
+            "corner_mean_diff": 0.1667
+          },
+          "ktx2": "swatches/mat_gore_stump_emissive.ktx2",
+          "ktx2_bytes": 29426,
+          "ktx2_sha256": "03c8e05442e361fb7e469d40c7b6eb10fc59f39af90c2d6e1d35eefaf0dfaac1"
+        }
+      }
+    }
+  }
+}

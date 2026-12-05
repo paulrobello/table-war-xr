@@ -16,6 +16,7 @@
 import { execFileSync, spawn } from 'node:child_process';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
+import { formatLoadTestSummaryTable, summarizeLoadTestTrace } from '../src/perf/load-test';
 import {
   type FrameBucket,
   importPerfTrace,
@@ -535,6 +536,7 @@ async function main(): Promise<void> {
       const filename = outOverride ?? join('output', 'quest-perf', defaultName);
       await mkdir(dirname(filename), { recursive: true });
 
+      const loadTestSummary = summarizeLoadTestTrace(trace);
       const bundle = {
         capturedAt: new Date().toISOString(),
         captureMethod: useAdb ? 'quest-usb-cdp' : 'local-cdp',
@@ -542,6 +544,7 @@ async function main(): Promise<void> {
         url: target.url,
         pageBuild,
         vrapi: vrapiSummary,
+        loadTestSummary,
         trace,
       };
       await writeFile(filename, `${JSON.stringify(bundle, null, 2)}\n`, 'utf8');
@@ -575,6 +578,11 @@ async function main(): Promise<void> {
         console.log(
           `VrApi (${vrapiSummary.samples}s, dropped ${vrapiSummary.droppedWarmup}s warmup): mean ${vrapiSummary.fpsMean ?? '--'} fps, min ${vrapiSummary.fpsMin ?? '--'} fps (<${PERF_FLOOR_FPS}: ${vrapiSummary.secondsBelowFloor}s), App GPU mean ${vrapiSummary.appGpuMeanMs ?? '--'}ms / max ${vrapiSummary.appGpuMaxMs ?? '--'}ms, Stale total ${vrapiSummary.staleTotal}, SF=${vrapiSummary.scaleFactor ?? '--'}, Fov=${vrapiSummary.foveation ?? '--'}`,
         );
+      }
+
+      if (loadTestSummary.length > 0) {
+        console.log('\nLoad-Test Step Summary:');
+        console.log(formatLoadTestSummaryTable(loadTestSummary));
       }
     }
   } finally {

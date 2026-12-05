@@ -6,6 +6,8 @@ import {
 } from '@par/xr-workspace';
 import * as THREE from 'three';
 import { configureTextBuilder } from 'troika-three-text';
+import { createSimAudioBridge } from './audio/sim-audio-bridge.ts';
+import { createSpatialAudioEngine } from './audio/spatial-audio.ts';
 import { BASE_KEEP_MAX_HP, BASE_STARTING_GOLD, computeMetaBonuses } from './content/meta-tree.ts';
 import { MVP_WEAPON_IDS, type MvpWeaponId } from './content/weapons.ts';
 import { type ActionBus, createActionBus } from './core/actions.ts';
@@ -16,6 +18,7 @@ import { type ArenaOcclusion, createArenaOcclusion } from './mr/occlusion.ts';
 import { createTableWarSessionManager, type TableWarSessionManager } from './mr/session.ts';
 import type { NavArenaInput } from './nav/spawn-points.ts';
 import { createPerfHud, isPerfQueryEnabled, type PerfHud } from './perf/hud.ts';
+import { createLoadTestRunner, type LoadTestRunner, parseLoadTestQuery } from './perf/load-test.ts';
 import { createPerfRecorder, installGlobalPerfHandle, type PerfRecorder } from './perf/recorder.ts';
 import { createTableWarDb, type TableWarDb } from './persist/db.ts';
 import {
@@ -315,6 +318,34 @@ export function bootTableWarApp(
   }
 
   const initialSettings = settingsStore.getCurrent();
+  const spatialAudio = createSpatialAudioEngine({
+    initialVolumes: {
+      masterVolume: initialSettings.masterVolume,
+      musicVolume: initialSettings.musicVolume,
+      sfxVolume: initialSettings.sfxVolume,
+    },
+  });
+  const scratchAudioWorldPos = new THREE.Vector3();
+  const scratchListenerPos = new THREE.Vector3();
+  const scratchListenerForward = new THREE.Vector3();
+  const scratchListenerUp = new THREE.Vector3();
+  const audioBridge = createSimAudioBridge(spatialAudio, {
+    toWorldPoint: (x, y, z) => {
+      scratchAudioWorldPos.set(x, y, z).applyMatrix4(arenaManager.arenaRoot.matrixWorld);
+      return {
+        x: scratchAudioWorldPos.x,
+        y: scratchAudioWorldPos.y,
+        z: scratchAudioWorldPos.z,
+      };
+    },
+  });
+
+  const loadTestPlan = parseLoadTestQuery(search);
+  const loadTestRunner: LoadTestRunner | null = loadTestPlan
+    ? createLoadTestRunner(loadTestPlan, perfRecorder)
+    : null;
+  let loadTestStarted = false;
+
   const arenaManager = createArenaManager(scene, {
     anchorStorage: db.createAnchorStorage(),
     initialSeatedSettings: {
@@ -745,6 +776,7 @@ export function bootTableWarApp(
     overrideHitPosition?: readonly [number, number, number],
   ): void {
     if (!combatEngine || events.length === 0) return;
+    audioBridge.handleSimEvents(events);
 
     for (let i = 0; i < events.length; i += 1) {
       const ev = events[i];
@@ -848,6 +880,7 @@ export function bootTableWarApp(
 
   function processWeaponEvents(events: readonly WeaponCombatEvent[]): void {
     if (!combatEngine || events.length === 0) return;
+    audioBridge.handleWeaponEvents(events);
 
     for (let i = 0; i < events.length; i += 1) {
       const ev = events[i];
@@ -980,6 +1013,7 @@ export function bootTableWarApp(
         imp.impactSpeed,
       );
       processSimEvents(throwRes.events);
+      audioBridge.handleRagdollImpact([imp.x, imp.y, imp.z], imp.impactSpeed);
 
       if (imp.kind === 'floor_impact') {
         scratchNormalVec.set(0, 1, 0);
@@ -1197,6 +1231,8 @@ export function bootTableWarApp(
     onStart(mode, xrSession) {
       perfRecorder.endSegment(`enter-${mode}`);
       perfRecorder.mark('xr-enter', mode);
+      void spatialAudio.unlock();
+      audioBridge.handlePhaseChange('place_base');
       if (fsm.canTransition('place_base')) {
         fsm.transition('place_base');
       }
@@ -1244,6 +1280,13 @@ export function bootTableWarApp(
     onEnd() {
       perfRecorder.endSegment('exit-xr');
       perfRecorder.mark('xr-exit');
+      if (loadTestRunner && loadTestStarted) {
+        loadTestRunner.stop(performance.now());
+        loadTestStarted = false;
+      }
+      spatialAudio.stopAllSfx();
+      spatialAudio.setMusicLayer(null, { fadeSeconds: 0.4 });
+      audioBridge.resetRunState();
       detachXrSessionListeners();
       resolvePendingConfirmations(null);
       mrLightGroup.visible = false;
@@ -1390,6 +1433,11 @@ export function bootTableWarApp(
     });
     arenaOcclusion.setMode(next.roomOcclusion);
     bloodPool.setGoreIntensity(next.goreIntensity);
+    spatialAudio.applyVolumeSettings({
+      masterVolume: next.masterVolume,
+      musicVolume: next.musicVolume,
+      sfxVolume: next.sfxVolume,
+    });
     warChestMenu?.setSettings(next);
   };
 
@@ -1632,6 +1680,18 @@ export function bootTableWarApp(
     }
 
     if (renderer.xr.isPresenting) {
+      camera.getWorldPosition(scratchListenerPos);
+      camera.getWorldDirection(scratchListenerForward);
+      scratchListenerUp.set(0, 1, 0).applyQuaternion(camera.quaternion);
+      spatialAudio.syncListenerPose(scratchListenerPos, scratchListenerForward, scratchListenerUp);
+      if (loadTestRunner) {
+        if (!loadTestStarted) {
+          loadTestStarted = true;
+          loadTestRunner.start(nowMs);
+        } else {
+          loadTestRunner.update(nowMs);
+        }
+      }
       renderer.render(scene, camera);
     }
 
@@ -1761,6 +1821,7 @@ export function bootTableWarApp(
       arenaManager.dispose();
       bloodPool.dispose();
       blockouts.dispose();
+      spatialAudio.dispose();
       for (const child of mrLightGroup.children) {
         if (child instanceof THREE.Light) {
           child.dispose();

@@ -101,6 +101,7 @@ describe('P2-T1 pure content boundary', () => {
       'defenses.ts',
       'enemies.ts',
       'meta-tree.ts',
+      'quality-tiers.ts',
       'waves.ts',
       'weapons.ts',
     ]);

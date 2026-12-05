@@ -1,18 +1,20 @@
 import {
   type ArenaSurfaceSpec,
   configureLabelFonts,
-  disposeObjectTree,
   LABEL_FONT_URL,
   LABEL_SYMBOL_FONT_URL,
 } from '@par/xr-workspace';
 import * as THREE from 'three';
 import { configureTextBuilder } from 'troika-three-text';
+import { BASE_KEEP_MAX_HP, BASE_STARTING_GOLD, computeMetaBonuses } from './content/meta-tree.ts';
+import { MVP_WEAPON_IDS, type MvpWeaponId } from './content/weapons.ts';
 import { type ActionBus, createActionBus } from './core/actions.ts';
 import { createRngStreams, type RngStreams } from './core/rng.ts';
 import { createGameStateMachine, type GamePhase, type GameStateMachine } from './core/state.ts';
 import { type ArenaManager, createArenaManager } from './mr/arena-manager.ts';
 import { type ArenaOcclusion, createArenaOcclusion } from './mr/occlusion.ts';
 import { createTableWarSessionManager, type TableWarSessionManager } from './mr/session.ts';
+import type { NavArenaInput } from './nav/spawn-points.ts';
 import { createPerfHud, isPerfQueryEnabled, type PerfHud } from './perf/hud.ts';
 import { createPerfRecorder, installGlobalPerfHandle, type PerfRecorder } from './perf/recorder.ts';
 import { createTableWarDb, type TableWarDb } from './persist/db.ts';
@@ -22,6 +24,21 @@ import {
   type SettingsStore,
   type SettingsV1,
 } from './persist/settings.ts';
+import { createHandColliderRig, type HandColliderRig } from './physics/hand-colliders.ts';
+import {
+  createRagdollPool,
+  type RagdollImpactEvent,
+  type RagdollPool,
+} from './physics/ragdoll-pool.ts';
+import { initRapier, TableWarPhysicsWorld } from './physics/rapier-world.ts';
+import { type BlockoutRenderer, createBlockoutRenderer } from './render/blockouts.ts';
+import { type BloodPoolSystem, createBloodPoolSystem } from './render/blood-pool.ts';
+import {
+  type CombatEngine,
+  createCombatEngine,
+  type SimEvent,
+  type SimSnapshot,
+} from './sim/combat-engine.ts';
 import { type LaunchShellHandle, mountLaunchShell } from './ui/launch-shell.ts';
 import {
   createPwaInstallController,
@@ -33,14 +50,25 @@ import {
   getCurrentBuildId,
   type UpdateController,
 } from './ui/version-check.ts';
+import {
+  type BuildToolId,
+  createArenaInputTransformer,
+  createWeaponManager,
+  type WeaponCombatEvent,
+  type WeaponManager,
+  type WeaponStepContext,
+} from './weapons/weapon-manager.ts';
 import { createHudPanel, type HudPanel } from './xr/hud-panel.ts';
-import { createInputRig, type InputRig } from './xr/input-rig.ts';
+import { createInputRig, type InputRig, type InputRigState } from './xr/input-rig.ts';
 import { createWarChestMenu, type WarChestMenu } from './xr/war-chest-menu.ts';
 
 export const BOOTSTRAP_TITLE = 'Table War XR';
 
 const INITIAL_PREP_GOLD = 150;
-const INITIAL_KEEP_HP = 100;
+const FALLBACK_ARENA_WIDTH = 1.6;
+const FALLBACK_ARENA_DEPTH = 1.2;
+const FALLBACK_ELEVATION_METERS = 0.78;
+const HAND_SIDES = ['left', 'right'] as const;
 
 export function formatBootstrapStatus(isIwer: boolean): string {
   return isIwer ? `${BOOTSTRAP_TITLE} — IWER Emulation Ready` : `${BOOTSTRAP_TITLE} — Shell Ready`;
@@ -70,6 +98,15 @@ export interface TableWarDebugHandle {
   readonly db: TableWarDb;
   readonly equippedWeapon: string;
   readonly activeDefense: string | null;
+  readonly combatEngine: CombatEngine | null;
+  readonly physicsWorld: TableWarPhysicsWorld | null;
+  readonly ragdollPool: RagdollPool | null;
+  readonly handColliderRig: HandColliderRig | null;
+  readonly weaponManager: WeaponManager;
+  readonly blockouts: BlockoutRenderer;
+  readonly bloodPool: BloodPoolSystem;
+  readonly rapierReady: Promise<boolean>;
+  stepCombat(dt: number): void;
   confirmArenaPlacement(): Promise<ArenaSurfaceSpec | null>;
   triggerXrReload(): Promise<boolean>;
   dispose(): void;
@@ -85,57 +122,13 @@ function isIwerBuild(): boolean {
   return typeof __TABLE_WAR_IWER__ !== 'undefined' ? __TABLE_WAR_IWER__ : false;
 }
 
+function isMvpWeaponId(id: string): id is MvpWeaponId {
+  return (MVP_WEAPON_IDS as readonly string[]).includes(id);
+}
+
 export function configureTableWarFonts(): void {
   configureTextBuilder({ defaultFontURL: LABEL_FONT_URL, useWorker: false });
   configureLabelFonts({ main: LABEL_FONT_URL, symbols: LABEL_SYMBOL_FONT_URL });
-}
-
-function createKeepBlockoutVisual(): THREE.Group {
-  const keepGroup = new THREE.Group();
-  keepGroup.name = 'table-war-keep-blockout';
-  keepGroup.visible = false;
-
-  const stoneMat = new THREE.MeshStandardMaterial({
-    color: 0x525866,
-    roughness: 0.85,
-    metalness: 0.14,
-  });
-  const trimMat = new THREE.MeshStandardMaterial({
-    color: 0x353942,
-    roughness: 0.68,
-    metalness: 0.35,
-  });
-  const goldMat = new THREE.MeshStandardMaterial({
-    color: 0xe6a832,
-    roughness: 0.35,
-    metalness: 0.72,
-    emissive: new THREE.Color(0x3a2204),
-  });
-
-  const plinth = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.04, 0.28), trimMat);
-  plinth.name = 'keep-plinth';
-  plinth.position.set(0, 0.02, 0);
-  plinth.castShadow = true;
-  plinth.receiveShadow = true;
-
-  const tower = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.22, 0.2), stoneMat);
-  tower.name = 'keep-tower';
-  tower.position.set(0, 0.15, 0);
-  tower.castShadow = true;
-  tower.receiveShadow = true;
-
-  const crown = new THREE.Mesh(new THREE.BoxGeometry(0.23, 0.04, 0.23), trimMat);
-  crown.name = 'keep-parapet';
-  crown.position.set(0, 0.27, 0);
-  crown.castShadow = true;
-
-  const spire = new THREE.Mesh(new THREE.OctahedronGeometry(0.045, 0), goldMat);
-  spire.name = 'keep-banner-crest';
-  spire.position.set(0, 0.335, 0);
-  spire.castShadow = true;
-
-  keepGroup.add(plinth, tower, crown, spire);
-  return keepGroup;
 }
 
 function createMrLightRig(): THREE.Group {
@@ -163,12 +156,95 @@ function createMrLightRig(): THREE.Group {
   return group;
 }
 
+function buildFallbackNavArena(elevated: boolean, dropHeight: number): NavArenaInput {
+  const hw = FALLBACK_ARENA_WIDTH * 0.5;
+  const hd = FALLBACK_ARENA_DEPTH * 0.5;
+  return {
+    width: FALLBACK_ARENA_WIDTH,
+    depth: FALLBACK_ARENA_DEPTH,
+    elevated,
+    climbEdges: elevated
+      ? [
+          {
+            id: 'edge-north',
+            start: { x: -hw, y: 0, z: -hd },
+            end: { x: hw, y: 0, z: -hd },
+            outwardNormal: { x: 0, y: 0, z: -1 },
+            length: FALLBACK_ARENA_WIDTH,
+            dropHeight,
+          },
+          {
+            id: 'edge-east',
+            start: { x: hw, y: 0, z: -hd },
+            end: { x: hw, y: 0, z: hd },
+            outwardNormal: { x: 1, y: 0, z: 0 },
+            length: FALLBACK_ARENA_DEPTH,
+            dropHeight,
+          },
+          {
+            id: 'edge-south',
+            start: { x: hw, y: 0, z: hd },
+            end: { x: -hw, y: 0, z: hd },
+            outwardNormal: { x: 0, y: 0, z: 1 },
+            length: FALLBACK_ARENA_WIDTH,
+            dropHeight,
+          },
+          {
+            id: 'edge-west',
+            start: { x: -hw, y: 0, z: hd },
+            end: { x: -hw, y: 0, z: -hd },
+            outwardNormal: { x: -1, y: 0, z: 0 },
+            length: FALLBACK_ARENA_DEPTH,
+            dropHeight,
+          },
+        ]
+      : [],
+  };
+}
+
+function specToNavArena(
+  spec: ArenaSurfaceSpec | null,
+  fallbackSurfaceKind?: 'table' | 'floor' | 'virtual',
+): { readonly navArena: NavArenaInput; readonly floorOffsetY: number } {
+  if (!spec) {
+    const elevated = fallbackSurfaceKind === 'table' || fallbackSurfaceKind === 'virtual';
+    const drop = elevated ? FALLBACK_ELEVATION_METERS : 0;
+    return {
+      navArena: buildFallbackNavArena(elevated, drop),
+      floorOffsetY: elevated ? -drop : 0,
+    };
+  }
+  const elevated = Boolean(spec.elevated);
+  const drop = elevated ? Math.max(0.25, spec.elevationAboveFloor || FALLBACK_ELEVATION_METERS) : 0;
+  return {
+    navArena: {
+      width: Math.max(0.25, spec.width),
+      depth: Math.max(0.25, spec.depth),
+      elevated,
+      climbEdges: spec.climbEdges.map((edge) => ({
+        id: edge.id,
+        start: { x: edge.start.x, y: edge.start.y, z: edge.start.z },
+        end: { x: edge.end.x, y: edge.end.y, z: edge.end.z },
+        outwardNormal: {
+          x: edge.outwardNormal.x,
+          y: edge.outwardNormal.y,
+          z: edge.outwardNormal.z,
+        },
+        length: edge.length,
+        dropHeight: edge.dropHeight,
+      })),
+    },
+    floorOffsetY: elevated ? -drop : 0,
+  };
+}
+
 export interface BootTableWarOptions {
   seed?: number;
   renderer?: THREE.WebGLRenderer;
   xr?: XRSystem;
   settingsStore?: SettingsStore;
   db?: TableWarDb;
+  initialStartingGold?: number;
   enablePerfHud?: boolean;
   enableXrUi?: boolean;
   enableServiceWorker?: boolean;
@@ -253,8 +329,16 @@ export function bootTableWarApp(
     occluderParent: scene,
   });
 
-  const keepVisual = createKeepBlockoutVisual();
-  arenaManager.arenaRoot.add(keepVisual);
+  const blockouts = createBlockoutRenderer(arenaManager.arenaRoot, {
+    arenaOcclusion,
+    applyMaterial: arenaOcclusion.applyMaterial,
+  });
+  const bloodPool = createBloodPoolSystem({
+    goreIntensity: initialSettings.goreIntensity,
+    rng: rngStreams.gore,
+    applyMaterial: arenaOcclusion.applyMaterial,
+  });
+  arenaManager.arenaRoot.add(bloodPool.group);
   arenaOcclusion.maskRoot(arenaManager.arenaRoot);
 
   const mrLightGroup = createMrLightRig();
@@ -266,41 +350,757 @@ export function bootTableWarApp(
   });
   scene.add(inputRig.root);
 
+  const weaponManager = createWeaponManager();
+  const handColliderTransformer = createArenaInputTransformer();
+
   let exitingViaAction = false;
   let launchShell: LaunchShellHandle;
+  let hudPanel: HudPanel | null = null;
+  let warChestMenu: WarChestMenu | null = null;
   let updateNoticeId: string | null = null;
   let swRegistration: ServiceWorkerRegistration | null = null;
   let activeXrSession: XRSession | null = null;
   let equippedWeapon = 'bare_hands';
   let activeDefense: string | null = null;
   let profileMetaSouls = 0;
+  let profileUnlockedNodes: string[] = [];
+  let profileUpgradeLevels: Record<string, number> = {};
   let dbReady = false;
+  let rapierInitializedFlag = false;
   let disposed = false;
+
+  let combatEngine: CombatEngine | null = null;
+  let physicsWorld: TableWarPhysicsWorld | null = null;
+  let ragdollPool: RagdollPool | null = null;
+  let handColliderRig: HandColliderRig | null = null;
+  let activeNavArena: NavArenaInput | null = null;
+  let activeFloorOffsetY = 0;
+  let pendingPhysicsArena: { navArena: NavArenaInput; floorOffsetY: number } | null = null;
+  let runRewardsAwarded = false;
+  let keepHitFlashSec = 0;
+  let combatClockSec = 0;
+  let cachedNavRevision = -1;
+  let lastSyncedEnemies = 0;
+  let lastSyncedRagdolls = 0;
+  let lastSyncedDecals = 0;
 
   const pendingConfirmResolvers: Array<(spec: ArenaSurfaceSpec | null) => void> = [];
   const scratchPos = new THREE.Vector3();
   const scratchQuat = new THREE.Quaternion();
   const scratchScale = new THREE.Vector3();
   const scratchEuler = new THREE.Euler(0, 0, 0, 'YXZ');
-
-  const syncKeepVisual = (): void => {
-    keepVisual.visible = !disposed && sessionManager.presenting && arenaManager.state === 'placed';
+  const scratchNormal: [number, number, number] = [0, 1, 0];
+  const scratchNormalVec = new THREE.Vector3(0, 1, 0);
+  const scratchWallCursor = {
+    active: false,
+    x: 0,
+    z: 0,
+    valid: true,
+    mode: 'build' as 'build' | 'repair' | 'rebuild',
+  };
+  const weaponContextScratch: {
+    enemies: SimSnapshot['activeEnemies'];
+    canGrab: (enemyId: string) => boolean;
+    defenses: SimSnapshot['defenses'];
+    availableGold: number;
+    arenaWidth: number;
+    arenaDepth: number;
+    keepCenterX: number;
+    keepCenterZ: number;
+    arenaWorldMatrix: THREE.Matrix4 | null;
+  } = {
+    enemies: [],
+    canGrab: (enemyId: string) => combatEngine?.canOneHandGrab(enemyId) ?? false,
+    defenses: [],
+    availableGold: INITIAL_PREP_GOLD,
+    arenaWidth: FALLBACK_ARENA_WIDTH,
+    arenaDepth: FALLBACK_ARENA_DEPTH,
+    keepCenterX: 0,
+    keepCenterZ: 0,
+    arenaWorldMatrix: arenaManager.arenaRoot.matrixWorld,
   };
 
-  let hudPanel: HudPanel | null = null;
-  let warChestMenu: WarChestMenu | null = null;
+  function normalFromImpulse(
+    impulse: readonly [number, number, number],
+  ): readonly [number, number, number] {
+    const len = Math.hypot(impulse[0], impulse[1], impulse[2]);
+    if (len <= 1e-6) {
+      scratchNormal[0] = 0;
+      scratchNormal[1] = 1;
+      scratchNormal[2] = 0;
+      return scratchNormal;
+    }
+    const inv = 1 / len;
+    scratchNormal[0] = impulse[0] * inv;
+    scratchNormal[1] = Math.max(0.2, impulse[1] * inv);
+    scratchNormal[2] = impulse[2] * inv;
+    return scratchNormal;
+  }
 
-  const syncHudStats = (): void => {
+  function disposePhysicsForRun(): void {
+    if (handColliderRig) {
+      handColliderRig.dispose();
+      handColliderRig = null;
+    }
+    if (ragdollPool) {
+      ragdollPool.dispose();
+      ragdollPool = null;
+    }
+    if (physicsWorld) {
+      physicsWorld.dispose();
+      physicsWorld = null;
+    }
+    cachedNavRevision = -1;
+  }
+
+  function initializePhysicsForRun(navArena: NavArenaInput, floorOffsetY: number): void {
+    if (disposed || !rapierInitializedFlag) return;
+    disposePhysicsForRun();
+
+    physicsWorld = new TableWarPhysicsWorld({
+      width: navArena.width,
+      depth: navArena.depth,
+      tableY: 0,
+      floorY: floorOffsetY,
+      elevated: navArena.elevated,
+    });
+    ragdollPool = createRagdollPool(physicsWorld, {
+      maxActiveRagdolls: 10,
+      maxSeveredParts: 20,
+    });
+    handColliderRig = createHandColliderRig(physicsWorld);
+    pendingPhysicsArena = null;
+
+    if (combatEngine) {
+      physicsWorld.syncDefenseSegments(combatEngine.defenseStore.getAllSegments());
+      cachedNavRevision = combatEngine.navGrid.revision;
+    }
+  }
+
+  const rapierReady: Promise<boolean> = initRapier()
+    .then(() => {
+      rapierInitializedFlag = true;
+      if (!disposed && pendingPhysicsArena && !physicsWorld) {
+        initializePhysicsForRun(pendingPhysicsArena.navArena, pendingPhysicsArena.floorOffsetY);
+      }
+      return true;
+    })
+    .catch(() => false);
+
+  function syncHudStats(snapshot?: SimSnapshot | null): void {
     if (!hudPanel || disposed) return;
+    const snap = snapshot ?? combatEngine?.getSnapshot() ?? null;
+    if (snap) {
+      hudPanel.setStats({
+        wave: snap.waveNumber,
+        phase: fsm.phase,
+        gold: snap.gold,
+        keepHp: snap.keepHp,
+        keepMaxHp: snap.keepMaxHp,
+        metaSouls: profileMetaSouls,
+      });
+      return;
+    }
+    const bonuses = computeMetaBonuses(profileUpgradeLevels);
+    const maxHp = BASE_KEEP_MAX_HP + bonuses.extraKeepHp;
+    const gold = options.initialStartingGold ?? BASE_STARTING_GOLD + bonuses.extraStartingGold;
     hudPanel.setStats({
       wave: 1,
       phase: fsm.phase,
-      gold: INITIAL_PREP_GOLD,
-      keepHp: INITIAL_KEEP_HP,
-      keepMaxHp: INITIAL_KEEP_HP,
+      gold,
+      keepHp: maxHp,
+      keepMaxHp: maxHp,
       metaSouls: profileMetaSouls,
     });
-  };
+  }
+
+  function syncWarChestEconomics(snapshot?: SimSnapshot | null): void {
+    if (!warChestMenu || disposed) return;
+    const snap = snapshot ?? combatEngine?.getSnapshot() ?? null;
+    if (snap) {
+      warChestMenu.setGold(snap.gold);
+      warChestMenu.setUnlockedWeapons([...snap.unlockedWeapons, ...profileUnlockedNodes]);
+    } else {
+      warChestMenu.setGold(INITIAL_PREP_GOLD);
+      warChestMenu.setUnlockedWeapons(['bare_hands', ...profileUnlockedNodes]);
+    }
+  }
+
+  function isArenaPlacedForRender(): boolean {
+    return (
+      sessionManager.presenting &&
+      (arenaManager.state === 'placed' || (combatEngine !== null && fsm.phase !== 'place_base'))
+    );
+  }
+
+  function syncBlockouts(snapshot?: SimSnapshot | null): void {
+    if (disposed) return;
+    const arenaPlaced = isArenaPlacedForRender();
+    if (!arenaPlaced) {
+      blockouts.sync({
+        arenaPlaced: false,
+        keepHp: 0,
+        keepMaxHp: BASE_KEEP_MAX_HP,
+        enemies: [],
+        defenses: [],
+        portals: [],
+        timeSec: combatClockSec,
+      });
+      lastSyncedEnemies = 0;
+      lastSyncedRagdolls = 0;
+      lastSyncedDecals = 0;
+      return;
+    }
+
+    const snap = snapshot ?? combatEngine?.getSnapshot() ?? null;
+    const wp = weaponManager.wallPlacer.state;
+    if (weaponManager.activeBuildTool !== 'none' && wp.hasCursor) {
+      scratchWallCursor.active = true;
+      scratchWallCursor.x = wp.cursorX;
+      scratchWallCursor.z = wp.cursorZ;
+      if (weaponManager.activeBuildTool === 'repair_tool') {
+        scratchWallCursor.mode = wp.hoveredAction === 'rebuild' ? 'rebuild' : 'repair';
+        scratchWallCursor.valid = wp.hoveredSegmentId !== null;
+      } else {
+        scratchWallCursor.mode = 'build';
+        scratchWallCursor.valid = wp.previewSegments.length === 0 || wp.allValid;
+      }
+    } else {
+      scratchWallCursor.active = false;
+    }
+
+    const ragdolls = ragdollPool ? ragdollPool.getActiveRagdolls() : [];
+    const severed = ragdollPool ? ragdollPool.getActiveSeveredParts() : [];
+    const activeEnemies = snap ? snap.activeEnemies : [];
+
+    blockouts.sync({
+      arenaPlaced: true,
+      keepHp: snap ? snap.keepHp : BASE_KEEP_MAX_HP,
+      keepMaxHp: snap ? snap.keepMaxHp : BASE_KEEP_MAX_HP,
+      keepHitFlashSec: keepHitFlashSec,
+      enemies: activeEnemies,
+      ragdolls,
+      severedParts: severed,
+      defenses: snap ? snap.defenses : [],
+      portals: snap ? snap.portals : [],
+      previewSegments: wp.previewSegments,
+      wallCursor: scratchWallCursor.active ? scratchWallCursor : null,
+      activeWeaponId: weaponManager.activeWeaponId,
+      activeBuildTool: weaponManager.activeBuildTool,
+      spear: weaponManager.spear.state,
+      bow: weaponManager.bowArrow.bowState,
+      arrows: weaponManager.bowArrow.arrows,
+      handgun: weaponManager.handgun.state,
+      timeSec: combatClockSec,
+    });
+
+    lastSyncedEnemies = activeEnemies.length;
+    lastSyncedRagdolls = ragdolls.length;
+    lastSyncedDecals = bloodPool.activePoolCount();
+  }
+
+  function startNewCombatRun(
+    spec: ArenaSurfaceSpec | null,
+    fallbackSurfaceKind?: 'table' | 'floor' | 'virtual',
+  ): void {
+    if (disposed) return;
+    const resolved = specToNavArena(spec, fallbackSurfaceKind);
+    activeNavArena = resolved.navArena;
+    activeFloorOffsetY = resolved.floorOffsetY;
+    pendingPhysicsArena = resolved;
+
+    const runSeed = rngStreams.waves.int(1, 0x7fffffff);
+    combatEngine = createCombatEngine({
+      seed: runSeed,
+      arena: resolved.navArena,
+      seatedMode: settingsStore.getCurrent().seatedMode,
+      metaUpgradeLevels: profileUpgradeLevels,
+      unlockedMetaContentIds: profileUnlockedNodes,
+      initialStartingGold: options.initialStartingGold,
+    });
+
+    weaponManager.reset();
+    bloodPool.clear();
+    bloodPool.setArenaSurface(
+      resolved.navArena.width,
+      resolved.navArena.depth,
+      resolved.floorOffsetY,
+    );
+
+    equippedWeapon = 'bare_hands';
+    activeDefense = null;
+    runRewardsAwarded = false;
+    keepHitFlashSec = 0;
+
+    if (rapierInitializedFlag) {
+      initializePhysicsForRun(resolved.navArena, resolved.floorOffsetY);
+    }
+
+    const snap = combatEngine.getSnapshot();
+    syncWarChestEconomics(snap);
+    syncHudStats(snap);
+    syncBlockouts(snap);
+  }
+
+  function refreshArenaSurfaceForRun(
+    spec: ArenaSurfaceSpec | null,
+    fallbackSurfaceKind?: 'table' | 'floor' | 'virtual',
+  ): void {
+    if (!combatEngine) {
+      startNewCombatRun(spec, fallbackSurfaceKind);
+      return;
+    }
+    const resolved = specToNavArena(spec, fallbackSurfaceKind);
+    activeNavArena = resolved.navArena;
+    activeFloorOffsetY = resolved.floorOffsetY;
+    pendingPhysicsArena = resolved;
+    bloodPool.setArenaSurface(
+      resolved.navArena.width,
+      resolved.navArena.depth,
+      resolved.floorOffsetY,
+    );
+    if (rapierInitializedFlag) {
+      initializePhysicsForRun(resolved.navArena, resolved.floorOffsetY);
+    }
+    const snap = combatEngine.getSnapshot();
+    syncWarChestEconomics(snap);
+    syncHudStats(snap);
+    syncBlockouts(snap);
+  }
+
+  function teardownRun(): void {
+    disposePhysicsForRun();
+    combatEngine = null;
+    activeNavArena = null;
+    activeFloorOffsetY = 0;
+    pendingPhysicsArena = null;
+    weaponManager.reset();
+    bloodPool.clear();
+    equippedWeapon = 'bare_hands';
+    activeDefense = null;
+    runRewardsAwarded = false;
+    keepHitFlashSec = 0;
+    syncWarChestEconomics(null);
+    syncHudStats(null);
+    syncBlockouts(null);
+  }
+
+  function ensureEnemyRagdoll(
+    enemyId: string,
+    impulse: readonly [number, number, number],
+    grabbed = false,
+  ): number | null {
+    if (!ragdollPool || !combatEngine) return null;
+    const existing = ragdollPool.findSlotByEnemyId(enemyId);
+    if (existing !== null) return existing;
+    const enemy = combatEngine.getEnemy(enemyId);
+    if (!enemy) return null;
+    const slotId = ragdollPool.activateFromEnemy({
+      enemyId: enemy.id,
+      archetype: enemy.archetype,
+      position: [enemy.x, enemy.y, enemy.z],
+      yawRadians: enemy.yawRadians,
+      initialImpulse: impulse,
+      grabbed,
+    });
+    return slotId >= 0 ? slotId : null;
+  }
+
+  function handleGameOver(
+    waveReached: number,
+    score: number,
+    kills: number,
+    dismemberments: number,
+    metaSoulsEarned: number,
+  ): void {
+    if (fsm.canTransition('game_over')) {
+      fsm.transition('game_over');
+    }
+    if (!runRewardsAwarded) {
+      runRewardsAwarded = true;
+      const mode = sessionManager.activeMode === 'vr' ? 'vr' : 'mr';
+      void db
+        .awardRunRewards({
+          wave: waveReached,
+          score,
+          kills,
+          dismemberments,
+          metaSoulsEarned,
+          mode,
+        })
+        .then((res) => {
+          if (disposed) return;
+          profileMetaSouls = res.profile.metaSouls;
+          profileUnlockedNodes = [...res.profile.unlockedNodes];
+          profileUpgradeLevels = { ...res.profile.upgradeLevels };
+          syncWarChestEconomics();
+          syncHudStats();
+        })
+        .catch(() => {});
+    }
+  }
+
+  function processSimEvents(
+    events: readonly SimEvent[],
+    overrideHitPosition?: readonly [number, number, number],
+  ): void {
+    if (!combatEngine || events.length === 0) return;
+
+    for (let i = 0; i < events.length; i += 1) {
+      const ev = events[i];
+      switch (ev.type) {
+        case 'wave_started': {
+          if (fsm.canTransition('wave')) {
+            fsm.transition('wave');
+          }
+          perfRecorder.mark('wave-start', String(ev.waveNumber));
+          break;
+        }
+        case 'wave_completed': {
+          if (fsm.canTransition('intermission')) {
+            fsm.transition('intermission');
+          }
+          perfRecorder.mark('wave-complete', String(ev.waveNumber));
+          break;
+        }
+        case 'enemy_damaged': {
+          const origin: readonly [number, number, number] = overrideHitPosition ?? [
+            ev.x,
+            ev.y + 0.07,
+            ev.z,
+          ];
+          bloodPool.spawnBurst(origin, normalFromImpulse(ev.impulse), 6, 0.9);
+          const enemy = combatEngine.getEnemy(ev.enemyId);
+          if (enemy && enemy.state === 'ragdoll_stunned') {
+            ensureEnemyRagdoll(ev.enemyId, ev.impulse, false);
+          }
+          break;
+        }
+        case 'enemy_dismembered': {
+          const slotId = ensureEnemyRagdoll(ev.enemyId, ev.impulse, false);
+          if (slotId !== null && ragdollPool) {
+            const sevRes = ragdollPool.severLimb(slotId, ev.zone, ev.impulse);
+            if (sevRes.severed) {
+              bloodPool.spawnBurst(sevRes.seamPosition, sevRes.seamNormal, 18, 1.35);
+            } else {
+              bloodPool.spawnBurst(
+                [ev.x, ev.y + 0.08, ev.z],
+                normalFromImpulse(ev.impulse),
+                14,
+                1.2,
+              );
+            }
+          } else {
+            bloodPool.spawnBurst([ev.x, ev.y + 0.08, ev.z], normalFromImpulse(ev.impulse), 16, 1.3);
+          }
+          break;
+        }
+        case 'enemy_killed': {
+          if (ev.weaponId !== 'edge_throw') {
+            ensureEnemyRagdoll(ev.enemyId, ev.impulse, false);
+          }
+          bloodPool.spawnBurst(
+            [ev.x, Math.max(activeFloorOffsetY + 0.02, ev.y + 0.06), ev.z],
+            normalFromImpulse(ev.impulse),
+            14,
+            1.2,
+          );
+          const poolY = ev.y <= -0.1 ? activeFloorOffsetY : 0;
+          bloodPool.spawnPool(ev.x, poolY, ev.z, ev.archetype === 'troll_brute' ? 0.095 : 0.055);
+          break;
+        }
+        case 'sapper_exploded': {
+          bloodPool.spawnBurst([ev.x, ev.y + 0.06, ev.z], [0, 1, 0], 26, 1.65);
+          const poolY = ev.y <= -0.1 ? activeFloorOffsetY : 0;
+          bloodPool.spawnPool(ev.x, poolY, ev.z, 0.09);
+          if (physicsWorld) {
+            physicsWorld.syncDefenseSegments(combatEngine.defenseStore.getAllSegments());
+          }
+          break;
+        }
+        case 'defense_event': {
+          if (
+            physicsWorld &&
+            (ev.event.type === 'segment_placed' ||
+              ev.event.type === 'segment_breached' ||
+              ev.event.type === 'segment_rebuilt')
+          ) {
+            physicsWorld.syncDefenseSegments(combatEngine.defenseStore.getAllSegments());
+            cachedNavRevision = combatEngine.navGrid.revision;
+          }
+          break;
+        }
+        case 'keep_damaged': {
+          keepHitFlashSec = 0.2;
+          break;
+        }
+        case 'weapon_unlocked': {
+          syncWarChestEconomics();
+          break;
+        }
+        case 'game_over': {
+          handleGameOver(ev.waveReached, ev.score, ev.kills, ev.dismemberments, ev.metaSoulsEarned);
+          break;
+        }
+      }
+    }
+  }
+
+  function processWeaponEvents(events: readonly WeaponCombatEvent[]): void {
+    if (!combatEngine || events.length === 0) return;
+
+    for (let i = 0; i < events.length; i += 1) {
+      const ev = events[i];
+      switch (ev.type) {
+        case 'grab_start': {
+          const res = combatEngine.setEnemyGrabbed(ev.enemyId, true);
+          if (res.ok) {
+            ensureEnemyRagdoll(ev.enemyId, [0, 0, 0], true);
+          }
+          break;
+        }
+        case 'grab_hold': {
+          if (ragdollPool) {
+            const slotId = ragdollPool.findSlotByEnemyId(ev.enemyId);
+            if (slotId !== null) {
+              ragdollPool.setGrabAnchor(slotId, ev.position, ev.quaternion);
+              const snap = ragdollPool.getRagdollSlot(slotId);
+              if (snap) {
+                combatEngine.setEnemyPose(
+                  ev.enemyId,
+                  snap.parts.torso.x,
+                  snap.parts.torso.y,
+                  snap.parts.torso.z,
+                );
+              }
+            } else {
+              combatEngine.setEnemyPose(ev.enemyId, ev.position[0], ev.position[1], ev.position[2]);
+            }
+          } else {
+            combatEngine.setEnemyPose(ev.enemyId, ev.position[0], ev.position[1], ev.position[2]);
+          }
+          break;
+        }
+        case 'grab_release': {
+          combatEngine.releaseEnemyThrow(
+            ev.enemyId,
+            ev.throwVelocity[0],
+            ev.throwVelocity[1],
+            ev.throwVelocity[2],
+          );
+          if (ragdollPool) {
+            const slotId = ragdollPool.findSlotByEnemyId(ev.enemyId);
+            if (slotId !== null) {
+              ragdollPool.releaseGrab(slotId, ev.throwVelocity, ev.angularVelocity);
+            }
+          }
+          break;
+        }
+        case 'impale_start': {
+          combatEngine.setEnemyGrabbed(ev.enemyId, true);
+          const slotId = ensureEnemyRagdoll(ev.enemyId, [0, 0, 0], true);
+          if (slotId !== null && ragdollPool) {
+            ragdollPool.setGrabAnchor(slotId, ev.position);
+          }
+          break;
+        }
+        case 'impale_hold': {
+          if (ragdollPool) {
+            const slotId = ragdollPool.findSlotByEnemyId(ev.enemyId);
+            if (slotId !== null) {
+              ragdollPool.setGrabAnchor(slotId, ev.position, ev.quaternion);
+            }
+          }
+          combatEngine.setEnemyPose(ev.enemyId, ev.position[0], ev.position[1], ev.position[2]);
+          break;
+        }
+        case 'impale_launch': {
+          combatEngine.releaseEnemyThrow(
+            ev.enemyId,
+            ev.velocity[0],
+            ev.velocity[1],
+            ev.velocity[2],
+          );
+          if (ragdollPool) {
+            const slotId = ragdollPool.findSlotByEnemyId(ev.enemyId);
+            if (slotId !== null) {
+              ragdollPool.releaseGrab(slotId, ev.velocity, [1.5, 0.5, -1.5]);
+            }
+          }
+          break;
+        }
+        case 'hit': {
+          const hitRes = combatEngine.applyHit({
+            enemyId: ev.enemyId,
+            zone: ev.zone,
+            damage: ev.damage,
+            impulse: ev.impulse,
+            weaponId: ev.weaponId,
+            isCrit: ev.isCrit,
+          });
+          processSimEvents(hitRes.events, ev.hitPosition);
+          break;
+        }
+        case 'commit_defense_polyline': {
+          const res = combatEngine.placeDefensePolyline(ev.defenseId, ev.points);
+          processSimEvents(res.events);
+          break;
+        }
+        case 'repair_segment': {
+          const res = combatEngine.repairDefenseSegment(ev.segmentId);
+          processSimEvents(res.events);
+          break;
+        }
+        case 'rebuild_segment': {
+          const res = combatEngine.rebuildDefenseSegment(ev.segmentId);
+          processSimEvents(res.events);
+          break;
+        }
+        case 'haptic': {
+          inputRig.pulse(ev.hand, ev.preset);
+          break;
+        }
+      }
+    }
+  }
+
+  function processRagdollImpacts(impacts: readonly RagdollImpactEvent[]): void {
+    if (!combatEngine || impacts.length === 0) return;
+
+    for (let i = 0; i < impacts.length; i += 1) {
+      const imp = impacts[i];
+      const throwRes = combatEngine.reportThrowImpact(
+        imp.enemyId,
+        {
+          x: imp.x,
+          y: imp.y,
+          z: imp.z,
+          fellOffTable: imp.kind === 'fall_off_table',
+        },
+        imp.impactSpeed,
+      );
+      processSimEvents(throwRes.events);
+
+      if (imp.kind === 'floor_impact') {
+        scratchNormalVec.set(0, 1, 0);
+        bloodPool.spawnBurst([imp.x, activeFloorOffsetY + 0.02, imp.z], scratchNormalVec, 12, 1.15);
+        bloodPool.spawnPool(imp.x, activeFloorOffsetY, imp.z, 0.07);
+      } else if (imp.kind === 'table_impact' && imp.impactSpeed >= 1.5) {
+        scratchNormalVec.set(0, 1, 0);
+        bloodPool.spawnBurst([imp.x, 0.02, imp.z], scratchNormalVec, 8, 1.0);
+        bloodPool.spawnPool(imp.x, 0, imp.z, 0.055);
+      }
+    }
+  }
+
+  function syncStunnedWakeupsAndNav(snap: SimSnapshot): void {
+    if (physicsWorld && cachedNavRevision !== snap.navRevision) {
+      physicsWorld.syncDefenseSegments(
+        combatEngine?.defenseStore.getAllSegments() ?? snap.defenses,
+      );
+      cachedNavRevision = snap.navRevision;
+    }
+    if (!ragdollPool || !combatEngine) return;
+
+    const activeRagdolls = ragdollPool.getActiveRagdolls();
+    for (let i = 0; i < activeRagdolls.length; i += 1) {
+      const rag = activeRagdolls[i];
+      const enemy = combatEngine.getEnemy(rag.enemyId);
+      if (
+        enemy &&
+        enemy.state !== 'dead' &&
+        enemy.state !== 'grabbed' &&
+        enemy.state !== 'ragdoll_stunned'
+      ) {
+        // Enemy recovered from ragdoll_stunned back to marching: sync position if on table and recycle ragdoll.
+        if (!rag.fellOffTable && activeNavArena) {
+          const clampedX = Math.max(
+            -activeNavArena.width * 0.48,
+            Math.min(activeNavArena.width * 0.48, rag.parts.torso.x),
+          );
+          const clampedZ = Math.max(
+            -activeNavArena.depth * 0.48,
+            Math.min(activeNavArena.depth * 0.48, rag.parts.torso.z),
+          );
+          combatEngine.setEnemyPose(enemy.id, clampedX, 0, clampedZ);
+        }
+        ragdollPool.recycleSlot(rag.slotId);
+      }
+    }
+  }
+
+  function tickCombatFrame(dt: number, inputState: InputRigState): void {
+    if (disposed || !Number.isFinite(dt) || dt <= 0) return;
+    const safeDt = Math.min(dt, 0.1);
+    combatClockSec += safeDt;
+    if (keepHitFlashSec > 0) {
+      keepHitFlashSec = Math.max(0, keepHitFlashSec - safeDt);
+    }
+
+    const arenaPlaced = isArenaPlacedForRender();
+    if (!arenaPlaced || !combatEngine) {
+      syncBlockouts(null);
+      return;
+    }
+
+    arenaManager.root.updateMatrixWorld(false);
+
+    if (handColliderRig) {
+      const localInput = handColliderTransformer.transform(
+        inputState,
+        arenaManager.arenaRoot.matrixWorld,
+      );
+      for (const side of HAND_SIDES) {
+        const frame = localInput[side];
+        if (frame.tracked && frame.gesture.tracked) {
+          const pos =
+            frame.gesture.sourceKind === 'controller'
+              ? frame.gesture.wristPosition
+              : frame.gesture.aimOrigin;
+          const radius = frame.gesture.fistActive ? 0.055 : 0.038;
+          handColliderRig.updateHandKinematic(side, pos, frame.gesture.wristQuaternion, radius);
+        } else {
+          handColliderRig.disableHand(side);
+        }
+      }
+    }
+
+    const activePhase =
+      fsm.phase === 'prep' || fsm.phase === 'wave' || fsm.phase === 'intermission';
+    if (activePhase) {
+      const preSnap = combatEngine.getSnapshot();
+      weaponContextScratch.enemies = preSnap.activeEnemies;
+      weaponContextScratch.defenses = preSnap.defenses;
+      weaponContextScratch.availableGold = preSnap.gold;
+      weaponContextScratch.arenaWidth = activeNavArena?.width ?? FALLBACK_ARENA_WIDTH;
+      weaponContextScratch.arenaDepth = activeNavArena?.depth ?? FALLBACK_ARENA_DEPTH;
+      weaponContextScratch.arenaWorldMatrix = arenaManager.arenaRoot.matrixWorld;
+
+      const weaponEvents = weaponManager.step(
+        inputState,
+        safeDt,
+        weaponContextScratch as WeaponStepContext,
+      );
+      processWeaponEvents(weaponEvents);
+
+      const simEvents = combatEngine.step(safeDt);
+      processSimEvents(simEvents);
+    }
+
+    if (physicsWorld && ragdollPool) {
+      physicsWorld.step(safeDt);
+      const impactEvents = ragdollPool.update(safeDt);
+      processRagdollImpacts(impactEvents);
+    }
+
+    bloodPool.update(safeDt);
+
+    const postSnap = combatEngine.getSnapshot();
+    syncStunnedWakeupsAndNav(postSnap);
+    syncWarChestEconomics(postSnap);
+    syncHudStats(postSnap);
+    syncBlockouts(postSnap);
+  }
 
   const resetHudPose = (): void => {
     if (!hudPanel || disposed) return;
@@ -376,15 +1176,18 @@ export function bootTableWarApp(
 
   const runRepositionBase = async (): Promise<void> => {
     if (disposed || (fsm.phase !== 'place_base' && !fsm.canTransition('place_base'))) return;
-    arenaOcclusion.setArenaFootprint(null);
-    keepVisual.visible = false;
-    await arenaManager.repositionBase();
-    if (disposed) return;
     if (fsm.canTransition('place_base')) {
       fsm.transition('place_base');
     }
-    syncKeepVisual();
+    arenaOcclusion.setArenaFootprint(null);
+    syncBlockouts(null);
     syncHudStats();
+    await arenaManager.repositionBase();
+    if (disposed) return;
+    if (fsm.phase === 'place_base') {
+      syncBlockouts(null);
+      syncHudStats();
+    }
   };
 
   const sessionManager = createTableWarSessionManager(renderer, {
@@ -424,9 +1227,11 @@ export function bootTableWarApp(
           arenaOcclusion.maskRoot(arenaManager.arenaRoot);
           if (mode === 'mr' && arenaManager.state === 'placed' && fsm.canTransition('prep')) {
             fsm.transition('prep');
+            startNewCombatRun(arenaManager.spec, arenaManager.spec?.surfaceKind);
+          } else {
+            syncBlockouts(null);
+            syncHudStats();
           }
-          syncKeepVisual();
-          syncHudStats();
         });
       };
 
@@ -442,11 +1247,12 @@ export function bootTableWarApp(
       detachXrSessionListeners();
       resolvePendingConfirmations(null);
       mrLightGroup.visible = false;
-      keepVisual.visible = false;
       hudPanel?.setVisible(false);
       warChestMenu?.close();
       arenaOcclusion.resetSession();
       void arenaManager.exitMode();
+
+      teardownRun();
 
       if (fsm.canTransition('launch')) {
         fsm.transition('launch');
@@ -526,7 +1332,7 @@ export function bootTableWarApp(
       inputRig,
       initialGold: INITIAL_PREP_GOLD,
       initialSettings,
-      isCombatBusy: () => false,
+      isCombatBusy: () => weaponManager.isCombatBusy(),
       onRepositionBase: () => {
         actionBus.dispatch({ type: 'reposition_base' });
       },
@@ -541,8 +1347,8 @@ export function bootTableWarApp(
         wave: 1,
         phase: fsm.phase,
         gold: INITIAL_PREP_GOLD,
-        keepHp: INITIAL_KEEP_HP,
-        keepMaxHp: INITIAL_KEEP_HP,
+        keepHp: BASE_KEEP_MAX_HP,
+        keepMaxHp: BASE_KEEP_MAX_HP,
         metaSouls: profileMetaSouls,
       },
       onReloadRequested: () => {
@@ -563,7 +1369,9 @@ export function bootTableWarApp(
     .then((profile) => {
       if (disposed) return;
       profileMetaSouls = profile.metaSouls;
-      warChestMenu?.setUnlockedWeapons(['bare_hands', ...profile.unlockedNodes]);
+      profileUnlockedNodes = [...profile.unlockedNodes];
+      profileUpgradeLevels = { ...profile.upgradeLevels };
+      syncWarChestEconomics();
       syncHudStats();
     })
     .catch(() => {
@@ -581,6 +1389,7 @@ export function bootTableWarApp(
       tableHeightOffsetCm: next.tableHeightOffsetCm,
     });
     arenaOcclusion.setMode(next.roomOcclusion);
+    bloodPool.setGoreIntensity(next.goreIntensity);
     warChestMenu?.setSettings(next);
   };
 
@@ -621,20 +1430,34 @@ export function bootTableWarApp(
     void settingsStore.patch(patch);
   });
 
-  const unsubPlaceBase = actionBus.subscribeType('place_base', () => {
+  const unsubPlaceBase = actionBus.subscribeType('place_base', (action) => {
     if (fsm.canTransition('prep')) {
       fsm.transition('prep');
     }
     arenaOcclusion.setArenaFootprint(arenaManager.spec);
-    syncKeepVisual();
-    syncHudStats();
+    if (combatEngine && combatEngine.getSnapshot().runState !== 'game_over') {
+      refreshArenaSurfaceForRun(arenaManager.spec, action.surfaceKind);
+    } else {
+      startNewCombatRun(arenaManager.spec, action.surfaceKind);
+    }
   });
 
   const unsubReposition = actionBus.subscribeType('reposition_base', () => {
     void runRepositionBase();
   });
 
-  const unsubStartWave = actionBus.subscribeType('start_wave', () => {
+  const unsubStartWave = actionBus.subscribeType('start_wave', (action) => {
+    if (combatEngine) {
+      const startRes = combatEngine.startWave(action.early ?? true);
+      if (startRes.ok) {
+        processSimEvents(startRes.events);
+        const snap = combatEngine.getSnapshot();
+        syncWarChestEconomics(snap);
+        syncHudStats(snap);
+        syncBlockouts(snap);
+      }
+      return;
+    }
     if (fsm.canTransition('wave')) {
       fsm.transition('wave');
     }
@@ -642,11 +1465,82 @@ export function bootTableWarApp(
   });
 
   const unsubEquipWeapon = actionBus.subscribeType('equip_weapon', (action) => {
+    if (combatEngine) {
+      const snapBefore = combatEngine.getSnapshot();
+      const alreadyUnlocked = snapBefore.unlockedWeapons.includes(action.weaponId);
+      if (!alreadyUnlocked) {
+        const buyRes = combatEngine.purchaseWeapon(action.weaponId);
+        if (!buyRes.ok) {
+          syncWarChestEconomics();
+          return;
+        }
+        processSimEvents(buyRes.events);
+      } else {
+        const equipRes = combatEngine.equipWeapon(action.weaponId);
+        if (!equipRes.ok) return;
+      }
+    }
+
     equippedWeapon = action.weaponId;
+    activeDefense = null;
+    if (isMvpWeaponId(action.weaponId)) {
+      const events = weaponManager.equipWeapon(action.weaponId);
+      processWeaponEvents(events);
+    }
+    syncWarChestEconomics();
+    syncHudStats();
+    syncBlockouts();
   });
 
   const unsubPlaceDefense = actionBus.subscribeType('place_defense', (action) => {
     activeDefense = action.defenseId;
+    if (action.points.length >= 2 && combatEngine) {
+      const pts = action.points.map(([x, , z]) => ({ x, z }));
+      const placeRes = combatEngine.placeDefensePolyline(action.defenseId, pts);
+      if (placeRes.ok) {
+        processSimEvents(placeRes.events);
+        syncWarChestEconomics();
+        syncHudStats();
+        syncBlockouts();
+      }
+      return;
+    }
+
+    if (action.defenseId === 'wooden_fence' || action.defenseId === 'wooden_wall') {
+      const events = weaponManager.setBuildTool(action.defenseId as BuildToolId);
+      processWeaponEvents(events);
+    }
+  });
+
+  const unsubRepairDefense = actionBus.subscribeType('repair_defense', (action) => {
+    if (action.segmentId.length > 0 && combatEngine) {
+      const seg = combatEngine.defenseStore.getSegment(action.segmentId);
+      if (seg) {
+        const res =
+          seg.state === 'breached'
+            ? combatEngine.rebuildDefenseSegment(action.segmentId)
+            : combatEngine.repairDefenseSegment(action.segmentId);
+        if (res.ok) {
+          processSimEvents(res.events);
+          syncWarChestEconomics();
+          syncHudStats();
+          syncBlockouts();
+        }
+      }
+      return;
+    }
+
+    activeDefense = 'repair_tool';
+    const events = weaponManager.setBuildTool('repair_tool');
+    processWeaponEvents(events);
+  });
+
+  const unsubRestartRun = actionBus.subscribeType('restart_run', () => {
+    if (!sessionManager.presenting) return;
+    if (fsm.canTransition('prep')) {
+      fsm.transition('prep');
+    }
+    startNewCombatRun(arenaManager.spec, arenaManager.spec?.surfaceKind);
   });
 
   const unsubRecenter = actionBus.subscribeType('recenter', () => {
@@ -707,7 +1601,6 @@ export function bootTableWarApp(
       }
       const inputState = inputRig.update(xrSession, frame, referenceSpace, timeSeconds);
       warChestMenu?.update(inputState, frame, referenceSpace, dt);
-      syncKeepVisual();
 
       if (pendingConfirmResolvers.length > 0) {
         const resolvers = pendingConfirmResolvers.splice(0);
@@ -729,9 +1622,13 @@ export function bootTableWarApp(
           for (const resolve of resolvers) resolve(null);
         }
       }
+
+      tickCombatFrame(dt, inputState);
     } else if (arenaManager.mode === 'vr') {
       arenaManager.update(null, null, dt);
-      syncKeepVisual();
+      tickCombatFrame(dt, inputRig.state);
+    } else {
+      syncBlockouts(null);
     }
 
     if (renderer.xr.isPresenting) {
@@ -743,11 +1640,11 @@ export function bootTableWarApp(
     perfRecorder.recordFrame({
       nowMs,
       frameMs,
-      drawCalls: renderer.info.render.calls,
-      triangles: renderer.info.render.triangles,
-      activeEnemies: 0,
-      activeRagdolls: 0,
-      activeDecals: 0,
+      drawCalls: renderer.info?.render?.calls ?? 0,
+      triangles: renderer.info?.render?.triangles ?? 0,
+      activeEnemies: lastSyncedEnemies,
+      activeRagdolls: lastSyncedRagdolls,
+      activeDecals: lastSyncedDecals,
       requestedHz: 72,
       reportedHz: sessionManager.xrSession?.frameRate ?? null,
       fbScale: activeSettings.framebufferScale,
@@ -763,8 +1660,8 @@ export function bootTableWarApp(
       perfHud.update(nowMs, {
         fps: latest?.fps ?? 0,
         worstFrameMs: latest?.worstFrameMs ?? frameMs ?? 0,
-        drawCalls: renderer.info.render.calls,
-        activeEnemies: 0,
+        drawCalls: renderer.info?.render?.calls ?? 0,
+        activeEnemies: lastSyncedEnemies,
       });
     }
   });
@@ -782,6 +1679,22 @@ export function bootTableWarApp(
     get activeDefense() {
       return activeDefense;
     },
+    get combatEngine() {
+      return combatEngine;
+    },
+    get physicsWorld() {
+      return physicsWorld;
+    },
+    get ragdollPool() {
+      return ragdollPool;
+    },
+    get handColliderRig() {
+      return handColliderRig;
+    },
+    weaponManager,
+    blockouts,
+    bloodPool,
+    rapierReady,
     fsm,
     actionBus,
     sessionManager,
@@ -801,6 +1714,9 @@ export function bootTableWarApp(
     warChestMenu,
     hudPanel,
     db,
+    stepCombat(dt: number) {
+      tickCombatFrame(dt, inputRig.state);
+    },
     confirmArenaPlacement,
     triggerXrReload() {
       return updateController.triggerXrReload();
@@ -829,8 +1745,13 @@ export function bootTableWarApp(
       unsubStartWave();
       unsubEquipWeapon();
       unsubPlaceDefense();
+      unsubRepairDefense();
+      unsubRestartRun();
       unsubRecenter();
       unsubPhase();
+      disposePhysicsForRun();
+      combatEngine = null;
+      weaponManager.reset();
       warChestMenu?.dispose();
       hudPanel?.dispose();
       inputRig.dispose();
@@ -838,8 +1759,8 @@ export function bootTableWarApp(
       sessionManager.dispose();
       arenaOcclusion.dispose();
       arenaManager.dispose();
-      disposeObjectTree(keepVisual);
-      keepVisual.removeFromParent();
+      bloodPool.dispose();
+      blockouts.dispose();
       for (const child of mrLightGroup.children) {
         if (child instanceof THREE.Light) {
           child.dispose();

@@ -1,0 +1,1049 @@
+{
+  "provider": "Higgsfield",
+  "cliVersion": "1.2.2 (53301eadf7311fc6a6a4c024cf4aff432028e974)",
+  "purpose": "P3-T1 dark-fantasy art direction, style-reference boards, concept sheets, and offline owner review",
+  "workingReference": "moss-bastion",
+  "creativeApproval": "PENDING \u2014 Owner Checkpoint #1 awaiting Paul Robello review of docs/art-bible.md, style boards, and 10 concept sheets before 3D authoring begins.",
+  "settingsNotes": "Every job used higgsfield generate create cinematic_studio_2_5 --aspect-ratio 3:2 --resolution 2k --batch-size 1. Higgsfield auto mode assigned each seed. All concept sheets and archived sheet attempts passed --image 119f7ac3-a7eb-44f5-baf4-7ac7c0e070ec (completed moss-bastion board job), verified in returned params.medias. No separate negative-prompt or upscaling pass.",
+  "billing": {
+    "quotedCredits": 62,
+    "chargedCredits": 62,
+    "startingBalance": 435.25,
+    "endingBalance": 373.25,
+    "prdPreApprovedCap": 96,
+    "evidence": "higgsfield generate cost cinematic_studio_2_5 quoted 2 credits per 2k 3:2 batch_size=1 image; account balance moved from 435.25 to 373.25 credits across 31 completed jobs (62 credits total: 6 style boards, 10 final concept sheets, and 15 archived retry attempts; well within the PRD 3x retry headroom of 48 images / 96 credits). Provider timestamps are UTC."
+  },
+  "sourceHistory": "Unmodified provider PNGs downloaded directly from completed Higgsfield CDN result URLs into boards/, sheets/, and attempts/. The four JPEG contact sheets in previews/ are review derivatives assembled via ImageMagick montage from the 16 final source PNGs; nothing in assets-source/concepts/ is promoted to public/assets/.",
+  "rights": "All 6 style boards use project-written text prompts only; all 10 concept sheets and 15 archived attempts reference only the project-generated moss-bastion board. No third-party image inputs or copyrighted franchise IP were used. Higgsfield Terms of Use allow commercial use of generated outputs; attribution is optional and exclusive outputs are not guaranteed.",
+  "rightsSources": [
+    "https://higgsfield.ai/terms-of-use-agreement",
+    "https://higgsfield.ai/creator-hub/help-center/account/who-owns-my-generations-and-can-i-use-them-commercially"
+  ],
+  "outputs": [
+    {
+      "key": "ember-oak",
+      "file": "boards/ember-oak.png",
+      "jobId": "d042899b-059f-446d-bbc4-70beae708cf9",
+      "requestedModel": "cinematic_studio_2_5",
+      "returnedModel": "cinematic_studio_2_5",
+      "createdAt": "2026-12-05T14:41:27.226119Z",
+      "prompt": "An original style-reference board for Table War XR, a lighter-stylized dark-fantasy miniature tabletop defense game viewed in mixed reality on a real table. One curated miniature diorama presentation: a squat crenellated stone Keep fortress as the dominant hero with warm glowing arrow-slit windows, an iron portcullis and a small crimson banner; a jagged runic stone archway rift portal glowing violet and crimson; a short segment of sharpened lashed oak stake fence; and one small hunched green goblin raider with pointed ears and a rusty dagger mid-stride. A row of square material swatch tiles along the front edge: hand-crafted weathered oak timber, mossy grey keep stone, forged dark iron with warm highlights, aged bone, and glossy bright stylized crimson gore. Readable hand-crafted stylized forms, chunky bevelled shapes, saturated but controlled colors, mid-value albedo with no pitch-black areas, every material lit and readable. No people, no text, no labels, no numbers, no logo, no watermark, no existing franchise designs. All objects wholly in frame. Warm torchlight key from the left with a soft cool fill; honey oak and amber highlights dominate and dark iron straps glint orange. Set on a plain walnut plinth against a muted slate backdrop.",
+      "settings": {
+        "aspect_ratio": "3:2",
+        "resolution": "2k",
+        "batch_size": 1,
+        "mode": "auto",
+        "seed": 726523
+      },
+      "quotedCredits": 2,
+      "chargedCredits": 2,
+      "references": [],
+      "format": "PNG",
+      "width": 2528,
+      "height": 1696,
+      "bytes": 8428540,
+      "colorspace": "sRGB",
+      "profiles": null,
+      "sha256": "c2b2a77c05af3ee5af58435a3f037f613cdcace4ecb73671ac4aec1c42d5a7c6"
+    },
+    {
+      "key": "moss-bastion",
+      "file": "boards/moss-bastion.png",
+      "jobId": "119f7ac3-a7eb-44f5-baf4-7ac7c0e070ec",
+      "requestedModel": "cinematic_studio_2_5",
+      "returnedModel": "cinematic_studio_2_5",
+      "createdAt": "2026-12-05T14:41:26.974476Z",
+      "prompt": "An original style-reference board for Table War XR, a lighter-stylized dark-fantasy miniature tabletop defense game viewed in mixed reality on a real table. One curated miniature diorama presentation: a squat crenellated stone Keep fortress as the dominant hero with warm glowing arrow-slit windows, an iron portcullis and a small crimson banner; a jagged runic stone archway rift portal glowing violet and crimson; a short segment of sharpened lashed oak stake fence; and one small hunched green goblin raider with pointed ears and a rusty dagger mid-stride. A row of square material swatch tiles along the front edge: hand-crafted weathered oak timber, mossy grey keep stone, forged dark iron with warm highlights, aged bone, and glossy bright stylized crimson gore. Readable hand-crafted stylized forms, chunky bevelled shapes, saturated but controlled colors, mid-value albedo with no pitch-black areas, every material lit and readable. No people, no text, no labels, no numbers, no logo, no watermark, no existing franchise designs. All objects wholly in frame. Soft overcast daylight; mossy sage-green stone and lichen dominate, the oak is pale and weathered, the iron is cool grey. Set on a light grey studio cyclorama.",
+      "settings": {
+        "aspect_ratio": "3:2",
+        "resolution": "2k",
+        "batch_size": 1,
+        "mode": "auto",
+        "seed": 320842
+      },
+      "quotedCredits": 2,
+      "chargedCredits": 2,
+      "references": [],
+      "format": "PNG",
+      "width": 2528,
+      "height": 1696,
+      "bytes": 8751894,
+      "colorspace": "sRGB",
+      "profiles": null,
+      "sha256": "ab9345949d358a29039177ff549a81256935f4410f0962a084b1588a4934e9f3"
+    },
+    {
+      "key": "rift-dusk",
+      "file": "boards/rift-dusk.png",
+      "jobId": "a3531283-ce71-4257-8e5d-cb89d8ee924b",
+      "requestedModel": "cinematic_studio_2_5",
+      "returnedModel": "cinematic_studio_2_5",
+      "createdAt": "2026-12-05T14:41:26.763762Z",
+      "prompt": "An original style-reference board for Table War XR, a lighter-stylized dark-fantasy miniature tabletop defense game viewed in mixed reality on a real table. One curated miniature diorama presentation: a squat crenellated stone Keep fortress as the dominant hero with warm glowing arrow-slit windows, an iron portcullis and a small crimson banner; a jagged runic stone archway rift portal glowing violet and crimson; a short segment of sharpened lashed oak stake fence; and one small hunched green goblin raider with pointed ears and a rusty dagger mid-stride. A row of square material swatch tiles along the front edge: hand-crafted weathered oak timber, mossy grey keep stone, forged dark iron with warm highlights, aged bone, and glossy bright stylized crimson gore. Readable hand-crafted stylized forms, chunky bevelled shapes, saturated but controlled colors, mid-value albedo with no pitch-black areas, every material lit and readable. No people, no text, no labels, no numbers, no logo, no watermark, no existing franchise designs. All objects wholly in frame. Dusk mood where the violet and crimson rift glow is the main light, spilling onto stone and timber, with a subtle warm torch rim light. Deep indigo backdrop, yet every surface stays mid-value and readable.",
+      "settings": {
+        "aspect_ratio": "3:2",
+        "resolution": "2k",
+        "batch_size": 1,
+        "mode": "auto",
+        "seed": 342345
+      },
+      "quotedCredits": 2,
+      "chargedCredits": 2,
+      "references": [],
+      "format": "PNG",
+      "width": 2528,
+      "height": 1696,
+      "bytes": 8159407,
+      "colorspace": "sRGB",
+      "profiles": null,
+      "sha256": "dc4363d9d83d544970421b18d8384c21b4d3c9e4b63e3fdf34aa45e52278ec73"
+    },
+    {
+      "key": "painted-miniature",
+      "file": "boards/painted-miniature.png",
+      "jobId": "46e9250d-ef32-41ff-a18d-8ce1ab3ce265",
+      "requestedModel": "cinematic_studio_2_5",
+      "returnedModel": "cinematic_studio_2_5",
+      "createdAt": "2026-12-05T14:41:28.886047Z",
+      "prompt": "An original style-reference board for Table War XR, a lighter-stylized dark-fantasy miniature tabletop defense game viewed in mixed reality on a real table. One curated miniature diorama presentation: a squat crenellated stone Keep fortress as the dominant hero with warm glowing arrow-slit windows, an iron portcullis and a small crimson banner; a jagged runic stone archway rift portal glowing violet and crimson; a short segment of sharpened lashed oak stake fence; and one small hunched green goblin raider with pointed ears and a rusty dagger mid-stride. A row of square material swatch tiles along the front edge: hand-crafted weathered oak timber, mossy grey keep stone, forged dark iron with warm highlights, aged bone, and glossy bright stylized crimson gore. Readable hand-crafted stylized forms, chunky bevelled shapes, saturated but controlled colors, mid-value albedo with no pitch-black areas, every material lit and readable. No people, no text, no labels, no numbers, no logo, no watermark, no existing franchise designs. All objects wholly in frame. Reads like a premium hand-painted resin miniature set: crisp painted edge highlights, gentle color gradients, slightly exaggerated proportions, clean studio top light, neutral warm-grey backdrop.",
+      "settings": {
+        "aspect_ratio": "3:2",
+        "resolution": "2k",
+        "batch_size": 1,
+        "mode": "auto",
+        "seed": 973271
+      },
+      "quotedCredits": 2,
+      "chargedCredits": 2,
+      "references": [],
+      "format": "PNG",
+      "width": 2528,
+      "height": 1696,
+      "bytes": 9950151,
+      "colorspace": "sRGB",
+      "profiles": null,
+      "sha256": "28c3cbcc40ab9fbb88c7a57bac38a856b844e635c1016a3da3c72d92581eff95"
+    },
+    {
+      "key": "iron-ember",
+      "file": "boards/iron-ember.png",
+      "jobId": "96621bbc-195e-40fc-8f6d-7916d98306b2",
+      "requestedModel": "cinematic_studio_2_5",
+      "returnedModel": "cinematic_studio_2_5",
+      "createdAt": "2026-12-05T14:41:27.430878Z",
+      "prompt": "An original style-reference board for Table War XR, a lighter-stylized dark-fantasy miniature tabletop defense game viewed in mixed reality on a real table. One curated miniature diorama presentation: a squat crenellated stone Keep fortress as the dominant hero with warm glowing arrow-slit windows, an iron portcullis and a small crimson banner; a jagged runic stone archway rift portal glowing violet and crimson; a short segment of sharpened lashed oak stake fence; and one small hunched green goblin raider with pointed ears and a rusty dagger mid-stride. A row of square material swatch tiles along the front edge: hand-crafted weathered oak timber, mossy grey keep stone, forged dark iron with warm highlights, aged bone, and glossy bright stylized crimson gore. Readable hand-crafted stylized forms, chunky bevelled shapes, saturated but controlled colors, mid-value albedo with no pitch-black areas, every material lit and readable. No people, no text, no labels, no numbers, no logo, no watermark, no existing franchise designs. All objects wholly in frame. Heavy forged dark iron with brass rivets and ember-orange heat glints dominates, deep crimson cloth banners, dramatic studio lighting with a strong warm rim light, charcoal backdrop.",
+      "settings": {
+        "aspect_ratio": "3:2",
+        "resolution": "2k",
+        "batch_size": 1,
+        "mode": "auto",
+        "seed": 814123
+      },
+      "quotedCredits": 2,
+      "chargedCredits": 2,
+      "references": [],
+      "format": "PNG",
+      "width": 2528,
+      "height": 1696,
+      "bytes": 6726533,
+      "colorspace": "sRGB",
+      "profiles": null,
+      "sha256": "469d031109b75b640ab863c11a297b05fb0758916fd1e401304cb70defbb8070"
+    },
+    {
+      "key": "hearth-table",
+      "file": "boards/hearth-table.png",
+      "jobId": "5c711c8f-706a-41dd-b3fa-efe8b0f04389",
+      "requestedModel": "cinematic_studio_2_5",
+      "returnedModel": "cinematic_studio_2_5",
+      "createdAt": "2026-12-05T14:41:28.047057Z",
+      "prompt": "An original style-reference board for Table War XR, a lighter-stylized dark-fantasy miniature tabletop defense game viewed in mixed reality on a real table. One curated miniature diorama presentation: a squat crenellated stone Keep fortress as the dominant hero with warm glowing arrow-slit windows, an iron portcullis and a small crimson banner; a jagged runic stone archway rift portal glowing violet and crimson; a short segment of sharpened lashed oak stake fence; and one small hunched green goblin raider with pointed ears and a rusty dagger mid-stride. A row of square material swatch tiles along the front edge: hand-crafted weathered oak timber, mossy grey keep stone, forged dark iron with warm highlights, aged bone, and glossy bright stylized crimson gore. Readable hand-crafted stylized forms, chunky bevelled shapes, saturated but controlled colors, mid-value albedo with no pitch-black areas, every material lit and readable. No people, no text, no labels, no numbers, no logo, no watermark, no existing franchise designs. All objects wholly in frame. The whole diorama sits directly on a real light-oak living-room coffee table in a bright modern home under soft window daylight, proving the miniatures pop cleanly against an everyday real surface; the room behind is softly out of focus.",
+      "settings": {
+        "aspect_ratio": "3:2",
+        "resolution": "2k",
+        "batch_size": 1,
+        "mode": "auto",
+        "seed": 968053
+      },
+      "quotedCredits": 2,
+      "chargedCredits": 2,
+      "references": [],
+      "format": "PNG",
+      "width": 2528,
+      "height": 1696,
+      "bytes": 6620094,
+      "colorspace": "sRGB",
+      "profiles": null,
+      "sha256": "95b0f5228da1f17f1aa73636d66b8e73d7921343c15827bcfeff08b92abd458c"
+    },
+    {
+      "key": "keep",
+      "file": "sheets/keep.png",
+      "jobId": "6334e3df-5580-463f-8b0b-4b949372a236",
+      "requestedModel": "cinematic_studio_2_5",
+      "returnedModel": "cinematic_studio_2_5",
+      "createdAt": "2026-12-05T14:45:24.204656Z",
+      "prompt": "Original production concept sheet for Table War XR, matching the attached reference board's lighter-stylized dark-fantasy miniature look: chunky bevelled hand-crafted forms, saturated but controlled colors, mid-value readable albedo with no pitch-black areas, mossy grey stone, weathered oak, forged dark iron with warm torchlight highlights. Clean neutral light-grey studio backdrop, soft even key light with a warm rim light, consistent scale across every view. Subject: the player's Keep fortress, a miniature square-footprint citadel with equal width and depth and a height slightly greater than its width. Show a large three-quarter hero view plus front, side, back and top views in a tidy grid: crenellated parapet with four chunky corner turrets, warm glowing arrow-slit windows, an iron portcullis gate, a small crimson banner, and a mossy stone plinth base. Along the bottom row show the same keep in two progressively damaged states: first chipped crenels and cracked stone with ember glow in the cracks, then heavily crumbled with a collapsed turret and scattered rubble. No text, no labels, no numbers, no measurement lines, no logo, no watermark, no people, no hands, no existing franchise designs. Every view wholly in frame with clear spacing.",
+      "settings": {
+        "aspect_ratio": "3:2",
+        "resolution": "2k",
+        "batch_size": 1,
+        "mode": "auto",
+        "seed": 482255
+      },
+      "quotedCredits": 2,
+      "chargedCredits": 2,
+      "references": [
+        {
+          "file": "boards/moss-bastion.png",
+          "jobId": "119f7ac3-a7eb-44f5-baf4-7ac7c0e070ec",
+          "sha256": "ab9345949d358a29039177ff549a81256935f4410f0962a084b1588a4934e9f3"
+        }
+      ],
+      "format": "PNG",
+      "width": 2528,
+      "height": 1696,
+      "bytes": 6222133,
+      "colorspace": "sRGB",
+      "profiles": null,
+      "sha256": "c87a87190651baa4b88c53ead86f589cd889bb6f1916de4a3980830a092a80b8"
+    },
+    {
+      "key": "rift-portal",
+      "file": "sheets/rift-portal.png",
+      "jobId": "a9348a74-8c52-469d-b2d6-88c18fd350e7",
+      "requestedModel": "cinematic_studio_2_5",
+      "returnedModel": "cinematic_studio_2_5",
+      "createdAt": "2026-12-05T14:54:04.897145Z",
+      "prompt": "Dimensional Rift Portal, standalone tabletop game piece. Present FIVE isolated views arranged in a clean two-row studio catalog grid on flat light-grey studio paper: top row left-to-right shows straight front elevation, three-quarter hero view, and narrow orthographic side profile showing its flat flush base and slim depth; bottom row shows solid carved stone rear view and an unlit dormant stone archway with an empty dark recessed aperture showing the inner bevelled stone frame. A jagged runic archway of dark charcoal-obsidian and mossy grey stone, slightly taller than wide (proportion 0.26 m wide by 0.34 m tall by 0.08 m deep), with glowing violet and crimson swirling energy filling the inner archway and bright magenta-violet carved runes along the arch blocks. Original full-bleed 3:2 landscape production concept plate for a stylized dark-fantasy tabletop game. The attached reference supplies the hand-painted miniature rendering style, chunky bevelled sculpting, mid-value readable color palette, and lighting language only. Render ONLY the named subject in this brief. Clearly separated uncropped orthographic views aligned on a flat seamless light-grey studio cyclorama, soft even key light, subtle warm rim light, wide empty grey negative space between every view. No text, no labels, no numbers, no logos, no horizon lines, no background scenery, no extra props.",
+      "settings": {
+        "aspect_ratio": "3:2",
+        "resolution": "2k",
+        "batch_size": 1,
+        "mode": "auto",
+        "seed": 821224
+      },
+      "quotedCredits": 2,
+      "chargedCredits": 2,
+      "references": [
+        {
+          "file": "boards/moss-bastion.png",
+          "jobId": "119f7ac3-a7eb-44f5-baf4-7ac7c0e070ec",
+          "sha256": "ab9345949d358a29039177ff549a81256935f4410f0962a084b1588a4934e9f3"
+        }
+      ],
+      "format": "PNG",
+      "width": 2528,
+      "height": 1696,
+      "bytes": 5778673,
+      "colorspace": "sRGB",
+      "profiles": null,
+      "sha256": "0757fda8a42be490c3fdc9a02685e8458984a2d027714aeb9b131f842b0b7e61"
+    },
+    {
+      "key": "defenses",
+      "file": "sheets/defenses.png",
+      "jobId": "90e842f1-2bda-41ac-8c9e-3acbeaae521b",
+      "requestedModel": "cinematic_studio_2_5",
+      "returnedModel": "cinematic_studio_2_5",
+      "createdAt": "2026-12-05T14:45:23.747306Z",
+      "prompt": "Original production concept sheet for Table War XR, matching the attached reference board's lighter-stylized dark-fantasy miniature look: chunky bevelled hand-crafted forms, saturated but controlled colors, mid-value readable albedo with no pitch-black areas, mossy grey stone, weathered oak, forged dark iron with warm torchlight highlights. Clean neutral light-grey studio backdrop, soft even key light with a warm rim light, consistent scale across every view. Subject: modular tabletop defense segments arranged in a grid of two rows by three columns, all shown in the same three-quarter view and the same scale, all six segments the same width. Top row: a low Wooden Fence segment of sharpened lashed oak stakes with two cross-rails, its height about half its width, shown intact, then splintered with cracked rails, missing stakes and bent rope bindings, then breached as a low shattered splinter pile with broken stubs. Bottom row: a taller Wooden Wall palisade segment of squared oak timbers with dark iron straps and diagonal bracing, its height about three quarters of its width, shown intact, then splintered with gashed timbers, a cracked iron band and leaning planks, then breached as collapsed timber rubble leaving a clear walkable gap. No text, no labels, no numbers, no measurement lines, no logo, no watermark, no people, no hands, no existing franchise designs. Every view wholly in frame with clear spacing.",
+      "settings": {
+        "aspect_ratio": "3:2",
+        "resolution": "2k",
+        "batch_size": 1,
+        "mode": "auto",
+        "seed": 43189
+      },
+      "quotedCredits": 2,
+      "chargedCredits": 2,
+      "references": [
+        {
+          "file": "boards/moss-bastion.png",
+          "jobId": "119f7ac3-a7eb-44f5-baf4-7ac7c0e070ec",
+          "sha256": "ab9345949d358a29039177ff549a81256935f4410f0962a084b1588a4934e9f3"
+        }
+      ],
+      "format": "PNG",
+      "width": 2528,
+      "height": 1696,
+      "bytes": 8022749,
+      "colorspace": "sRGB",
+      "profiles": null,
+      "sha256": "07da01782f3cbba99e885ad7bc64a52f3b5e81ce328de1564e7c8b2ec4c3d9a6"
+    },
+    {
+      "key": "spear",
+      "file": "sheets/spear.png",
+      "jobId": "a2586520-aa31-43f0-892f-8fd1bca002a7",
+      "requestedModel": "cinematic_studio_2_5",
+      "returnedModel": "cinematic_studio_2_5",
+      "createdAt": "2026-12-05T14:51:59.275253Z",
+      "prompt": "Clean flat neutral light-grey studio concept sheet ONLY \u2014 completely discard the wooden table, diorama base, stone keep, goblin, and material swatch tiles from the attached reference image; transfer ONLY its lighter-stylized dark-fantasy painted miniature rendering style, chunky bevelled hand-crafted sculpting, mid-value readable albedo with no pitch-black mud, and controlled color palette onto an empty light-grey orthographic studio backdrop with soft even key lighting and a subtle warm rim light. Subject: a hand-held dark-iron fantasy spear wielded by the player, long and slender with the barbed broadhead blade roughly one fifth of the total length. Pale weathered ashwood shaft etched with subtle dark runes, forged dark-iron collars with warm amber specular highlights, stitched brown leather grip wrap centered at the balance point, and a pointed forged dark-iron butt cap. Upper half of sheet: full unbroken horizontal side view and horizontal top view of the complete spear. Lower half of sheet: three clean unclipped square close-up detail panels showing the rune-etched barbed broadhead blade, the stitched leather grip wrap with iron collars, and the forged iron butt spike. Pure blank light-grey background throughout the entire frame with no wooden table, no diorama, no swatch tiles. No text, no labels, no numbers, no measurement lines, no logo, no watermark, no people, no hands, no existing franchise designs. Every view wholly inside the frame with generous clean spacing.",
+      "settings": {
+        "aspect_ratio": "3:2",
+        "resolution": "2k",
+        "batch_size": 1,
+        "mode": "auto",
+        "seed": 375455
+      },
+      "quotedCredits": 2,
+      "chargedCredits": 2,
+      "references": [
+        {
+          "file": "boards/moss-bastion.png",
+          "jobId": "119f7ac3-a7eb-44f5-baf4-7ac7c0e070ec",
+          "sha256": "ab9345949d358a29039177ff549a81256935f4410f0962a084b1588a4934e9f3"
+        }
+      ],
+      "format": "PNG",
+      "width": 2528,
+      "height": 1696,
+      "bytes": 4741622,
+      "colorspace": "sRGB",
+      "profiles": null,
+      "sha256": "26202ea94740f5cd36b7233dca6e6a7e2d82cd3a5d001b2a5b3a7c78db4ad1b9"
+    },
+    {
+      "key": "bow-arrow",
+      "file": "sheets/bow-arrow.png",
+      "jobId": "66e1b9a5-c290-49d2-b39f-9e17f560e4af",
+      "requestedModel": "cinematic_studio_2_5",
+      "returnedModel": "cinematic_studio_2_5",
+      "createdAt": "2026-12-05T14:45:25.644081Z",
+      "prompt": "Original production concept sheet for Table War XR, matching the attached reference board's lighter-stylized dark-fantasy miniature look: chunky bevelled hand-crafted forms, saturated but controlled colors, mid-value readable albedo with no pitch-black areas, mossy grey stone, weathered oak, forged dark iron with warm torchlight highlights. Clean neutral light-grey studio backdrop, soft even key light with a warm rim light, consistent scale across every view. Subject: a compact miniature arcane bow designed to be held with its string stretched between a thumb tip and an index fingertip, plus its matching arrow. Dark polished wood limbs with bronze fittings and faintly glowing violet runes, a taut pale string. Show the bow front-on, side-on and in a three-quarter view, then the arrow laid horizontally full length with close-ups of its steel bodkin tip, crimson and bone fletching, and bronze nock. No text, no labels, no numbers, no measurement lines, no logo, no watermark, no people, no hands, no existing franchise designs. Every view wholly in frame with clear spacing.",
+      "settings": {
+        "aspect_ratio": "3:2",
+        "resolution": "2k",
+        "batch_size": 1,
+        "mode": "auto",
+        "seed": 187134
+      },
+      "quotedCredits": 2,
+      "chargedCredits": 2,
+      "references": [
+        {
+          "file": "boards/moss-bastion.png",
+          "jobId": "119f7ac3-a7eb-44f5-baf4-7ac7c0e070ec",
+          "sha256": "ab9345949d358a29039177ff549a81256935f4410f0962a084b1588a4934e9f3"
+        }
+      ],
+      "format": "PNG",
+      "width": 2528,
+      "height": 1696,
+      "bytes": 6866643,
+      "colorspace": "sRGB",
+      "profiles": null,
+      "sha256": "e2d55ffca0c7db083199085c8150a08630386f00cc4e76c5a2d8bceade28de0a"
+    },
+    {
+      "key": "handgun",
+      "file": "sheets/handgun.png",
+      "jobId": "2da4ad24-4d2f-42e3-8635-d16315fc9664",
+      "requestedModel": "cinematic_studio_2_5",
+      "returnedModel": "cinematic_studio_2_5",
+      "createdAt": "2026-12-05T14:45:26.296436Z",
+      "prompt": "Original production concept sheet for Table War XR, matching the attached reference board's lighter-stylized dark-fantasy miniature look: chunky bevelled hand-crafted forms, saturated but controlled colors, mid-value readable albedo with no pitch-black areas, mossy grey stone, weathered oak, forged dark iron with warm torchlight highlights. Clean neutral light-grey studio backdrop, soft even key light with a warm rim light, consistent scale across every view. Subject: a dark-fantasy flintlock-revolver handgun: sculpted dark-iron octagonal barrel, brass revolving cylinder engraved with runes, flintlock-style hammer, curved carved walnut grip with a brass pommel cap. Compact proportions, about one and a half times as long as it is tall and quite slim. Show left side, right side, top, muzzle-front and a larger three-quarter hero view, plus a close-up of the cylinder and a single brass shell casing. No text, no labels, no numbers, no measurement lines, no logo, no watermark, no people, no hands, no existing franchise designs. Every view wholly in frame with clear spacing.",
+      "settings": {
+        "aspect_ratio": "3:2",
+        "resolution": "2k",
+        "batch_size": 1,
+        "mode": "auto",
+        "seed": 930588
+      },
+      "quotedCredits": 2,
+      "chargedCredits": 2,
+      "references": [
+        {
+          "file": "boards/moss-bastion.png",
+          "jobId": "119f7ac3-a7eb-44f5-baf4-7ac7c0e070ec",
+          "sha256": "ab9345949d358a29039177ff549a81256935f4410f0962a084b1588a4934e9f3"
+        }
+      ],
+      "format": "PNG",
+      "width": 2528,
+      "height": 1696,
+      "bytes": 5854255,
+      "colorspace": "sRGB",
+      "profiles": null,
+      "sha256": "bc63e37287f5d822a2f4b0bf6103f0b441a5337ffc31d57508d10e61b5403017"
+    },
+    {
+      "key": "goblin-raider",
+      "file": "sheets/goblin-raider.png",
+      "jobId": "35e52143-6659-44a4-81d3-08a62c3b2b19",
+      "requestedModel": "cinematic_studio_2_5",
+      "returnedModel": "cinematic_studio_2_5",
+      "createdAt": "2026-12-05T14:43:54.939492Z",
+      "prompt": "Original production concept sheet for Table War XR, matching the attached reference board's lighter-stylized dark-fantasy miniature look: chunky bevelled hand-crafted forms, saturated but controlled colors, mid-value readable albedo with no pitch-black areas, mossy grey stone, weathered oak, forged dark iron with warm torchlight highlights. Clean neutral light-grey studio backdrop, soft even key light with a warm rim light, consistent scale across every view. Subject: the Goblin Raider, a small hunched lean goblin with vibrant leaf-green skin, big pointed ears, wide yellow eyes, a jagged rusty dagger, a ragged brown loincloth and a leather strap, bare clawed feet; big head and thin limbs, about four heads tall. Show a front view, side view, back view and a larger three-quarter hero view in a tidy turnaround row. Add a dismemberment breakdown view: the same figure exploded into six separate solid pieces (head, torso, two arms, two legs), each piece sealed at its cut with a smooth glossy bright stylized crimson cap, like painted toy-figure gore, clean and cartoon-like, with no realistic anatomy and no exposed organs; beside it a small torso showing its sealed crimson neck, shoulder and hip stump caps. No text, no labels, no numbers, no measurement lines, no logo, no watermark, no people, no hands, no existing franchise designs. Every view wholly in frame with clear spacing.",
+      "settings": {
+        "aspect_ratio": "3:2",
+        "resolution": "2k",
+        "batch_size": 1,
+        "mode": "auto",
+        "seed": 627621
+      },
+      "quotedCredits": 2,
+      "chargedCredits": 2,
+      "references": [
+        {
+          "file": "boards/moss-bastion.png",
+          "jobId": "119f7ac3-a7eb-44f5-baf4-7ac7c0e070ec",
+          "sha256": "ab9345949d358a29039177ff549a81256935f4410f0962a084b1588a4934e9f3"
+        }
+      ],
+      "format": "PNG",
+      "width": 2528,
+      "height": 1696,
+      "bytes": 5519635,
+      "colorspace": "sRGB",
+      "profiles": null,
+      "sha256": "299651f6fe8b4940e1f018f4238625605a1a21c7811ee307e67bd363fc0aeca2"
+    },
+    {
+      "key": "orc-marauder",
+      "file": "sheets/orc-marauder.png",
+      "jobId": "ecca7ad3-a3dd-4ca6-851b-898810383ade",
+      "requestedModel": "cinematic_studio_2_5",
+      "returnedModel": "cinematic_studio_2_5",
+      "createdAt": "2026-12-05T15:01:37.286483Z",
+      "prompt": "Armored Orc Marauder warrior miniature character production sheet organized into FIVE neat thin-bordered rectangular panels on flat light-grey studio paper filling the full 3:2 frame. Top row has three equal boxed panels left-to-right: Panel 1 front orthographic view, Panel 2 side profile orthographic view, Panel 3 back orthographic view. Bottom row has two wide boxed panels filling the lower half edge-to-edge: Panel 4 (bottom left) larger dynamic three-quarter hero pose; Panel 5 (bottom right) clean exploded 6-piece dismemberment diagram separating the armored orc into six solid sealed pieces (head, armored torso, left arm, right arm, left leg, right leg) with smooth glossy bright crimson painted seal caps at each cut plane, beside a small isolated torso showing its five crimson neck, shoulder, and hip stump caps. Subject design: massive stocky broad-shouldered orc barbarian marauder with muted bronze-olive skin, wide flat bulldog jaw with heavy upward lower tusks, small stubby ears, thick brow ridge, HUGE horned forged dark-iron shoulder pauldrons bolted over a riveted dark-iron and leather chest harness, heavy iron wrist bracers, thick brown fur-trimmed waist belt and leather war kilt, heavy cuffed war boots, gripping a massive rectangular notched iron butcher-cleaver in his right hand. Flat seamless light-grey studio paper inside every panel and between panels, thin crisp dark-grey borders around all five panels, soft even studio key light with a warm rim light. Use the attached reference ONLY for hand-painted stylized dark-fantasy surface shading and chunky bevelled miniature sculpting. Strictly isolated character orthographic catalog plates on plain light-grey studio paper. Zero text, zero letters, zero numbers, zero labels, zero logos, zero scenery.",
+      "settings": {
+        "aspect_ratio": "3:2",
+        "resolution": "2k",
+        "batch_size": 1,
+        "mode": "auto",
+        "seed": 124672
+      },
+      "quotedCredits": 2,
+      "chargedCredits": 2,
+      "references": [
+        {
+          "file": "boards/moss-bastion.png",
+          "jobId": "119f7ac3-a7eb-44f5-baf4-7ac7c0e070ec",
+          "sha256": "ab9345949d358a29039177ff549a81256935f4410f0962a084b1588a4934e9f3"
+        }
+      ],
+      "format": "PNG",
+      "width": 2528,
+      "height": 1696,
+      "bytes": 5393329,
+      "colorspace": "sRGB",
+      "profiles": null,
+      "sha256": "16e3c44f52eacc628d6466ae0295420d6b54cbd8d8b7ba02f1cd71db6ef9dd06"
+    },
+    {
+      "key": "skeleton-sapper",
+      "file": "sheets/skeleton-sapper.png",
+      "jobId": "81841dad-a43f-4752-9370-c61089c1d1c7",
+      "requestedModel": "cinematic_studio_2_5",
+      "returnedModel": "cinematic_studio_2_5",
+      "createdAt": "2026-12-05T14:56:09.500535Z",
+      "prompt": "Skeleton Sapper miniature character production sheet organized into FIVE neat thin-bordered rectangular panels on flat light-grey studio paper filling the full 3:2 frame. Top row has three equal boxed panels left-to-right: Panel 1 front orthographic view, Panel 2 side profile orthographic view, Panel 3 back orthographic view. Bottom row has two wide boxed panels filling the lower half edge-to-edge: Panel 4 (bottom left) larger dynamic three-quarter hero pose; Panel 5 (bottom right) clean exploded 6-piece dismemberment diagram separating the skeleton into six solid pieces (skull, ribcage torso, left arm, right arm, left leg, right leg) with cracked aged-ivory bone break caps glowing faintly amber-orange and no blood, plus the dark-iron-banded oak powder keg with lit fuse shown detached on its own beside the parts. Subject design: stylized grinning undead skeleton miniature with chunky aged-ivory bones, glowing amber-orange eye sockets, a tattered rust-red cloth hood and scarf over the shoulders, ragged cloth belt, carrying a dark-iron-banded wooden black-powder keg with a sputtering lit fuse hugged in both bony arms. Flat seamless light-grey studio paper inside every panel and between panels, soft even studio key light with a warm rim light. Use the attached reference ONLY for hand-painted stylized dark-fantasy surface shading, chunky bevelled miniature sculpting, and controlled mid-value color saturation. Strictly isolated character orthographic catalog plates on plain light-grey studio paper. Zero text, zero letters, zero numbers, zero labels, zero logos, zero scenery.",
+      "settings": {
+        "aspect_ratio": "3:2",
+        "resolution": "2k",
+        "batch_size": 1,
+        "mode": "auto",
+        "seed": 904106
+      },
+      "quotedCredits": 2,
+      "chargedCredits": 2,
+      "references": [
+        {
+          "file": "boards/moss-bastion.png",
+          "jobId": "119f7ac3-a7eb-44f5-baf4-7ac7c0e070ec",
+          "sha256": "ab9345949d358a29039177ff549a81256935f4410f0962a084b1588a4934e9f3"
+        }
+      ],
+      "format": "PNG",
+      "width": 2528,
+      "height": 1696,
+      "bytes": 5364503,
+      "colorspace": "sRGB",
+      "profiles": null,
+      "sha256": "307a5abd1556c6ec88908b096581afb6c6df49c9ff52f4d4444227e6243d1725"
+    },
+    {
+      "key": "troll-brute",
+      "file": "sheets/troll-brute.png",
+      "jobId": "743391fd-bc5b-4862-afa2-d1ec4cb772ea",
+      "requestedModel": "cinematic_studio_2_5",
+      "returnedModel": "cinematic_studio_2_5",
+      "createdAt": "2026-12-05T15:03:13.095958Z",
+      "prompt": "Hulking Troll Brute boss miniature character production sheet organized into FIVE neat thin-bordered rectangular panels on flat light-grey studio paper filling the full 3:2 frame. Top row has three equal boxed panels left-to-right: Panel 1 front orthographic view, Panel 2 side profile orthographic view, Panel 3 back orthographic view. Bottom row has two wide boxed panels filling the lower half edge-to-edge: Panel 4 (bottom left) larger dynamic three-quarter hero pose; Panel 5 (bottom right) clean exploded 6-piece dismemberment diagram separating the troll into six solid sealed pieces (horned head, massive torso, left arm, right arm, left leg, right leg) with smooth glossy bright crimson painted seal caps at each cut plane, beside a small isolated torso showing its five crimson neck, shoulder, and hip stump caps. Subject design: towering hunched heavy cave-troll boss miniature with weathered slate-blue-grey skin and dusty pewter highlights, glowing amber eyes, heavy tusked underbite jaw, short curved dark horns, colossal hunched shoulders, huge muscular forearms and thick iron-shackled wrists, rope-belted ragged brown leather loincloth, thick short pillar legs, gripping a heavy iron-spiked war cudgel in his right hand. Flat seamless light-grey studio paper inside every panel and between panels, thin crisp dark-grey borders around all five panels, soft even studio key light with a warm rim light. Use the attached reference ONLY for hand-painted stylized dark-fantasy surface shading and chunky bevelled miniature sculpting. Strictly isolated character orthographic catalog plates on plain light-grey studio paper. Zero text, zero letters, zero numbers, zero labels, zero logos, zero scenery.",
+      "settings": {
+        "aspect_ratio": "3:2",
+        "resolution": "2k",
+        "batch_size": 1,
+        "mode": "auto",
+        "seed": 713691
+      },
+      "quotedCredits": 2,
+      "chargedCredits": 2,
+      "references": [
+        {
+          "file": "boards/moss-bastion.png",
+          "jobId": "119f7ac3-a7eb-44f5-baf4-7ac7c0e070ec",
+          "sha256": "ab9345949d358a29039177ff549a81256935f4410f0962a084b1588a4934e9f3"
+        }
+      ],
+      "format": "PNG",
+      "width": 2528,
+      "height": 1696,
+      "bytes": 5875984,
+      "colorspace": "sRGB",
+      "profiles": null,
+      "sha256": "c3063b01566ef70f3da878c7c1e47764528e6f65320a744ae6e75061c30ec619"
+    }
+  ],
+  "previousAttempts": [
+    {
+      "key": "rift-portal-v1",
+      "file": "attempts/rift-portal-v1.png",
+      "jobId": "36a81f9e-cefc-465f-a7b7-b063f4c017c3",
+      "requestedModel": "cinematic_studio_2_5",
+      "returnedModel": "cinematic_studio_2_5",
+      "createdAt": "2026-12-05T14:45:24.521486Z",
+      "prompt": "Original production concept sheet for Table War XR, matching the attached reference board's lighter-stylized dark-fantasy miniature look: chunky bevelled hand-crafted forms, saturated but controlled colors, mid-value readable albedo with no pitch-black areas, mossy grey stone, weathered oak, forged dark iron with warm torchlight highlights. Clean neutral light-grey studio backdrop, soft even key light with a warm rim light, consistent scale across every view. Subject: the Dimensional Rift Portal, a jagged runic archway of dark obsidian and mossy stone, a little taller than wide (about three to four) with a shallow depth, standing on a flush flat base slab. Inside the arch a swirling violet and crimson dimensional rift fills one clean flat aperture. Glowing violet runes are carved along the frame and jagged obsidian shards crown the top. Show front, three-quarter, thin side profile and back views, a close-up of the rune carving, and one front view with the rift inactive as a dark empty aperture for comparison. No text, no labels, no numbers, no measurement lines, no logo, no watermark, no people, no hands, no existing franchise designs. Every view wholly in frame with clear spacing.",
+      "settings": {
+        "aspect_ratio": "3:2",
+        "resolution": "2k",
+        "batch_size": 1,
+        "mode": "auto",
+        "seed": 739980
+      },
+      "quotedCredits": 2,
+      "chargedCredits": 2,
+      "references": [
+        {
+          "file": "boards/moss-bastion.png",
+          "jobId": "119f7ac3-a7eb-44f5-baf4-7ac7c0e070ec",
+          "sha256": "ab9345949d358a29039177ff549a81256935f4410f0962a084b1588a4934e9f3"
+        }
+      ],
+      "format": "PNG",
+      "width": 2528,
+      "height": 1696,
+      "bytes": 8024453,
+      "colorspace": "sRGB",
+      "profiles": null,
+      "sha256": "ef1ae867bfd91a013dfc0bc40806852ee986204efef4285b0b1c04218ab8399b",
+      "subject": "rift-portal",
+      "reason": "Bottom-left panel bled a Keep arrow-slit window from moss-bastion onto a wooden workbench backdrop."
+    },
+    {
+      "key": "rift-portal-v2",
+      "file": "attempts/rift-portal-v2.png",
+      "jobId": "1f68233a-9922-4624-9e1a-c0bb6fbd4333",
+      "requestedModel": "cinematic_studio_2_5",
+      "returnedModel": "cinematic_studio_2_5",
+      "createdAt": "2026-12-05T14:51:56.092884Z",
+      "prompt": "Clean flat neutral light-grey studio concept sheet ONLY \u2014 completely discard the wooden table, diorama base, stone keep, goblin, and material swatch tiles from the attached reference image; transfer ONLY its lighter-stylized dark-fantasy painted miniature rendering style, chunky bevelled hand-crafted sculpting, mid-value readable albedo with no pitch-black mud, and controlled color palette onto an empty light-grey orthographic studio backdrop with soft even key lighting and a subtle warm rim light. Subject: the Dimensional Rift Portal, a standalone jagged runic archway carved from dark charcoal-obsidian and mossy grey stone, slightly taller than wide (about 3:4 proportion) with a flat flush stone plinth base and slim side profile. Inside the arch glows a swirling violet and crimson dimensional vortex, with carved arcane runes glowing bright magenta-violet along the stone arch blocks. Arrange five clean studio views in a neat grid on blank light-grey background: front view, three-quarter hero view, thin side profile view showing the flush base and slim depth, solid carved stone rear view, and an unlit dormant stone frame view with an empty dark aperture showing the clean inner bevelled rim. Pure blank light-grey background throughout the entire frame with no wooden table, no diorama, no swatch tiles. No text, no labels, no numbers, no measurement lines, no logo, no watermark, no people, no hands, no existing franchise designs. Every view wholly inside the frame with generous clean spacing.",
+      "settings": {
+        "aspect_ratio": "3:2",
+        "resolution": "2k",
+        "batch_size": 1,
+        "mode": "auto",
+        "seed": 407569
+      },
+      "quotedCredits": 2,
+      "chargedCredits": 2,
+      "references": [
+        {
+          "file": "boards/moss-bastion.png",
+          "jobId": "119f7ac3-a7eb-44f5-baf4-7ac7c0e070ec",
+          "sha256": "ab9345949d358a29039177ff549a81256935f4410f0962a084b1588a4934e9f3"
+        }
+      ],
+      "format": "PNG",
+      "width": 2528,
+      "height": 1696,
+      "bytes": 6353855,
+      "colorspace": "sRGB",
+      "profiles": null,
+      "sha256": "e6eb7a7c0e0f3d4beca64237414148dff91c1368331f795b945cf9de00c69a13",
+      "subject": "rift-portal",
+      "reason": "Composited twin portals onto the moss-bastion diorama base and swatch strip instead of an orthographic studio sheet."
+    },
+    {
+      "key": "spear-v1",
+      "file": "attempts/spear-v1.png",
+      "jobId": "e4b88d70-e13d-4fd9-a41d-182cf59655a5",
+      "requestedModel": "cinematic_studio_2_5",
+      "returnedModel": "cinematic_studio_2_5",
+      "createdAt": "2026-12-05T14:45:23.927682Z",
+      "prompt": "Original production concept sheet for Table War XR, matching the attached reference board's lighter-stylized dark-fantasy miniature look: chunky bevelled hand-crafted forms, saturated but controlled colors, mid-value readable albedo with no pitch-black areas, mossy grey stone, weathered oak, forged dark iron with warm torchlight highlights. Clean neutral light-grey studio backdrop, soft even key light with a warm rim light, consistent scale across every view. Subject: a hand-held dark-iron spear wielded by the player, long and slender, the blade roughly one fifth of the total length. Show the full spear horizontally in side view and top view, plus close-up callouts of the barbed broadhead blade with etched runes, the leather grip wrap at the balance point, and the iron butt cap. The shaft is pale rune-etched ashwood with dark iron collars. No text, no labels, no numbers, no measurement lines, no logo, no watermark, no people, no hands, no existing franchise designs. Every view wholly in frame with clear spacing.",
+      "settings": {
+        "aspect_ratio": "3:2",
+        "resolution": "2k",
+        "batch_size": 1,
+        "mode": "auto",
+        "seed": 595398
+      },
+      "quotedCredits": 2,
+      "chargedCredits": 2,
+      "references": [
+        {
+          "file": "boards/moss-bastion.png",
+          "jobId": "119f7ac3-a7eb-44f5-baf4-7ac7c0e070ec",
+          "sha256": "ab9345949d358a29039177ff549a81256935f4410f0962a084b1588a4934e9f3"
+        }
+      ],
+      "format": "PNG",
+      "width": 2528,
+      "height": 1696,
+      "bytes": 5696666,
+      "colorspace": "sRGB",
+      "profiles": null,
+      "sha256": "b2fea86ec7b5ac3e1afd332847960bda7690b31d77fcd13cb8e18428fae1349b",
+      "subject": "spear",
+      "reason": "Lower third bled the moss-bastion workbench and material swatches; vertical detail view had awkward white gap cuts."
+    },
+    {
+      "key": "orc-marauder-v1",
+      "file": "attempts/orc-marauder-v1.png",
+      "jobId": "0c9b714d-c4fc-4831-ba9f-86a4006a35b1",
+      "requestedModel": "cinematic_studio_2_5",
+      "returnedModel": "cinematic_studio_2_5",
+      "createdAt": "2026-12-05T14:46:15.139306Z",
+      "prompt": "Original production concept sheet for Table War XR, matching the attached reference board's lighter-stylized dark-fantasy miniature look: chunky bevelled hand-crafted forms, saturated but controlled colors, mid-value readable albedo with no pitch-black areas, mossy grey stone, weathered oak, forged dark iron with warm torchlight highlights. Clean neutral light-grey studio backdrop, soft even key light with a warm rim light, consistent scale across every view. Subject: the Orc Marauder, a muscular stocky orc with olive-green skin, small lower tusks, heavy horned dark-iron pauldrons, a leather harness, a brutal broad cleaver, a fur-trimmed belt and heavy boots; broad shoulders and a strong V silhouette. Show a front view, side view, back view and a larger three-quarter hero view in a tidy turnaround row. Add a dismemberment breakdown view: the same figure exploded into six separate solid pieces (head, torso, two arms, two legs), each piece sealed at its cut with a smooth glossy bright stylized crimson cap, like painted toy-figure gore, clean and cartoon-like, with no realistic anatomy and no exposed organs; beside it a small torso showing its sealed crimson neck, shoulder and hip stump caps. No text, no labels, no numbers, no measurement lines, no logo, no watermark, no people, no hands, no existing franchise designs. Every view wholly in frame with clear spacing.",
+      "settings": {
+        "aspect_ratio": "3:2",
+        "resolution": "2k",
+        "batch_size": 1,
+        "mode": "auto",
+        "seed": 664734
+      },
+      "quotedCredits": 2,
+      "chargedCredits": 2,
+      "references": [
+        {
+          "file": "boards/moss-bastion.png",
+          "jobId": "119f7ac3-a7eb-44f5-baf4-7ac7c0e070ec",
+          "sha256": "ab9345949d358a29039177ff549a81256935f4410f0962a084b1588a4934e9f3"
+        }
+      ],
+      "format": "PNG",
+      "width": 2528,
+      "height": 1696,
+      "bytes": 7863229,
+      "colorspace": "sRGB",
+      "profiles": null,
+      "sha256": "23c259d69ace0c0b7ce12bbd8811408775c4b744dca9e3fe3712ce88fc2f1f34",
+      "subject": "orc-marauder",
+      "reason": "Composited multiple orcs over the moss-bastion keep diorama; omitted horned pauldrons and 6-piece dismemberment breakdown."
+    },
+    {
+      "key": "orc-marauder-v2",
+      "file": "attempts/orc-marauder-v2.png",
+      "jobId": "2b7cec6a-63c9-4073-986b-a785f9f09e89",
+      "requestedModel": "cinematic_studio_2_5",
+      "returnedModel": "cinematic_studio_2_5",
+      "createdAt": "2026-12-05T14:52:00.387854Z",
+      "prompt": "Clean flat neutral light-grey studio concept sheet ONLY \u2014 completely discard the wooden table, diorama base, stone keep, goblin, and material swatch tiles from the attached reference image; transfer ONLY its lighter-stylized dark-fantasy painted miniature rendering style, chunky bevelled hand-crafted sculpting, mid-value readable albedo with no pitch-black mud, and controlled color palette onto an empty light-grey orthographic studio backdrop with soft even key lighting and a subtle warm rim light. Subject: the Orc Marauder, a stocky muscular stylized dark-fantasy tabletop miniature with olive-green skin, small lower tusks, heavy horned forged dark-iron shoulder pauldrons, a riveted leather chest harness, a brutal broad iron cleaver held in the right hand, a fur-trimmed belt, and heavy boots; broad shoulders and a strong V silhouette. Left half: tidy front view, side profile view, and back view in a straight orthographic turnaround row on a blank light-grey studio floor. Right half: a larger three-quarter hero pose plus a neat exploded 6-piece dismemberment diagram showing the exact same orc separated into six solid sealed pieces (head, torso, two arms, two legs), every cut plane capped cleanly with a smooth glossy bright stylized crimson cap like painted toy-figure gore (no realistic anatomy or organs), beside a small isolated torso showing its five sealed glossy crimson neck, shoulder, and hip stump caps. Pure blank light-grey background throughout the entire frame with no wooden table, no diorama, no swatch tiles. No text, no labels, no numbers, no measurement lines, no logo, no watermark, no people, no hands, no existing franchise designs. Every view wholly inside the frame with generous clean spacing.",
+      "settings": {
+        "aspect_ratio": "3:2",
+        "resolution": "2k",
+        "batch_size": 1,
+        "mode": "auto",
+        "seed": 617829
+      },
+      "quotedCredits": 2,
+      "chargedCredits": 2,
+      "references": [
+        {
+          "file": "boards/moss-bastion.png",
+          "jobId": "119f7ac3-a7eb-44f5-baf4-7ac7c0e070ec",
+          "sha256": "ab9345949d358a29039177ff549a81256935f4410f0962a084b1588a4934e9f3"
+        }
+      ],
+      "format": "PNG",
+      "width": 2528,
+      "height": 1696,
+      "bytes": 6407507,
+      "colorspace": "sRGB",
+      "profiles": null,
+      "sha256": "11ee0c938125f0914de74882e5b4a7be82764dfbca2cc4fec7890a0b12363716",
+      "subject": "orc-marauder",
+      "reason": "Inpainted partial orc figures directly onto the moss-bastion keep diorama."
+    },
+    {
+      "key": "orc-marauder-v3",
+      "file": "attempts/orc-marauder-v3.png",
+      "jobId": "299a0645-fff7-4125-a110-f382a8f6563a",
+      "requestedModel": "cinematic_studio_2_5",
+      "returnedModel": "cinematic_studio_2_5",
+      "createdAt": "2026-12-05T14:54:06.496434Z",
+      "prompt": "Orc Marauder miniature character turnaround and dismemberment breakdown sheet. Present all views on a seamless flat light-grey studio sheet with generous empty grey spacing. Left side in a tidy horizontal row: orthographic front view, side profile view, and back view of the exact same muscular stocky orc miniature (olive-green skin, small lower tusks, heavy horned forged dark-iron shoulder pauldrons, riveted leather chest harness, fur-trimmed belt, heavy boots, gripping a brutal broad iron cleaver in the right hand, strong V-shaped broad-shouldered silhouette). Right side: one larger three-quarter hero pose plus a clean exploded six-piece toy-figure breakdown showing the orc cleanly separated into six solid sealed pieces (head, torso, left arm, right arm, left leg, right leg), every cut seam sealed with a smooth glossy bright stylized crimson cap (clean painted miniature gore, no organs), and beside it one small isolated torso showing its five sealed crimson neck, shoulder, and hip stump caps. Original full-bleed 3:2 landscape production concept plate for a stylized dark-fantasy tabletop game. The attached reference supplies the hand-painted miniature rendering style, chunky bevelled sculpting, mid-value readable color palette, and lighting language only. Render ONLY the named subject in this brief. Clearly separated uncropped orthographic views aligned on a flat seamless light-grey studio cyclorama, soft even key light, subtle warm rim light, wide empty grey negative space between every view. No text, no labels, no numbers, no logos, no horizon lines, no background scenery, no extra props.",
+      "settings": {
+        "aspect_ratio": "3:2",
+        "resolution": "2k",
+        "batch_size": 1,
+        "mode": "auto",
+        "seed": 411913
+      },
+      "quotedCredits": 2,
+      "chargedCredits": 2,
+      "references": [
+        {
+          "file": "boards/moss-bastion.png",
+          "jobId": "119f7ac3-a7eb-44f5-baf4-7ac7c0e070ec",
+          "sha256": "ab9345949d358a29039177ff549a81256935f4410f0962a084b1588a4934e9f3"
+        }
+      ],
+      "format": "PNG",
+      "width": 2528,
+      "height": 1696,
+      "bytes": 6919369,
+      "colorspace": "sRGB",
+      "profiles": null,
+      "sha256": "f8a52bf87e55ad441a264b8ebb6785227b5f63d0bec5d3ff33c45af67b8370d2",
+      "subject": "orc-marauder",
+      "reason": "Drifted to goblin face/ears and bled the moss-bastion keep and lower swatch strip."
+    },
+    {
+      "key": "orc-marauder-v4",
+      "file": "attempts/orc-marauder-v4.png",
+      "jobId": "6537b3c6-0b2a-4a91-8e4c-5c9b45f2ad70",
+      "requestedModel": "cinematic_studio_2_5",
+      "returnedModel": "cinematic_studio_2_5",
+      "createdAt": "2026-12-05T14:56:06.250709Z",
+      "prompt": "Orc Marauder miniature character production sheet organized into FIVE neat thin-bordered rectangular panels on flat light-grey studio paper filling the full 3:2 frame. Top row has three equal boxed panels left-to-right: Panel 1 front orthographic view, Panel 2 side profile orthographic view, Panel 3 back orthographic view. Bottom row has two wide boxed panels filling the lower half edge-to-edge: Panel 4 (bottom left) larger dynamic three-quarter hero pose; Panel 5 (bottom right) clean exploded 6-piece dismemberment diagram separating the orc into six solid sealed toy-figure pieces (head, armored torso, left arm, right arm, left leg, right leg) with smooth glossy bright crimson painted seal caps at each cut plane, beside a small isolated torso showing its five crimson neck, shoulder, and hip stump caps. Subject design: stocky broad-shouldered orc warrior miniature with muted olive-drab skin, prominent lower tusks, heavy horned forged dark-iron shoulder pauldrons, thick riveted leather chest straps, heavy dark-iron bracers, fur-trimmed waist belt, cuffed boots, and a brutal notched broad iron cleaver in the right hand; thick muscular V-shaped torso. Flat seamless light-grey studio paper inside every panel and between panels, soft even studio key light with a warm rim light. Use the attached reference ONLY for hand-painted stylized dark-fantasy surface shading, chunky bevelled miniature sculpting, and controlled mid-value color saturation. Strictly isolated character orthographic catalog plates on plain light-grey studio paper. Zero text, zero letters, zero numbers, zero labels, zero logos, zero scenery.",
+      "settings": {
+        "aspect_ratio": "3:2",
+        "resolution": "2k",
+        "batch_size": 1,
+        "mode": "auto",
+        "seed": 268295
+      },
+      "quotedCredits": 2,
+      "chargedCredits": 2,
+      "references": [
+        {
+          "file": "boards/moss-bastion.png",
+          "jobId": "119f7ac3-a7eb-44f5-baf4-7ac7c0e070ec",
+          "sha256": "ab9345949d358a29039177ff549a81256935f4410f0962a084b1588a4934e9f3"
+        }
+      ],
+      "format": "PNG",
+      "width": 2528,
+      "height": 1696,
+      "bytes": 5655110,
+      "colorspace": "sRGB",
+      "profiles": null,
+      "sha256": "a318b7f3d0ea4224763cb988c697599b0e5c51b8415ae1f7a901dec5b4e5fd49",
+      "subject": "orc-marauder",
+      "reason": "Clean five-panel layout, but subject drifted into a goblin silhouette with bat ears and a dagger instead of an armored orc marauder with horned pauldrons and cleaver."
+    },
+    {
+      "key": "skeleton-sapper-v1",
+      "file": "attempts/skeleton-sapper-v1.png",
+      "jobId": "7ed88307-5a69-4a8f-821c-8ec9d98231ed",
+      "requestedModel": "cinematic_studio_2_5",
+      "returnedModel": "cinematic_studio_2_5",
+      "createdAt": "2026-12-05T14:46:15.612212Z",
+      "prompt": "Original production concept sheet for Table War XR, matching the attached reference board's lighter-stylized dark-fantasy miniature look: chunky bevelled hand-crafted forms, saturated but controlled colors, mid-value readable albedo with no pitch-black areas, mossy grey stone, weathered oak, forged dark iron with warm torchlight highlights. Clean neutral light-grey studio backdrop, soft even key light with a warm rim light, consistent scale across every view. Subject: the Skeleton Sapper, a stylized grinning skeleton with ivory bones, glowing ember eye sockets, a tattered rust-red hood and scarf, hugging a dark-iron-banded wooden powder keg with a sputtering lit fuse. Show a front view, side view, back view and a larger three-quarter hero view in a tidy turnaround row. Add a breakdown view: the same skeleton exploded into six separate solid pieces (skull, ribcage torso, two arms, two legs), each sealed at its break with a cracked bone shatter cap with a faint ember glow and no blood, plus the powder keg shown detached on its own. No text, no labels, no numbers, no measurement lines, no logo, no watermark, no people, no hands, no existing franchise designs. Every view wholly in frame with clear spacing.",
+      "settings": {
+        "aspect_ratio": "3:2",
+        "resolution": "2k",
+        "batch_size": 1,
+        "mode": "auto",
+        "seed": 186998
+      },
+      "quotedCredits": 2,
+      "chargedCredits": 2,
+      "references": [
+        {
+          "file": "boards/moss-bastion.png",
+          "jobId": "119f7ac3-a7eb-44f5-baf4-7ac7c0e070ec",
+          "sha256": "ab9345949d358a29039177ff549a81256935f4410f0962a084b1588a4934e9f3"
+        }
+      ],
+      "format": "PNG",
+      "width": 2528,
+      "height": 1696,
+      "bytes": 6058033,
+      "colorspace": "sRGB",
+      "profiles": null,
+      "sha256": "95ebe1e29a0d73b36795842508ea5719802e23e7bb515273f8639dffb762ccb0",
+      "subject": "skeleton-sapper",
+      "reason": "Bled the moss-bastion workbench, goblin, and swatch tiles across the lower third and omitted the 6-piece bone breakdown."
+    },
+    {
+      "key": "skeleton-sapper-v2",
+      "file": "attempts/skeleton-sapper-v2.png",
+      "jobId": "fadd58c1-6451-4096-b815-61cef0454146",
+      "requestedModel": "cinematic_studio_2_5",
+      "returnedModel": "cinematic_studio_2_5",
+      "createdAt": "2026-12-05T14:52:01.566006Z",
+      "prompt": "Clean flat neutral light-grey studio concept sheet ONLY \u2014 completely discard the wooden table, diorama base, stone keep, goblin, and material swatch tiles from the attached reference image; transfer ONLY its lighter-stylized dark-fantasy painted miniature rendering style, chunky bevelled hand-crafted sculpting, mid-value readable albedo with no pitch-black mud, and controlled color palette onto an empty light-grey orthographic studio backdrop with soft even key lighting and a subtle warm rim light. Subject: the Skeleton Sapper, a stylized grinning dark-fantasy tabletop skeleton miniature with aged ivory bones, glowing ember-orange eye sockets, a tattered rust-red hood and scarf, and ragged loincloth, hugging a dark-iron-banded weathered oak black-powder keg with a sputtering lit fuse. Left half: tidy front view, side profile view, and back view in a straight orthographic turnaround row on a blank light-grey studio floor. Right half: a larger three-quarter hero pose plus a neat exploded 6-piece dismemberment diagram showing the exact same skeleton separated into six solid pieces (skull, ribcage torso, two arms, two legs), each break sealed with a clean cracked ivory bone shatter cap with a subtle amber ember glow and zero blood, plus the dark-iron-banded wooden powder keg shown detached cleanly on its own beside the pieces. Pure blank light-grey background throughout the entire frame with no wooden table, no diorama, no swatch tiles. No text, no labels, no numbers, no measurement lines, no logo, no watermark, no people, no hands, no existing franchise designs. Every view wholly inside the frame with generous clean spacing.",
+      "settings": {
+        "aspect_ratio": "3:2",
+        "resolution": "2k",
+        "batch_size": 1,
+        "mode": "auto",
+        "seed": 425823
+      },
+      "quotedCredits": 2,
+      "chargedCredits": 2,
+      "references": [
+        {
+          "file": "boards/moss-bastion.png",
+          "jobId": "119f7ac3-a7eb-44f5-baf4-7ac7c0e070ec",
+          "sha256": "ab9345949d358a29039177ff549a81256935f4410f0962a084b1588a4934e9f3"
+        }
+      ],
+      "format": "PNG",
+      "width": 2528,
+      "height": 1696,
+      "bytes": 6582705,
+      "colorspace": "sRGB",
+      "profiles": null,
+      "sha256": "a8266221873198cd654692b24a7afc683402f0fd9e5b470515bebf601ae82c85",
+      "subject": "skeleton-sapper",
+      "reason": "Bled the moss-bastion lower swatch strip and goblin behind the turnaround row."
+    },
+    {
+      "key": "skeleton-sapper-v3",
+      "file": "attempts/skeleton-sapper-v3.png",
+      "jobId": "577e435e-8c63-49ed-82e9-d4be72d6aa0a",
+      "requestedModel": "cinematic_studio_2_5",
+      "returnedModel": "cinematic_studio_2_5",
+      "createdAt": "2026-12-05T14:54:08.758821Z",
+      "prompt": "Skeleton Sapper miniature character turnaround and dismemberment breakdown sheet. Present all views on a seamless flat light-grey studio sheet with generous empty grey spacing. Left side in a tidy horizontal row: orthographic front view, side profile view, and back view of the exact same stylized grinning skeleton miniature (aged ivory bones, glowing ember-orange eye sockets, tattered rust-red hood and scarf, ragged loincloth, hugging a dark-iron-banded weathered oak black-powder keg with a sputtering lit fuse). Right side: one larger three-quarter hero pose plus a clean exploded six-piece miniature breakdown showing the skeleton separated into six solid pieces (skull, ribcage torso, left arm, right arm, left leg, right leg), each break sealed with a cracked ivory bone shatter cap with subtle amber ember glow and zero blood, plus the dark-iron-banded wooden powder keg floating detached on its own beside the parts. Original full-bleed 3:2 landscape production concept plate for a stylized dark-fantasy tabletop game. The attached reference supplies the hand-painted miniature rendering style, chunky bevelled sculpting, mid-value readable color palette, and lighting language only. Render ONLY the named subject in this brief. Clearly separated uncropped orthographic views aligned on a flat seamless light-grey studio cyclorama, soft even key light, subtle warm rim light, wide empty grey negative space between every view. No text, no labels, no numbers, no logos, no horizon lines, no background scenery, no extra props.",
+      "settings": {
+        "aspect_ratio": "3:2",
+        "resolution": "2k",
+        "batch_size": 1,
+        "mode": "auto",
+        "seed": 146807
+      },
+      "quotedCredits": 2,
+      "chargedCredits": 2,
+      "references": [
+        {
+          "file": "boards/moss-bastion.png",
+          "jobId": "119f7ac3-a7eb-44f5-baf4-7ac7c0e070ec",
+          "sha256": "ab9345949d358a29039177ff549a81256935f4410f0962a084b1588a4934e9f3"
+        }
+      ],
+      "format": "PNG",
+      "width": 2528,
+      "height": 1696,
+      "bytes": 7529822,
+      "colorspace": "sRGB",
+      "profiles": null,
+      "sha256": "cf0e0886f5d167f3d617081ed17b8fa068554a7bd98cfb18abcf5b7dd56e9e79",
+      "subject": "skeleton-sapper",
+      "reason": "Bled the moss-bastion lower workbench strip and added an unprompted mace instead of hugging the powder keg."
+    },
+    {
+      "key": "troll-brute-v1",
+      "file": "attempts/troll-brute-v1.png",
+      "jobId": "ca4fabcb-6c50-4e08-acd0-3439c8279b2d",
+      "requestedModel": "cinematic_studio_2_5",
+      "returnedModel": "cinematic_studio_2_5",
+      "createdAt": "2026-12-05T14:46:20.135675Z",
+      "prompt": "Original production concept sheet for Table War XR, matching the attached reference board's lighter-stylized dark-fantasy miniature look: chunky bevelled hand-crafted forms, saturated but controlled colors, mid-value readable albedo with no pitch-black areas, mossy grey stone, weathered oak, forged dark iron with warm torchlight highlights. Clean neutral light-grey studio backdrop, soft even key light with a warm rim light, consistent scale across every view. Subject: the Troll Brute mini-boss, a towering hunched troll with mossy slate-blue stone-like skin, glowing amber eyes, a big tusked underbite jaw, small horns, huge forearms and knuckles, dragging an iron-spiked tree-trunk club, a rope-belted hide loincloth; massive upper body and short thick legs. Show a front view, side view, back view and a larger three-quarter hero view in a tidy turnaround row. Add a dismemberment breakdown view: the same figure exploded into six separate solid pieces (head, torso, two arms, two legs), each piece sealed at its cut with a smooth glossy bright stylized crimson cap, like painted toy-figure gore, clean and cartoon-like, with no realistic anatomy and no exposed organs; beside it a small torso showing its sealed crimson neck, shoulder and hip stump caps. No text, no labels, no numbers, no measurement lines, no logo, no watermark, no people, no hands, no existing franchise designs. Every view wholly in frame with clear spacing.",
+      "settings": {
+        "aspect_ratio": "3:2",
+        "resolution": "2k",
+        "batch_size": 1,
+        "mode": "auto",
+        "seed": 709052
+      },
+      "quotedCredits": 2,
+      "chargedCredits": 2,
+      "references": [
+        {
+          "file": "boards/moss-bastion.png",
+          "jobId": "119f7ac3-a7eb-44f5-baf4-7ac7c0e070ec",
+          "sha256": "ab9345949d358a29039177ff549a81256935f4410f0962a084b1588a4934e9f3"
+        }
+      ],
+      "format": "PNG",
+      "width": 2528,
+      "height": 1696,
+      "bytes": 7908179,
+      "colorspace": "sRGB",
+      "profiles": null,
+      "sha256": "55544279b9467d7fdbc96ba3f47250588509e443937f109cb3ec982294847e17",
+      "subject": "troll-brute",
+      "reason": "Composited troll and clipped exploded parts over the moss-bastion keep diorama."
+    },
+    {
+      "key": "troll-brute-v2",
+      "file": "attempts/troll-brute-v2.png",
+      "jobId": "63313657-be89-4777-99e2-20647c9007db",
+      "requestedModel": "cinematic_studio_2_5",
+      "returnedModel": "cinematic_studio_2_5",
+      "createdAt": "2026-12-05T14:52:02.744207Z",
+      "prompt": "Clean flat neutral light-grey studio concept sheet ONLY \u2014 completely discard the wooden table, diorama base, stone keep, goblin, and material swatch tiles from the attached reference image; transfer ONLY its lighter-stylized dark-fantasy painted miniature rendering style, chunky bevelled hand-crafted sculpting, mid-value readable albedo with no pitch-black mud, and controlled color palette onto an empty light-grey orthographic studio backdrop with soft even key lighting and a subtle warm rim light. Subject: the Troll Brute mini-boss, a towering hunched stylized dark-fantasy tabletop troll miniature with mossy slate-blue stone-like skin, glowing amber eyes, a heavy tusked underbite jaw, short curved dark horns, huge muscular forearms and knuckles, a rope-belted ragged hide loincloth, thick short legs, and an iron-spiked oak tree-trunk club held in its right hand. Left half: tidy front view, side profile view, and back view in a straight orthographic turnaround row on a blank light-grey studio floor. Right half: a larger three-quarter hero pose plus a neat exploded 6-piece dismemberment diagram showing the exact same troll separated into six solid sealed pieces (head, torso, two arms, two legs), every cut plane capped cleanly with a smooth glossy bright stylized crimson cap like painted toy-figure gore (no realistic anatomy or organs), beside a small isolated torso showing its five sealed glossy crimson neck, shoulder, and hip stump caps. Pure blank light-grey background throughout the entire frame with no wooden table, no diorama, no swatch tiles. No text, no labels, no numbers, no measurement lines, no logo, no watermark, no people, no hands, no existing franchise designs. Every view wholly inside the frame with generous clean spacing.",
+      "settings": {
+        "aspect_ratio": "3:2",
+        "resolution": "2k",
+        "batch_size": 1,
+        "mode": "auto",
+        "seed": 748445
+      },
+      "quotedCredits": 2,
+      "chargedCredits": 2,
+      "references": [
+        {
+          "file": "boards/moss-bastion.png",
+          "jobId": "119f7ac3-a7eb-44f5-baf4-7ac7c0e070ec",
+          "sha256": "ab9345949d358a29039177ff549a81256935f4410f0962a084b1588a4934e9f3"
+        }
+      ],
+      "format": "PNG",
+      "width": 2528,
+      "height": 1696,
+      "bytes": 6082100,
+      "colorspace": "sRGB",
+      "profiles": null,
+      "sha256": "9849257f13b4c325d60f9966e13211071471e8abc41c986061067f675c6f7a83",
+      "subject": "troll-brute",
+      "reason": "Composited troll over the moss-bastion keep diorama and workbench."
+    },
+    {
+      "key": "troll-brute-v3",
+      "file": "attempts/troll-brute-v3.png",
+      "jobId": "d140c117-d574-4451-939c-a8b8dafdc94c",
+      "requestedModel": "cinematic_studio_2_5",
+      "returnedModel": "cinematic_studio_2_5",
+      "createdAt": "2026-12-05T14:54:09.850123Z",
+      "prompt": "Troll Brute mini-boss miniature character turnaround and dismemberment breakdown sheet. Present all views on a seamless flat light-grey studio sheet with generous empty grey spacing. Left side in a tidy horizontal row: orthographic front view, side profile view, and back view of the exact same towering hunched troll miniature (mossy slate-blue stone-like skin, glowing amber eyes, big tusked underbite jaw, short curved dark horns, huge muscular forearms and knuckles, rope-belted ragged hide loincloth, thick short legs, gripping a heavy iron-spiked oak tree-trunk club in the right hand). Right side: one larger three-quarter hero pose plus a clean exploded six-piece toy-figure breakdown showing the troll cleanly separated into six solid sealed pieces (head, torso, left arm, right arm, left leg, right leg), every cut seam sealed with a smooth glossy bright stylized crimson cap (clean painted miniature gore, no organs), and beside it one small isolated torso showing its five sealed crimson neck, shoulder, and hip stump caps. Original full-bleed 3:2 landscape production concept plate for a stylized dark-fantasy tabletop game. The attached reference supplies the hand-painted miniature rendering style, chunky bevelled sculpting, mid-value readable color palette, and lighting language only. Render ONLY the named subject in this brief. Clearly separated uncropped orthographic views aligned on a flat seamless light-grey studio cyclorama, soft even key light, subtle warm rim light, wide empty grey negative space between every view. No text, no labels, no numbers, no logos, no horizon lines, no background scenery, no extra props.",
+      "settings": {
+        "aspect_ratio": "3:2",
+        "resolution": "2k",
+        "batch_size": 1,
+        "mode": "auto",
+        "seed": 111733
+      },
+      "quotedCredits": 2,
+      "chargedCredits": 2,
+      "references": [
+        {
+          "file": "boards/moss-bastion.png",
+          "jobId": "119f7ac3-a7eb-44f5-baf4-7ac7c0e070ec",
+          "sha256": "ab9345949d358a29039177ff549a81256935f4410f0962a084b1588a4934e9f3"
+        }
+      ],
+      "format": "PNG",
+      "width": 2528,
+      "height": 1696,
+      "bytes": 5858932,
+      "colorspace": "sRGB",
+      "profiles": null,
+      "sha256": "b50648ab1745496dc5f6667877b76d82de77f566841d10512b906e9db92eeae3",
+      "subject": "troll-brute",
+      "reason": "Bled the moss-bastion workbench and swatch tiles across the bottom third and shifted skin to bright green."
+    },
+    {
+      "key": "troll-brute-v4",
+      "file": "attempts/troll-brute-v4.png",
+      "jobId": "3d030b4a-b5f9-4689-8979-52f6fda78c98",
+      "requestedModel": "cinematic_studio_2_5",
+      "returnedModel": "cinematic_studio_2_5",
+      "createdAt": "2026-12-05T14:56:10.574778Z",
+      "prompt": "Troll Brute mini-boss miniature character production sheet organized into FIVE neat thin-bordered rectangular panels on flat light-grey studio paper filling the full 3:2 frame. Top row has three equal boxed panels left-to-right: Panel 1 front orthographic view, Panel 2 side profile orthographic view, Panel 3 back orthographic view. Bottom row has two wide boxed panels filling the lower half edge-to-edge: Panel 4 (bottom left) larger dynamic three-quarter hero pose; Panel 5 (bottom right) clean exploded 6-piece dismemberment diagram separating the troll into six solid sealed toy-figure pieces (horned head, massive torso, left arm, right arm, left leg, right leg) with smooth glossy bright crimson painted seal caps at each cut plane, beside a small isolated torso showing its five crimson neck, shoulder, and hip stump caps. Subject design: towering hunched cave-troll boss miniature with weathered slate-blue-grey rocky skin dusted with patches of sage moss on the shoulders and back, glowing amber eyes, heavy tusked underbite jaw, short curved dark horns, enormous muscular forearms and knuckles, rope-belted tattered brown hide loincloth, thick short legs, and a heavy iron-spiked oak tree-trunk club in the right hand. Flat seamless light-grey studio paper inside every panel and between panels, soft even studio key light with a warm rim light. Use the attached reference ONLY for hand-painted stylized dark-fantasy surface shading, chunky bevelled miniature sculpting, and controlled mid-value color saturation. Strictly isolated character orthographic catalog plates on plain light-grey studio paper. Zero text, zero letters, zero numbers, zero labels, zero logos, zero scenery.",
+      "settings": {
+        "aspect_ratio": "3:2",
+        "resolution": "2k",
+        "batch_size": 1,
+        "mode": "auto",
+        "seed": 936080
+      },
+      "quotedCredits": 2,
+      "chargedCredits": 2,
+      "references": [
+        {
+          "file": "boards/moss-bastion.png",
+          "jobId": "119f7ac3-a7eb-44f5-baf4-7ac7c0e070ec",
+          "sha256": "ab9345949d358a29039177ff549a81256935f4410f0962a084b1588a4934e9f3"
+        }
+      ],
+      "format": "PNG",
+      "width": 2528,
+      "height": 1696,
+      "bytes": 7585954,
+      "colorspace": "sRGB",
+      "profiles": null,
+      "sha256": "3753bd0003253c7f55e12e5d0d0b6645b293b7fdff5eac28bcead6555187c1e1",
+      "subject": "troll-brute",
+      "reason": "Rocky/moss skin terms triggered moss-bastion keep diorama bleed across the middle and lower panels."
+    },
+    {
+      "key": "troll-brute-v5",
+      "file": "attempts/troll-brute-v5.png",
+      "jobId": "fc9af011-93a3-4880-ac08-32a773934760",
+      "requestedModel": "cinematic_studio_2_5",
+      "returnedModel": "cinematic_studio_2_5",
+      "createdAt": "2026-12-05T15:01:38.762866Z",
+      "prompt": "Cave Troll Brute boss miniature character production sheet organized into FIVE neat thin-bordered rectangular panels on flat light-grey studio paper filling the full 3:2 frame. Top row has three equal boxed panels left-to-right: Panel 1 front orthographic view, Panel 2 side profile orthographic view, Panel 3 back orthographic view. Bottom row has two wide boxed panels filling the lower half edge-to-edge: Panel 4 (bottom left) larger dynamic three-quarter hero pose; Panel 5 (bottom right) clean exploded 6-piece dismemberment diagram separating the troll into six solid sealed pieces (horned head, hulking torso, left arm, right arm, left leg, right leg) with smooth glossy bright crimson painted seal caps at each cut plane, beside a small isolated torso showing its five crimson neck, shoulder, and hip stump caps. Subject design: towering hunched cave-troll mini-boss with cool slate-blue-grey thick pebbled hide and faint sage-green shoulder accents, glowing amber eyes, broad tusked underbite jaw, short curved dark horns, colossal hunched shoulders and huge gorilla-like muscular forearms and knuckles, rope-belted tattered brown hide loincloth, thick short pillar legs, gripping a heavy iron-spiked oak tree-trunk club in his right hand. Flat seamless light-grey studio paper inside every panel and between panels, thin crisp dark-grey borders around all five panels, soft even studio key light with a warm rim light. Use the attached reference ONLY for hand-painted stylized dark-fantasy surface shading and chunky bevelled miniature sculpting. Strictly isolated character orthographic catalog plates on plain light-grey studio paper. Zero text, zero letters, zero numbers, zero labels, zero logos, zero scenery.",
+      "settings": {
+        "aspect_ratio": "3:2",
+        "resolution": "2k",
+        "batch_size": 1,
+        "mode": "auto",
+        "seed": 583820
+      },
+      "quotedCredits": 2,
+      "chargedCredits": 2,
+      "references": [
+        {
+          "file": "boards/moss-bastion.png",
+          "jobId": "119f7ac3-a7eb-44f5-baf4-7ac7c0e070ec",
+          "sha256": "ab9345949d358a29039177ff549a81256935f4410f0962a084b1588a4934e9f3"
+        }
+      ],
+      "format": "PNG",
+      "width": 2528,
+      "height": 1696,
+      "bytes": 6041360,
+      "colorspace": "sRGB",
+      "profiles": null,
+      "sha256": "2a4742ef649b8978137be65d90f06c2dd1105d66d479fd2eb1e447b4e7f110b2",
+      "subject": "troll-brute",
+      "reason": "Oak/sage terms triggered moss-bastion diorama bleed across the lower half of the sheet."
+    }
+  ],
+  "previews": [
+    {
+      "file": "previews/boards.jpg",
+      "sourceKeys": [
+        "ember-oak",
+        "moss-bastion",
+        "rift-dusk",
+        "painted-miniature",
+        "iron-ember",
+        "hearth-table"
+      ],
+      "format": "JPEG",
+      "bytes": 668145,
+      "sha256": "cc19aab5658ab97e16194130335100660a82a5249ca34ea35abac2ca1747d31b"
+    },
+    {
+      "file": "previews/structures.jpg",
+      "sourceKeys": ["keep", "rift-portal", "defenses"],
+      "format": "JPEG",
+      "bytes": 292599,
+      "sha256": "4dbf020deae1e68c9eab53604f4dcef8e22c9c6f61df883868e4363eb9282671"
+    },
+    {
+      "file": "previews/armory.jpg",
+      "sourceKeys": ["spear", "bow-arrow", "handgun"],
+      "format": "JPEG",
+      "bytes": 176462,
+      "sha256": "21b5deef5e34c4191f8a17ee638bcb3e4a27705a64101b3576a110b66db3490f"
+    },
+    {
+      "file": "previews/horde.jpg",
+      "sourceKeys": ["goblin-raider", "orc-marauder", "skeleton-sapper", "troll-brute"],
+      "format": "JPEG",
+      "bytes": 344978,
+      "sha256": "4d421b45e2d7cf43ed941f734385c09b9367b5deadd5b809d65249d42534c12b"
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-.PHONY: install prepare-assets build iwer-build test lint fmt typecheck checkall checkall-ci pre-commit dev dev-start dev-stop dev-restart preview xr-emu quest-perf model-check
+.PHONY: install prepare-assets build iwer-build test lint fmt typecheck checkall checkall-ci pre-commit dev dev-start dev-stop dev-restart preview xr-emu quest-perf model-check concept-check
 
 install:
 	bun install --frozen-lockfile
@@ -24,7 +24,7 @@ fmt:
 typecheck:
 	bun run typecheck
 
-checkall: lint typecheck test build
+checkall: lint typecheck test concept-check build
 
 checkall-ci: checkall
 	gitleaks dir . --redact --no-banner
@@ -53,6 +53,9 @@ xr-emu: build iwer-build
 
 quest-perf:
 	bun scripts/perf-quest.ts
+
+concept-check:
+	python3 assets-source/concepts/verify.py
 
 model-check:
 	@echo "model-check: no Blender GLBs yet (wired in P3)"

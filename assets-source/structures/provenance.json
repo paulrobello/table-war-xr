@@ -1,0 +1,747 @@
+{
+  "schemaVersion": 1,
+  "blenderVersion": "5.2.2 LTS",
+  "assets": {
+    "keep": {
+      "display_name": "Keep Fortress",
+      "asset_class": "keep",
+      "generator": [
+        {
+          "file": "blender/gen_keep.py",
+          "bytes": 15192,
+          "sha256": "bff9e10ee9ff45499b5b77e2751236395c2d12736cd9992e890a9911514adec3"
+        },
+        {
+          "file": "blender/structures_kit.py",
+          "bytes": 85323,
+          "sha256": "ce622613b05413ad8781613c94477b516be154b200c1990aed642c28833a35e1"
+        },
+        {
+          "file": "blender/materials.py",
+          "bytes": 93272,
+          "sha256": "3a4478c50b010fc1cf4c85adaabb398dcbb4aec671ca14a6e671afccc2eb8a49"
+        }
+      ],
+      "command": "/Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup --python-exit-code 1 --python blender/gen_keep.py",
+      "measured": {
+        "low_triangles": 3196,
+        "high_triangles": 27726,
+        "materials": 1,
+        "nodes": ["keep"],
+        "sockets": {},
+        "gltf_bounds_min": [-0.14, 0.0, -0.14],
+        "gltf_bounds_max": [0.14, 0.32, 0.14]
+      },
+      "budgets": {
+        "triangles": 12000,
+        "materials": 2,
+        "texture_size": 2048
+      },
+      "bake": {
+        "backend": "METAL (Apple M4 Max (GPU - 40 cores))",
+        "atlases": {
+          "atlas": {
+            "size": 2048,
+            "coverage": 0.3975,
+            "geo_ao_mean": 0.5496,
+            "geo_ao_p05": 0.0,
+            "orm_ao_min": 0.33,
+            "ao_floors": [0.3, 0.31, 0.32, 0.33, 0.34, 0.35, 0.36, 0.37, 0.4],
+            "orm_ao_mean": 0.7078,
+            "maps": {
+              "basecolor": {
+                "png": {
+                  "file": "keep/textures/keep_atlas_baseColor.png",
+                  "bytes": 2242266,
+                  "sha256": "dcfdd8be5208304bfbaecaa3a771b0c114b9fd42bd239d984fdb945293b1baf2"
+                },
+                "ktx2": {
+                  "file": "keep/textures/keep_atlas_baseColor.ktx2",
+                  "bytes": 2229449,
+                  "sha256": "2ba01729ed3fdc42e909e256ddc5561a7a10fc73c50d57395f8038f4d26f9cde"
+                },
+                "decode_check": {
+                  "max_abs_error": 42,
+                  "block_repairs": 0
+                }
+              },
+              "normal": {
+                "png": {
+                  "file": "keep/textures/keep_atlas_normal.png",
+                  "bytes": 5288509,
+                  "sha256": "f7de31d79a7ed196f6e301ea5042812a0a2f167bfa9e4e1da9d7cd5fc7036fc0"
+                },
+                "ktx2": {
+                  "file": "keep/textures/keep_atlas_normal.ktx2",
+                  "bytes": 2996471,
+                  "sha256": "353b5c345666b4bf0d6c3f37a49ab6a9219c76319ec38c38da1bdecce1c693cf"
+                },
+                "decode_check": {
+                  "max_abs_error": 35,
+                  "normal_len_min": 0.8907,
+                  "normal_len_max": 1.1181,
+                  "block_repairs": 1
+                }
+              },
+              "orm": {
+                "png": {
+                  "file": "keep/textures/keep_atlas_orm.png",
+                  "bytes": 2381810,
+                  "sha256": "24971a00cee46d77c694fe00db7984d3c929fec25626f34726bbdde2cc5935f0"
+                },
+                "ktx2": {
+                  "file": "keep/textures/keep_atlas_orm.ktx2",
+                  "bytes": 2182368,
+                  "sha256": "a7b3dce0748e04dadafc6e9ad72e5a27b4f9ca5c9d7d3702741c035513396191"
+                },
+                "decode_check": {
+                  "max_abs_error": 78,
+                  "decoded_ao_min": 76,
+                  "block_repairs": 1
+                }
+              },
+              "emissive": {
+                "png": {
+                  "file": "keep/textures/keep_atlas_emissive.png",
+                  "bytes": 38185,
+                  "sha256": "9af2b8a46e2efdcbfd72d5a95745bd9e290372f8397b3880dc90c2d917589010"
+                },
+                "ktx2": {
+                  "file": "keep/textures/keep_atlas_emissive.ktx2",
+                  "bytes": 50021,
+                  "sha256": "b3d73e0cde2178727c1e4abf44292087e673c098ed0e494dcb62d757614d891e"
+                },
+                "decode_check": {
+                  "max_abs_error": 20,
+                  "block_repairs": 0
+                }
+              }
+            },
+            "bake_seconds": 150.89
+          }
+        },
+        "cage_extrusion": 0.0028,
+        "max_ray_distance": 0.009,
+        "ao_distance": 0.03
+      },
+      "glb": {
+        "file": "keep/keep.glb",
+        "bytes": 341392,
+        "sha256": "3c746ef24bcb125679651341c35d70f342e155845be44cd8d604dc7e48a9cadc"
+      },
+      "blend_sources": {
+        "high": {
+          "file": "keep/keep_high.blend",
+          "bytes": 644966,
+          "sha256": "61eadaae65109571cd57fb2a1a64e35152c89f977cb7169d9f9cce28bbe3a0a5"
+        },
+        "low": {
+          "file": "keep/keep_low.blend",
+          "bytes": 182225,
+          "sha256": "f86da2af14f9e49cf43cb375cc9d9509f9c52e94e3b9a0a0c08486baca92940d"
+        }
+      },
+      "renders": {
+        "sheet": {
+          "file": "renders/keep_high_vs_low.png",
+          "bytes": 3229799,
+          "sha256": "cda5567496ac78c0300a6fc54be8b3bac788b68ada9c0359477f0ccdc1e4be2b"
+        },
+        "views": ["front", "isometric", "detail", "underside", "rear"],
+        "tile_means": {
+          "high_front_mean": 161.64,
+          "high_isometric_mean": 215.81,
+          "high_detail_mean": 166.46,
+          "high_underside_mean": 105.81,
+          "high_rear_mean": 210.53,
+          "low_front_mean": 158.9,
+          "low_isometric_mean": 211.61,
+          "low_detail_mean": 158.32,
+          "low_underside_mean": 103.63,
+          "low_rear_mean": 206.91
+        }
+      },
+      "notes": {
+        "dimensions_m": "0.28 W x 0.28 D x 0.32 H (src/render/blockouts.ts BLOCKOUT_DIMENSIONS.keep)",
+        "front": "glTF +Z (gate, portcullis, front-right banner)",
+        "damage_mask": "_DAMAGE per-vertex float attribute (glTF attribute _DAMAGE): 0 plinth .. 1 donjon merlons, plus height and positional hash terms; Phase 4 thresholds it against keepHp for ember cracks / crumble",
+        "damage_height_m": 0.32,
+        "damage_height": 0.32
+      },
+      "elapsed_seconds": 158.4
+    },
+    "rift_portal": {
+      "display_name": "Dimensional Rift Portal",
+      "asset_class": "rift_portal",
+      "generator": [
+        {
+          "file": "blender/gen_portal.py",
+          "bytes": 11948,
+          "sha256": "5c75a06f5328d5b263a0ac14f7dfb2e521ec572bc3fbb607505f1a80cb7ac5de"
+        },
+        {
+          "file": "blender/structures_kit.py",
+          "bytes": 85323,
+          "sha256": "ce622613b05413ad8781613c94477b516be154b200c1990aed642c28833a35e1"
+        },
+        {
+          "file": "blender/materials.py",
+          "bytes": 93272,
+          "sha256": "3a4478c50b010fc1cf4c85adaabb398dcbb4aec671ca14a6e671afccc2eb8a49"
+        }
+      ],
+      "command": "/Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup --python-exit-code 1 --python blender/gen_portal.py",
+      "measured": {
+        "low_triangles": 525,
+        "high_triangles": 3963,
+        "materials": 2,
+        "nodes": ["body", "aperture"],
+        "sockets": {
+          "mouth": [0.0, 0.17, 0.02]
+        },
+        "gltf_bounds_min": [-0.13165, 0.0, -0.04],
+        "gltf_bounds_max": [0.13107, 0.33853, 0.04]
+      },
+      "budgets": {
+        "triangles": 3000,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "bake": {
+        "backend": "METAL (Apple M4 Max (GPU - 40 cores))",
+        "atlases": {
+          "stone": {
+            "size": 1024,
+            "coverage": 0.5256,
+            "geo_ao_mean": 0.5548,
+            "geo_ao_p05": 0.0,
+            "orm_ao_min": 0.31,
+            "ao_floors": [0.28, 0.29, 0.3, 0.35],
+            "orm_ao_mean": 0.6772,
+            "maps": {
+              "basecolor": {
+                "png": {
+                  "file": "rift_portal/textures/rift_portal_stone_baseColor.png",
+                  "bytes": 607058,
+                  "sha256": "3b8ab7c9ff21bcd3fc5e32a6e834462c668743aae4399233ccde47806615b51b"
+                },
+                "ktx2": {
+                  "file": "rift_portal/textures/rift_portal_stone_baseColor.ktx2",
+                  "bytes": 593376,
+                  "sha256": "e79f8a5a90daa66abaa68d10c56f7ff837b6a64e605137d254ea27410235b724"
+                },
+                "decode_check": {
+                  "max_abs_error": 44,
+                  "block_repairs": 0
+                }
+              },
+              "normal": {
+                "png": {
+                  "file": "rift_portal/textures/rift_portal_stone_normal.png",
+                  "bytes": 1454676,
+                  "sha256": "9daf8b8cc37a8d26d16f6c4e1cf9527c8bb86450e76e120228745c6c045f56c4"
+                },
+                "ktx2": {
+                  "file": "rift_portal/textures/rift_portal_stone_normal.ktx2",
+                  "bytes": 776449,
+                  "sha256": "e94b3d2d8fa17c1e11ef302f9a69f96f9ca1e29953a8e46ee27aa12ef038dcec"
+                },
+                "decode_check": {
+                  "max_abs_error": 29,
+                  "normal_len_min": 0.9098,
+                  "normal_len_max": 1.1,
+                  "block_repairs": 0
+                }
+              },
+              "orm": {
+                "png": {
+                  "file": "rift_portal/textures/rift_portal_stone_orm.png",
+                  "bytes": 877432,
+                  "sha256": "5688a83db416e6d5295243498f5a944edb52eeb1117fa1608a415a17abbfeaf3"
+                },
+                "ktx2": {
+                  "file": "rift_portal/textures/rift_portal_stone_orm.ktx2",
+                  "bytes": 644001,
+                  "sha256": "16b1c6e184ab7ae395594742e9801322158fcf988d14a376e4e3dd67dd0a634e"
+                },
+                "decode_check": {
+                  "max_abs_error": 47,
+                  "decoded_ao_min": 71,
+                  "block_repairs": 1
+                }
+              },
+              "emissive": {
+                "png": {
+                  "file": "rift_portal/textures/rift_portal_stone_emissive.png",
+                  "bytes": 150207,
+                  "sha256": "90f4a6b37ff2d80bff2a454d328cead7f93d874b6afbd18185384779d52631d4"
+                },
+                "ktx2": {
+                  "file": "rift_portal/textures/rift_portal_stone_emissive.ktx2",
+                  "bytes": 186225,
+                  "sha256": "0ecb86f342ff858c135f8b14eb164f4f0f6726853cb543759eb8bb6df2ad2e8c"
+                },
+                "decode_check": {
+                  "max_abs_error": 60,
+                  "block_repairs": 0
+                }
+              }
+            },
+            "bake_seconds": 34.6
+          },
+          "vortex": {
+            "size": 512,
+            "coverage": 1.0,
+            "maps": {
+              "basecolor": {
+                "png": {
+                  "file": "rift_portal/textures/rift_portal_vortex_baseColor.png",
+                  "bytes": 75658,
+                  "sha256": "9f9800b30b1de581c276f617b464a297f1e52f5ecb9ca6abc0be3866a1ab61c7"
+                },
+                "ktx2": {
+                  "file": "rift_portal/textures/rift_portal_vortex_baseColor.ktx2",
+                  "bytes": 92747,
+                  "sha256": "2734b4ebdf39bae1fd5286935df8d1def042c3ef2ca4a56967eb34e0473dca12"
+                },
+                "decode_check": {
+                  "max_abs_error": 14,
+                  "block_repairs": 0
+                }
+              },
+              "emissive": {
+                "png": {
+                  "file": "rift_portal/textures/rift_portal_vortex_emissive.png",
+                  "bytes": 125983,
+                  "sha256": "ce08406a9cf4e93110d2008dcdf3d8b66c57196556876e550ea6adeea4cfcf26"
+                },
+                "ktx2": {
+                  "file": "rift_portal/textures/rift_portal_vortex_emissive.ktx2",
+                  "bytes": 119187,
+                  "sha256": "b116725364c35dcfe227ecffcdaa56b629dcc4150e9d267a3d07b4082e02c14a"
+                },
+                "decode_check": {
+                  "max_abs_error": 27,
+                  "block_repairs": 0
+                }
+              }
+            },
+            "bake_seconds": 2.37
+          }
+        },
+        "cage_extrusion": 0.0025,
+        "max_ray_distance": 0.008,
+        "ao_distance": 0.03
+      },
+      "glb": {
+        "file": "rift_portal/rift_portal.glb",
+        "bytes": 48200,
+        "sha256": "7e2e67dd87796a309e1521af2b093d829a1c4ecfcd2444fb3f604f46a3ece0db"
+      },
+      "blend_sources": {
+        "high": {
+          "file": "rift_portal/rift_portal_high.blend",
+          "bytes": 229857,
+          "sha256": "f655331657655ffd5acf9fb401b7b75bc7ba07e79d0169ae49b414645d2bb4e5"
+        },
+        "low": {
+          "file": "rift_portal/rift_portal_low.blend",
+          "bytes": 111159,
+          "sha256": "9f2085d584f44b8e93b5d295ffe6ae9c66828308a5b5aafebdf7168442615894"
+        }
+      },
+      "renders": {
+        "sheet": {
+          "file": "renders/rift_portal_high_vs_low.png",
+          "bytes": 2479608,
+          "sha256": "dc7cc9ab551f5853573901f310aee271120de097ec3943813fd9833663ece406"
+        },
+        "views": ["front", "isometric", "detail", "underside", "rear"],
+        "tile_means": {
+          "high_front_mean": 153.45,
+          "high_isometric_mean": 205.8,
+          "high_detail_mean": 147.37,
+          "high_underside_mean": 100.65,
+          "high_rear_mean": 170.98,
+          "low_front_mean": 151.97,
+          "low_isometric_mean": 203.27,
+          "low_detail_mean": 144.56,
+          "low_underside_mean": 99.77,
+          "low_rear_mean": 167.78
+        }
+      },
+      "notes": {
+        "dimensions_m": "0.26 W x 0.34 H x 0.08 D (src/render/blockouts.ts BLOCKOUT_DIMENSIONS.portal)",
+        "front": "glTF +Z; arch opening and runes face the arena",
+        "aperture": "flat 'aperture' node at glTF z = 0.005 covering the r = 0.095 m PortalOcclusion disk, UV (0.5, 0.5) at (0, 0.17); edges buried 1 mm into the stone reveal",
+        "mouth": "socket at glTF (0, 0.17, 0.02), local +Z facing the viewer (blockouts.ts rift-portal-mouth)"
+      },
+      "elapsed_seconds": 56.0
+    },
+    "vr_table": {
+      "display_name": "VR Dungeon War-Table",
+      "asset_class": "vr_table",
+      "generator": [
+        {
+          "file": "blender/gen_vr_table.py",
+          "bytes": 12043,
+          "sha256": "3be5a138cd599f04eb3b535af76317544ec8c4f52575e3fa2ba1c73119c4354e"
+        },
+        {
+          "file": "blender/structures_kit.py",
+          "bytes": 85323,
+          "sha256": "ce622613b05413ad8781613c94477b516be154b200c1990aed642c28833a35e1"
+        },
+        {
+          "file": "blender/materials.py",
+          "bytes": 93272,
+          "sha256": "3a4478c50b010fc1cf4c85adaabb398dcbb4aec671ca14a6e671afccc2eb8a49"
+        }
+      ],
+      "command": "/Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup --python-exit-code 1 --python blender/gen_vr_table.py",
+      "measured": {
+        "low_triangles": 1488,
+        "high_triangles": 12532,
+        "materials": 2,
+        "nodes": ["play_deck", "frame"],
+        "sockets": {
+          "torch_0": [-0.737, 0.207, 0.537],
+          "torch_1": [0.737, 0.207, 0.537],
+          "torch_2": [0.737, 0.207, -0.537],
+          "torch_3": [-0.737, 0.207, -0.537]
+        },
+        "gltf_bounds_min": [-0.775, -0.82, -0.575],
+        "gltf_bounds_max": [0.775, 0.25245, 0.575]
+      },
+      "budgets": {
+        "triangles": 8000,
+        "materials": 2,
+        "texture_size": 2048
+      },
+      "bake": {
+        "backend": "METAL (Apple M4 Max (GPU - 40 cores))",
+        "atlases": {
+          "deck": {
+            "size": 2048,
+            "coverage": 0.7265,
+            "geo_ao_mean": 0.8489,
+            "geo_ao_p05": 0.0882,
+            "orm_ao_min": 0.33,
+            "ao_floors": [0.3],
+            "orm_ao_mean": 0.8085,
+            "maps": {
+              "basecolor": {
+                "png": {
+                  "file": "vr_table/textures/vr_table_deck_baseColor.png",
+                  "bytes": 2371143,
+                  "sha256": "8913bff8b5199e4eb5303988bb332249d641c7aff5f9aa86030d63f794ea3824"
+                },
+                "ktx2": {
+                  "file": "vr_table/textures/vr_table_deck_baseColor.ktx2",
+                  "bytes": 1324222,
+                  "sha256": "e1783ef66ee7ff1be36913a0b09f590b06d9bf3b90ed5762dac09a0c2b8979a5"
+                },
+                "decode_check": {
+                  "max_abs_error": 34,
+                  "block_repairs": 0
+                }
+              },
+              "normal": {
+                "png": {
+                  "file": "vr_table/textures/vr_table_deck_normal.png",
+                  "bytes": 3806684,
+                  "sha256": "5ea1c7d99b26ca505b0b42a23778ee6882b3489182ceb787fe2ed1650b86b6fb"
+                },
+                "ktx2": {
+                  "file": "vr_table/textures/vr_table_deck_normal.ktx2",
+                  "bytes": 1866770,
+                  "sha256": "38325f21a4b77c06221d4d1baf16361d82a8d1a049ce23c94f785429cabb048b"
+                },
+                "decode_check": {
+                  "max_abs_error": 27,
+                  "normal_len_min": 0.8802,
+                  "normal_len_max": 1.1105,
+                  "block_repairs": 1
+                }
+              },
+              "orm": {
+                "png": {
+                  "file": "vr_table/textures/vr_table_deck_orm.png",
+                  "bytes": 2149353,
+                  "sha256": "c0684dfb2c98ff1b51dfa2a7ae0ffbc64fbb121816181e3eaad5c9c9a18f7299"
+                },
+                "ktx2": {
+                  "file": "vr_table/textures/vr_table_deck_orm.ktx2",
+                  "bytes": 1307594,
+                  "sha256": "9a8de861157a5c763c25c7d52cd20e0596505787b383976eb0cde4edbfadf0a3"
+                },
+                "decode_check": {
+                  "max_abs_error": 44,
+                  "decoded_ao_min": 82,
+                  "block_repairs": 0
+                }
+              }
+            },
+            "bake_seconds": 179.1
+          },
+          "frame": {
+            "size": 2048,
+            "coverage": 0.5074,
+            "geo_ao_mean": 0.7071,
+            "geo_ao_p05": 0.0041,
+            "orm_ao_min": 0.33,
+            "ao_floors": [0.3, 0.35],
+            "orm_ao_mean": 0.8208,
+            "maps": {
+              "basecolor": {
+                "png": {
+                  "file": "vr_table/textures/vr_table_frame_baseColor.png",
+                  "bytes": 2964163,
+                  "sha256": "cb25e443d62d224a8e8e04e3bb17b35682eb04af3c41f046185504b3f121db4e"
+                },
+                "ktx2": {
+                  "file": "vr_table/textures/vr_table_frame_baseColor.ktx2",
+                  "bytes": 2047811,
+                  "sha256": "b169a279ec0c44e453330e3f5fc0e4222278f4006312034e556c9d77b3f45b8d"
+                },
+                "decode_check": {
+                  "max_abs_error": 63,
+                  "block_repairs": 0
+                }
+              },
+              "normal": {
+                "png": {
+                  "file": "vr_table/textures/vr_table_frame_normal.png",
+                  "bytes": 4360710,
+                  "sha256": "19e63f9968b7b626ce3119aa2bb5cefe99c0387d8b59f5c0b3e0cb87bce0b31d"
+                },
+                "ktx2": {
+                  "file": "vr_table/textures/vr_table_frame_normal.ktx2",
+                  "bytes": 2419258,
+                  "sha256": "03801528d35221d98fe2b5b106c480950b8a1eae003b5d6cb4cec8daa6ac3e0a"
+                },
+                "decode_check": {
+                  "max_abs_error": 33,
+                  "normal_len_min": 0.8861,
+                  "normal_len_max": 1.115,
+                  "block_repairs": 1
+                }
+              },
+              "orm": {
+                "png": {
+                  "file": "vr_table/textures/vr_table_frame_orm.png",
+                  "bytes": 2768017,
+                  "sha256": "92350f24fbc67c0e8d548c59ea9d024ee6f78414c243757c8d29aec108eef2b8"
+                },
+                "ktx2": {
+                  "file": "vr_table/textures/vr_table_frame_orm.ktx2",
+                  "bytes": 2021599,
+                  "sha256": "3ff4f8b8cf1c4867a606c045c0949803d72e279e7cd1fb8ac5ea924b5633a24b"
+                },
+                "decode_check": {
+                  "max_abs_error": 81,
+                  "decoded_ao_min": 81,
+                  "block_repairs": 2
+                }
+              },
+              "emissive": {
+                "png": {
+                  "file": "vr_table/textures/vr_table_frame_emissive.png",
+                  "bytes": 93436,
+                  "sha256": "3323ff8bc6e52bd8a8c5b2b8c698474b07d7103a2ae4a258e07a6576e2634cd2"
+                },
+                "ktx2": {
+                  "file": "vr_table/textures/vr_table_frame_emissive.ktx2",
+                  "bytes": 124116,
+                  "sha256": "2035ca508a0453ed2a70ecc9bc09d0beb7397fc72cfef285018ed4fadf207474"
+                },
+                "decode_check": {
+                  "max_abs_error": 34,
+                  "block_repairs": 0
+                }
+              }
+            },
+            "bake_seconds": 167.43
+          }
+        },
+        "cage_extrusion": 0.004,
+        "max_ray_distance": 0.014,
+        "ao_distance": 0.12
+      },
+      "glb": {
+        "file": "vr_table/vr_table.glb",
+        "bytes": 135052,
+        "sha256": "5c98654fd58f39d7a738b56e8eed7701c1d5604d55de865aaa95964c37b92358"
+      },
+      "blend_sources": {
+        "high": {
+          "file": "vr_table/vr_table_high.blend",
+          "bytes": 374859,
+          "sha256": "2b656303d90c2e12c8e9c28e96cfc8e632fe63207b566dc8993ba285d076a9f6"
+        },
+        "low": {
+          "file": "vr_table/vr_table_low.blend",
+          "bytes": 139618,
+          "sha256": "58cdaedde20f96b40eef76daf376630c68617f0c061a60842e7d18ac22da37f3"
+        }
+      },
+      "renders": {
+        "sheet": {
+          "file": "renders/vr_table_high_vs_low.png",
+          "bytes": 2042928,
+          "sha256": "7103edcd5c5b8d100f4cff8b7518af2bb859c5492f8e6b6d35192c813ff0526e"
+        },
+        "views": ["front", "isometric", "detail", "underside"],
+        "tile_means": {
+          "high_front_mean": 173.4,
+          "high_isometric_mean": 230.69,
+          "high_detail_mean": 169.29,
+          "high_underside_mean": 93.42,
+          "low_front_mean": 172.4,
+          "low_isometric_mean": 229.03,
+          "low_detail_mean": 166.3,
+          "low_underside_mean": 91.93
+        }
+      },
+      "notes": {
+        "dimensions_m": "play deck 1.40 W x 1.00 D flush at local Y = 0; feet at Y = -0.82 (src/mr/arena-manager.ts DEFAULT_VR_ARENA_*)",
+        "play_deck": "separate flat node with its own material so the arena surface can be swapped or tinted independently",
+        "torches": "torch_0..3 sockets at the flame centers for runtime PointLight / flicker attachment; sconces sit outside the play rectangle"
+      },
+      "elapsed_seconds": 437.7
+    },
+    "war_chest": {
+      "display_name": "War-Chest Prop",
+      "asset_class": "war_chest",
+      "generator": [
+        {
+          "file": "blender/gen_war_chest.py",
+          "bytes": 10649,
+          "sha256": "d50c8afd321a153ddefd00882935f785cc34243dfa27012a41dd956493f31825"
+        },
+        {
+          "file": "blender/structures_kit.py",
+          "bytes": 85323,
+          "sha256": "ce622613b05413ad8781613c94477b516be154b200c1990aed642c28833a35e1"
+        },
+        {
+          "file": "blender/materials.py",
+          "bytes": 93272,
+          "sha256": "3a4478c50b010fc1cf4c85adaabb398dcbb4aec671ca14a6e671afccc2eb8a49"
+        }
+      ],
+      "command": "/Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup --python-exit-code 1 --python blender/gen_war_chest.py",
+      "measured": {
+        "low_triangles": 636,
+        "high_triangles": 11072,
+        "materials": 1,
+        "nodes": ["base", "lid"],
+        "sockets": {
+          "lidPivot": [0.0, 0.0955, -0.062]
+        },
+        "gltf_bounds_min": [-0.10924, 0.0, -0.0665],
+        "gltf_bounds_max": [0.10924, 0.14905, 0.0723]
+      },
+      "budgets": {
+        "triangles": 2500,
+        "materials": 1,
+        "texture_size": 1024
+      },
+      "bake": {
+        "backend": "METAL (Apple M4 Max (GPU - 40 cores))",
+        "atlases": {
+          "atlas": {
+            "size": 1024,
+            "coverage": 0.4621,
+            "geo_ao_mean": 0.6703,
+            "geo_ao_p05": 0.0067,
+            "orm_ao_min": 0.38,
+            "ao_floors": [0.35, 0.4],
+            "orm_ao_mean": 0.8005,
+            "maps": {
+              "basecolor": {
+                "png": {
+                  "file": "war_chest/textures/war_chest_atlas_baseColor.png",
+                  "bytes": 598016,
+                  "sha256": "4bba3f112bbd46cf87642c8486041be1d5fd6dd447e3e6edd67cc90517452198"
+                },
+                "ktx2": {
+                  "file": "war_chest/textures/war_chest_atlas_baseColor.ktx2",
+                  "bytes": 538711,
+                  "sha256": "20ed328ec6378d100213d16f180cdf631c752e2bf5b25aabdea29a868455d24d"
+                },
+                "decode_check": {
+                  "max_abs_error": 43,
+                  "block_repairs": 0
+                }
+              },
+              "normal": {
+                "png": {
+                  "file": "war_chest/textures/war_chest_atlas_normal.png",
+                  "bytes": 1142633,
+                  "sha256": "fb2f4a29b32336d126cae227b602cf80d2d4c2c8ccf4e9c6d5524ae2939c05de"
+                },
+                "ktx2": {
+                  "file": "war_chest/textures/war_chest_atlas_normal.ktx2",
+                  "bytes": 662931,
+                  "sha256": "548c154a4443b35c1266ac032f92e84d7b7e305becea952044abc783916849f4"
+                },
+                "decode_check": {
+                  "max_abs_error": 30,
+                  "normal_len_min": 0.8838,
+                  "normal_len_max": 1.0993,
+                  "block_repairs": 1
+                }
+              },
+              "orm": {
+                "png": {
+                  "file": "war_chest/textures/war_chest_atlas_orm.png",
+                  "bytes": 613725,
+                  "sha256": "8c5e4f92bf24fe5856605cd5136f41e263b2feaa00f539f7d19b37303dbb3a21"
+                },
+                "ktx2": {
+                  "file": "war_chest/textures/war_chest_atlas_orm.ktx2",
+                  "bytes": 558825,
+                  "sha256": "429a06bf0acb8f8b2063a1c91986858efa6f073e214bed38649704140e3f8e5a"
+                },
+                "decode_check": {
+                  "max_abs_error": 91,
+                  "decoded_ao_min": 90,
+                  "block_repairs": 1
+                }
+              }
+            },
+            "bake_seconds": 61.73
+          }
+        },
+        "cage_extrusion": 0.0025,
+        "max_ray_distance": 0.007,
+        "ao_distance": 0.025
+      },
+      "glb": {
+        "file": "war_chest/war_chest.glb",
+        "bytes": 52860,
+        "sha256": "2257602a22c5f62e4dd9618b0e944d005305eec6da539c7eaaaba73eff15b74e"
+      },
+      "blend_sources": {
+        "high": {
+          "file": "war_chest/war_chest_high.blend",
+          "bytes": 365920,
+          "sha256": "e85b17f139c876f71152a6217af703690925a41de57fe1e0b2b5d5af439dc805"
+        },
+        "low": {
+          "file": "war_chest/war_chest_low.blend",
+          "bytes": 108903,
+          "sha256": "5e9323148c0a64f145e261bcbdb5a1b9e0188cd05f18fe6c0cc7a51ace1a8ac0"
+        }
+      },
+      "renders": {},
+      "notes": {
+        "dimensions_m": "0.22 W x 0.14 D x 0.15 H (art-bible War-Chest row, read as width x depth x height)",
+        "front": "glTF +Z (lock plate and hasp)",
+        "lidPivot": "rear upper rim hinge line; rotate the 'lid' child about local X to open"
+      },
+      "elapsed_seconds": 84.9
+    }
+  }
+}

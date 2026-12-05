@@ -1,0 +1,822 @@
+{
+  "version": 1,
+  "models": [
+    {
+      "id": "keep",
+      "asset_class": "keep",
+      "lod": 0,
+      "file": "keep/keep.glb",
+      "sha256": "3c746ef24bcb125679651341c35d70f342e155845be44cd8d604dc7e48a9cadc",
+      "limits": {
+        "triangles": 12000,
+        "materials": 2,
+        "bones": 0,
+        "sockets": 0,
+        "texture_size": 2048
+      },
+      "material_textures": {
+        "keep_atlas": {
+          "basecolor": "keep/textures/keep_atlas_baseColor.ktx2",
+          "normal": "keep/textures/keep_atlas_normal.ktx2",
+          "orm": "keep/textures/keep_atlas_orm.ktx2",
+          "emissive": "keep/textures/keep_atlas_emissive.ktx2"
+        }
+      }
+    },
+    {
+      "id": "rift_portal",
+      "asset_class": "rift_portal",
+      "lod": 0,
+      "file": "rift_portal/rift_portal.glb",
+      "sha256": "7e2e67dd87796a309e1521af2b093d829a1c4ecfcd2444fb3f604f46a3ece0db",
+      "limits": {
+        "triangles": 3000,
+        "materials": 2,
+        "bones": 0,
+        "sockets": 1,
+        "texture_size": 1024
+      },
+      "material_textures": {
+        "rift_portal_stone": {
+          "basecolor": "rift_portal/textures/rift_portal_stone_baseColor.ktx2",
+          "normal": "rift_portal/textures/rift_portal_stone_normal.ktx2",
+          "orm": "rift_portal/textures/rift_portal_stone_orm.ktx2",
+          "emissive": "rift_portal/textures/rift_portal_stone_emissive.ktx2"
+        },
+        "rift_portal_vortex": {
+          "basecolor": "rift_portal/textures/rift_portal_vortex_baseColor.ktx2",
+          "emissive": "rift_portal/textures/rift_portal_vortex_emissive.ktx2"
+        }
+      },
+      "sockets": {
+        "mouth": {
+          "position": [0.0, 0.17, 0.02],
+          "tolerance": 0.001
+        }
+      },
+      "planar_primitives": [
+        {
+          "node": "aperture",
+          "primitive": 0,
+          "max_degrees": 2
+        }
+      ]
+    },
+    {
+      "id": "vr_table",
+      "asset_class": "vr_table",
+      "lod": 0,
+      "file": "vr_table/vr_table.glb",
+      "sha256": "5c98654fd58f39d7a738b56e8eed7701c1d5604d55de865aaa95964c37b92358",
+      "limits": {
+        "triangles": 8000,
+        "materials": 2,
+        "bones": 0,
+        "sockets": 4,
+        "texture_size": 2048
+      },
+      "material_textures": {
+        "vr_table_deck": {
+          "basecolor": "vr_table/textures/vr_table_deck_baseColor.ktx2",
+          "normal": "vr_table/textures/vr_table_deck_normal.ktx2",
+          "orm": "vr_table/textures/vr_table_deck_orm.ktx2"
+        },
+        "vr_table_frame": {
+          "basecolor": "vr_table/textures/vr_table_frame_baseColor.ktx2",
+          "normal": "vr_table/textures/vr_table_frame_normal.ktx2",
+          "orm": "vr_table/textures/vr_table_frame_orm.ktx2",
+          "emissive": "vr_table/textures/vr_table_frame_emissive.ktx2"
+        }
+      },
+      "sockets": {
+        "torch_0": {
+          "position": [-0.737, 0.207, 0.537],
+          "tolerance": 0.001
+        },
+        "torch_1": {
+          "position": [0.737, 0.207, 0.537],
+          "tolerance": 0.001
+        },
+        "torch_2": {
+          "position": [0.737, 0.207, -0.537],
+          "tolerance": 0.001
+        },
+        "torch_3": {
+          "position": [-0.737, 0.207, -0.537],
+          "tolerance": 0.001
+        }
+      },
+      "planar_primitives": [
+        {
+          "node": "play_deck",
+          "primitive": 0,
+          "max_degrees": 2
+        }
+      ]
+    },
+    {
+      "id": "war_chest",
+      "asset_class": "war_chest",
+      "lod": 0,
+      "file": "war_chest/war_chest.glb",
+      "sha256": "2257602a22c5f62e4dd9618b0e944d005305eec6da539c7eaaaba73eff15b74e",
+      "limits": {
+        "triangles": 2500,
+        "materials": 1,
+        "bones": 0,
+        "sockets": 1,
+        "texture_size": 1024
+      },
+      "material_textures": {
+        "war_chest_atlas": {
+          "basecolor": "war_chest/textures/war_chest_atlas_baseColor.ktx2",
+          "normal": "war_chest/textures/war_chest_atlas_normal.ktx2",
+          "orm": "war_chest/textures/war_chest_atlas_orm.ktx2"
+        }
+      },
+      "sockets": {
+        "lidPivot": {
+          "position": [0.0, 0.0955, -0.062],
+          "tolerance": 0.001
+        }
+      }
+    }
+  ],
+  "textures": [
+    {
+      "file": "keep/textures/keep_atlas_baseColor.ktx2",
+      "role": "basecolor",
+      "width": 2048,
+      "height": 2048,
+      "sha256": "2ba01729ed3fdc42e909e256ddc5561a7a10fc73c50d57395f8038f4d26f9cde",
+      "samples": [
+        {
+          "x": 13,
+          "y": 591,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 1280,
+          "y": 847,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 13,
+          "y": 1186,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 1280,
+          "y": 1233,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "keep/textures/keep_atlas_emissive.ktx2",
+      "role": "emissive",
+      "width": 2048,
+      "height": 2048,
+      "sha256": "b3d73e0cde2178727c1e4abf44292087e673c098ed0e494dcb62d757614d891e",
+      "samples": [
+        {
+          "x": 13,
+          "y": 13,
+          "rgb": [0, 0, 0],
+          "tolerance": 20
+        },
+        {
+          "x": 1042,
+          "y": 14,
+          "rgb": [0, 0, 0],
+          "tolerance": 20
+        },
+        {
+          "x": 13,
+          "y": 1024,
+          "rgb": [0, 0, 0],
+          "tolerance": 20
+        },
+        {
+          "x": 1024,
+          "y": 1024,
+          "rgb": [0, 0, 0],
+          "tolerance": 20
+        }
+      ]
+    },
+    {
+      "file": "keep/textures/keep_atlas_normal.ktx2",
+      "role": "normal",
+      "width": 2048,
+      "height": 2048,
+      "sha256": "353b5c345666b4bf0d6c3f37a49ab6a9219c76319ec38c38da1bdecce1c693cf",
+      "samples": [
+        {
+          "x": 13,
+          "y": 591,
+          "rgb": [128, 128, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 1282,
+          "y": 849,
+          "rgb": [128, 128, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 311,
+          "y": 1124,
+          "rgb": [128, 127, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 1282,
+          "y": 1235,
+          "rgb": [128, 128, 255],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "keep/textures/keep_atlas_orm.ktx2",
+      "role": "orm",
+      "width": 2048,
+      "height": 2048,
+      "sha256": "a7b3dce0748e04dadafc6e9ad72e5a27b4f9ca5c9d7d3702741c035513396191",
+      "samples": [
+        {
+          "x": 856,
+          "y": 498,
+          "rgb": [235, 210, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 1405,
+          "y": 760,
+          "rgb": [153, 211, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 844,
+          "y": 1112,
+          "rgb": [240, 213, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 1283,
+          "y": 1192,
+          "rgb": [152, 210, 0],
+          "tolerance": 16
+        }
+      ],
+      "orm_ranges": {
+        "ao": [0.2981, 1.0]
+      }
+    },
+    {
+      "file": "rift_portal/textures/rift_portal_stone_baseColor.ktx2",
+      "role": "basecolor",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "e79f8a5a90daa66abaa68d10c56f7ff837b6a64e605137d254ea27410235b724",
+      "samples": [
+        {
+          "x": 67,
+          "y": 49,
+          "rgb": [59, 57, 70],
+          "tolerance": 16
+        },
+        {
+          "x": 527,
+          "y": 62,
+          "rgb": [59, 57, 70],
+          "tolerance": 16
+        },
+        {
+          "x": 104,
+          "y": 516,
+          "rgb": [59, 57, 70],
+          "tolerance": 16
+        },
+        {
+          "x": 588,
+          "y": 512,
+          "rgb": [58, 56, 69],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "rift_portal/textures/rift_portal_stone_emissive.ktx2",
+      "role": "emissive",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "0ecb86f342ff858c135f8b14eb164f4f0f6726853cb543759eb8bb6df2ad2e8c",
+      "samples": [
+        {
+          "x": 9,
+          "y": 28,
+          "rgb": [0, 0, 0],
+          "tolerance": 20
+        },
+        {
+          "x": 938,
+          "y": 29,
+          "rgb": [0, 0, 0],
+          "tolerance": 20
+        },
+        {
+          "x": 27,
+          "y": 512,
+          "rgb": [0, 0, 0],
+          "tolerance": 20
+        },
+        {
+          "x": 512,
+          "y": 512,
+          "rgb": [0, 0, 0],
+          "tolerance": 20
+        }
+      ]
+    },
+    {
+      "file": "rift_portal/textures/rift_portal_stone_normal.ktx2",
+      "role": "normal",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "e94b3d2d8fa17c1e11ef302f9a69f96f9ca1e29953a8e46ee27aa12ef038dcec",
+      "samples": [
+        {
+          "x": 154,
+          "y": 122,
+          "rgb": [128, 128, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 708,
+          "y": 158,
+          "rgb": [128, 128, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 10,
+          "y": 612,
+          "rgb": [128, 128, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 893,
+          "y": 512,
+          "rgb": [128, 128, 255],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "rift_portal/textures/rift_portal_stone_orm.ktx2",
+      "role": "orm",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "16b1c6e184ab7ae395594742e9801322158fcf988d14a376e4e3dd67dd0a634e",
+      "samples": [
+        {
+          "x": 278,
+          "y": 64,
+          "rgb": [236, 168, 27],
+          "tolerance": 16
+        },
+        {
+          "x": 896,
+          "y": 69,
+          "rgb": [237, 167, 27],
+          "tolerance": 16
+        },
+        {
+          "x": 53,
+          "y": 528,
+          "rgb": [239, 166, 27],
+          "tolerance": 16
+        },
+        {
+          "x": 891,
+          "y": 512,
+          "rgb": [79, 0, 0],
+          "tolerance": 16
+        }
+      ],
+      "orm_ranges": {
+        "ao": [0.2785, 1.0]
+      }
+    },
+    {
+      "file": "rift_portal/textures/rift_portal_vortex_baseColor.ktx2",
+      "role": "basecolor",
+      "width": 512,
+      "height": 512,
+      "sha256": "2734b4ebdf39bae1fd5286935df8d1def042c3ef2ca4a56967eb34e0473dca12",
+      "samples": [
+        {
+          "x": 2,
+          "y": 2,
+          "rgb": [62, 30, 100],
+          "tolerance": 16
+        },
+        {
+          "x": 263,
+          "y": 2,
+          "rgb": [60, 29, 97],
+          "tolerance": 16
+        },
+        {
+          "x": 6,
+          "y": 256,
+          "rgb": [63, 30, 102],
+          "tolerance": 16
+        },
+        {
+          "x": 453,
+          "y": 256,
+          "rgb": [65, 31, 106],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "rift_portal/textures/rift_portal_vortex_emissive.ktx2",
+      "role": "emissive",
+      "width": 512,
+      "height": 512,
+      "sha256": "b116725364c35dcfe227ecffcdaa56b629dcc4150e9d267a3d07b4082e02c14a",
+      "samples": [
+        {
+          "x": 75,
+          "y": 2,
+          "rgb": [67, 30, 112],
+          "tolerance": 20
+        },
+        {
+          "x": 277,
+          "y": 2,
+          "rgb": [64, 28, 107],
+          "tolerance": 20
+        },
+        {
+          "x": 27,
+          "y": 256,
+          "rgb": [71, 32, 118],
+          "tolerance": 20
+        },
+        {
+          "x": 474,
+          "y": 256,
+          "rgb": [77, 35, 128],
+          "tolerance": 20
+        }
+      ]
+    },
+    {
+      "file": "vr_table/textures/vr_table_deck_baseColor.ktx2",
+      "role": "basecolor",
+      "width": 2048,
+      "height": 2048,
+      "sha256": "e1783ef66ee7ff1be36913a0b09f590b06d9bf3b90ed5762dac09a0c2b8979a5",
+      "samples": [
+        {
+          "x": 73,
+          "y": 350,
+          "rgb": [60, 67, 61],
+          "tolerance": 16
+        },
+        {
+          "x": 1325,
+          "y": 494,
+          "rgb": [60, 67, 61],
+          "tolerance": 16
+        },
+        {
+          "x": 27,
+          "y": 1024,
+          "rgb": [62, 69, 63],
+          "tolerance": 16
+        },
+        {
+          "x": 1055,
+          "y": 1024,
+          "rgb": [65, 72, 66],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "vr_table/textures/vr_table_deck_normal.ktx2",
+      "role": "normal",
+      "width": 2048,
+      "height": 2048,
+      "sha256": "38325f21a4b77c06221d4d1baf16361d82a8d1a049ce23c94f785429cabb048b",
+      "samples": [
+        {
+          "x": 782,
+          "y": 686,
+          "rgb": [138, 148, 253],
+          "tolerance": 16
+        },
+        {
+          "x": 1073,
+          "y": 652,
+          "rgb": [109, 150, 252],
+          "tolerance": 16
+        },
+        {
+          "x": 974,
+          "y": 1044,
+          "rgb": [148, 134, 253],
+          "tolerance": 16
+        },
+        {
+          "x": 1168,
+          "y": 1053,
+          "rgb": [116, 127, 254],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "vr_table/textures/vr_table_deck_orm.ktx2",
+      "role": "orm",
+      "width": 2048,
+      "height": 2048,
+      "sha256": "9a8de861157a5c763c25c7d52cd20e0596505787b383976eb0cde4edbfadf0a3",
+      "samples": [
+        {
+          "x": 950,
+          "y": 350,
+          "rgb": [121, 213, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 1209,
+          "y": 495,
+          "rgb": [160, 211, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 158,
+          "y": 1024,
+          "rgb": [237, 211, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 1103,
+          "y": 1024,
+          "rgb": [238, 212, 0],
+          "tolerance": 16
+        }
+      ],
+      "orm_ranges": {
+        "ao": [0.2981, 1.0]
+      }
+    },
+    {
+      "file": "vr_table/textures/vr_table_frame_baseColor.ktx2",
+      "role": "basecolor",
+      "width": 2048,
+      "height": 2048,
+      "sha256": "b169a279ec0c44e453330e3f5fc0e4222278f4006312034e556c9d77b3f45b8d",
+      "samples": [
+        {
+          "x": 1020,
+          "y": 263,
+          "rgb": [119, 126, 130],
+          "tolerance": 16
+        },
+        {
+          "x": 1260,
+          "y": 300,
+          "rgb": [119, 126, 130],
+          "tolerance": 16
+        },
+        {
+          "x": 31,
+          "y": 1658,
+          "rgb": [145, 99, 60],
+          "tolerance": 16
+        },
+        {
+          "x": 1231,
+          "y": 1393,
+          "rgb": [119, 126, 130],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "vr_table/textures/vr_table_frame_emissive.ktx2",
+      "role": "emissive",
+      "width": 2048,
+      "height": 2048,
+      "sha256": "2035ca508a0453ed2a70ecc9bc09d0beb7397fc72cfef285018ed4fadf207474",
+      "samples": [
+        {
+          "x": 71,
+          "y": 28,
+          "rgb": [0, 0, 0],
+          "tolerance": 20
+        },
+        {
+          "x": 1027,
+          "y": 35,
+          "rgb": [0, 0, 0],
+          "tolerance": 20
+        },
+        {
+          "x": 15,
+          "y": 1024,
+          "rgb": [0, 0, 0],
+          "tolerance": 20
+        },
+        {
+          "x": 1862,
+          "y": 1024,
+          "rgb": [0, 0, 0],
+          "tolerance": 20
+        }
+      ]
+    },
+    {
+      "file": "vr_table/textures/vr_table_frame_normal.ktx2",
+      "role": "normal",
+      "width": 2048,
+      "height": 2048,
+      "sha256": "03801528d35221d98fe2b5b106c480950b8a1eae003b5d6cb4cec8daa6ac3e0a",
+      "samples": [
+        {
+          "x": 545,
+          "y": 302,
+          "rgb": [111, 127, 254],
+          "tolerance": 16
+        },
+        {
+          "x": 1343,
+          "y": 263,
+          "rgb": [123, 145, 254],
+          "tolerance": 16
+        },
+        {
+          "x": 937,
+          "y": 1456,
+          "rgb": [128, 127, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 1416,
+          "y": 1308,
+          "rgb": [127, 128, 255],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "vr_table/textures/vr_table_frame_orm.ktx2",
+      "role": "orm",
+      "width": 2048,
+      "height": 2048,
+      "sha256": "3ff4f8b8cf1c4867a606c045c0949803d72e279e7cd1fb8ac5ea924b5633a24b",
+      "samples": [
+        {
+          "x": 361,
+          "y": 39,
+          "rgb": [158, 92, 236],
+          "tolerance": 16
+        },
+        {
+          "x": 1243,
+          "y": 153,
+          "rgb": [164, 207, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 237,
+          "y": 1035,
+          "rgb": [247, 207, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 1869,
+          "y": 1142,
+          "rgb": [163, 92, 236],
+          "tolerance": 16
+        }
+      ],
+      "orm_ranges": {
+        "ao": [0.2981, 1.0]
+      }
+    },
+    {
+      "file": "war_chest/textures/war_chest_atlas_baseColor.ktx2",
+      "role": "basecolor",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "20ed328ec6378d100213d16f180cdf631c752e2bf5b25aabdea29a868455d24d",
+      "samples": [
+        {
+          "x": 498,
+          "y": 409,
+          "rgb": [58, 63, 73],
+          "tolerance": 16
+        },
+        {
+          "x": 930,
+          "y": 186,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 36,
+          "y": 728,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 812,
+          "y": 597,
+          "rgb": [58, 63, 73],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "war_chest/textures/war_chest_atlas_normal.ktx2",
+      "role": "normal",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "548c154a4443b35c1266ac032f92e84d7b7e305becea952044abc783916849f4",
+      "samples": [
+        {
+          "x": 190,
+          "y": 457,
+          "rgb": [144, 144, 253],
+          "tolerance": 16
+        },
+        {
+          "x": 935,
+          "y": 186,
+          "rgb": [128, 128, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 175,
+          "y": 729,
+          "rgb": [128, 128, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 574,
+          "y": 937,
+          "rgb": [121, 121, 255],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "war_chest/textures/war_chest_atlas_orm.ktx2",
+      "role": "orm",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "429a06bf0acb8f8b2063a1c91986858efa6f073e214bed38649704140e3f8e5a",
+      "samples": [
+        {
+          "x": 510,
+          "y": 204,
+          "rgb": [157, 217, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 794,
+          "y": 174,
+          "rgb": [232, 216, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 65,
+          "y": 545,
+          "rgb": [247, 207, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 512,
+          "y": 586,
+          "rgb": [247, 207, 0],
+          "tolerance": 16
+        }
+      ],
+      "orm_ranges": {
+        "ao": [0.3491, 1.0]
+      }
+    }
+  ]
+}

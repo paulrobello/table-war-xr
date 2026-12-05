@@ -134,6 +134,7 @@ export function createArenaNavGrid(config: NavGridConfig): ArenaNavGrid {
   const segmentIndexGrid = new Int32Array(totalCells);
   const segmentDistSq = new Float32Array(totalCells);
   const isGoalGrid = new Uint8Array(totalCells);
+  const isWallGrid = new Uint8Array(totalCells);
 
   const heapCell = new Int32Array(totalCells);
   const heapDist = new Float32Array(totalCells);
@@ -188,9 +189,9 @@ export function createArenaNavGrid(config: NavGridConfig): ArenaNavGrid {
     let idx = startIdx;
     while (idx > 0) {
       const parent = (idx - 1) >> 1;
-      const pDist = heapDist[parent] ?? Infinity;
+      const pDist = heapDist[parent] as number;
       if (dist >= pDist) break;
-      const pCell = heapCell[parent] ?? 0;
+      const pCell = heapCell[parent] as number;
       heapCell[idx] = pCell;
       heapDist[idx] = pDist;
       heapPos[pCell] = idx;
@@ -206,17 +207,17 @@ export function createArenaNavGrid(config: NavGridConfig): ArenaNavGrid {
     const half = heapSize >> 1;
     while (idx < half) {
       let child = (idx << 1) + 1;
-      let cDist = heapDist[child] ?? Infinity;
+      let cDist = heapDist[child] as number;
       const right = child + 1;
       if (right < heapSize) {
-        const rDist = heapDist[right] ?? Infinity;
+        const rDist = heapDist[right] as number;
         if (rDist < cDist) {
           child = right;
           cDist = rDist;
         }
       }
       if (dist <= cDist) break;
-      const cCell = heapCell[child] ?? 0;
+      const cCell = heapCell[child] as number;
       heapCell[idx] = cCell;
       heapDist[idx] = cDist;
       heapPos[cCell] = idx;
@@ -228,12 +229,10 @@ export function createArenaNavGrid(config: NavGridConfig): ArenaNavGrid {
   }
 
   function relax(neighborIdx: number, currDist: number, stepLength: number): void {
-    const cost = cellCost[neighborIdx] ?? 1;
-    const candidateDist = currDist + stepLength * cost;
-    const prevDist = distField[neighborIdx] ?? Infinity;
-    if (candidateDist >= prevDist) return;
+    const candidateDist = currDist + stepLength * (cellCost[neighborIdx] as number);
+    if (candidateDist >= (distField[neighborIdx] as number)) return;
     distField[neighborIdx] = candidateDist;
-    const pos = heapPos[neighborIdx] ?? -1;
+    const pos = heapPos[neighborIdx] as number;
     if (pos >= 0) {
       siftUp(pos, neighborIdx, candidateDist);
     } else {
@@ -248,7 +247,7 @@ export function createArenaNavGrid(config: NavGridConfig): ArenaNavGrid {
     heapSize = 0;
 
     for (let i = 0; i < totalCells; i += 1) {
-      if ((isGoalGrid[i] ?? 0) === 1) {
+      if ((isGoalGrid[i] as number) === 1) {
         distField[i] = 0;
         heapCell[heapSize] = i;
         heapDist[heapSize] = 0;
@@ -257,34 +256,53 @@ export function createArenaNavGrid(config: NavGridConfig): ArenaNavGrid {
       }
     }
 
+    const lastCol = cols - 1;
+    const lastRow = rows - 1;
+
     while (heapSize > 0) {
-      const curr = heapCell[0] ?? 0;
-      const currDist = heapDist[0] ?? Infinity;
+      const curr = heapCell[0] as number;
+      const currDist = heapDist[0] as number;
       heapPos[curr] = -1;
       heapSize -= 1;
       if (heapSize > 0) {
-        const lastCell = heapCell[heapSize] ?? 0;
-        const lastDist = heapDist[heapSize] ?? Infinity;
-        siftDown(0, lastCell, lastDist);
+        siftDown(0, heapCell[heapSize] as number, heapDist[heapSize] as number);
       }
 
       const col = curr % cols;
       const row = (curr - col) / cols;
-
-      const hasEast = col + 1 < cols;
-      const hasWest = col > 0;
-      const hasSouth = row + 1 < rows;
-      const hasNorth = row > 0;
 
       const eastIdx = curr + 1;
       const westIdx = curr - 1;
       const southIdx = curr + cols;
       const northIdx = curr - cols;
 
-      const eastWall = hasEast && (segmentIndexGrid[eastIdx] ?? -1) >= 0;
-      const westWall = hasWest && (segmentIndexGrid[westIdx] ?? -1) >= 0;
-      const southWall = hasSouth && (segmentIndexGrid[southIdx] ?? -1) >= 0;
-      const northWall = hasNorth && (segmentIndexGrid[northIdx] ?? -1) >= 0;
+      if (col > 0 && col < lastCol && row > 0 && row < lastRow) {
+        const eastWall = (isWallGrid[eastIdx] as number) !== 0;
+        const westWall = (isWallGrid[westIdx] as number) !== 0;
+        const southWall = (isWallGrid[southIdx] as number) !== 0;
+        const northWall = (isWallGrid[northIdx] as number) !== 0;
+
+        relax(eastIdx, currDist, stepX);
+        relax(westIdx, currDist, stepX);
+        relax(southIdx, currDist, stepZ);
+        relax(northIdx, currDist, stepZ);
+
+        if (!(eastWall && southWall)) relax(southIdx + 1, currDist, stepDiag);
+        if (!(eastWall && northWall)) relax(northIdx + 1, currDist, stepDiag);
+        if (!(westWall && southWall)) relax(southIdx - 1, currDist, stepDiag);
+        if (!(westWall && northWall)) relax(northIdx - 1, currDist, stepDiag);
+        continue;
+      }
+
+      const hasEast = col < lastCol;
+      const hasWest = col > 0;
+      const hasSouth = row < lastRow;
+      const hasNorth = row > 0;
+
+      const eastWall = hasEast && (isWallGrid[eastIdx] as number) !== 0;
+      const westWall = hasWest && (isWallGrid[westIdx] as number) !== 0;
+      const southWall = hasSouth && (isWallGrid[southIdx] as number) !== 0;
+      const northWall = hasNorth && (isWallGrid[northIdx] as number) !== 0;
 
       if (hasEast) relax(eastIdx, currDist, stepX);
       if (hasWest) relax(westIdx, currDist, stepX);
@@ -294,40 +312,39 @@ export function createArenaNavGrid(config: NavGridConfig): ArenaNavGrid {
       // Diagonal transitions are blocked whenever both orthogonally adjacent cells are wall cells
       // so enemies cannot slip diagonally through corners or 8-connected diagonal walls.
       if (hasEast && hasSouth && !(eastWall && southWall)) {
-        relax(curr + cols + 1, currDist, stepDiag);
+        relax(southIdx + 1, currDist, stepDiag);
       }
       if (hasEast && hasNorth && !(eastWall && northWall)) {
-        relax(curr - cols + 1, currDist, stepDiag);
+        relax(northIdx + 1, currDist, stepDiag);
       }
       if (hasWest && hasSouth && !(westWall && southWall)) {
-        relax(curr + cols - 1, currDist, stepDiag);
+        relax(southIdx - 1, currDist, stepDiag);
       }
       if (hasWest && hasNorth && !(westWall && northWall)) {
-        relax(curr - cols - 1, currDist, stepDiag);
+        relax(northIdx - 1, currDist, stepDiag);
       }
     }
 
     // Pass 2: compute normalized flow vector pointing to each cell's lowest-distance valid neighbor.
     for (let row = 0; row < rows; row += 1) {
       const rowOffset = row * cols;
-      const hasSouth = row + 1 < rows;
+      const hasSouth = row < lastRow;
       const hasNorth = row > 0;
       for (let col = 0; col < cols; col += 1) {
         const idx = rowOffset + col;
-        if ((isGoalGrid[idx] ?? 0) === 1) {
+        if ((isGoalGrid[idx] as number) === 1) {
           dirX[idx] = 0;
           dirZ[idx] = 0;
           nextCellGrid[idx] = -1;
           continue;
         }
 
-        const selfDist = distField[idx] ?? Infinity;
-        let bestDist = selfDist;
+        let bestDist = (distField[idx] as number) - DIST_TIE_EPSILON;
         let bestNeighbor = -1;
         let bestDirX = 0;
         let bestDirZ = 0;
 
-        const hasEast = col + 1 < cols;
+        const hasEast = col < lastCol;
         const hasWest = col > 0;
 
         const eastIdx = idx + 1;
@@ -335,42 +352,42 @@ export function createArenaNavGrid(config: NavGridConfig): ArenaNavGrid {
         const southIdx = idx + cols;
         const northIdx = idx - cols;
 
-        const eastWall = hasEast && (segmentIndexGrid[eastIdx] ?? -1) >= 0;
-        const westWall = hasWest && (segmentIndexGrid[westIdx] ?? -1) >= 0;
-        const southWall = hasSouth && (segmentIndexGrid[southIdx] ?? -1) >= 0;
-        const northWall = hasNorth && (segmentIndexGrid[northIdx] ?? -1) >= 0;
+        const eastWall = hasEast && (isWallGrid[eastIdx] as number) !== 0;
+        const westWall = hasWest && (isWallGrid[westIdx] as number) !== 0;
+        const southWall = hasSouth && (isWallGrid[southIdx] as number) !== 0;
+        const northWall = hasNorth && (isWallGrid[northIdx] as number) !== 0;
 
         if (hasEast) {
-          const d = distField[eastIdx] ?? Infinity;
-          if (d < bestDist - DIST_TIE_EPSILON) {
-            bestDist = d;
+          const d = distField[eastIdx] as number;
+          if (d < bestDist) {
+            bestDist = d - DIST_TIE_EPSILON;
             bestNeighbor = eastIdx;
             bestDirX = 1;
             bestDirZ = 0;
           }
         }
         if (hasWest) {
-          const d = distField[westIdx] ?? Infinity;
-          if (d < bestDist - DIST_TIE_EPSILON) {
-            bestDist = d;
+          const d = distField[westIdx] as number;
+          if (d < bestDist) {
+            bestDist = d - DIST_TIE_EPSILON;
             bestNeighbor = westIdx;
             bestDirX = -1;
             bestDirZ = 0;
           }
         }
         if (hasSouth) {
-          const d = distField[southIdx] ?? Infinity;
-          if (d < bestDist - DIST_TIE_EPSILON) {
-            bestDist = d;
+          const d = distField[southIdx] as number;
+          if (d < bestDist) {
+            bestDist = d - DIST_TIE_EPSILON;
             bestNeighbor = southIdx;
             bestDirX = 0;
             bestDirZ = 1;
           }
         }
         if (hasNorth) {
-          const d = distField[northIdx] ?? Infinity;
-          if (d < bestDist - DIST_TIE_EPSILON) {
-            bestDist = d;
+          const d = distField[northIdx] as number;
+          if (d < bestDist) {
+            bestDist = d - DIST_TIE_EPSILON;
             bestNeighbor = northIdx;
             bestDirX = 0;
             bestDirZ = -1;
@@ -378,40 +395,40 @@ export function createArenaNavGrid(config: NavGridConfig): ArenaNavGrid {
         }
 
         if (hasEast && hasSouth && !(eastWall && southWall)) {
-          const nIdx = idx + cols + 1;
-          const d = distField[nIdx] ?? Infinity;
-          if (d < bestDist - DIST_TIE_EPSILON) {
-            bestDist = d;
+          const nIdx = southIdx + 1;
+          const d = distField[nIdx] as number;
+          if (d < bestDist) {
+            bestDist = d - DIST_TIE_EPSILON;
             bestNeighbor = nIdx;
             bestDirX = diagDirX;
             bestDirZ = diagDirZ;
           }
         }
         if (hasEast && hasNorth && !(eastWall && northWall)) {
-          const nIdx = idx - cols + 1;
-          const d = distField[nIdx] ?? Infinity;
-          if (d < bestDist - DIST_TIE_EPSILON) {
-            bestDist = d;
+          const nIdx = northIdx + 1;
+          const d = distField[nIdx] as number;
+          if (d < bestDist) {
+            bestDist = d - DIST_TIE_EPSILON;
             bestNeighbor = nIdx;
             bestDirX = diagDirX;
             bestDirZ = -diagDirZ;
           }
         }
         if (hasWest && hasSouth && !(westWall && southWall)) {
-          const nIdx = idx + cols - 1;
-          const d = distField[nIdx] ?? Infinity;
-          if (d < bestDist - DIST_TIE_EPSILON) {
-            bestDist = d;
+          const nIdx = southIdx - 1;
+          const d = distField[nIdx] as number;
+          if (d < bestDist) {
+            bestDist = d - DIST_TIE_EPSILON;
             bestNeighbor = nIdx;
             bestDirX = -diagDirX;
             bestDirZ = diagDirZ;
           }
         }
         if (hasWest && hasNorth && !(westWall && northWall)) {
-          const nIdx = idx - cols - 1;
-          const d = distField[nIdx] ?? Infinity;
-          if (d < bestDist - DIST_TIE_EPSILON) {
-            bestDist = d;
+          const nIdx = northIdx - 1;
+          const d = distField[nIdx] as number;
+          if (d < bestDist) {
+            bestDist = d - DIST_TIE_EPSILON;
             bestNeighbor = nIdx;
             bestDirX = -diagDirX;
             bestDirZ = -diagDirZ;
@@ -434,6 +451,7 @@ export function createArenaNavGrid(config: NavGridConfig): ArenaNavGrid {
       cellCost[idx] = cost;
       segmentIndexGrid[idx] = segIdx;
       segmentDistSq[idx] = distSq;
+      isWallGrid[idx] = 1;
       return;
     }
     const existingCost = cellCost[idx] ?? 1;
@@ -442,6 +460,7 @@ export function createArenaNavGrid(config: NavGridConfig): ArenaNavGrid {
       cellCost[idx] = cost;
       segmentIndexGrid[idx] = segIdx;
       segmentDistSq[idx] = distSq;
+      isWallGrid[idx] = 1;
     }
   }
 
@@ -518,6 +537,7 @@ export function createArenaNavGrid(config: NavGridConfig): ArenaNavGrid {
     cellCost.fill(1);
     segmentIndexGrid.fill(-1);
     segmentDistSq.fill(Infinity);
+    isWallGrid.fill(0);
     activeSegmentIds.length = 0;
 
     const minCellExtent = Math.min(cellSizeX, cellSizeZ);

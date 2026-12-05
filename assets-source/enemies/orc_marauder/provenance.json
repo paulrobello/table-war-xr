@@ -1,0 +1,510 @@
+{
+  "schemaVersion": 1,
+  "generator": "blender/gen_orc.py",
+  "sharedEnemyKit": "blender/gen_orc.py",
+  "materialLibrary": "blender/materials.py",
+  "blenderVersion": "5.2.2 LTS",
+  "ktxVersion": "ktx version: v4.4.2",
+  "assetId": "orc_marauder",
+  "title": "ORC MARAUDER",
+  "heightMeters": 0.17,
+  "coordinateFrame": "glTF +Y up, +Z forward (character faces +Z, its left is +X), meters, feet on Y = 0",
+  "rig": {
+    "bones": ["torso", "head", "arm_l", "arm_r", "leg_l", "leg_r"],
+    "boneHeadsMeters": {
+      "torso": [0.0, 0.102, 0.0],
+      "head": [0.0, 0.1326, 0.0],
+      "arm_l": [0.0255, 0.1258, 0.0],
+      "arm_r": [-0.0255, 0.1258, 0.0],
+      "leg_l": [0.0187, 0.0714, 0.0],
+      "leg_r": [-0.0187, 0.0714, 0.0]
+    },
+    "restRotation": "identity on every joint",
+    "skinning": "each mesh_<part> is weighted 100 % to its own bone (rigid 6-body ragdoll mapping)",
+    "stumpCaps": "unskinned rigid children of the torso joint, extras.visible = false + KHR_node_visibility visible = false"
+  },
+  "clips": {
+    "idle": {
+      "duration_s": 2.0,
+      "fps": 30,
+      "root_motion": "in place (code owns translation and facing)"
+    },
+    "run": {
+      "duration_s": 0.6,
+      "fps": 30,
+      "root_motion": "in place (code owns translation and facing)"
+    },
+    "climb_edge": {
+      "duration_s": 0.8,
+      "fps": 30,
+      "root_motion": "in place (code owns translation and facing)"
+    },
+    "attack_wall": {
+      "duration_s": 1.0,
+      "fps": 30,
+      "root_motion": "in place (code owns translation and facing)"
+    },
+    "attack_keep": {
+      "duration_s": 1.0,
+      "fps": 30,
+      "root_motion": "in place (code owns translation and facing)"
+    },
+    "flinch": {
+      "duration_s": 0.4,
+      "fps": 30,
+      "root_motion": "in place (code owns translation and facing)"
+    }
+  },
+  "materials": {
+    "skin": "mat_skin_orc",
+    "iron": "mat_forged_iron",
+    "leather": "mat_leather_grip",
+    "cloth": "mat_cloth_banner",
+    "gore": "mat_gore_stump",
+    "bone": "mat_aged_bone",
+    "eye": "flat",
+    "mouth": "flat"
+  },
+  "notes": {
+    "weapon": "cleaver is part of mesh_arm_r (drops with a severed right arm)"
+  },
+  "stats": {
+    "skin_field_high_triangles": 74552,
+    "skin_field_low_triangles": 1850,
+    "low_shell_triangles": {
+      "cuirass": 300,
+      "belt": 80,
+      "buckle": 24,
+      "strap": 80,
+      "loincloth": 128,
+      "eyes": 84,
+      "tusks": 60,
+      "pauldron_l": 202,
+      "bracer_l": 80,
+      "pauldron_r": 206,
+      "bracer_r": 80,
+      "cleaver": 188,
+      "boot_l": 176,
+      "knee_l": 90,
+      "boot_r": 184,
+      "knee_r": 94
+    },
+    "high_triangles": 158404,
+    "low_triangles": 5218,
+    "low_triangles_by_node": {
+      "mesh_torso": 1376,
+      "mesh_head": 568,
+      "mesh_arm_l": 732,
+      "mesh_arm_r": 910,
+      "mesh_leg_l": 606,
+      "mesh_leg_r": 626,
+      "stump_neck": 80,
+      "stump_shoulder_l": 80,
+      "stump_shoulder_r": 80,
+      "stump_hip_l": 80,
+      "stump_hip_r": 80
+    },
+    "build_seconds": 3.5,
+    "atlas_uv_fill": 0.4059,
+    "bake_seconds": 68.9,
+    "bake_backend": "CYCLES_METAL",
+    "atlas_texel_coverage": 0.3871,
+    "orientation_checked_faces": 5218,
+    "orientation_area_share_min": 0.9681,
+    "orientation_area_share_by_piece": {
+      "torso__skin": 1.0,
+      "torso__cuirass": 1.0,
+      "torso__belt": 1.0,
+      "torso__buckle": 1.0,
+      "torso__strap": 0.9681,
+      "torso__loincloth": 1.0,
+      "head__skin": 0.9774,
+      "head__eyes": 1.0,
+      "head__tusks": 1.0,
+      "arm_l__skin": 0.9856,
+      "arm_l__pauldron_l": 1.0,
+      "arm_l__bracer_l": 1.0,
+      "arm_r__skin": 0.9844,
+      "arm_r__pauldron_r": 1.0,
+      "arm_r__bracer_r": 1.0,
+      "arm_r__cleaver": 1.0,
+      "leg_l__skin": 0.9863,
+      "leg_l__boot_l": 1.0,
+      "leg_l__knee_l": 1.0,
+      "leg_r__skin": 0.986,
+      "leg_r__boot_r": 1.0,
+      "leg_r__knee_r": 1.0,
+      "stump_neck": 1.0,
+      "stump_shoulder_l": 1.0,
+      "stump_shoulder_r": 1.0,
+      "stump_hip_l": 1.0,
+      "stump_hip_r": 1.0
+    },
+    "ktx2_decode_error": {
+      "basecolor": {
+        "mean": 0.54,
+        "p99": 6
+      },
+      "normal": {
+        "mean": 0.661,
+        "p99": 8
+      },
+      "orm": {
+        "mean": 0.589,
+        "p99": 10
+      },
+      "emissive": {
+        "mean": 0.013,
+        "p99": 1
+      }
+    },
+    "png_sha256": {
+      "basecolor": "18321073e8a0b1d9ecbeb9cf0ed097ec53c955ca0b9d47e7a901416792618a28",
+      "normal": "6302d4aa9a442845f031e950833ed6de9c27359244334cdba9cbc1d36e8a4657",
+      "orm": "eb7ea07b020ea71ab191eecee9e6acf4bc00e4b524a53a2870d464fe2f685712",
+      "emissive": "a94f160c0fe0ba13562044f7c6f177a2a50eeede7361549a52f9590751b5a0a3"
+    },
+    "normal_block_repairs": 4,
+    "orm_conformance": {
+      "skin": {
+        "interior_texels": 74040,
+        "ao": {
+          "target": [0.38, 1.0],
+          "decoded_ktx2": [0.518, 0.8]
+        },
+        "roughness": {
+          "target": [0.58, 0.76],
+          "decoded_ktx2": [0.643, 0.702]
+        },
+        "metallic": {
+          "target": [0.0, 0.05],
+          "decoded_ktx2": [0.004, 0.027]
+        }
+      },
+      "iron": {
+        "interior_texels": 53999,
+        "ao": {
+          "target": [0.35, 1.0],
+          "decoded_ktx2": [0.353, 0.898]
+        },
+        "roughness": {
+          "target": [0.34, 0.52],
+          "decoded_ktx2": [0.357, 0.451]
+        },
+        "metallic": {
+          "target": [0.78, 0.94],
+          "decoded_ktx2": [0.827, 0.925]
+        }
+      },
+      "leather": {
+        "interior_texels": 19562,
+        "ao": {
+          "target": [0.35, 1.0],
+          "decoded_ktx2": [0.349, 0.953]
+        },
+        "roughness": {
+          "target": [0.62, 0.78],
+          "decoded_ktx2": [0.631, 0.773]
+        },
+        "metallic": {
+          "target": [0.0, 0.04],
+          "decoded_ktx2": [0.0, 0.031]
+        }
+      },
+      "cloth": {
+        "interior_texels": 8286,
+        "ao": {
+          "target": [0.4, 1.0],
+          "decoded_ktx2": [0.557, 0.906]
+        },
+        "roughness": {
+          "target": [0.84, 0.95],
+          "decoded_ktx2": [0.871, 0.918]
+        },
+        "metallic": {
+          "target": [0.0, 0.0],
+          "decoded_ktx2": [0.0, 0.0]
+        }
+      },
+      "gore": {
+        "interior_texels": 17978,
+        "ao": {
+          "target": [0.55, 1.0],
+          "decoded_ktx2": [0.745, 0.867]
+        },
+        "roughness": {
+          "target": [0.18, 0.28],
+          "decoded_ktx2": [0.212, 0.251]
+        },
+        "metallic": {
+          "target": [0.02, 0.06],
+          "decoded_ktx2": [0.031, 0.051]
+        }
+      },
+      "bone": {
+        "interior_texels": 2356,
+        "ao": {
+          "target": [0.35, 1.0],
+          "decoded_ktx2": [0.557, 1.0]
+        },
+        "roughness": {
+          "target": [0.56, 0.72],
+          "decoded_ktx2": [0.561, 0.651]
+        },
+        "metallic": {
+          "target": [0.0, 0.04],
+          "decoded_ktx2": [0.004, 0.031]
+        }
+      },
+      "mouth": {
+        "interior_texels": 280,
+        "ao": {
+          "target": [0.4, 1.0],
+          "decoded_ktx2": [0.6, 0.608]
+        },
+        "roughness": {
+          "target": [0.55, 0.7],
+          "decoded_ktx2": [0.62, 0.624]
+        },
+        "metallic": {
+          "target": [0.0, 0.02],
+          "decoded_ktx2": [0.0, 0.0]
+        }
+      }
+    },
+    "contract_self_check": {
+      "mesh_torso_centroid_x": 0.00029,
+      "mesh_head_centroid_x": 0.00042,
+      "mesh_arm_l_centroid_x": 0.03528,
+      "mesh_arm_r_centroid_x": -0.03806,
+      "mesh_leg_l_centroid_x": 0.02023,
+      "mesh_leg_r_centroid_x": -0.0207,
+      "stump_neck_seam_center": [0.00033, 0.1326, 0.00282],
+      "stump_neck_seam_error_m": 0.00284,
+      "stump_shoulder_l_seam_center": [0.0255, 0.12179, -0.00069],
+      "stump_shoulder_l_seam_error_m": 0.00407,
+      "stump_shoulder_r_seam_center": [-0.0255, 0.12186, -0.00081],
+      "stump_shoulder_r_seam_error_m": 0.00402,
+      "stump_hip_l_seam_center": [0.01578, 0.07067, -0.00088],
+      "stump_hip_l_seam_error_m": 0.00313,
+      "stump_hip_r_seam_center": [-0.01641, 0.07083, 7e-5],
+      "stump_hip_r_seam_error_m": 0.00236,
+      "torso_joint_translation": [0.0, 0.102, 0.0],
+      "bounds_y_m": [-0.00094, 0.16694],
+      "clip_durations_s": {
+        "idle": 2,
+        "run": 0.6,
+        "climb_edge": 0.8,
+        "attack_wall": 1,
+        "attack_keep": 1,
+        "flinch": 0.4
+      }
+    }
+  },
+  "glb": {
+    "file": "orc_marauder.glb",
+    "sha256": "830cba4a240e82dcd0f00cbb7449008785558bfc5f976d1c698b27728192bd6a",
+    "bytes": 480164,
+    "nodes": [
+      "arm_l",
+      "arm_r",
+      "head",
+      "leg_l",
+      "leg_r",
+      "stump_hip_l",
+      "stump_hip_r",
+      "stump_neck",
+      "stump_shoulder_l",
+      "stump_shoulder_r",
+      "torso",
+      "mesh_arm_l",
+      "mesh_arm_r",
+      "mesh_head",
+      "mesh_leg_l",
+      "mesh_leg_r",
+      "mesh_torso",
+      "orc_marauder"
+    ]
+  },
+  "textures": [
+    {
+      "file": "orc_marauder/textures/orc_marauder_baseColor.ktx2",
+      "role": "basecolor",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "1a8b684f553fe430f67fea158223cdafde839bd6f4648b339f4042a9892d252a",
+      "samples": [
+        {
+          "x": 46,
+          "y": 25,
+          "rgb": [114, 134, 58],
+          "tolerance": 16
+        },
+        {
+          "x": 462,
+          "y": 74,
+          "rgb": [72, 77, 88],
+          "tolerance": 16
+        },
+        {
+          "x": 122,
+          "y": 110,
+          "rgb": [119, 74, 44],
+          "tolerance": 16
+        },
+        {
+          "x": 259,
+          "y": 116,
+          "rgb": [162, 15, 27],
+          "tolerance": 16
+        },
+        {
+          "x": 260,
+          "y": 122,
+          "rgb": [164, 16, 27],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "orc_marauder/textures/orc_marauder_normal.ktx2",
+      "role": "normal",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "552bd76a1a51ae32caf27196654f878171d15c2b5985cdb58bde568cfe4bf8ad",
+      "samples": [
+        {
+          "x": 46,
+          "y": 25,
+          "rgb": [119, 147, 253],
+          "tolerance": 16
+        },
+        {
+          "x": 462,
+          "y": 74,
+          "rgb": [124, 137, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 122,
+          "y": 110,
+          "rgb": [125, 125, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 259,
+          "y": 116,
+          "rgb": [134, 124, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 260,
+          "y": 122,
+          "rgb": [135, 130, 255],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "orc_marauder/textures/orc_marauder_orm.ktx2",
+      "role": "orm",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "cbaf939c14907970961c15d90a4f5a93536535165b45327fa9c39025a97b389d",
+      "samples": [
+        {
+          "x": 46,
+          "y": 25,
+          "rgb": [187, 168, 5],
+          "tolerance": 16
+        },
+        {
+          "x": 462,
+          "y": 74,
+          "rgb": [185, 99, 234],
+          "tolerance": 16
+        },
+        {
+          "x": 122,
+          "y": 110,
+          "rgb": [227, 167, 6],
+          "tolerance": 16
+        },
+        {
+          "x": 259,
+          "y": 116,
+          "rgb": [195, 60, 9],
+          "tolerance": 16
+        },
+        {
+          "x": 260,
+          "y": 122,
+          "rgb": [198, 59, 10],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "orc_marauder/textures/orc_marauder_emissive.ktx2",
+      "role": "emissive",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "6232cb86bbc991c634ed56613ade4ab271eee670e798d1579fb1369282623f3c",
+      "samples": [
+        {
+          "x": 46,
+          "y": 25,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 462,
+          "y": 74,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 122,
+          "y": 110,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 259,
+          "y": 116,
+          "rgb": [55, 3, 7],
+          "tolerance": 16
+        },
+        {
+          "x": 260,
+          "y": 122,
+          "rgb": [56, 3, 7],
+          "tolerance": 16
+        }
+      ]
+    }
+  ],
+  "sources": {
+    "high": {
+      "file": "blend/orc_marauder_high.blend",
+      "bytes": 3856500,
+      "sha256": "07d64f6a5e314b544b8d873bbfc8360fb3c6615f5c72ae38bbd7387b86b77606"
+    },
+    "low": {
+      "file": "blend/orc_marauder_low.blend",
+      "bytes": 266012,
+      "sha256": "b107560edc72ded8c8c73a5034fb7683f556d9d141995ba9dd7cacb91ce9fea9"
+    }
+  },
+  "renders": {
+    "turntable": "renders/orc_marauder_turntable.png",
+    "dismembered": "renders/orc_marauder_dismembered.png",
+    "climb_edge": "renders/orc_marauder_climb_edge.png",
+    "clips": "renders/orc_marauder_clips.png"
+  },
+  "approval": {
+    "status": "pending_owner_review",
+    "gate": "P3-T8 docs/art-review-index.md; runtime promotion in P4-T1"
+  },
+  "total_seconds": 136.4
+}

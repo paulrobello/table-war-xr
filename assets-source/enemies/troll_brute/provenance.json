@@ -1,0 +1,533 @@
+{
+  "schemaVersion": 1,
+  "generator": "blender/gen_troll.py",
+  "sharedEnemyKit": "blender/gen_orc.py",
+  "materialLibrary": "blender/materials.py",
+  "blenderVersion": "5.2.2 LTS",
+  "ktxVersion": "ktx version: v4.4.2",
+  "assetId": "troll_brute",
+  "title": "TROLL BRUTE",
+  "heightMeters": 0.26,
+  "coordinateFrame": "glTF +Y up, +Z forward (character faces +Z, its left is +X), meters, feet on Y = 0",
+  "rig": {
+    "bones": ["torso", "head", "arm_l", "arm_r", "leg_l", "leg_r"],
+    "boneHeadsMeters": {
+      "torso": [0.0, 0.156, 0.0],
+      "head": [0.0, 0.2028, 0.0],
+      "arm_l": [0.039, 0.1924, 0.0],
+      "arm_r": [-0.039, 0.1924, 0.0],
+      "leg_l": [0.0286, 0.1092, 0.0],
+      "leg_r": [-0.0286, 0.1092, 0.0]
+    },
+    "restRotation": "identity on every joint",
+    "skinning": "each mesh_<part> is weighted 100 % to its own bone (rigid 6-body ragdoll mapping)",
+    "stumpCaps": "unskinned rigid children of the torso joint, extras.visible = false + KHR_node_visibility visible = false"
+  },
+  "clips": {
+    "idle": {
+      "duration_s": 2.4,
+      "fps": 30,
+      "root_motion": "in place (code owns translation and facing)"
+    },
+    "run": {
+      "duration_s": 0.8,
+      "fps": 30,
+      "root_motion": "in place (code owns translation and facing)"
+    },
+    "climb_edge": {
+      "duration_s": 0.8,
+      "fps": 30,
+      "root_motion": "in place (code owns translation and facing)"
+    },
+    "attack_wall": {
+      "duration_s": 1.2,
+      "fps": 30,
+      "root_motion": "in place (code owns translation and facing)"
+    },
+    "attack_keep": {
+      "duration_s": 1.3,
+      "fps": 30,
+      "root_motion": "in place (code owns translation and facing)"
+    },
+    "flinch": {
+      "duration_s": 0.5,
+      "fps": 30,
+      "root_motion": "in place (code owns translation and facing)"
+    }
+  },
+  "materials": {
+    "skin": "mat_skin_troll",
+    "moss": "mat_skin_troll",
+    "hide": "mat_leather_grip",
+    "leather": "mat_leather_grip",
+    "oak": "mat_oak_timber",
+    "iron": "mat_forged_iron",
+    "gore": "mat_gore_stump",
+    "bone": "mat_aged_bone",
+    "eye": "flat",
+    "mouth": "flat"
+  },
+  "notes": {
+    "weapon": "iron-spiked tree-trunk club is part of mesh_arm_r (drops with a severed right arm)",
+    "moss": "sage moss (#586d46) is a painted region of the stone-hide skin on the shoulders and hump"
+  },
+  "stats": {
+    "skin_field_high_triangles": 86540,
+    "skin_field_low_triangles": 6000,
+    "low_shell_triangles": {
+      "belt": 80,
+      "loincloth": 140,
+      "eyes": 84,
+      "tusks": 60,
+      "horns": 72,
+      "cuff_l": 80,
+      "cuff_r": 80,
+      "club": 112,
+      "club_iron": 144,
+      "knee_l": 76,
+      "knee_r": 80
+    },
+    "high_triangles": 119048,
+    "low_triangles": 8628,
+    "low_triangles_by_node": {
+      "mesh_torso": 2166,
+      "mesh_head": 1148,
+      "mesh_arm_l": 1448,
+      "mesh_arm_r": 1668,
+      "mesh_leg_l": 900,
+      "mesh_leg_r": 898,
+      "stump_neck": 80,
+      "stump_shoulder_l": 80,
+      "stump_shoulder_r": 80,
+      "stump_hip_l": 80,
+      "stump_hip_r": 80
+    },
+    "build_seconds": 3.2,
+    "atlas_uv_fill": 0.4555,
+    "bake_seconds": 64.9,
+    "bake_backend": "CYCLES_METAL",
+    "atlas_texel_coverage": 0.4505,
+    "orientation_checked_faces": 8628,
+    "orientation_area_share_min": 0.9734,
+    "orientation_area_share_by_piece": {
+      "torso__skin": 0.9907,
+      "torso__belt": 1.0,
+      "torso__loincloth": 1.0,
+      "head__skin": 0.9734,
+      "head__eyes": 1.0,
+      "head__tusks": 1.0,
+      "head__horns": 1.0,
+      "arm_l__skin": 0.9881,
+      "arm_l__cuff_l": 1.0,
+      "arm_r__skin": 0.9844,
+      "arm_r__cuff_r": 1.0,
+      "arm_r__club": 1.0,
+      "arm_r__club_iron": 1.0,
+      "leg_l__skin": 0.9867,
+      "leg_l__knee_l": 1.0,
+      "leg_r__skin": 0.9819,
+      "leg_r__knee_r": 1.0,
+      "stump_neck": 1.0,
+      "stump_shoulder_l": 1.0,
+      "stump_shoulder_r": 1.0,
+      "stump_hip_l": 1.0,
+      "stump_hip_r": 0.9794
+    },
+    "ktx2_decode_error": {
+      "basecolor": {
+        "mean": 0.555,
+        "p99": 5
+      },
+      "normal": {
+        "mean": 0.509,
+        "p99": 6
+      },
+      "orm": {
+        "mean": 0.486,
+        "p99": 8
+      },
+      "emissive": {
+        "mean": 0.017,
+        "p99": 1
+      }
+    },
+    "png_sha256": {
+      "basecolor": "2b3743dcd1cc3681b546140a5c3ca1f74ab09bdf6c8cc0f5ac6bee194eb01e75",
+      "normal": "909a172fe8c1867814b8bb7d35fb04883a5ce0b41d2184571bbd01541fabd282",
+      "orm": "5dce54acecc599681c2cc6c6702b9d6adee4b8ba2e700c14b96c715253746bc6",
+      "emissive": "4341207ccf216a2d05069692756c81b7d10082366123c1fadb237f0d4d24979b"
+    },
+    "normal_block_repairs": 2,
+    "orm_conformance": {
+      "skin": {
+        "interior_texels": 174653,
+        "ao": {
+          "target": [0.38, 1.0],
+          "decoded_ktx2": [0.51, 0.863]
+        },
+        "roughness": {
+          "target": [0.58, 0.76],
+          "decoded_ktx2": [0.639, 0.702]
+        },
+        "metallic": {
+          "target": [0.0, 0.05],
+          "decoded_ktx2": [0.004, 0.027]
+        }
+      },
+      "moss": {
+        "interior_texels": 6287,
+        "ao": {
+          "target": [0.38, 1.0],
+          "decoded_ktx2": [0.529, 0.851]
+        },
+        "roughness": {
+          "target": [0.58, 0.76],
+          "decoded_ktx2": [0.643, 0.694]
+        },
+        "metallic": {
+          "target": [0.0, 0.05],
+          "decoded_ktx2": [0.008, 0.024]
+        }
+      },
+      "hide": {
+        "interior_texels": 18061,
+        "ao": {
+          "target": [0.35, 1.0],
+          "decoded_ktx2": [0.424, 0.949]
+        },
+        "roughness": {
+          "target": [0.62, 0.78],
+          "decoded_ktx2": [0.631, 0.761]
+        },
+        "metallic": {
+          "target": [0.0, 0.04],
+          "decoded_ktx2": [0.0, 0.031]
+        }
+      },
+      "leather": {
+        "interior_texels": 4479,
+        "ao": {
+          "target": [0.35, 1.0],
+          "decoded_ktx2": [0.443, 0.937]
+        },
+        "roughness": {
+          "target": [0.62, 0.78],
+          "decoded_ktx2": [0.639, 0.761]
+        },
+        "metallic": {
+          "target": [0.0, 0.04],
+          "decoded_ktx2": [0.0, 0.031]
+        }
+      },
+      "oak": {
+        "interior_texels": 6692,
+        "ao": {
+          "target": [0.35, 1.0],
+          "decoded_ktx2": [0.494, 1.0]
+        },
+        "roughness": {
+          "target": [0.72, 0.88],
+          "decoded_ktx2": [0.745, 0.851]
+        },
+        "metallic": {
+          "target": [0.0, 0.05],
+          "decoded_ktx2": [0.0, 0.031]
+        }
+      },
+      "iron": {
+        "interior_texels": 11958,
+        "ao": {
+          "target": [0.35, 1.0],
+          "decoded_ktx2": [0.361, 0.875]
+        },
+        "roughness": {
+          "target": [0.34, 0.52],
+          "decoded_ktx2": [0.361, 0.412]
+        },
+        "metallic": {
+          "target": [0.78, 0.94],
+          "decoded_ktx2": [0.89, 0.922]
+        }
+      },
+      "gore": {
+        "interior_texels": 31396,
+        "ao": {
+          "target": [0.55, 1.0],
+          "decoded_ktx2": [0.741, 0.875]
+        },
+        "roughness": {
+          "target": [0.18, 0.28],
+          "decoded_ktx2": [0.188, 0.243]
+        },
+        "metallic": {
+          "target": [0.02, 0.06],
+          "decoded_ktx2": [0.016, 0.051]
+        }
+      },
+      "bone": {
+        "interior_texels": 3628,
+        "ao": {
+          "target": [0.35, 1.0],
+          "decoded_ktx2": [0.553, 1.0]
+        },
+        "roughness": {
+          "target": [0.56, 0.72],
+          "decoded_ktx2": [0.6, 0.655]
+        },
+        "metallic": {
+          "target": [0.0, 0.04],
+          "decoded_ktx2": [0.004, 0.031]
+        }
+      },
+      "mouth": {
+        "interior_texels": 339,
+        "ao": {
+          "target": [0.4, 1.0],
+          "decoded_ktx2": [0.592, 0.624]
+        },
+        "roughness": {
+          "target": [0.55, 0.7],
+          "decoded_ktx2": [0.62, 0.627]
+        },
+        "metallic": {
+          "target": [0.0, 0.02],
+          "decoded_ktx2": [0.0, 0.004]
+        }
+      }
+    },
+    "contract_self_check": {
+      "mesh_torso_centroid_x": 0.00024,
+      "mesh_head_centroid_x": -0.00018,
+      "mesh_arm_l_centroid_x": 0.06189,
+      "mesh_arm_r_centroid_x": -0.06628,
+      "mesh_leg_l_centroid_x": 0.031,
+      "mesh_leg_r_centroid_x": -0.03123,
+      "stump_neck_seam_center": [0.00021, 0.2028, 0.00626],
+      "stump_neck_seam_error_m": 0.00627,
+      "stump_shoulder_l_seam_center": [0.039, 0.18714, -0.0009],
+      "stump_shoulder_l_seam_error_m": 0.00533,
+      "stump_shoulder_r_seam_center": [-0.039, 0.1859, -0.00181],
+      "stump_shoulder_r_seam_error_m": 0.00675,
+      "stump_hip_l_seam_center": [0.02312, 0.10783, 0.0012],
+      "stump_hip_l_seam_error_m": 0.00578,
+      "stump_hip_r_seam_center": [-0.025, 0.1083, 0.00119],
+      "stump_hip_r_seam_error_m": 0.00389,
+      "torso_joint_translation": [0.0, 0.156, 0.0],
+      "bounds_y_m": [-0.0002, 0.25799],
+      "clip_durations_s": {
+        "idle": 2.4,
+        "run": 0.8,
+        "climb_edge": 0.8,
+        "attack_wall": 1.2,
+        "attack_keep": 1.3,
+        "flinch": 0.5
+      }
+    }
+  },
+  "glb": {
+    "file": "troll_brute.glb",
+    "sha256": "09c424591f237762ddf9626e4c99c1f1a2466d4b0032d78ce7d67c8e433394ba",
+    "bytes": 609772,
+    "nodes": [
+      "arm_l",
+      "arm_r",
+      "head",
+      "leg_l",
+      "leg_r",
+      "stump_hip_l",
+      "stump_hip_r",
+      "stump_neck",
+      "stump_shoulder_l",
+      "stump_shoulder_r",
+      "torso",
+      "mesh_arm_l",
+      "mesh_arm_r",
+      "mesh_head",
+      "mesh_leg_l",
+      "mesh_leg_r",
+      "mesh_torso",
+      "troll_brute"
+    ]
+  },
+  "textures": [
+    {
+      "file": "troll_brute/textures/troll_brute_baseColor.ktx2",
+      "role": "basecolor",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "29defa1986deddc6b979474b78b4092d86aca001fd0c542c7d27eb08f90c1b93",
+      "samples": [
+        {
+          "x": 10,
+          "y": 38,
+          "rgb": [74, 81, 94],
+          "tolerance": 16
+        },
+        {
+          "x": 809,
+          "y": 56,
+          "rgb": [88, 100, 115],
+          "tolerance": 16
+        },
+        {
+          "x": 837,
+          "y": 67,
+          "rgb": [103, 70, 50],
+          "tolerance": 16
+        },
+        {
+          "x": 117,
+          "y": 106,
+          "rgb": [81, 89, 103],
+          "tolerance": 16
+        },
+        {
+          "x": 53,
+          "y": 115,
+          "rgb": [80, 88, 102],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "troll_brute/textures/troll_brute_normal.ktx2",
+      "role": "normal",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "9de1e8f1f4ac17f1bceddfa4143039785a7b7432248cd0d0cce0d51048c367af",
+      "samples": [
+        {
+          "x": 10,
+          "y": 38,
+          "rgb": [126, 126, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 809,
+          "y": 56,
+          "rgb": [120, 135, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 837,
+          "y": 67,
+          "rgb": [131, 119, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 117,
+          "y": 106,
+          "rgb": [128, 127, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 53,
+          "y": 115,
+          "rgb": [128, 127, 255],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "troll_brute/textures/troll_brute_orm.ktx2",
+      "role": "orm",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "0e1f83445ed78312e938e74bb2c293a64070b666ccb72acea47c1d64b940203d",
+      "samples": [
+        {
+          "x": 10,
+          "y": 38,
+          "rgb": [198, 95, 234],
+          "tolerance": 16
+        },
+        {
+          "x": 809,
+          "y": 56,
+          "rgb": [197, 168, 5],
+          "tolerance": 16
+        },
+        {
+          "x": 837,
+          "y": 67,
+          "rgb": [232, 171, 5],
+          "tolerance": 16
+        },
+        {
+          "x": 117,
+          "y": 106,
+          "rgb": [216, 93, 234],
+          "tolerance": 16
+        },
+        {
+          "x": 53,
+          "y": 115,
+          "rgb": [211, 93, 234],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "troll_brute/textures/troll_brute_emissive.ktx2",
+      "role": "emissive",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "d1e2ad5e356c33697c1f89a9571f8f939528824ac935428ff99f5193988c849a",
+      "samples": [
+        {
+          "x": 10,
+          "y": 38,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 809,
+          "y": 56,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 837,
+          "y": 67,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 117,
+          "y": 106,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 53,
+          "y": 115,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        }
+      ]
+    }
+  ],
+  "sources": {
+    "high": {
+      "file": "blend/troll_brute_high.blend",
+      "bytes": 2666677,
+      "sha256": "87132f5d6bccde06728eb82b14b9173bfe5a5188bbca712765b7eb4048ad61c6"
+    },
+    "low": {
+      "file": "blend/troll_brute_low.blend",
+      "bytes": 369730,
+      "sha256": "4645e099981976769b9952d3a97f51600eb30c8d703f12670f1835a993c72e7d"
+    }
+  },
+  "renders": {
+    "turntable": "renders/troll_brute_turntable.png",
+    "dismembered": "renders/troll_brute_dismembered.png",
+    "climb_edge": "renders/troll_brute_climb_edge.png",
+    "clips": "renders/troll_brute_clips.png"
+  },
+  "approval": {
+    "status": "pending_owner_review",
+    "gate": "P3-T8 docs/art-review-index.md; runtime promotion in P4-T1"
+  },
+  "total_seconds": 124.8
+}

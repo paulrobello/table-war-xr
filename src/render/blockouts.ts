@@ -190,7 +190,10 @@ interface PortalVisualSlot {
   readonly mouth: THREE.Object3D;
   readonly coreMesh: THREE.Mesh;
   unregisterOcclusion: (() => void) | null;
-  boundPortalKey: string;
+  boundPortalId: string;
+  boundX: number;
+  boundZ: number;
+  boundYaw: number;
 }
 
 function sanitizePositiveInt(value: number | undefined, fallback: number): number {
@@ -475,7 +478,10 @@ export function createBlockoutRenderer(
       mouth,
       coreMesh,
       unregisterOcclusion: null,
-      boundPortalKey: '',
+      boundPortalId: '',
+      boundX: Number.NaN,
+      boundZ: Number.NaN,
+      boundYaw: Number.NaN,
     });
   }
 
@@ -1026,8 +1032,11 @@ export function createBlockoutRenderer(
       if (pSlot.unregisterOcclusion) {
         pSlot.unregisterOcclusion();
         pSlot.unregisterOcclusion = null;
-        pSlot.boundPortalKey = '';
       }
+      pSlot.boundPortalId = '';
+      pSlot.boundX = Number.NaN;
+      pSlot.boundZ = Number.NaN;
+      pSlot.boundYaw = Number.NaN;
     }
     for (let i = 0; i < enemyRigPool.length; i += 1) {
       enemyRigPool[i].root.visible = false;
@@ -1245,8 +1254,11 @@ export function createBlockoutRenderer(
         if (slot.unregisterOcclusion) {
           slot.unregisterOcclusion();
           slot.unregisterOcclusion = null;
-          slot.boundPortalKey = '';
         }
+        slot.boundPortalId = '';
+        slot.boundX = Number.NaN;
+        slot.boundZ = Number.NaN;
+        slot.boundYaw = Number.NaN;
         continue;
       }
       const p = portals[i];
@@ -1255,17 +1267,28 @@ export function createBlockoutRenderer(
       slot.root.rotation.set(0, p.facingYawRadians, 0);
       slot.coreMesh.scale.set(pulse, pulse * 1.18, 1);
 
-      const nextKey = `${p.id}:${p.x.toFixed(3)}:${p.z.toFixed(3)}:${p.facingYawRadians.toFixed(3)}`;
-      if (arenaOcclusion && slot.boundPortalKey !== nextKey) {
+      const poseChanged =
+        slot.boundPortalId !== p.id ||
+        !(Math.abs(slot.boundX - p.x) <= 1e-4) ||
+        !(Math.abs(slot.boundZ - p.z) <= 1e-4) ||
+        !(Math.abs(slot.boundYaw - p.facingYawRadians) <= 1e-4);
+      if (arenaOcclusion && (!slot.unregisterOcclusion || poseChanged)) {
         if (slot.unregisterOcclusion) {
           slot.unregisterOcclusion();
           slot.unregisterOcclusion = null;
         }
         try {
           slot.unregisterOcclusion = arenaOcclusion.registerPortalOpening(slot.mouth, 0.095);
-          slot.boundPortalKey = nextKey;
+          slot.boundPortalId = p.id;
+          slot.boundX = p.x;
+          slot.boundZ = p.z;
+          slot.boundYaw = p.facingYawRadians;
         } catch {
           slot.unregisterOcclusion = null;
+          slot.boundPortalId = '';
+          slot.boundX = Number.NaN;
+          slot.boundZ = Number.NaN;
+          slot.boundYaw = Number.NaN;
         }
       }
     }
@@ -1597,6 +1620,7 @@ export function createBlockoutRenderer(
     // 4. Pooled Flying / Stuck Arrows (always rendered while active, even after weapon switch)
     const arrows = state.arenaPlaced ? (state.arrows ?? []) : [];
     const arrowCount = Math.min(arrows.length, maxArrows);
+    let visibleArrows = 0;
     for (let i = 0; i < maxArrows; i += 1) {
       const ag = arrowPool[i];
       if (i >= arrowCount) {
@@ -1608,6 +1632,7 @@ export function createBlockoutRenderer(
         ag.visible = false;
         continue;
       }
+      visibleArrows += 1;
       ag.visible = true;
       ag.position.copy(arrow.position);
       scratchDir.copy(arrow.direction);
@@ -1618,7 +1643,7 @@ export function createBlockoutRenderer(
       }
       ag.quaternion.setFromUnitVectors(plusZ, scratchDir);
     }
-    renderedArrows = arrowCount;
+    renderedArrows = visibleArrows;
   }
 
   function sync(state: BlockoutSyncState): void {

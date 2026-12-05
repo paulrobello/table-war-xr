@@ -68,6 +68,7 @@ const INITIAL_PREP_GOLD = 150;
 const FALLBACK_ARENA_WIDTH = 1.6;
 const FALLBACK_ARENA_DEPTH = 1.2;
 const FALLBACK_ELEVATION_METERS = 0.78;
+const HAND_SIDES = ['left', 'right'] as const;
 
 export function formatBootstrapStatus(isIwer: boolean): string {
   return isIwer ? `${BOOTSTRAP_TITLE} — IWER Emulation Ready` : `${BOOTSTRAP_TITLE} — Shell Ready`;
@@ -1049,7 +1050,7 @@ export function bootTableWarApp(
         inputState,
         arenaManager.arenaRoot.matrixWorld,
       );
-      for (const side of ['left', 'right'] as const) {
+      for (const side of HAND_SIDES) {
         const frame = localInput[side];
         if (frame.tracked && frame.gesture.tracked) {
           const pos =
@@ -1175,15 +1176,18 @@ export function bootTableWarApp(
 
   const runRepositionBase = async (): Promise<void> => {
     if (disposed || (fsm.phase !== 'place_base' && !fsm.canTransition('place_base'))) return;
-    arenaOcclusion.setArenaFootprint(null);
-    syncBlockouts(null);
-    await arenaManager.repositionBase();
-    if (disposed) return;
     if (fsm.canTransition('place_base')) {
       fsm.transition('place_base');
     }
+    arenaOcclusion.setArenaFootprint(null);
     syncBlockouts(null);
     syncHudStats();
+    await arenaManager.repositionBase();
+    if (disposed) return;
+    if (fsm.phase === 'place_base') {
+      syncBlockouts(null);
+      syncHudStats();
+    }
   };
 
   const sessionManager = createTableWarSessionManager(renderer, {
@@ -1431,7 +1435,7 @@ export function bootTableWarApp(
       fsm.transition('prep');
     }
     arenaOcclusion.setArenaFootprint(arenaManager.spec);
-    if (combatEngine) {
+    if (combatEngine && combatEngine.getSnapshot().runState !== 'game_over') {
       refreshArenaSurfaceForRun(arenaManager.spec, action.surfaceKind);
     } else {
       startNewCombatRun(arenaManager.spec, action.surfaceKind);

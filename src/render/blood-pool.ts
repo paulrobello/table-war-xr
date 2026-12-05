@@ -300,6 +300,7 @@ export function createBloodPoolSystem(options: BloodPoolOptions = {}): BloodPool
   const scratchMatrix = new THREE.Matrix4();
   const scratchVelDir = new THREE.Vector3();
   const upAxis = new THREE.Vector3(0, 1, 0);
+  const scratchPoolVisuals = { scaleFactor: 1, alpha: POOL_BASE_OPACITY };
 
   function currentHoldDuration(): number {
     return goreIntensity === 'reduced' ? reducedHoldDurationSec : fullHoldDurationSec;
@@ -353,30 +354,29 @@ export function createBloodPoolSystem(options: BloodPoolOptions = {}): BloodPool
     return oldestIdx;
   }
 
-  function computePoolVisuals(
-    slot: PoolSlot,
-    holdSec: number,
-  ): { readonly scaleFactor: number; readonly alpha: number; readonly expired: boolean } {
+  function computePoolVisuals(slot: PoolSlot, holdSec: number): void {
     const age = slot.ageSec;
     if (age < growDurationSec) {
       const t = age / growDurationSec;
       const inv = 1 - t;
-      const eased = 0.25 + 0.75 * (1 - inv * inv);
-      return { scaleFactor: eased, alpha: POOL_BASE_OPACITY, expired: false };
+      scratchPoolVisuals.scaleFactor = 0.25 + 0.75 * (1 - inv * inv);
+      scratchPoolVisuals.alpha = POOL_BASE_OPACITY;
+      return;
     }
     const holdEnd = growDurationSec + holdSec;
     if (age < holdEnd) {
-      return { scaleFactor: 1.0, alpha: POOL_BASE_OPACITY, expired: false };
+      scratchPoolVisuals.scaleFactor = 1.0;
+      scratchPoolVisuals.alpha = POOL_BASE_OPACITY;
+      return;
     }
     const fadeT = (age - holdEnd) / fadeDurationSec;
     if (fadeT >= 1) {
-      return { scaleFactor: 1.08, alpha: 0, expired: true };
+      scratchPoolVisuals.scaleFactor = 1.08;
+      scratchPoolVisuals.alpha = 0;
+      return;
     }
-    return {
-      scaleFactor: 1.0 + 0.08 * fadeT,
-      alpha: POOL_BASE_OPACITY * (1 - fadeT),
-      expired: false,
-    };
+    scratchPoolVisuals.scaleFactor = 1.0 + 0.08 * fadeT;
+    scratchPoolVisuals.alpha = POOL_BASE_OPACITY * (1 - fadeT);
   }
 
   function syncDropletGpuBuffers(): void {
@@ -407,15 +407,15 @@ export function createBloodPoolSystem(options: BloodPoolOptions = {}): BloodPool
     const holdSec = currentHoldDuration();
     for (let i = 0; i < activePools; i += 1) {
       const p = pools[i];
-      const vis = computePoolVisuals(p, holdSec);
-      p.alpha = vis.alpha;
-      const radius = p.targetRadius * vis.scaleFactor;
+      computePoolVisuals(p, holdSec);
+      p.alpha = scratchPoolVisuals.alpha;
+      const radius = p.targetRadius * scratchPoolVisuals.scaleFactor;
       scratchPos.set(p.x, p.y + POOL_SURFACE_Y_BIAS, p.z);
       scratchQuat.setFromAxisAngle(upAxis, p.yawRadians);
       scratchScale.set(radius, 1, radius * p.aspectZ);
       scratchMatrix.compose(scratchPos, scratchQuat, scratchScale);
       poolMesh.setMatrixAt(i, scratchMatrix);
-      poolAlphaArray[i] = vis.alpha;
+      poolAlphaArray[i] = scratchPoolVisuals.alpha;
     }
     for (let i = activePools; i < maxPools; i += 1) {
       poolAlphaArray[i] = 0;

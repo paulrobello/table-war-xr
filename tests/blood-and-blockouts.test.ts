@@ -389,8 +389,6 @@ describe('P2-T7 Blockout Dimensions, Blood Pool System, Blockout Renderer & End-
 
     const handgunMgr = createWeaponManager({ initialWeaponId: 'handgun' });
     const handgunCtrl = handgunMgr.handgun;
-    const pistolFrame = createWeaponManager().bowArrow; // unused; build minimal InputRigState cleanly
-    void pistolFrame;
     const fakePistolInput = {
       left: {
         tracked: false,
@@ -597,6 +595,101 @@ describe('P2-T7 Blockout Dimensions, Blood Pool System, Blockout Renderer & End-
     expect(app.phase).toBe('launch');
     expect(app.combatEngine).toBeNull();
     expect(app.physicsWorld).toBeNull();
+    app.dispose();
+  });
+
+  it('resets combatEngine to a fresh active run on game_over -> reposition_base -> place_base', async () => {
+    const host = document.createElement('main');
+    document.body.appendChild(host);
+
+    const renderer = createMockRenderer();
+    const fakeXrSession = createFakeXrSession('immersive-ar');
+    const xr = {
+      isSessionSupported: vi.fn(async () => true),
+      requestSession: vi.fn(async () => fakeXrSession),
+    } as unknown as XRSystem;
+
+    const app = bootTableWarApp(host, {
+      renderer,
+      xr,
+      enablePerfHud: false,
+      enableServiceWorker: false,
+      enableVersionCheck: false,
+    });
+
+    await expect(app.rapierReady).resolves.toBe(true);
+    await app.sessionManager.enter('mr');
+    app.actionBus.dispatch({
+      type: 'place_base',
+      position: [0, 0.78, -0.85],
+      yawRadians: 0,
+      surfaceKind: 'table',
+    });
+    expect(app.phase).toBe('prep');
+
+    // Place a fence during run #1; repositioning during prep preserves the active run & defenses
+    app.actionBus.dispatch({
+      type: 'place_defense',
+      defenseId: 'wooden_fence',
+      points: [
+        [-0.22, 0, -0.35],
+        [0.22, 0, -0.35],
+      ],
+    });
+    expect(app.combatEngine?.getSnapshot().defenses).toHaveLength(2);
+
+    app.actionBus.dispatch({ type: 'reposition_base' });
+    expect(app.phase).toBe('place_base');
+    app.actionBus.dispatch({
+      type: 'place_base',
+      position: [0, 0.78, -0.85],
+      yawRadians: 0,
+      surfaceKind: 'table',
+    });
+    expect(app.phase).toBe('prep');
+    expect(app.combatEngine?.getSnapshot().defenses).toHaveLength(2);
+
+    // Start wave and drive Keep HP to zero -> game_over
+    app.actionBus.dispatch({ type: 'start_wave', early: true });
+    for (let i = 0; i < 60; i += 1) {
+      app.stepCombat(1 / 60);
+    }
+    const enemy = app.combatEngine?.getSnapshot().activeEnemies[0];
+    expect(enemy).toBeDefined();
+    if (enemy && app.combatEngine) {
+      app.combatEngine.setEnemyPose(enemy.id, 0, 0, 0.14);
+    }
+    for (let i = 0; i < 3600 && app.phase !== 'game_over'; i += 1) {
+      app.stepCombat(1 / 20);
+    }
+    expect(app.phase).toBe('game_over');
+    expect(app.combatEngine?.getSnapshot().runState).toBe('game_over');
+    expect(app.combatEngine?.getSnapshot().keepHp).toBe(0);
+
+    // Reposition base after game_over -> place_base at new location must start a fresh active run
+    app.actionBus.dispatch({ type: 'reposition_base' });
+    await vi.waitFor(() => {
+      expect(app.phase).toBe('place_base');
+    });
+
+    app.actionBus.dispatch({
+      type: 'place_base',
+      position: [0.15, 0.75, -0.9],
+      yawRadians: 0.25,
+      surfaceKind: 'table',
+    });
+    expect(app.phase).toBe('prep');
+    const freshSnap = app.combatEngine?.getSnapshot();
+    expect(freshSnap?.runState).toBe('prep');
+    expect(freshSnap?.waveNumber).toBe(1);
+    expect(freshSnap?.keepHp).toBe(BASE_KEEP_MAX_HP);
+    expect(freshSnap?.defenses).toHaveLength(0);
+
+    app.actionBus.dispatch({ type: 'start_wave', early: true });
+    expect(app.phase).toBe('wave');
+    expect(app.combatEngine?.getSnapshot().runState).toBe('wave');
+
+    await app.sessionManager.exit();
     app.dispose();
   });
 });

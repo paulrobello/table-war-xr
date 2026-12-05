@@ -181,25 +181,27 @@ export function createArenaOcclusion(
     return finalMat;
   }
 
+  function maskNodeRecursive(node: THREE.Object3D): void {
+    if (node.userData.skipArenaOcclusion) return;
+    if (node instanceof THREE.Mesh || node instanceof THREE.Line || node instanceof THREE.Points) {
+      if (Array.isArray(node.material)) {
+        const mats = node.material;
+        for (let i = 0; i < mats.length; i += 1) {
+          mats[i] = applyMaterial(mats[i]);
+        }
+      } else if (node.material) {
+        node.material = applyMaterial(node.material);
+      }
+    }
+    const children = node.children;
+    for (let i = 0; i < children.length; i += 1) {
+      maskNodeRecursive(children[i]);
+    }
+  }
+
   function maskRoot(root: THREE.Object3D): void {
     if (disposed) return;
-    root.traverse((node) => {
-      if (node.userData.skipArenaOcclusion) return;
-      if (
-        node instanceof THREE.Mesh ||
-        node instanceof THREE.Line ||
-        node instanceof THREE.Points
-      ) {
-        if (Array.isArray(node.material)) {
-          const mats = node.material;
-          for (let i = 0; i < mats.length; i += 1) {
-            mats[i] = applyMaterial(mats[i]);
-          }
-        } else if (node.material) {
-          node.material = applyMaterial(node.material);
-        }
-      }
-    });
+    maskNodeRecursive(root);
   }
 
   function restoreThreeDepthMesh(): void {
@@ -421,6 +423,10 @@ export function createArenaOcclusion(
     restoreThreeDepthMesh();
     portalOcclusion.dispose();
     activeDepthSource = 'none';
+  }
+
+  if (currentMode !== 'auto') {
+    setMode(currentMode);
   }
 
   return {

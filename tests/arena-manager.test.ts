@@ -692,8 +692,32 @@ describe('P1-T5 ArenaManager & ArenaOcclusion', () => {
     occlusion.setArenaFootprint(null);
     expect(occlusion.shadowCatcher.visible).toBe(false);
 
+    // Subtrees flagged with skipArenaOcclusion skip descending into children
+    const skippedGroup = new THREE.Group();
+    skippedGroup.userData.skipArenaOcclusion = true;
+    const unflaggedChildMat = new THREE.MeshStandardMaterial({ color: 0x336699 });
+    const skippedChildMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(0.1, 0.1, 0.1),
+      unflaggedChildMat,
+    );
+    skippedGroup.add(skippedChildMesh);
+    occlusion.maskRoot(skippedGroup);
+    expect(skippedChildMesh.material).toBe(unflaggedChildMat);
+
     occlusion.dispose();
     expect(threeDepthMesh.visible).toBe(true);
+
+    // Initial mode 'off' or 'mesh' suppresses Three's depth mesh before the first update()
+    const offPreFrameOcclusion = createArenaOcclusion(renderer, { mode: 'off' });
+    expect(threeDepthMesh.visible).toBe(false);
+    offPreFrameOcclusion.dispose();
+    expect(threeDepthMesh.visible).toBe(true);
+
+    const meshPreFrameOcclusion = createArenaOcclusion(renderer, { mode: 'mesh' });
+    expect(threeDepthMesh.visible).toBe(false);
+    meshPreFrameOcclusion.dispose();
+    expect(threeDepthMesh.visible).toBe(true);
+
     manager.dispose();
   });
 
@@ -817,6 +841,100 @@ describe('P1-T5 ArenaManager & ArenaOcclusion', () => {
     const locked = await manager.confirmPlacement(frame, referenceSpace);
     expect(locked?.width).toBeCloseTo(1.0, 4);
     expect(manager.root.position.x).toBeCloseTo(1.2, 4);
+
+    manager.dispose();
+  });
+
+  it('rebuilds stale highlightedCandidate when roomScan replaces tableA with tableB before update()', async () => {
+    const scene = new THREE.Scene();
+    const manager = createArenaManager(scene);
+
+    const tableA = makePlane({
+      semanticLabel: 'table',
+      width: 1.4,
+      depth: 0.9,
+      lastChangedTime: 1,
+    });
+    const tableB = makePlane({
+      semanticLabel: 'table',
+      width: 1.0,
+      depth: 0.65,
+      lastChangedTime: 2,
+    });
+
+    const poses = new Map<XRSpace, THREE.Matrix4>([
+      [tableA.planeSpace, new THREE.Matrix4().makeTranslation(-0.8, 0.78, -1.0)],
+      [tableB.planeSpace, new THREE.Matrix4().makeTranslation(0.9, 0.82, -1.1)],
+    ]);
+
+    const session = makeFakeSession();
+    const frame1 = makeFakeFrame({ session, planes: [tableA], poses });
+    const frame2 = makeFakeFrame({ session, planes: [tableB], poses });
+
+    await manager.enterMode('mr', session);
+    manager.update(frame1, referenceSpace, 1 / 72);
+    expect(manager.getCandidateSurfaces()).toHaveLength(1);
+
+    // Mutate roomScan directly (firing onChange -> candidatesDirty = true) without calling manager.update()
+    manager.roomScan.update(frame2, referenceSpace);
+
+    // confirmPlacement() before the next update() must drop stale tableA and select tableB
+    const locked = await manager.confirmPlacement(frame2, referenceSpace);
+    expect(locked).not.toBeNull();
+    expect(locked?.width).toBeCloseTo(1.0, 4);
+    expect(manager.root.position.x).toBeCloseTo(0.9, 4);
+
+    manager.dispose();
+  });
+
+  it('awaits session.requestHitTestSource for viewer target inside repositionBase()', async () => {
+    const scene = new THREE.Scene();
+    const manager = createArenaManager(scene);
+
+    const tablePlane = makePlane({ semanticLabel: 'table', width: 1.2, depth: 0.8 });
+    const poses = new Map<XRSpace, THREE.Matrix4>([
+      [tablePlane.planeSpace, new THREE.Matrix4().makeTranslation(0, 0.78, -1.0)],
+    ]);
+
+    const viewerSpace = { kind: 'viewer' } as unknown as XRReferenceSpace;
+    const session = makeFakeSession();
+    (session.requestReferenceSpace as ReturnType<typeof vi.fn>).mockResolvedValue(viewerSpace);
+
+    const frame = makeFakeFrame({ session, planes: [tablePlane], poses });
+    await manager.enterMode('mr', session);
+    manager.update(frame, referenceSpace, 1 / 72);
+    await manager.confirmPlacement(frame, referenceSpace);
+
+    let resolveHitSource!: (source: XRHitTestSource) => void;
+    const deferredHitSource = new Promise<XRHitTestSource>((resolve) => {
+      resolveHitSource = resolve;
+    });
+    const requestReferenceSpaceSpy = session.requestReferenceSpace as ReturnType<typeof vi.fn>;
+    const requestHitTestSourceSpy = session.requestHitTestSource as ReturnType<typeof vi.fn>;
+    requestReferenceSpaceSpy.mockClear();
+    requestHitTestSourceSpy.mockClear();
+    requestHitTestSourceSpy.mockReturnValueOnce(deferredHitSource);
+
+    let settled = false;
+    const repositionPromise = manager.repositionBase().then(() => {
+      settled = true;
+    });
+
+    // Flush microtasks; repositionBase must remain pending until requestHitTestSource settles
+    for (let i = 0; i < 6; i += 1) {
+      await Promise.resolve();
+    }
+    expect(manager.state).toBe('repositioning');
+    expect(requestReferenceSpaceSpy).toHaveBeenCalledWith('viewer');
+    expect(requestHitTestSourceSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ space: viewerSpace }),
+    );
+    expect(settled).toBe(false);
+
+    resolveHitSource({ cancel: vi.fn() } as unknown as XRHitTestSource);
+    await repositionPromise;
+    expect(settled).toBe(true);
+    expect(manager.state).toBe('repositioning');
 
     manager.dispose();
   });

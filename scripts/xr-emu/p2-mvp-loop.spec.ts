@@ -961,15 +961,18 @@ try {
         position: { x: 0.38, y: 1.28, z: -0.32 },
       });
       await api.frames(1);
-      for (let settle = 0; settle < 20; settle += 1) {
+      for (let settle = 0; settle < 40; settle += 1) {
         app.stepCombat(0.05);
+        if (settle >= 10 && app.bloodPool.activeDropletCount() === 0) {
+          break;
+        }
       }
 
       const expiredBefore = app.bloodPool.totalPoolsExpired();
       const poolsBefore = app.bloodPool.activePoolCount();
 
-      // Advance past BloodPool TTL (11.25 s) while in intermission (14 s window) until all pools fade out
-      for (let i = 0; i < 300; i += 1) {
+      // Advance past BloodPool TTL (up to 12 s + landing margin) until all pools fade out
+      for (let i = 0; i < 400; i += 1) {
         app.stepCombat(0.05);
         if (
           app.bloodPool.activePoolCount() === 0 &&
@@ -1561,15 +1564,14 @@ try {
 
         for (let tries = 0; tries < 25 && app.combatEngine.getSnapshot().gold < 110; tries += 1) {
           const fallbackT = ensureLiveEnemy();
+          const activeTargets = app.combatEngine
+            .getSnapshot()
+            .activeEnemies.filter((e) => e.state !== 'dead' && e.state !== 'climbing_edge');
           const t =
-            app.combatEngine
-              .getSnapshot()
-              .activeEnemies.find(
-                (e) =>
-                  e.state !== 'dead' &&
-                  e.state !== 'climbing_edge' &&
-                  e.archetype === 'goblin_raider',
-              ) ?? fallbackT;
+            activeTargets.find((e) => e.archetype === 'skeleton_sapper') ??
+            activeTargets.find((e) => e.state === 'attacking_keep') ??
+            activeTargets.find((e) => e.archetype === 'goblin_raider') ??
+            fallbackT;
           app.stepCombat(0.38);
           api.setHandPose({
             hand: 'right',
@@ -1747,16 +1749,21 @@ try {
       const killsAfter = app.combatEngine.getSnapshot().kills;
       const targetAfter = app.combatEngine.getEnemy(target.id);
 
-      // Build gold reserve (>= 65g) with a few extra Handgun shots so Step 4 can cleanly restore/repair segments
-      for (
-        let shot = 0;
-        shot < 6 &&
-        app.combatEngine.getSnapshot().gold < 65 &&
-        app.weaponManager.handgun.state.ammo > 0;
-        shot += 1
-      ) {
+      // Build gold reserve (>= 65g) AND clear immediate Keep/Sapper threats with remaining Handgun rounds
+      for (let shot = 0; shot < 7 && app.weaponManager.handgun.state.ammo > 0; shot += 1) {
+        const snapNow = app.combatEngine.getSnapshot();
+        const threats = snapNow.activeEnemies.filter(
+          (e) =>
+            e.state !== 'dead' &&
+            e.state !== 'climbing_edge' &&
+            (e.archetype === 'skeleton_sapper' || e.state === 'attacking_keep'),
+        );
+        if (snapNow.gold >= 65 && threats.length === 0) {
+          break;
+        }
         app.stepCombat(0.28);
-        const nextEnemy = ensureLiveEnemy();
+        const nextEnemy =
+          threats.find((e) => e.archetype === 'skeleton_sapper') ?? threats[0] ?? ensureLiveEnemy();
         await shootEnemyWithHandgun(nextEnemy);
       }
 
@@ -1875,32 +1882,13 @@ try {
       const engine = app.combatEngine;
       const chest = app.warChestMenu;
 
-      // Ensure active wave with a marching non-sapper attacker (so setEnemyPose cleanly engages target fence)
-      const ensureWaveAttacker = (excludeIds: ReadonlySet<string> = new Set()) => {
-        for (let step = 0; step < 60 * 18; step += 1) {
-          const snapNow = engine.getSnapshot();
-          if (app.phase === 'intermission' || snapNow.runState === 'intermission') {
-            chest.selectBranch('match');
-            chest.selectItem('start_wave');
-          }
-          const candidates = snapNow.activeEnemies.filter(
-            (e) =>
-              !excludeIds.has(e.id) && e.state === 'marching' && e.archetype !== 'skeleton_sapper',
-          );
-          const attacker = candidates.find((e) => e.archetype === 'orc_marauder') ?? candidates[0];
-          if (attacker) return attacker;
-          app.stepCombat(1 / 30);
-        }
-        throw new Error('Timed out waiting for marching enemy attacker in Step 4');
-      };
-
       const smashEnemyWithBareHands = async (enemyId: string) => {
         chest.selectBranch('weapons');
         chest.selectItem('bare_hands');
-        for (let pass = 0; pass < 3; pass += 1) {
+        for (let pass = 0; pass < 8; pass += 1) {
           const e = engine.getEnemy(enemyId);
           if (!e || e.state === 'dead') break;
-          const startW = arenaToWorld(e.x, 0.3, e.z);
+          const startW = arenaToWorld(e.x, 0.34, e.z);
           api.setHandPose({
             hand: 'right',
             poseId: 'fist',
@@ -1912,7 +1900,7 @@ try {
             quaternion: { x: 0, y: 0, z: 0, w: 1 },
           });
           await api.frames(2);
-          for (const h of [0.24, 0.19, 0.14, 0.09, 0.05, 0.01]) {
+          for (const h of [0.24, 0.14, 0.04, 0.01]) {
             const live = engine.getEnemy(enemyId);
             if (!live || live.state === 'dead') break;
             const pW = arenaToWorld(live.x, h, live.z);
@@ -1942,6 +1930,65 @@ try {
         await api.frames(2);
       };
 
+      // Ensure active wave with a marching non-sapper attacker (so setEnemyPose cleanly engages target fence)
+      const ensureWaveAttacker = async (excludeIds: ReadonlySet<string> = new Set()) => {
+        for (let step = 0; step < 60 * 18; step += 1) {
+          const snapNow = engine.getSnapshot();
+          if (app.phase === 'game_over' || snapNow.runState === 'game_over') {
+            throw new Error(
+              `Keep fell before Step 4 attacker acquired (wave=${snapNow.waveNumber}, keepHp=${snapNow.keepHp})`,
+            );
+          }
+          if (app.phase === 'intermission' || snapNow.runState === 'intermission') {
+            chest.selectBranch('match');
+            chest.selectItem('start_wave');
+          }
+          const candidates = snapNow.activeEnemies.filter(
+            (e) =>
+              !excludeIds.has(e.id) && e.state === 'marching' && e.archetype !== 'skeleton_sapper',
+          );
+          const attacker = candidates.find((e) => e.archetype === 'orc_marauder') ?? candidates[0];
+          if (attacker) return attacker;
+          if (step > 0 && step % 30 === 0) {
+            // Clear stuck non-marching stragglers (including stunned/keep-attacking enemies) so intermission/next wave spawns fresh marchers
+            const straggler =
+              snapNow.activeEnemies.find(
+                (e) =>
+                  !excludeIds.has(e.id) &&
+                  e.state !== 'dead' &&
+                  e.state !== 'climbing_edge' &&
+                  (e.state === 'attacking_keep' ||
+                    e.state === 'attacking_segment' ||
+                    e.state === 'ragdoll_stunned' ||
+                    e.archetype === 'skeleton_sapper'),
+              ) ??
+              snapNow.activeEnemies.find(
+                (e) => excludeIds.has(e.id) && e.state !== 'dead' && e.state !== 'climbing_edge',
+              );
+            if (straggler) {
+              await smashEnemyWithBareHands(straggler.id);
+              continue;
+            }
+          }
+          app.stepCombat(1 / 30);
+        }
+        const finalSnap = engine.getSnapshot();
+        throw new Error(
+          `Timed out waiting for marching enemy attacker in Step 4: ${JSON.stringify({
+            phase: app.phase,
+            runState: finalSnap.runState,
+            waveNumber: finalSnap.waveNumber,
+            keepHp: finalSnap.keepHp,
+            activeEnemies: finalSnap.activeEnemies.map((e) => ({
+              id: e.id,
+              archetype: e.archetype,
+              state: e.state,
+              hp: e.hp,
+            })),
+          })}`,
+        );
+      };
+
       const protectOtherDefenses = async (allowedEnemyId: string) => {
         const allowed = allowedEnemyId ? engine.getEnemy(allowedEnemyId) : undefined;
         for (const e of engine.getSnapshot().activeEnemies) {
@@ -1949,7 +1996,10 @@ try {
             e.id !== allowedEnemyId &&
             e.state !== 'dead' &&
             e.state !== 'climbing_edge' &&
-            (e.state === 'attacking_segment' || e.z < -0.1) &&
+            (e.state === 'attacking_keep' ||
+              e.state === 'attacking_segment' ||
+              Math.hypot(e.x, e.z) < 0.25 ||
+              e.z < -0.1) &&
             (!allowed || Math.hypot(e.x - allowed.x, e.z - allowed.z) > 0.16)
           ) {
             await smashEnemyWithBareHands(e.id);
@@ -1977,7 +2027,7 @@ try {
       const navRevisionBefore = app.combatEngine.navGrid.revision;
 
       // 4A. Position marching enemy on North side of seg-3 until seg-3 becomes `splintered` (0 < hp < maxHp)
-      let splinterAttacker = ensureWaveAttacker();
+      let splinterAttacker = await ensureWaveAttacker();
       app.combatEngine.setEnemyPose(
         splinterAttacker.id,
         splinteredTargetSeg.centerX,
@@ -1988,7 +2038,7 @@ try {
         app.stepCombat(1 / 60);
         const sa = app.combatEngine.getEnemy(splinterAttacker.id);
         if (!sa || sa.state === 'dead') {
-          splinterAttacker = ensureWaveAttacker();
+          splinterAttacker = await ensureWaveAttacker();
           app.combatEngine.setEnemyPose(
             splinterAttacker.id,
             splinteredTargetSeg.centerX,
@@ -2012,8 +2062,9 @@ try {
         }
       }
 
-      // 4B. Have a second attacking enemy breach adjacent seg-2 (`hp === 0`)
-      let breachAttacker = ensureWaveAttacker(new Set([splinterAttacker.id]));
+      // 4B. Clear any Keep/fence threats first, then have a second attacking enemy breach adjacent seg-2 (`hp === 0`)
+      await protectOtherDefenses('');
+      let breachAttacker = await ensureWaveAttacker(new Set([splinterAttacker.id]));
       app.combatEngine.setEnemyPose(
         breachAttacker.id,
         breachedTargetSeg.centerX,
@@ -2024,7 +2075,7 @@ try {
         app.stepCombat(1 / 60);
         const ba = app.combatEngine.getEnemy(breachAttacker.id);
         if (!ba || ba.state === 'dead') {
-          breachAttacker = ensureWaveAttacker(new Set([splinterAttacker.id]));
+          breachAttacker = await ensureWaveAttacker(new Set([splinterAttacker.id]));
           app.combatEngine.setEnemyPose(
             breachAttacker.id,
             breachedTargetSeg.centerX,
@@ -2087,7 +2138,9 @@ try {
       }
 
       // Also verify an enemy approaching behind adjacent splintered seg-3 now routes sideways through seg-2 gap!
-      const rerouteEnemy = ensureWaveAttacker(new Set([splinterAttacker.id, breachAttacker.id]));
+      const rerouteEnemy = await ensureWaveAttacker(
+        new Set([splinterAttacker.id, breachAttacker.id]),
+      );
       app.combatEngine.setEnemyPose(
         rerouteEnemy.id,
         splinteredTargetSeg.centerX,
@@ -2113,12 +2166,14 @@ try {
           )
         : initialDistToBreach;
 
-      // 4D. Keep any stray enemy off seg-3 during the repair tap, then select Repair Tool & pinch-tap seg-3
+      // 4D. Keep stray enemies off seg-3 and the Keep during the repair tap, then select Repair Tool & pinch-tap seg-3
+      await protectOtherDefenses('');
       for (const e of app.combatEngine.getSnapshot().activeEnemies) {
         if (
           e.state !== 'dead' &&
-          (e.targetSegmentId === splinteredTargetSeg.id ||
-            Math.hypot(e.x - splinteredTargetSeg.centerX, e.z - splinteredTargetSeg.centerZ) < 0.14)
+          (e.state === 'attacking_keep' ||
+            e.targetSegmentId === splinteredTargetSeg.id ||
+            Math.hypot(e.x - splinteredTargetSeg.centerX, e.z - splinteredTargetSeg.centerZ) < 0.16)
         ) {
           await smashEnemyWithBareHands(e.id);
         }
@@ -2130,6 +2185,8 @@ try {
         throw new Error('War-Chest must select repair_tool');
       }
       const goldBeforeRepair = app.combatEngine.getSnapshot().gold;
+      const phaseBeforeRepair = app.phase;
+      const keepHpBeforeRepair = app.combatEngine.getSnapshot().keepHp;
 
       const repW = arenaToWorld(splinteredTargetSeg.centerX, 0.03, splinteredTargetSeg.centerZ);
       api.setHandPose({
@@ -2187,6 +2244,8 @@ try {
         navBlockedAlongBreach,
         rerouteBlockingId: rerouteSample.blockingSegmentId,
         movedTowardBreach: afterDistToBreach < initialDistToBreach,
+        phaseBeforeRepair,
+        keepHpBeforeRepair,
         goldBeforeRepair,
         goldAfterRepair,
         repairedHp,

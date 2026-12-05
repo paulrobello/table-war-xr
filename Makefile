@@ -1,4 +1,4 @@
-.PHONY: install prepare-assets build iwer-build test lint fmt typecheck checkall checkall-ci pre-commit dev dev-start dev-stop dev-restart preview xr-emu quest-perf model-check concept-check materials-check
+.PHONY: install prepare-assets build iwer-build test lint fmt typecheck checkall checkall-ci pre-commit dev dev-start dev-stop dev-restart preview xr-emu quest-perf model-check concept-check materials-check ui-check
 
 install:
 	bun install --frozen-lockfile
@@ -24,7 +24,7 @@ fmt:
 typecheck:
 	bun run typecheck
 
-checkall: lint typecheck test concept-check materials-check model-check build
+checkall: lint typecheck test concept-check materials-check ui-check model-check build
 
 checkall-ci: checkall
 	gitleaks dir . --redact --no-banner
@@ -59,6 +59,9 @@ concept-check:
 
 materials-check:
 	python3 assets-source/materials/verify.py
+
+ui-check:
+	python3 scripts/assets/validate_ui_assets.py
 
 model-check:
 	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_model_check.py -v

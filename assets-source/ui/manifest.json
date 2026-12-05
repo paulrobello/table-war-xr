@@ -1,0 +1,1092 @@
+{
+  "provider": "Higgsfield",
+  "cliVersion": "1.2.2 (53301eadf7311fc6a6a4c024cf4aff432028e974)",
+  "purpose": "P3-T2 War-Chest/HUD RGBA icons, icon atlas, launch hero key art, and PWA app icons (source-only; promotion to public/ waits for P3-T8 sign-off and P4-T1)",
+  "workingReference": {
+    "key": "moss-bastion",
+    "file": "../concepts/boards/moss-bastion.png",
+    "jobId": "119f7ac3-a7eb-44f5-baf4-7ac7c0e070ec",
+    "sha256": "ab9345949d358a29039177ff549a81256935f4410f0962a084b1588a4934e9f3"
+  },
+  "creativeApproval": "PENDING - queued for P3-T8 owner review; art bible Owner Checkpoint #1 also pending.",
+  "settingsNotes": "Icons: higgsfield generate create nano_banana_pro --aspect-ratio 1:1 --resolution 1k --image <moss-bastion job id>, then image_background_remover --image <generation job id>. Key art: nano_banana_pro with the same reference (launch hero 16:9 2k, PWA master 1:1 1k). nano_banana_pro receipts do not expose a seed, so seed is null; outputs are not seed-reproducible. Every receipt's job_type matched the requested model.",
+  "billing": {
+    "quotedCredits": 52,
+    "chargedCredits": 52.0,
+    "startingBalance": 373.25,
+    "endingBalance": 321.25,
+    "evidence": "Account balance read before and after every asset (balanceBefore/balanceAfter); each delta equals that asset's quoted generation plus cutout credits. Provider timestamps are UTC."
+  },
+  "sourceHistory": "originals/ and attempts/ hold unmodified provider PNG bytes downloaded from completed Higgsfield CDN result URLs. atlas/, pwa/, launch/, and contact-sheet.png are deterministic derivatives from scripts/assets/build_ui_assets.py.",
+  "rights": "Project-written prompts; the only image input is the project-generated moss-bastion board. Higgsfield Terms of Use allow commercial use of generated outputs; attribution is optional and exclusivity is not guaranteed.",
+  "rightsSources": [
+    "https://higgsfield.ai/terms-of-use-agreement",
+    "https://higgsfield.ai/creator-hub/help-center/account/who-owns-my-generations-and-can-i-use-them-commercially"
+  ],
+  "tooling": {
+    "script": "scripts/assets/build_ui_assets.py",
+    "python": "3.14.3",
+    "pillow": "13.0.0",
+    "numpy": "2.5.5",
+    "pngWriter": "filter None per row, zlib level 9, no ancillary chunks",
+    "iconPipeline": "alpha < 8/255 zeroed; alpha farther than 2 px from solid (>= 0.5) art zeroed; RGB of every non-opaque texel replaced by the nearest opaque interior color (defringe); crop to alpha bbox; premultiplied Lanczos resize to 210 px; 3 px #2a2830 keyline; RGB bled into the transparent gutter; centered in a 256 px cell"
+  },
+  "icons": [
+    {
+      "key": "bare-hands",
+      "subject": "bare-hands",
+      "prompt": "One original game interface icon for a stylized dark-fantasy miniature tabletop defense game: a single clenched human fist seen from the front, warm tan skin, knuckles forward, the wrist bound in a crimson cloth wrap with a brown leather strap. Rendered as a single bold chunky hand-painted miniature emblem, centered, filling about 68 percent of a square frame, three-quarter front view, simple readable silhouette with few large shapes, crisp light edge highlights, mid-value saturated colors with no pitch-black areas, soft even studio key light from the upper left. The attached reference supplies only the painted miniature rendering style and color language; omit everything depicted on the reference board. Isolated on a flat uniform plain light-grey background with wide empty margins on every side. Exactly one object. No text, no letters, no numerals, no symbols written on it, no frame, no border, no tile, no badge, no base, no plinth, no cast shadow, no floor, no scenery, no watermark.",
+      "generation": {
+        "jobId": "0e89a1f9-2977-488c-93f2-ea8851d7c8ef",
+        "requestedModel": "nano_banana_pro",
+        "returnedModel": "nano_banana_pro",
+        "createdAt": "2026-12-05T15:38:51.192046Z",
+        "settings": {
+          "aspect_ratio": "1:1",
+          "resolution": "1k"
+        },
+        "seed": null,
+        "quotedCredits": 2,
+        "chargedCredits": 2,
+        "file": "originals/icons/bare-hands.png",
+        "format": "PNG",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 1057996,
+        "sha256": "2268edb8036bd04ba4a2c6c3976185a4c3895755eb2e571db3e61aa172536ba1",
+        "references": [
+          {
+            "file": "../concepts/boards/moss-bastion.png",
+            "jobId": "119f7ac3-a7eb-44f5-baf4-7ac7c0e070ec",
+            "sha256": "ab9345949d358a29039177ff549a81256935f4410f0962a084b1588a4934e9f3"
+          }
+        ]
+      },
+      "cutout": {
+        "jobId": "3d4782c1-4722-4322-aba2-8a343691e16c",
+        "requestedModel": "image_background_remover",
+        "returnedModel": "image_background_remover",
+        "createdAt": "2026-12-05T15:39:16.347894Z",
+        "settings": {},
+        "seed": null,
+        "quotedCredits": 1,
+        "chargedCredits": 1,
+        "file": "originals/cutouts/bare-hands.png",
+        "format": "PNG",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 1167668,
+        "sha256": "bf3f70837381b26771d52f4aacf94cf09fd96c0d7305ade3739e3c788e7aa14a",
+        "input": {
+          "jobId": "0e89a1f9-2977-488c-93f2-ea8851d7c8ef",
+          "file": "originals/icons/bare-hands.png"
+        }
+      },
+      "balanceBefore": 370.25,
+      "balanceAfter": 367.25,
+      "label": "Bare Hands",
+      "branch": "weapons",
+      "locked": false
+    },
+    {
+      "key": "spear",
+      "subject": "spear",
+      "prompt": "One original game interface icon for a stylized dark-fantasy miniature tabletop defense game: a slender spear laid diagonally from lower left to upper right, pale ash shaft, a large barbed leaf-shaped forged dark-iron blade at the upper right, dark-iron collars, and a stitched brown leather grip at the middle. Rendered as a single bold chunky hand-painted miniature emblem, centered, filling about 68 percent of a square frame, three-quarter front view, simple readable silhouette with few large shapes, crisp light edge highlights, mid-value saturated colors with no pitch-black areas, soft even studio key light from the upper left. The attached reference supplies only the painted miniature rendering style and color language; omit everything depicted on the reference board. Isolated on a flat uniform plain light-grey background with wide empty margins on every side. Exactly one object. No text, no letters, no numerals, no symbols written on it, no frame, no border, no tile, no badge, no base, no plinth, no cast shadow, no floor, no scenery, no watermark.",
+      "generation": {
+        "jobId": "3ff755a4-2561-4839-afbe-13181072c730",
+        "requestedModel": "nano_banana_pro",
+        "returnedModel": "nano_banana_pro",
+        "createdAt": "2026-12-05T15:39:36.403029Z",
+        "settings": {
+          "aspect_ratio": "1:1",
+          "resolution": "1k"
+        },
+        "seed": null,
+        "quotedCredits": 2,
+        "chargedCredits": 2,
+        "file": "originals/icons/spear.png",
+        "format": "PNG",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 666391,
+        "sha256": "20f831a5dd8c6a6f4c5415c8d89f92b3e5fbf5e148e4930ed30bf69768517f79",
+        "references": [
+          {
+            "file": "../concepts/boards/moss-bastion.png",
+            "jobId": "119f7ac3-a7eb-44f5-baf4-7ac7c0e070ec",
+            "sha256": "ab9345949d358a29039177ff549a81256935f4410f0962a084b1588a4934e9f3"
+          }
+        ]
+      },
+      "cutout": {
+        "jobId": "a08f13a5-6a4f-4946-8301-ff0d464834ba",
+        "requestedModel": "image_background_remover",
+        "returnedModel": "image_background_remover",
+        "createdAt": "2026-12-05T15:40:01.048362Z",
+        "settings": {},
+        "seed": null,
+        "quotedCredits": 1,
+        "chargedCredits": 1,
+        "file": "originals/cutouts/spear.png",
+        "format": "PNG",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 933986,
+        "sha256": "becfabda3feb00dd7e67f257f299de28fae0d0b1117b859632d18d6fa0bda366",
+        "input": {
+          "jobId": "3ff755a4-2561-4839-afbe-13181072c730",
+          "file": "originals/icons/spear.png"
+        }
+      },
+      "balanceBefore": 367.25,
+      "balanceAfter": 364.25,
+      "label": "Spear",
+      "branch": "weapons",
+      "locked": false
+    },
+    {
+      "key": "bow-arrow",
+      "subject": "bow-arrow",
+      "prompt": "One original game interface icon for a stylized dark-fantasy miniature tabletop defense game: a compact recurved bow of dark wood with burnished bronze limb tips and small glowing violet runes along both limbs, with one steel-tipped arrow with crimson and ivory fletching nocked on its string, bow held vertically. Rendered as a single bold chunky hand-painted miniature emblem, centered, filling about 68 percent of a square frame, three-quarter front view, simple readable silhouette with few large shapes, crisp light edge highlights, mid-value saturated colors with no pitch-black areas, soft even studio key light from the upper left. The attached reference supplies only the painted miniature rendering style and color language; omit everything depicted on the reference board. Isolated on a flat uniform plain light-grey background with wide empty margins on every side. Exactly one object. No text, no letters, no numerals, no symbols written on it, no frame, no border, no tile, no badge, no base, no plinth, no cast shadow, no floor, no scenery, no watermark.",
+      "generation": {
+        "jobId": "3aa5fa26-8570-408e-8686-21c32f0dba3f",
+        "requestedModel": "nano_banana_pro",
+        "returnedModel": "nano_banana_pro",
+        "createdAt": "2026-12-05T15:40:18.568671Z",
+        "settings": {
+          "aspect_ratio": "1:1",
+          "resolution": "1k"
+        },
+        "seed": null,
+        "quotedCredits": 2,
+        "chargedCredits": 2,
+        "file": "originals/icons/bow-arrow.png",
+        "format": "PNG",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 958317,
+        "sha256": "db60ab5741a2bf9c8173007d72c9c4bee00a1343bdded61fffce00b15827790a",
+        "references": [
+          {
+            "file": "../concepts/boards/moss-bastion.png",
+            "jobId": "119f7ac3-a7eb-44f5-baf4-7ac7c0e070ec",
+            "sha256": "ab9345949d358a29039177ff549a81256935f4410f0962a084b1588a4934e9f3"
+          }
+        ]
+      },
+      "cutout": {
+        "jobId": "e6612080-bbd5-477c-9fef-841a13dc2ab5",
+        "requestedModel": "image_background_remover",
+        "returnedModel": "image_background_remover",
+        "createdAt": "2026-12-05T15:40:40.772174Z",
+        "settings": {},
+        "seed": null,
+        "quotedCredits": 1,
+        "chargedCredits": 1,
+        "file": "originals/cutouts/bow-arrow.png",
+        "format": "PNG",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 1177953,
+        "sha256": "939a46f3365a30b26de5cf63367495254652152ea09037dafbda15197d7a36a0",
+        "input": {
+          "jobId": "3aa5fa26-8570-408e-8686-21c32f0dba3f",
+          "file": "originals/icons/bow-arrow.png"
+        }
+      },
+      "balanceBefore": 364.25,
+      "balanceAfter": 361.25,
+      "label": "Bow & Arrow",
+      "branch": "weapons",
+      "locked": false
+    },
+    {
+      "key": "handgun",
+      "subject": "handgun",
+      "prompt": "One original game interface icon for a stylized dark-fantasy miniature tabletop defense game: a compact fantasy flintlock revolver pistol in side profile pointing right, octagonal dark-iron barrel, burnished brass revolving cylinder, curved flintlock hammer, and a carved walnut grip with a small glowing amber rune inlay. Rendered as a single bold chunky hand-painted miniature emblem, centered, filling about 68 percent of a square frame, three-quarter front view, simple readable silhouette with few large shapes, crisp light edge highlights, mid-value saturated colors with no pitch-black areas, soft even studio key light from the upper left. The attached reference supplies only the painted miniature rendering style and color language; omit everything depicted on the reference board. Isolated on a flat uniform plain light-grey background with wide empty margins on every side. Exactly one object. No text, no letters, no numerals, no symbols written on it, no frame, no border, no tile, no badge, no base, no plinth, no cast shadow, no floor, no scenery, no watermark.",
+      "generation": {
+        "jobId": "52aba5f2-c50a-4887-a089-301021e9a0b5",
+        "requestedModel": "nano_banana_pro",
+        "returnedModel": "nano_banana_pro",
+        "createdAt": "2026-12-05T15:40:58.100548Z",
+        "settings": {
+          "aspect_ratio": "1:1",
+          "resolution": "1k"
+        },
+        "seed": null,
+        "quotedCredits": 2,
+        "chargedCredits": 2,
+        "file": "originals/icons/handgun.png",
+        "format": "PNG",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 1117558,
+        "sha256": "8be7824dbb08733b7c931cd3d54fc3c3442fc4ab32b18a4f70588df1beb1c1fa",
+        "references": [
+          {
+            "file": "../concepts/boards/moss-bastion.png",
+            "jobId": "119f7ac3-a7eb-44f5-baf4-7ac7c0e070ec",
+            "sha256": "ab9345949d358a29039177ff549a81256935f4410f0962a084b1588a4934e9f3"
+          }
+        ]
+      },
+      "cutout": {
+        "jobId": "278dd590-329b-4696-bc7f-3feb5b32703a",
+        "requestedModel": "image_background_remover",
+        "returnedModel": "image_background_remover",
+        "createdAt": "2026-12-05T15:41:23.201074Z",
+        "settings": {},
+        "seed": null,
+        "quotedCredits": 1,
+        "chargedCredits": 1,
+        "file": "originals/cutouts/handgun.png",
+        "format": "PNG",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 1230385,
+        "sha256": "3ca5215ca6be1bd592e79c66aa84c86a6d81d9c8d1746344cf92f96e6d799b44",
+        "input": {
+          "jobId": "52aba5f2-c50a-4887-a089-301021e9a0b5",
+          "file": "originals/icons/handgun.png"
+        }
+      },
+      "balanceBefore": 361.25,
+      "balanceAfter": 358.25,
+      "label": "Handgun",
+      "branch": "weapons",
+      "locked": false
+    },
+    {
+      "key": "wooden-fence",
+      "subject": "wooden-fence",
+      "prompt": "One original game interface icon for a stylized dark-fantasy miniature tabletop defense game: a short section of rustic fence made of five sharpened vertical wooden stakes lashed with rope to two horizontal cross-rails, honey-brown timber. Rendered as a single bold chunky hand-painted miniature emblem, centered, filling about 68 percent of a square frame, three-quarter front view, simple readable silhouette with few large shapes, crisp light edge highlights, mid-value saturated colors with no pitch-black areas, soft even studio key light from the upper left. The attached reference supplies only the painted miniature rendering style and color language; omit everything depicted on the reference board. Isolated on a flat uniform plain light-grey background with wide empty margins on every side. Exactly one object. No text, no letters, no numerals, no symbols written on it, no frame, no border, no tile, no badge, no base, no plinth, no cast shadow, no floor, no scenery, no watermark.",
+      "generation": {
+        "jobId": "8eddfd66-57de-49e1-b460-8f768fad58d1",
+        "requestedModel": "nano_banana_pro",
+        "returnedModel": "nano_banana_pro",
+        "createdAt": "2026-12-05T15:41:47.975929Z",
+        "settings": {
+          "aspect_ratio": "1:1",
+          "resolution": "1k"
+        },
+        "seed": null,
+        "quotedCredits": 2,
+        "chargedCredits": 2,
+        "file": "originals/icons/wooden-fence.png",
+        "format": "PNG",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 1321420,
+        "sha256": "cdee99aae7e370e1f887c3edf3404f039807fcfab1d83253290c4d6ab494dd4d",
+        "references": [
+          {
+            "file": "../concepts/boards/moss-bastion.png",
+            "jobId": "119f7ac3-a7eb-44f5-baf4-7ac7c0e070ec",
+            "sha256": "ab9345949d358a29039177ff549a81256935f4410f0962a084b1588a4934e9f3"
+          }
+        ]
+      },
+      "cutout": {
+        "jobId": "e42f7d41-9b27-43fd-a735-3bb852e12440",
+        "requestedModel": "image_background_remover",
+        "returnedModel": "image_background_remover",
+        "createdAt": "2026-12-05T15:42:13.510388Z",
+        "settings": {},
+        "seed": null,
+        "quotedCredits": 1,
+        "chargedCredits": 1,
+        "file": "originals/cutouts/wooden-fence.png",
+        "format": "PNG",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 1613343,
+        "sha256": "13c6809b468e05ec3e4b0f5e3343e348173b03a33d51f120a85d3e7affd49494",
+        "input": {
+          "jobId": "8eddfd66-57de-49e1-b460-8f768fad58d1",
+          "file": "originals/icons/wooden-fence.png"
+        }
+      },
+      "balanceBefore": 358.25,
+      "balanceAfter": 355.25,
+      "label": "Wooden Fence",
+      "branch": "fortifications",
+      "locked": false
+    },
+    {
+      "key": "wooden-wall",
+      "subject": "wooden-wall",
+      "prompt": "One original game interface icon for a stylized dark-fantasy miniature tabletop defense game: a short tall section of defensive palisade made of six squared vertical timber planks with pointed tops, bound by two riveted dark-iron horizontal straps, honey-brown timber. Rendered as a single bold chunky hand-painted miniature emblem, centered, filling about 68 percent of a square frame, three-quarter front view, simple readable silhouette with few large shapes, crisp light edge highlights, mid-value saturated colors with no pitch-black areas, soft even studio key light from the upper left. The attached reference supplies only the painted miniature rendering style and color language; omit everything depicted on the reference board. Isolated on a flat uniform plain light-grey background with wide empty margins on every side. Exactly one object. No text, no letters, no numerals, no symbols written on it, no frame, no border, no tile, no badge, no base, no plinth, no cast shadow, no floor, no scenery, no watermark.",
+      "generation": {
+        "jobId": "fc3d54fb-3c22-4b95-a919-ac8d2fd92ba9",
+        "requestedModel": "nano_banana_pro",
+        "returnedModel": "nano_banana_pro",
+        "createdAt": "2026-12-05T15:37:48.764611Z",
+        "settings": {
+          "aspect_ratio": "1:1",
+          "resolution": "1k"
+        },
+        "seed": null,
+        "quotedCredits": 2,
+        "chargedCredits": 2,
+        "file": "originals/icons/wooden-wall.png",
+        "format": "PNG",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 1245093,
+        "sha256": "a99df363093ec9ba0c0f8506a911ab59a928be0bc4596bb27ff2c59f26414fdb",
+        "references": [
+          {
+            "file": "../concepts/boards/moss-bastion.png",
+            "jobId": "119f7ac3-a7eb-44f5-baf4-7ac7c0e070ec",
+            "sha256": "ab9345949d358a29039177ff549a81256935f4410f0962a084b1588a4934e9f3"
+          }
+        ]
+      },
+      "cutout": {
+        "jobId": "fcc0701a-2f49-4a9e-abdc-fb85845a4b7a",
+        "requestedModel": "image_background_remover",
+        "returnedModel": "image_background_remover",
+        "createdAt": "2026-12-05T15:38:17.518551Z",
+        "settings": {},
+        "seed": null,
+        "quotedCredits": 1,
+        "chargedCredits": 1,
+        "file": "originals/cutouts/wooden-wall.png",
+        "format": "PNG",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 1346404,
+        "sha256": "18cdd879e603f510e21940dbca796b6f9b45dac2b3da6107c64a96aa36ebee56",
+        "input": {
+          "jobId": "fc3d54fb-3c22-4b95-a919-ac8d2fd92ba9",
+          "file": "originals/icons/wooden-wall.png"
+        }
+      },
+      "balanceBefore": 373.25,
+      "balanceAfter": 370.25,
+      "label": "Wooden Wall",
+      "branch": "fortifications",
+      "locked": false
+    },
+    {
+      "key": "repair-hammer",
+      "subject": "repair-hammer",
+      "prompt": "One original game interface icon for a stylized dark-fantasy miniature tabletop defense game: a chunky carpenter's hammer tilted diagonally, heavy dark-iron head with a claw, wrapped brown leather handle, and a few small golden sparks at the striking face. Rendered as a single bold chunky hand-painted miniature emblem, centered, filling about 68 percent of a square frame, three-quarter front view, simple readable silhouette with few large shapes, crisp light edge highlights, mid-value saturated colors with no pitch-black areas, soft even studio key light from the upper left. The attached reference supplies only the painted miniature rendering style and color language; omit everything depicted on the reference board. Isolated on a flat uniform plain light-grey background with wide empty margins on every side. Exactly one object. No text, no letters, no numerals, no symbols written on it, no frame, no border, no tile, no badge, no base, no plinth, no cast shadow, no floor, no scenery, no watermark.",
+      "generation": {
+        "jobId": "95fc96ee-ba54-435e-b0b7-ccc36d71b4a3",
+        "requestedModel": "nano_banana_pro",
+        "returnedModel": "nano_banana_pro",
+        "createdAt": "2026-12-05T15:42:30.210072Z",
+        "settings": {
+          "aspect_ratio": "1:1",
+          "resolution": "1k"
+        },
+        "seed": null,
+        "quotedCredits": 2,
+        "chargedCredits": 2,
+        "file": "originals/icons/repair-hammer.png",
+        "format": "PNG",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 938906,
+        "sha256": "a1c318d98d5a2dcbe6006d27b2e6722056d9da7d3b6538e44282f313c62e6725",
+        "references": [
+          {
+            "file": "../concepts/boards/moss-bastion.png",
+            "jobId": "119f7ac3-a7eb-44f5-baf4-7ac7c0e070ec",
+            "sha256": "ab9345949d358a29039177ff549a81256935f4410f0962a084b1588a4934e9f3"
+          }
+        ]
+      },
+      "cutout": {
+        "jobId": "8414e6d5-4c19-4258-8bd8-79d497ee0851",
+        "requestedModel": "image_background_remover",
+        "returnedModel": "image_background_remover",
+        "createdAt": "2026-12-05T15:42:55.312225Z",
+        "settings": {},
+        "seed": null,
+        "quotedCredits": 1,
+        "chargedCredits": 1,
+        "file": "originals/cutouts/repair-hammer.png",
+        "format": "PNG",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 1150928,
+        "sha256": "d46015937d6fe596f44826461ad85134433e1353ce745bf39c3b4fac020be922",
+        "input": {
+          "jobId": "95fc96ee-ba54-435e-b0b7-ccc36d71b4a3",
+          "file": "originals/icons/repair-hammer.png"
+        }
+      },
+      "balanceBefore": 355.25,
+      "balanceAfter": 352.25,
+      "label": "Repair Hammer",
+      "branch": "fortifications",
+      "locked": false
+    },
+    {
+      "key": "start-wave",
+      "subject": "start-wave",
+      "prompt": "One original game interface icon for a stylized dark-fantasy miniature tabletop defense game: a curved war horn of aged ivory with dark-iron bands and a crimson cord, its bell facing right with three bold amber sound arcs bursting from it. Rendered as a single bold chunky hand-painted miniature emblem, centered, filling about 68 percent of a square frame, three-quarter front view, simple readable silhouette with few large shapes, crisp light edge highlights, mid-value saturated colors with no pitch-black areas, soft even studio key light from the upper left. The attached reference supplies only the painted miniature rendering style and color language; omit everything depicted on the reference board. Isolated on a flat uniform plain light-grey background with wide empty margins on every side. Exactly one object. No text, no letters, no numerals, no symbols written on it, no frame, no border, no tile, no badge, no base, no plinth, no cast shadow, no floor, no scenery, no watermark.",
+      "generation": {
+        "jobId": "41d070b6-2973-4460-b5c8-319e5f64ff38",
+        "requestedModel": "nano_banana_pro",
+        "returnedModel": "nano_banana_pro",
+        "createdAt": "2026-12-05T15:43:12.849958Z",
+        "settings": {
+          "aspect_ratio": "1:1",
+          "resolution": "1k"
+        },
+        "seed": null,
+        "quotedCredits": 2,
+        "chargedCredits": 2,
+        "file": "originals/icons/start-wave.png",
+        "format": "PNG",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 1272900,
+        "sha256": "44bb03f728710f4c90396d939c235815aa0676419e6f1372a6067b10f9d31357",
+        "references": [
+          {
+            "file": "../concepts/boards/moss-bastion.png",
+            "jobId": "119f7ac3-a7eb-44f5-baf4-7ac7c0e070ec",
+            "sha256": "ab9345949d358a29039177ff549a81256935f4410f0962a084b1588a4934e9f3"
+          }
+        ]
+      },
+      "cutout": {
+        "jobId": "4b835fe0-00de-4ed7-b54f-8f5fdd8c8124",
+        "requestedModel": "image_background_remover",
+        "returnedModel": "image_background_remover",
+        "createdAt": "2026-12-05T15:43:38.599098Z",
+        "settings": {},
+        "seed": null,
+        "quotedCredits": 1,
+        "chargedCredits": 1,
+        "file": "originals/cutouts/start-wave.png",
+        "format": "PNG",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 1544542,
+        "sha256": "989559d57facdd7cdd0ef12f1b9ce6b31e2ba98c9fffab4c1ba2d195fc1e65cc",
+        "input": {
+          "jobId": "41d070b6-2973-4460-b5c8-319e5f64ff38",
+          "file": "originals/icons/start-wave.png"
+        }
+      },
+      "balanceBefore": 352.25,
+      "balanceAfter": 349.25,
+      "label": "Start Wave",
+      "branch": "match",
+      "locked": false
+    },
+    {
+      "key": "settings",
+      "subject": "settings",
+      "prompt": "One original game interface icon for a stylized dark-fantasy miniature tabletop defense game: a chunky forged dark-iron cog gear with eight broad square teeth and a large round hole in its center, burnished brass rim highlights, seen face on. Rendered as a single bold chunky hand-painted miniature emblem, centered, filling about 68 percent of a square frame, three-quarter front view, simple readable silhouette with few large shapes, crisp light edge highlights, mid-value saturated colors with no pitch-black areas, soft even studio key light from the upper left. The attached reference supplies only the painted miniature rendering style and color language; omit everything depicted on the reference board. Isolated on a flat uniform plain light-grey background with wide empty margins on every side. Exactly one object. No text, no letters, no numerals, no symbols written on it, no frame, no border, no tile, no badge, no base, no plinth, no cast shadow, no floor, no scenery, no watermark.",
+      "generation": {
+        "jobId": "2e006332-d410-4715-9489-700fa44e76d4",
+        "requestedModel": "nano_banana_pro",
+        "returnedModel": "nano_banana_pro",
+        "createdAt": "2026-12-05T15:43:56.295907Z",
+        "settings": {
+          "aspect_ratio": "1:1",
+          "resolution": "1k"
+        },
+        "seed": null,
+        "quotedCredits": 2,
+        "chargedCredits": 2,
+        "file": "originals/icons/settings.png",
+        "format": "PNG",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 1221806,
+        "sha256": "a7185cec920820a2342f9761c948fd364bc6200061ec3c716d1c419d17d51d9d",
+        "references": [
+          {
+            "file": "../concepts/boards/moss-bastion.png",
+            "jobId": "119f7ac3-a7eb-44f5-baf4-7ac7c0e070ec",
+            "sha256": "ab9345949d358a29039177ff549a81256935f4410f0962a084b1588a4934e9f3"
+          }
+        ]
+      },
+      "cutout": {
+        "jobId": "b5711c2d-9f05-4c9f-8cd1-54488de4bba2",
+        "requestedModel": "image_background_remover",
+        "returnedModel": "image_background_remover",
+        "createdAt": "2026-12-05T15:44:24.532067Z",
+        "settings": {},
+        "seed": null,
+        "quotedCredits": 1,
+        "chargedCredits": 1,
+        "file": "originals/cutouts/settings.png",
+        "format": "PNG",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 1324874,
+        "sha256": "141a3bf6961e343aec530e8d836bd9f25956430e5ec8f07ee7feb73ea67d6d07",
+        "input": {
+          "jobId": "2e006332-d410-4715-9489-700fa44e76d4",
+          "file": "originals/icons/settings.png"
+        }
+      },
+      "balanceBefore": 349.25,
+      "balanceAfter": 346.25,
+      "label": "Settings",
+      "branch": "match",
+      "locked": false
+    },
+    {
+      "key": "gold-coin",
+      "subject": "gold-coin",
+      "prompt": "One original game interface icon for a stylized dark-fantasy miniature tabletop defense game: one large thick shining gold coin standing upright in front of a short stack of three gold coins, its face embossed with a simple raised castle-tower silhouette, warm metallic shine. Rendered as a single bold chunky hand-painted miniature emblem, centered, filling about 68 percent of a square frame, three-quarter front view, simple readable silhouette with few large shapes, crisp light edge highlights, mid-value saturated colors with no pitch-black areas, soft even studio key light from the upper left. The attached reference supplies only the painted miniature rendering style and color language; omit everything depicted on the reference board. Isolated on a flat uniform plain light-grey background with wide empty margins on every side. Exactly one object. No text, no letters, no numerals, no symbols written on it, no frame, no border, no tile, no badge, no base, no plinth, no cast shadow, no floor, no scenery, no watermark.",
+      "generation": {
+        "jobId": "0366a869-e465-4557-b3e3-91c8a032d71d",
+        "requestedModel": "nano_banana_pro",
+        "returnedModel": "nano_banana_pro",
+        "createdAt": "2026-12-05T15:44:41.943645Z",
+        "settings": {
+          "aspect_ratio": "1:1",
+          "resolution": "1k"
+        },
+        "seed": null,
+        "quotedCredits": 2,
+        "chargedCredits": 2,
+        "file": "originals/icons/gold-coin.png",
+        "format": "PNG",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 999828,
+        "sha256": "0fab9f50e1e55cca5f03a5b499ed8f055be547f3a9c47622b906c296d8221b27",
+        "references": [
+          {
+            "file": "../concepts/boards/moss-bastion.png",
+            "jobId": "119f7ac3-a7eb-44f5-baf4-7ac7c0e070ec",
+            "sha256": "ab9345949d358a29039177ff549a81256935f4410f0962a084b1588a4934e9f3"
+          }
+        ]
+      },
+      "cutout": {
+        "jobId": "a09aa3ee-93ab-4ad6-ae0e-cc1d31b50c28",
+        "requestedModel": "image_background_remover",
+        "returnedModel": "image_background_remover",
+        "createdAt": "2026-12-05T16:08:25.44137Z",
+        "settings": {},
+        "seed": null,
+        "quotedCredits": 1,
+        "chargedCredits": 1,
+        "file": "originals/cutouts/gold-coin.png",
+        "format": "PNG",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 1226851,
+        "sha256": "96be0d9f61b386dc870d3424d99ea9ba8f583c5ce6db746c2b1fe84626da3659",
+        "input": {
+          "jobId": "0366a869-e465-4557-b3e3-91c8a032d71d",
+          "file": "originals/icons/gold-coin.png"
+        }
+      },
+      "balanceBefore": 346.25,
+      "balanceAfter": 343.25,
+      "recovery": "Generation job completed and was charged (346.25 -> 344.25) before a multiplexer restart interrupted the run; adopted via `higgsfield generate get` instead of regenerating.",
+      "label": "Gold Coin",
+      "branch": "hud",
+      "locked": false
+    },
+    {
+      "key": "meta-soul",
+      "subject": "meta-soul",
+      "prompt": "One original game interface icon for a stylized dark-fantasy miniature tabletop defense game: a floating spectral soul flame in a teardrop shape, glowing arcane violet with a bright white-violet core and a few small drifting violet sparks. Rendered as a single bold chunky hand-painted miniature emblem, centered, filling about 68 percent of a square frame, three-quarter front view, simple readable silhouette with few large shapes, crisp light edge highlights, mid-value saturated colors with no pitch-black areas, soft even studio key light from the upper left. The attached reference supplies only the painted miniature rendering style and color language; omit everything depicted on the reference board. Isolated on a flat uniform plain light-grey background with wide empty margins on every side. Exactly one object. No text, no letters, no numerals, no symbols written on it, no frame, no border, no tile, no badge, no base, no plinth, no cast shadow, no floor, no scenery, no watermark.",
+      "generation": {
+        "jobId": "bbd7a48a-bed1-4ccc-85b7-2bb9c907a0d7",
+        "requestedModel": "nano_banana_pro",
+        "returnedModel": "nano_banana_pro",
+        "createdAt": "2026-12-05T16:08:51.389957Z",
+        "settings": {
+          "aspect_ratio": "1:1",
+          "resolution": "1k"
+        },
+        "seed": null,
+        "quotedCredits": 2,
+        "chargedCredits": 2,
+        "file": "originals/icons/meta-soul.png",
+        "format": "PNG",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 1457688,
+        "sha256": "19fbb74dfc92ce948b558de9595de24007eb06c2d8b4b2d95bc6b109c2f53407",
+        "references": [
+          {
+            "file": "../concepts/boards/moss-bastion.png",
+            "jobId": "119f7ac3-a7eb-44f5-baf4-7ac7c0e070ec",
+            "sha256": "ab9345949d358a29039177ff549a81256935f4410f0962a084b1588a4934e9f3"
+          }
+        ]
+      },
+      "cutout": {
+        "jobId": "7ab874b1-e99e-40c1-bc21-2353a5782117",
+        "requestedModel": "image_background_remover",
+        "returnedModel": "image_background_remover",
+        "createdAt": "2026-12-05T16:09:21.776319Z",
+        "settings": {},
+        "seed": null,
+        "quotedCredits": 1,
+        "chargedCredits": 1,
+        "file": "originals/cutouts/meta-soul.png",
+        "format": "PNG",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 1512616,
+        "sha256": "d58344dcb5488e9bc4a7a53ac258d7286660e85ce03603e2a614b29ad63f6b72",
+        "input": {
+          "jobId": "bbd7a48a-bed1-4ccc-85b7-2bb9c907a0d7",
+          "file": "originals/icons/meta-soul.png"
+        }
+      },
+      "balanceBefore": 343.25,
+      "balanceAfter": 340.25,
+      "label": "Meta Soul",
+      "branch": "hud",
+      "locked": false
+    },
+    {
+      "key": "gore-toggle",
+      "subject": "gore-toggle",
+      "prompt": "One original game interface icon for a stylized dark-fantasy miniature tabletop defense game: one large glossy stylized crimson blood droplet with a smaller droplet beside it, smooth toy-like painted gloss with a bright white highlight. Rendered as a single bold chunky hand-painted miniature emblem, centered, filling about 68 percent of a square frame, three-quarter front view, simple readable silhouette with few large shapes, crisp light edge highlights, mid-value saturated colors with no pitch-black areas, soft even studio key light from the upper left. The attached reference supplies only the painted miniature rendering style and color language; omit everything depicted on the reference board. Isolated on a flat uniform plain light-grey background with wide empty margins on every side. Exactly one object. No text, no letters, no numerals, no symbols written on it, no frame, no border, no tile, no badge, no base, no plinth, no cast shadow, no floor, no scenery, no watermark.",
+      "generation": {
+        "jobId": "bf79e694-6160-47e4-b5fb-6d5ded92e0c8",
+        "requestedModel": "nano_banana_pro",
+        "returnedModel": "nano_banana_pro",
+        "createdAt": "2026-12-05T16:09:38.102209Z",
+        "settings": {
+          "aspect_ratio": "1:1",
+          "resolution": "1k"
+        },
+        "seed": null,
+        "quotedCredits": 2,
+        "chargedCredits": 2,
+        "file": "originals/icons/gore-toggle.png",
+        "format": "PNG",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 875713,
+        "sha256": "6e95c14b91dd827be21ecbf4eceb49919090788ce0f8df0a585f867340cd9e8f",
+        "references": [
+          {
+            "file": "../concepts/boards/moss-bastion.png",
+            "jobId": "119f7ac3-a7eb-44f5-baf4-7ac7c0e070ec",
+            "sha256": "ab9345949d358a29039177ff549a81256935f4410f0962a084b1588a4934e9f3"
+          }
+        ]
+      },
+      "cutout": {
+        "jobId": "84de220a-ed03-4db1-81bf-bb6d4212dd37",
+        "requestedModel": "image_background_remover",
+        "returnedModel": "image_background_remover",
+        "createdAt": "2026-12-05T16:10:03.170383Z",
+        "settings": {},
+        "seed": null,
+        "quotedCredits": 1,
+        "chargedCredits": 1,
+        "file": "originals/cutouts/gore-toggle.png",
+        "format": "PNG",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 1089598,
+        "sha256": "8598c27a358bbaded12bf3eda3feb31ef11f08a5ede138a062daef3677a9026a",
+        "input": {
+          "jobId": "bf79e694-6160-47e4-b5fb-6d5ded92e0c8",
+          "file": "originals/icons/gore-toggle.png"
+        }
+      },
+      "balanceBefore": 340.25,
+      "balanceAfter": 337.25,
+      "label": "Gore Toggle",
+      "branch": "settings",
+      "locked": false
+    },
+    {
+      "key": "seated-mode",
+      "subject": "seated-mode",
+      "prompt": "One original game interface icon for a stylized dark-fantasy miniature tabletop defense game: a sturdy carved wooden armchair in three-quarter view with a plump crimson seat cushion and dark-iron corner fittings. Rendered as a single bold chunky hand-painted miniature emblem, centered, filling about 68 percent of a square frame, three-quarter front view, simple readable silhouette with few large shapes, crisp light edge highlights, mid-value saturated colors with no pitch-black areas, soft even studio key light from the upper left. The attached reference supplies only the painted miniature rendering style and color language; omit everything depicted on the reference board. Isolated on a flat uniform plain light-grey background with wide empty margins on every side. Exactly one object. No text, no letters, no numerals, no symbols written on it, no frame, no border, no tile, no badge, no base, no plinth, no cast shadow, no floor, no scenery, no watermark.",
+      "generation": {
+        "jobId": "a3c0b472-ae89-4fd5-bab3-0d49b25b94fc",
+        "requestedModel": "nano_banana_pro",
+        "returnedModel": "nano_banana_pro",
+        "createdAt": "2026-12-05T16:10:19.948132Z",
+        "settings": {
+          "aspect_ratio": "1:1",
+          "resolution": "1k"
+        },
+        "seed": null,
+        "quotedCredits": 2,
+        "chargedCredits": 2,
+        "file": "originals/icons/seated-mode.png",
+        "format": "PNG",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 1029316,
+        "sha256": "fbc0092eb1f502ccf9ace04df1b7a4de2dda311a27ade7e5bdf52f783df7d2f5",
+        "references": [
+          {
+            "file": "../concepts/boards/moss-bastion.png",
+            "jobId": "119f7ac3-a7eb-44f5-baf4-7ac7c0e070ec",
+            "sha256": "ab9345949d358a29039177ff549a81256935f4410f0962a084b1588a4934e9f3"
+          }
+        ]
+      },
+      "cutout": {
+        "jobId": "19f5a964-a615-4944-840e-a1cfeea13748",
+        "requestedModel": "image_background_remover",
+        "returnedModel": "image_background_remover",
+        "createdAt": "2026-12-05T16:10:42.798396Z",
+        "settings": {},
+        "seed": null,
+        "quotedCredits": 1,
+        "chargedCredits": 1,
+        "file": "originals/cutouts/seated-mode.png",
+        "format": "PNG",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 1259137,
+        "sha256": "afbba784315f4d17456b364ac3cbf7c211261eacf8a8245d3e423565214532b6",
+        "input": {
+          "jobId": "a3c0b472-ae89-4fd5-bab3-0d49b25b94fc",
+          "file": "originals/icons/seated-mode.png"
+        }
+      },
+      "balanceBefore": 337.25,
+      "balanceAfter": 334.25,
+      "label": "Seated Mode",
+      "branch": "settings",
+      "locked": false
+    },
+    {
+      "key": "machine-gun",
+      "subject": "machine-gun",
+      "prompt": "One original game interface icon for a stylized dark-fantasy miniature tabletop defense game: a compact fantasy hand-cranked multi-barrel gatling gun in side profile pointing right, six dark-iron barrels, a burnished brass drum magazine, and a small side crank handle. Rendered as a single bold chunky hand-painted miniature emblem, centered, filling about 68 percent of a square frame, three-quarter front view, simple readable silhouette with few large shapes, crisp light edge highlights, mid-value saturated colors with no pitch-black areas, soft even studio key light from the upper left. The attached reference supplies only the painted miniature rendering style and color language; omit everything depicted on the reference board. Isolated on a flat uniform plain light-grey background with wide empty margins on every side. Exactly one object. No text, no letters, no numerals, no symbols written on it, no frame, no border, no tile, no badge, no base, no plinth, no cast shadow, no floor, no scenery, no watermark.",
+      "generation": {
+        "jobId": "a930a0b4-544a-479d-83bc-520cabbd8af0",
+        "requestedModel": "nano_banana_pro",
+        "returnedModel": "nano_banana_pro",
+        "createdAt": "2026-12-05T16:11:01.272094Z",
+        "settings": {
+          "aspect_ratio": "1:1",
+          "resolution": "1k"
+        },
+        "seed": null,
+        "quotedCredits": 2,
+        "chargedCredits": 2,
+        "file": "originals/icons/machine-gun.png",
+        "format": "PNG",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 1101254,
+        "sha256": "09cad1389a539ebc7cee5b83d93ea439fdd2fd6516b9124bc9ac478ba7fa6681",
+        "references": [
+          {
+            "file": "../concepts/boards/moss-bastion.png",
+            "jobId": "119f7ac3-a7eb-44f5-baf4-7ac7c0e070ec",
+            "sha256": "ab9345949d358a29039177ff549a81256935f4410f0962a084b1588a4934e9f3"
+          }
+        ]
+      },
+      "cutout": {
+        "jobId": "00aa52e4-4850-4e31-a93f-1401f2ab7330",
+        "requestedModel": "image_background_remover",
+        "returnedModel": "image_background_remover",
+        "createdAt": "2026-12-05T16:11:27.51572Z",
+        "settings": {},
+        "seed": null,
+        "quotedCredits": 1,
+        "chargedCredits": 1,
+        "file": "originals/cutouts/machine-gun.png",
+        "format": "PNG",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 1216325,
+        "sha256": "fb6d0ca943a98939677d5a1cf554a2ed9e80f63a5fd11cd6014e1f9b03c61c00",
+        "input": {
+          "jobId": "a930a0b4-544a-479d-83bc-520cabbd8af0",
+          "file": "originals/icons/machine-gun.png"
+        }
+      },
+      "balanceBefore": 334.25,
+      "balanceAfter": 331.25,
+      "label": "Machine Gun",
+      "branch": "weapons",
+      "locked": true
+    },
+    {
+      "key": "chain-link",
+      "subject": "chain-link",
+      "prompt": "One original game interface icon for a stylized dark-fantasy miniature tabletop defense game: three large interlocked forged dark-iron chain links arranged diagonally, thick oval links with warm ember edge highlights. Rendered as a single bold chunky hand-painted miniature emblem, centered, filling about 68 percent of a square frame, three-quarter front view, simple readable silhouette with few large shapes, crisp light edge highlights, mid-value saturated colors with no pitch-black areas, soft even studio key light from the upper left. The attached reference supplies only the painted miniature rendering style and color language; omit everything depicted on the reference board. Isolated on a flat uniform plain light-grey background with wide empty margins on every side. Exactly one object. No text, no letters, no numerals, no symbols written on it, no frame, no border, no tile, no badge, no base, no plinth, no cast shadow, no floor, no scenery, no watermark.",
+      "generation": {
+        "jobId": "036394cc-b9d5-49d7-b59a-682c7fbe0701",
+        "requestedModel": "nano_banana_pro",
+        "returnedModel": "nano_banana_pro",
+        "createdAt": "2026-12-05T16:11:44.330647Z",
+        "settings": {
+          "aspect_ratio": "1:1",
+          "resolution": "1k"
+        },
+        "seed": null,
+        "quotedCredits": 2,
+        "chargedCredits": 2,
+        "file": "originals/icons/chain-link.png",
+        "format": "PNG",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 1000126,
+        "sha256": "d028fbdf46c9927d6294108d56d02dd07fa9d8a76fbff41bbddc92c7b92de4fd",
+        "references": [
+          {
+            "file": "../concepts/boards/moss-bastion.png",
+            "jobId": "119f7ac3-a7eb-44f5-baf4-7ac7c0e070ec",
+            "sha256": "ab9345949d358a29039177ff549a81256935f4410f0962a084b1588a4934e9f3"
+          }
+        ]
+      },
+      "cutout": {
+        "jobId": "9d80ab45-13dc-4b33-9dd0-e2747b304bb3",
+        "requestedModel": "image_background_remover",
+        "returnedModel": "image_background_remover",
+        "createdAt": "2026-12-05T16:12:09.099173Z",
+        "settings": {},
+        "seed": null,
+        "quotedCredits": 1,
+        "chargedCredits": 1,
+        "file": "originals/cutouts/chain-link.png",
+        "format": "PNG",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 1224843,
+        "sha256": "bb19c9613406216c6e897c465c46272bc7dfdb172c796cbd8bf2c4526f642a73",
+        "input": {
+          "jobId": "036394cc-b9d5-49d7-b59a-682c7fbe0701",
+          "file": "originals/icons/chain-link.png"
+        }
+      },
+      "balanceBefore": 331.25,
+      "balanceAfter": 328.25,
+      "label": "Chain Link",
+      "branch": "fortifications",
+      "locked": true
+    },
+    {
+      "key": "dark-magic",
+      "subject": "dark-magic",
+      "prompt": "One original game interface icon for a stylized dark-fantasy miniature tabletop defense game: a crackling sphere of dark arcane violet magic energy with swirling crimson wisps and a bright white-violet core, small violet lightning tendrils around it. Rendered as a single bold chunky hand-painted miniature emblem, centered, filling about 68 percent of a square frame, three-quarter front view, simple readable silhouette with few large shapes, crisp light edge highlights, mid-value saturated colors with no pitch-black areas, soft even studio key light from the upper left. The attached reference supplies only the painted miniature rendering style and color language; omit everything depicted on the reference board. Isolated on a flat uniform plain light-grey background with wide empty margins on every side. Exactly one object. No text, no letters, no numerals, no symbols written on it, no frame, no border, no tile, no badge, no base, no plinth, no cast shadow, no floor, no scenery, no watermark.",
+      "generation": {
+        "jobId": "c10227a0-a04f-4853-9c99-b4854a14d1e5",
+        "requestedModel": "nano_banana_pro",
+        "returnedModel": "nano_banana_pro",
+        "createdAt": "2026-12-05T16:12:26.084105Z",
+        "settings": {
+          "aspect_ratio": "1:1",
+          "resolution": "1k"
+        },
+        "seed": null,
+        "quotedCredits": 2,
+        "chargedCredits": 2,
+        "file": "originals/icons/dark-magic.png",
+        "format": "PNG",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 1569672,
+        "sha256": "f5842adde3c6f77ed06686849dc35127dbe2408e596bdf7c2c5ff7da4a221cbf",
+        "references": [
+          {
+            "file": "../concepts/boards/moss-bastion.png",
+            "jobId": "119f7ac3-a7eb-44f5-baf4-7ac7c0e070ec",
+            "sha256": "ab9345949d358a29039177ff549a81256935f4410f0962a084b1588a4934e9f3"
+          }
+        ]
+      },
+      "cutout": {
+        "jobId": "bb1d9bde-767d-4b59-bd41-3b893291a294",
+        "requestedModel": "image_background_remover",
+        "returnedModel": "image_background_remover",
+        "createdAt": "2026-12-05T16:12:55.092595Z",
+        "settings": {},
+        "seed": null,
+        "quotedCredits": 1,
+        "chargedCredits": 1,
+        "file": "originals/cutouts/dark-magic.png",
+        "format": "PNG",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 1612518,
+        "sha256": "526551f46d607e56fd25a097d6b49c03e470d8459d633dc73c9cb396d75e0852",
+        "input": {
+          "jobId": "c10227a0-a04f-4853-9c99-b4854a14d1e5",
+          "file": "originals/icons/dark-magic.png"
+        }
+      },
+      "balanceBefore": 328.25,
+      "balanceAfter": 325.25,
+      "label": "Dark Magic",
+      "branch": "magic",
+      "locked": true
+    }
+  ],
+  "keyArt": [
+    {
+      "key": "launch-hero",
+      "subject": "launch-hero",
+      "prompt": "Original wide cinematic launch key art for a stylized dark-fantasy miniature tabletop defense game played in mixed reality. A squat crenellated stone keep fortress with warm glowing amber arrow slits and a crimson banner stands on the right third of a wooden tabletop, defended by a short palisade of sharpened timber stakes. From a jagged runic stone archway portal glowing violet and crimson on the left, a horde of tiny hunched green goblins, armored olive orcs, an ivory skeleton hugging a powder keg with a lit fuse, and one slate-blue horned troll surges toward the keep. A huge stylized player hand reaches in from the top right edge to grab a goblin. Hand-painted miniature rendering, chunky bevelled forms, mid-value saturated colors with no pitch-black areas, warm torchlight key with violet rift rim light, shallow tabletop depth of field. Keep the upper-left third calm, dark and uncluttered as negative space for a title overlay. No text, no letters, no logo, no watermark, no frame, no interface.",
+      "generation": {
+        "jobId": "8a23ac5d-c974-420d-b43e-030f30038b20",
+        "requestedModel": "nano_banana_pro",
+        "returnedModel": "nano_banana_pro",
+        "createdAt": "2026-12-05T16:13:10.994538Z",
+        "settings": {
+          "aspect_ratio": "16:9",
+          "resolution": "2k"
+        },
+        "seed": null,
+        "quotedCredits": 2,
+        "chargedCredits": 2.0,
+        "file": "originals/key-art/launch-hero.png",
+        "format": "PNG",
+        "width": 2752,
+        "height": 1536,
+        "bytes": 5195531,
+        "sha256": "0caa97dcfa9ce5cb1dc5381bcf48ddfcdcd790d6b31fbc919b42419c24540438",
+        "references": [
+          {
+            "file": "../concepts/boards/moss-bastion.png",
+            "jobId": "119f7ac3-a7eb-44f5-baf4-7ac7c0e070ec",
+            "sha256": "ab9345949d358a29039177ff549a81256935f4410f0962a084b1588a4934e9f3"
+          }
+        ]
+      },
+      "balanceBefore": 325.25,
+      "balanceAfter": 323.25
+    },
+    {
+      "key": "pwa-master",
+      "subject": "pwa-master",
+      "prompt": "Original square app icon artwork for a stylized dark-fantasy miniature tabletop defense game. A single squat crenellated stone keep tower with a glowing amber arrow-slit window and a small crimson pennant, front three-quarter view, centered and contained entirely within the middle 70 percent of the square, with a faint violet rift glow behind it. The whole square is filled edge to edge with a smooth plain dark slate-violet radial gradient background, slightly brighter at the center, with no detail near the edges and corners. Hand-painted miniature rendering, chunky bevelled forms, bold simple silhouette readable at 48 pixels, mid-value saturated colors. No text, no letters, no border, no frame, no rounded corners, no tile edge, no watermark.",
+      "generation": {
+        "jobId": "ae2f25d3-f460-4f46-bcf7-f80c0b49872b",
+        "requestedModel": "nano_banana_pro",
+        "returnedModel": "nano_banana_pro",
+        "createdAt": "2026-12-05T16:13:46.939547Z",
+        "settings": {
+          "aspect_ratio": "1:1",
+          "resolution": "1k"
+        },
+        "seed": null,
+        "quotedCredits": 2,
+        "chargedCredits": 2.0,
+        "file": "originals/key-art/pwa-master.png",
+        "format": "PNG",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 1124456,
+        "sha256": "3488cd39a4b183f43c75a5a155e9b6d96f7c555575fc6c0f348d7c47298fa744",
+        "references": [
+          {
+            "file": "../concepts/boards/moss-bastion.png",
+            "jobId": "119f7ac3-a7eb-44f5-baf4-7ac7c0e070ec",
+            "sha256": "ab9345949d358a29039177ff549a81256935f4410f0962a084b1588a4934e9f3"
+          }
+        ]
+      },
+      "balanceBefore": 323.25,
+      "balanceAfter": 321.25
+    }
+  ],
+  "previousAttempts": [],
+  "derivatives": {
+    "atlas": {
+      "image": {
+        "file": "atlas/war-chest-icons.png",
+        "format": "PNG",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 1039958,
+        "sha256": "30b20f3314084e05b9595ed98d588c0a1bde8fd3a8a7ca578ca75748a2f37577"
+      },
+      "frames": {
+        "file": "atlas/war-chest-icons.json",
+        "bytes": 7961,
+        "sha256": "1f99cac44487fcb05ddc99afb61f25313b3c5fdd5f684da5296290b11bb1666d"
+      },
+      "sources": [
+        "originals/cutouts/bare-hands.png",
+        "originals/cutouts/spear.png",
+        "originals/cutouts/bow-arrow.png",
+        "originals/cutouts/handgun.png",
+        "originals/cutouts/wooden-fence.png",
+        "originals/cutouts/wooden-wall.png",
+        "originals/cutouts/repair-hammer.png",
+        "originals/cutouts/start-wave.png",
+        "originals/cutouts/settings.png",
+        "originals/cutouts/gold-coin.png",
+        "originals/cutouts/meta-soul.png",
+        "originals/cutouts/gore-toggle.png",
+        "originals/cutouts/seated-mode.png",
+        "originals/cutouts/machine-gun.png",
+        "originals/cutouts/chain-link.png",
+        "originals/cutouts/dark-magic.png"
+      ]
+    },
+    "pwa": [
+      {
+        "file": "pwa/icon-512.png",
+        "format": "PNG",
+        "width": 512,
+        "height": 512,
+        "bytes": 505017,
+        "sha256": "425dc509a06c5288d10bc76d712c130dce83bc2e211ae0021a8be3380577eaa8",
+        "purpose": "any",
+        "source": "originals/key-art/pwa-master.png",
+        "transform": "center crop 0.84 then Lanczos resize"
+      },
+      {
+        "file": "pwa/icon-192.png",
+        "format": "PNG",
+        "width": 192,
+        "height": 192,
+        "bytes": 71072,
+        "sha256": "1b841b02f38ac6fd9b254f5b14133be280cf88d0f373a8da6b4dba30e8a8c643",
+        "purpose": "any",
+        "source": "originals/key-art/pwa-master.png",
+        "transform": "center crop 0.84 then Lanczos resize"
+      },
+      {
+        "file": "pwa/icon-maskable-512.png",
+        "format": "PNG",
+        "width": 512,
+        "height": 512,
+        "bytes": 445675,
+        "sha256": "a4e39e80c3e480810ede1c3f0808d11728640adea3ff0424957bae8be21195c7",
+        "purpose": "maskable",
+        "source": "originals/key-art/pwa-master.png",
+        "transform": "full frame Lanczos resize"
+      }
+    ],
+    "launch": [
+      {
+        "file": "launch/launch-hero-1920x1080.png",
+        "format": "PNG",
+        "width": 1920,
+        "height": 1080,
+        "bytes": 4404666,
+        "sha256": "679ee00d7f02e5f7f6ab24888c8bcd4e73e37bdff727831fe7211d46028a1bf6",
+        "source": "originals/key-art/launch-hero.png",
+        "transform": "cover-scale Lanczos resize, center crop to 1920x1080"
+      }
+    ],
+    "contactSheet": {
+      "file": "contact-sheet.png",
+      "format": "PNG",
+      "width": 1744,
+      "height": 1820,
+      "bytes": 2544881,
+      "sha256": "be96455f816573a52177bd9252224abf283134c1752bab0356a4aac76333898d"
+    }
+  }
+}

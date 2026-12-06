@@ -2,7 +2,7 @@
   "schema_version": 1,
   "phase": "P6-T4",
   "styleReferenceJobId": "119f7ac3-a7eb-44f5-baf4-7ac7c0e070ec",
-  "approval_status": "pending_owner_review",
+  "approval_status": "approved_by_owner",
   "totalQuotedCredits": 33.0,
   "icons": [
     {

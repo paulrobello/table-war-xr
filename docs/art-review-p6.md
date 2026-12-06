@@ -1,6 +1,6 @@
 # Table War XR — Phase 6 Art & Shader Review Index (`P6-T4`)
 
-> **Status: GLBs, Textures & Shaders APPROVED BY OWNER (2026-12-05, 10:06 PM PST); 11 Higgsfield P6 icons staged and ready for owner review.** Nothing in this batch has been promoted into `public/assets/` yet. Runtime promotion into `public/assets/` (`P6-T6`) remains gated on final batch sign-off in [§6 Owner Sign-Off](#6-owner-sign-off).
+> **Status: OWNER_SIGN_OFF: APPROVED (2026-12-05, 10:11 PM PST).** Paul Robello approved all 14 Phase 6 GLBs, 27 KTX2 textures, `magic-shaders.ts`, and all 11 new Phase 6 Higgsfield War-Chest RGBA icons in [§6 Owner Sign-Off](#6-owner-sign-off) for `P6-T6` runtime promotion into `public/assets/`.
 >
 > **Higgsfield P6 War-Chest Icons:** Deferred pending separate paid-credit confirmation (`0` Higgsfield credits spent in this pass; see [§5 Phase 6 War-Chest Icons](#5-phase-6-war-chest-icons-pending-paid-credit-confirmation)).
 >
@@ -142,6 +142,6 @@ Paul: check each item you approve for `P6-T6` runtime promotion into `public/ass
 | 9 | Barbed Wire Strip (`barbed_wire.glb`) | 86 | - [x] Approved |
 | 10 | Automated Ballista / Arcane Turret (`ballista_turret.glb`) | 85 | - [x] Approved |
 | 11 | Phase 6 Custom Spell & Grenade Shaders (`src/render/magic-shaders.ts`) | — (9/9 tests) | - [x] Approved |
-| 12 | Phase 6 Higgsfield War-Chest Icons (11 new RGBA cutouts) | Staged (33.00 credits) | - [ ] Approved |
+| 12 | Phase 6 Higgsfield War-Chest Icons (11 new RGBA cutouts) | Staged (33.00 credits) | - [x] Approved |
 
-- [ ] **Batch sign-off:** Paul Robello approves the Phase 6 Blender 5.2.2 LTS asset & shader batch above for `P6-T6` runtime promotion.
+- [x] **Batch sign-off:** Paul Robello approves the Phase 6 Blender 5.2.2 LTS asset, shader, and icon batch above for `P6-T6` runtime promotion (`OWNER_SIGN_OFF: APPROVED`, 2026-12-05 10:11 PM PST).

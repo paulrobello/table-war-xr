@@ -125,6 +125,23 @@ export interface BlockoutSyncState {
   readonly timeSec?: number;
 }
 
+/**
+ * Categories whose promoted Blender GLB visuals are mounted by `entity-renderer.ts`. A promoted
+ * category hides only its blockout meshes; transforms, pools, counters, and portal occlusion
+ * registration keep running so the GLB visuals parented into these groups stay in sync.
+ */
+export interface BlockoutPromotedOverrides {
+  readonly keep: boolean;
+  readonly fences: boolean;
+  readonly walls: boolean;
+  readonly portals: boolean;
+  readonly spear: boolean;
+  readonly handgun: boolean;
+  readonly bow: boolean;
+  readonly arrows: boolean;
+  readonly enemyArchetypes: ReadonlySet<EnemyArchetypeId>;
+}
+
 export interface BlockoutRenderer {
   readonly root: THREE.Group;
   readonly keepGroup: THREE.Group;
@@ -135,7 +152,9 @@ export interface BlockoutRenderer {
   readonly renderedWalls: number;
   readonly renderedArrows: number;
   readonly renderedPortals: number;
+  readonly promotedOverrides: Readonly<BlockoutPromotedOverrides>;
   sync(state: BlockoutSyncState): void;
+  setPromotedOverrides(overrides: Partial<BlockoutPromotedOverrides>): void;
   dispose(): void;
 }
 
@@ -189,6 +208,7 @@ interface PortalVisualSlot {
   readonly root: THREE.Group;
   readonly mouth: THREE.Object3D;
   readonly coreMesh: THREE.Mesh;
+  readonly bodyMeshes: readonly THREE.Mesh[];
   unregisterOcclusion: (() => void) | null;
   boundPortalId: string;
   boundX: number;
@@ -229,6 +249,19 @@ export function createBlockoutRenderer(
 
   const ownedMaterials = new Set<THREE.Material>();
   const ownedGeometries = new Set<THREE.BufferGeometry>();
+  const promoted: {
+    -readonly [K in keyof BlockoutPromotedOverrides]: BlockoutPromotedOverrides[K];
+  } = {
+    keep: false,
+    fences: false,
+    walls: false,
+    portals: false,
+    spear: false,
+    handgun: false,
+    bow: false,
+    arrows: false,
+    enemyArchetypes: new Set<EnemyArchetypeId>(),
+  };
 
   const registerMat = <T extends THREE.Material>(raw: T, skipOcclusion = false): T => {
     ownedMaterials.add(raw);
@@ -477,6 +510,7 @@ export function createBlockoutRenderer(
       root: portalGroup,
       mouth,
       coreMesh,
+      bodyMeshes: [leftPillar, rightPillar, lintel, plinth, coreMesh],
       unregisterOcclusion: null,
       boundPortalId: '',
       boundX: Number.NaN,
@@ -949,6 +983,9 @@ export function createBlockoutRenderer(
     tip.position.set(0, 0, bDim.arrowLength + 0.015);
     const fletch = new THREE.Mesh(arrowFletchGeo, fletchingMat);
     fletch.position.set(0, 0, 0.02);
+    shaft.userData.blockoutBody = true;
+    tip.userData.blockoutBody = true;
+    fletch.userData.blockoutBody = true;
     g.add(shaft, tip, fletch);
     return g;
   };
@@ -1079,7 +1116,7 @@ export function createBlockoutRenderer(
     if (keepTower.material !== stoneMat) {
       keepTower.material = stoneMat;
     }
-    keepCrest.visible = ratio > 0;
+    keepCrest.visible = ratio > 0 && !promoted.keep;
     if (ratio > 0) {
       const bob = Math.sin((state.timeSec ?? 0) * 2.2) * 0.005;
       keepCrest.position.y = 0.288 + bob;
@@ -1190,6 +1227,16 @@ export function createBlockoutRenderer(
     finalizeInstancedMesh(wallSplinteredInst, wsCount);
     finalizeInstancedMesh(wallBreachedInst, wbCount);
     renderedWalls = fiCount + fsCount + fbCount + wiCount + wsCount + wbCount;
+    if (promoted.fences) {
+      fenceIntactInst.visible = false;
+      fenceSplinteredInst.visible = false;
+      fenceBreachedInst.visible = false;
+    }
+    if (promoted.walls) {
+      wallIntactInst.visible = false;
+      wallSplinteredInst.visible = false;
+      wallBreachedInst.visible = false;
+    }
 
     let pvCount = 0;
     let piCount = 0;
@@ -1308,7 +1355,7 @@ export function createBlockoutRenderer(
       }
       const rag = ragdolls[i];
       activeRagdollEnemyIds.add(rag.enemyId);
-      slot.root.visible = true;
+      slot.root.visible = !promoted.enemyArchetypes.has(rag.archetype);
 
       const arch = BLOCKOUT_DIMENSIONS.enemies[rag.archetype];
       const h = arch.height;
@@ -1354,7 +1401,7 @@ export function createBlockoutRenderer(
         continue;
       }
       const sev = severed[i];
-      slot.root.visible = true;
+      slot.root.visible = !promoted.enemyArchetypes.has(sev.archetype);
       slot.root.position.set(sev.x, sev.y, sev.z);
       slot.root.quaternion.set(sev.qx, sev.qy, sev.qz, sev.qw);
       const h = BLOCKOUT_DIMENSIONS.enemies[sev.archetype].height;
@@ -1390,7 +1437,7 @@ export function createBlockoutRenderer(
 
       const slot = enemyRigPool[slotIdx];
       slotIdx += 1;
-      slot.root.visible = true;
+      slot.root.visible = !promoted.enemyArchetypes.has(enemy.archetype);
       slot.root.position.set(enemy.x, enemy.y, enemy.z);
       slot.root.rotation.set(0, enemy.yawRadians, 0);
 
@@ -1646,6 +1693,46 @@ export function createBlockoutRenderer(
     renderedArrows = visibleArrows;
   }
 
+  function setPromotedOverrides(overrides: Partial<BlockoutPromotedOverrides>): void {
+    if (disposed) return;
+    if (overrides.keep !== undefined) promoted.keep = overrides.keep;
+    if (overrides.fences !== undefined) promoted.fences = overrides.fences;
+    if (overrides.walls !== undefined) promoted.walls = overrides.walls;
+    if (overrides.portals !== undefined) promoted.portals = overrides.portals;
+    if (overrides.spear !== undefined) promoted.spear = overrides.spear;
+    if (overrides.handgun !== undefined) promoted.handgun = overrides.handgun;
+    if (overrides.bow !== undefined) promoted.bow = overrides.bow;
+    if (overrides.arrows !== undefined) promoted.arrows = overrides.arrows;
+    if (overrides.enemyArchetypes !== undefined) {
+      const target = promoted.enemyArchetypes as Set<EnemyArchetypeId>;
+      target.clear();
+      for (const id of overrides.enemyArchetypes) target.add(id);
+    }
+
+    keepPlinth.visible = !promoted.keep;
+    keepTower.visible = !promoted.keep;
+    keepParapet.visible = !promoted.keep;
+    if (promoted.keep) keepCrest.visible = false;
+    for (let i = 0; i < portalSlots.length; i += 1) {
+      const meshes = portalSlots[i].bodyMeshes;
+      for (let m = 0; m < meshes.length; m += 1) meshes[m].visible = !promoted.portals;
+    }
+    spearShaftMesh.visible = !promoted.spear;
+    spearTipMesh.visible = !promoted.spear;
+    hgSlideMesh.visible = !promoted.handgun;
+    hgGripMesh.visible = !promoted.handgun;
+    bowUpperLimb.visible = !promoted.bow;
+    bowLowerLimb.visible = !promoted.bow;
+    bowRiserMesh.visible = !promoted.bow;
+    bowStringLine.visible = !promoted.bow;
+    const arrowGroups = [nockedArrowGroup, ...arrowPool];
+    for (const group of arrowGroups) {
+      for (const child of group.children) {
+        if (child.userData.blockoutBody) child.visible = !promoted.arrows;
+      }
+    }
+  }
+
   function sync(state: BlockoutSyncState): void {
     if (disposed) return;
     if (!state.arenaPlaced) {
@@ -1706,7 +1793,9 @@ export function createBlockoutRenderer(
     get renderedPortals() {
       return renderedPortals;
     },
+    promotedOverrides: promoted,
     sync,
+    setPromotedOverrides,
     dispose,
   };
 }

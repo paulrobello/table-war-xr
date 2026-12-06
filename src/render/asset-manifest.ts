@@ -170,3 +170,23 @@ export function resolvePromotedAudioUrl(
   }
   return null;
 }
+
+/**
+ * Promoted GLBs reference KTX2 maps by relative URIs that do not exist next to the model
+ * (`textures/<name>.ktx2`, `../textures/<name>.ktx2`); the manifest owns the real locations.
+ * Returns a URL modifier mapping any `*.ktx2` request to the manifest URL with that file name.
+ */
+export function createPromotedTextureUrlResolver(
+  manifest: RuntimeAssetManifest,
+): (url: string) => string {
+  const byFileName = new Map<string, string>();
+  for (const url of Object.values(manifest.textures)) {
+    const name = url.slice(url.lastIndexOf('/') + 1);
+    if (name) byFileName.set(name, url);
+  }
+  return (url: string): string => {
+    if (!url.endsWith('.ktx2')) return url;
+    const name = url.slice(url.lastIndexOf('/') + 1);
+    return byFileName.get(name) ?? url;
+  };
+}

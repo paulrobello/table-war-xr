@@ -34,8 +34,26 @@ import {
   type RagdollPool,
 } from './physics/ragdoll-pool.ts';
 import { initRapier, TableWarPhysicsWorld } from './physics/rapier-world.ts';
-import { type BlockoutRenderer, createBlockoutRenderer } from './render/blockouts.ts';
+import { createStreamingAssetLoader, type StreamingAssetLoader } from './render/asset-loader.ts';
+import {
+  createPromotedTextureUrlResolver,
+  fetchRuntimeAssetManifest,
+  resolvePromotedModelUrl,
+} from './render/asset-manifest.ts';
 import { type BloodPoolSystem, createBloodPoolSystem } from './render/blood-pool.ts';
+import {
+  createEntityRenderer,
+  type EntityRenderer,
+  precompileEntityShaders,
+} from './render/entity-renderer.ts';
+import { createTableWarLighting, type TableWarLighting } from './render/lighting.ts';
+import { createLoadingVeil } from './render/precompile.ts';
+import {
+  attachPromotedWarTable,
+  createVrWarRoomFactory,
+  createWarRoomMaterialKit,
+  type PromotedWarTableHandle,
+} from './render/vr-war-room.ts';
 import {
   type CombatEngine,
   createCombatEngine,
@@ -106,7 +124,10 @@ export interface TableWarDebugHandle {
   readonly ragdollPool: RagdollPool | null;
   readonly handColliderRig: HandColliderRig | null;
   readonly weaponManager: WeaponManager;
-  readonly blockouts: BlockoutRenderer;
+  readonly blockouts: EntityRenderer;
+  readonly entities: EntityRenderer;
+  readonly lighting: TableWarLighting;
+  readonly promotedAssetsReady: Promise<boolean>;
   readonly bloodPool: BloodPoolSystem;
   readonly rapierReady: Promise<boolean>;
   stepCombat(dt: number): void;
@@ -134,28 +155,15 @@ export function configureTableWarFonts(): void {
   configureLabelFonts({ main: LABEL_FONT_URL, symbols: LABEL_SYMBOL_FONT_URL });
 }
 
+/**
+ * MR-only marker group. The single shared light rig (hemisphere fill, shadowed key light, and
+ * pooled transient lights) lives in `render/lighting.ts` and serves both MR and VR so the light
+ * count baked into every shader program never changes between modes.
+ */
 function createMrLightRig(): THREE.Group {
   const group = new THREE.Group();
   group.name = 'table-war-mr-lights';
   group.visible = false;
-
-  const hemi = new THREE.HemisphereLight(0xcdd8f0, 0x3a2e25, 0.95);
-  hemi.name = 'mr-ambient';
-
-  const dir = new THREE.DirectionalLight(0xffe6c7, 1.45);
-  dir.name = 'mr-key-light';
-  dir.position.set(1.4, 2.8, 0.9);
-  dir.target.position.set(0, 0.75, -0.85);
-  dir.castShadow = true;
-  dir.shadow.mapSize.set(1024, 1024);
-  dir.shadow.camera.near = 0.2;
-  dir.shadow.camera.far = 6;
-  dir.shadow.camera.left = -1.4;
-  dir.shadow.camera.right = 1.4;
-  dir.shadow.camera.top = 1.4;
-  dir.shadow.camera.bottom = -1.4;
-
-  group.add(hemi, dir, dir.target);
   return group;
 }
 
@@ -267,8 +275,10 @@ export function bootTableWarApp(
       alpha: true,
     });
   renderer.xr.enabled = true;
-  if (!options.renderer && renderer.shadowMap) {
-    renderer.shadowMap.enabled = true;
+  const realRenderer = !options.renderer;
+  const lighting = createTableWarLighting();
+  if (realRenderer) {
+    lighting.configureRenderer(renderer);
   }
 
   if (typeof window !== 'undefined' && !options.renderer) {
@@ -346,7 +356,9 @@ export function bootTableWarApp(
     : null;
   let loadTestStarted = false;
 
+  const warRoomKit = createWarRoomMaterialKit();
   const arenaManager = createArenaManager(scene, {
+    vrWorldFactory: createVrWarRoomFactory(warRoomKit),
     anchorStorage: db.createAnchorStorage(),
     initialSeatedSettings: {
       seatedMode: initialSettings.seatedMode,
@@ -360,10 +372,15 @@ export function bootTableWarApp(
     occluderParent: scene,
   });
 
-  const blockouts = createBlockoutRenderer(arenaManager.arenaRoot, {
+  const blockouts = createEntityRenderer(arenaManager.arenaRoot, {
     arenaOcclusion,
     applyMaterial: arenaOcclusion.applyMaterial,
   });
+  lighting.configureShadowCatcher(arenaOcclusion.shadowCatcher);
+  arenaManager.arenaRoot.add(lighting.root);
+  if (realRenderer) {
+    lighting.applyEnvironment(scene, renderer);
+  }
   const bloodPool = createBloodPoolSystem({
     goreIntensity: initialSettings.goreIntensity,
     rng: rngStreams.gore,
@@ -374,6 +391,61 @@ export function bootTableWarApp(
 
   const mrLightGroup = createMrLightRig();
   scene.add(mrLightGroup);
+
+  let assetLoader: StreamingAssetLoader | null = null;
+  let promotedWarTable: PromotedWarTableHandle | null = null;
+  const promotedAssetsReady: Promise<boolean> = realRenderer
+    ? loadPromotedRuntimeAssets().catch((error: unknown) => {
+        console.warn('Promoted assets unavailable; keeping blockout visuals.', error);
+        return false;
+      })
+    : Promise.resolve(false);
+
+  async function loadPromotedRuntimeAssets(): Promise<boolean> {
+    const manifest = await fetchRuntimeAssetManifest();
+    if (disposed || Object.keys(manifest.models).length === 0) return false;
+    assetLoader = createStreamingAssetLoader({
+      renderer,
+      urlModifier: createPromotedTextureUrlResolver(manifest),
+    });
+    const loader = assetLoader;
+    const report = await blockouts.loadPromotedAssets(loader, manifest);
+    if (disposed) return false;
+    perfRecorder.mark('promoted-assets', `ok=${report.loaded.length} fail=${report.failed.length}`);
+
+    const tableUrl = resolvePromotedModelUrl(manifest, 'vr_table');
+    const virtualTable = arenaManager.arenaRoot.getObjectByName('virtual-war-table');
+    if (tableUrl && virtualTable) {
+      try {
+        const table = await loader.loadGltf(tableUrl);
+        if (!disposed) {
+          promotedWarTable = attachPromotedWarTable(
+            virtualTable,
+            table.scene,
+            warRoomKit,
+            arenaOcclusion.applyMaterial,
+          );
+        }
+      } catch (error: unknown) {
+        console.warn('vr_table.glb unavailable; keeping blockout war-table.', error);
+      }
+    }
+    if (disposed) return false;
+
+    const veil = createLoadingVeil();
+    camera.add(veil.group);
+    veil.group.position.set(0, 0, -0.6);
+    const orphanCamera = camera.parent === null;
+    if (orphanCamera) scene.add(camera);
+    try {
+      await precompileEntityShaders(renderer, scene, camera, blockouts, warRoomKit, { veil });
+    } finally {
+      veil.group.removeFromParent();
+      veil.dispose();
+      if (orphanCamera) scene.remove(camera);
+    }
+    return report.loaded.length > 0;
+  }
 
   const inputRig = createInputRig({
     mountVisuals: mountXrUi,
@@ -726,6 +798,7 @@ export function bootTableWarApp(
     if (existing !== null) return existing;
     const enemy = combatEngine.getEnemy(enemyId);
     if (!enemy) return null;
+    const boneTransforms = blockouts.captureRagdollPose(enemy.id) ?? undefined;
     const slotId = ragdollPool.activateFromEnemy({
       enemyId: enemy.id,
       archetype: enemy.archetype,
@@ -733,6 +806,7 @@ export function bootTableWarApp(
       yawRadians: enemy.yawRadians,
       initialImpulse: impulse,
       grabbed,
+      boneTransforms,
     });
     return slotId >= 0 ? slotId : null;
   }
@@ -842,6 +916,7 @@ export function bootTableWarApp(
           break;
         }
         case 'sapper_exploded': {
+          lighting.flash('keg_explosion', ev.x, ev.y + 0.08, ev.z);
           bloodPool.spawnBurst([ev.x, ev.y + 0.06, ev.z], [0, 1, 0], 26, 1.65);
           const poolY = ev.y <= -0.1 ? activeFloorOffsetY : 0;
           bloodPool.spawnPool(ev.x, poolY, ev.z, 0.09);
@@ -864,6 +939,13 @@ export function bootTableWarApp(
         }
         case 'keep_damaged': {
           keepHitFlashSec = 0.2;
+          break;
+        }
+        case 'enemy_spawned': {
+          if (ev.channel === 'portal') {
+            blockouts.triggerPortalSurge(1);
+            lighting.flash('portal_surge', ev.x, ev.y + 0.17, ev.z, 0.8);
+          }
           break;
         }
         case 'weapon_unlocked': {
@@ -991,6 +1073,15 @@ export function bootTableWarApp(
         }
         case 'haptic': {
           inputRig.pulse(ev.hand, ev.preset);
+          break;
+        }
+        case 'handgun_fire': {
+          lighting.flash(
+            'muzzle_flash',
+            ev.origin[0] + ev.direction[0] * 0.03,
+            ev.origin[1] + ev.direction[1] * 0.03,
+            ev.origin[2] + ev.direction[2] * 0.03,
+          );
           break;
         }
       }
@@ -1128,6 +1219,8 @@ export function bootTableWarApp(
     }
 
     bloodPool.update(safeDt);
+    lighting.update(safeDt);
+    blockouts.update(safeDt);
 
     const postSnap = combatEngine.getSnapshot();
     syncStunnedWakeupsAndNav(postSnap);
@@ -1245,6 +1338,7 @@ export function bootTableWarApp(
       xrSession.addEventListener('select', onXrSelect as EventListener);
 
       mrLightGroup.visible = mode === 'mr';
+      lighting.setMode(mode);
       if (mode === 'mr') {
         arenaOcclusion.setMode(settingsStore.getCurrent().roomOcclusion);
       } else {
@@ -1290,6 +1384,7 @@ export function bootTableWarApp(
       detachXrSessionListeners();
       resolvePendingConfirmations(null);
       mrLightGroup.visible = false;
+      lighting.setMode(null);
       hudPanel?.setVisible(false);
       warChestMenu?.close();
       arenaOcclusion.resetSession();
@@ -1753,6 +1848,9 @@ export function bootTableWarApp(
     },
     weaponManager,
     blockouts,
+    entities: blockouts,
+    lighting,
+    promotedAssetsReady,
     bloodPool,
     rapierReady,
     fsm,
@@ -1820,7 +1918,13 @@ export function bootTableWarApp(
       arenaOcclusion.dispose();
       arenaManager.dispose();
       bloodPool.dispose();
+      promotedWarTable?.dispose();
+      promotedWarTable = null;
       blockouts.dispose();
+      assetLoader?.dispose();
+      assetLoader = null;
+      lighting.dispose();
+      warRoomKit.dispose();
       spatialAudio.dispose();
       for (const child of mrLightGroup.children) {
         if (child instanceof THREE.Light) {

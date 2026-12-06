@@ -208,6 +208,8 @@ export interface StreamingAssetLoaderOptions {
   readonly renderer?: THREE.WebGLRenderer | null;
   readonly transcoderPath?: string;
   readonly maxUploadsPerFrame?: number;
+  /** Rewrites every GLB/KTX2 sub-resource URL (e.g. relative texture URIs to manifest URLs). */
+  readonly urlModifier?: (url: string) => string;
 }
 
 export interface StreamingAssetLoader {
@@ -229,13 +231,17 @@ export function createStreamingAssetLoader(
     options.maxUploadsPerFrame ?? DEFAULT_MAX_UPLOADS_PER_FRAME,
   );
 
-  const ktx2Loader = new KTX2Loader();
+  const manager = new THREE.LoadingManager();
+  if (options.urlModifier) {
+    manager.setURLModifier(options.urlModifier);
+  }
+  const ktx2Loader = new KTX2Loader(manager);
   ktx2Loader.setTranscoderPath(transcoderPath);
   if (options.renderer) {
     ktx2Loader.detectSupport(options.renderer);
   }
 
-  const gltfLoader = new GLTFLoader();
+  const gltfLoader = new GLTFLoader(manager);
   gltfLoader.setKTX2Loader(ktx2Loader);
 
   const gltfCache = new Map<string, LoadedGltfAsset>();

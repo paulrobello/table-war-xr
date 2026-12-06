@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "phase": "P6-T5",
-  "generated_at_utc": "2026-12-06T02:06:04+00:00",
-  "contract_sha256": "0673d1d976f775becac39d2240e2aa81182965d61016dbff867f18e428647c9d",
+  "generated_at_utc": "2026-12-06T05:42:14+00:00",
+  "contract_sha256": "38444d366fc7033e777b8c70281d2b87a933a8a133fa0bdafd6421f84d2768ab",
   "scripts": {
     "master_p6_sfx_sha256": "f4af450c248f389b9c21cf743266654a025b186442fe60bae96ae195d4c651cf",
     "master_sfx_sha256": "2f50c17d4e57fe8f824a525d8c02e056e124492eb4a6968c9a96940f0d0fd2fb",

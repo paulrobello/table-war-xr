@@ -296,7 +296,13 @@
       "duration_range_seconds": [0.15, 0.95],
       "loop": false,
       "prompt_influence": 0.65,
-      "text": "Heavy steel greatsword swung fast through the air, deep powerful blade whoosh with a sharp metallic edge whistle, single crisp swing, isolated dark-fantasy game sound effect with no music or speech"
+      "text": "Heavy steel greatsword swung fast through the air, deep powerful blade whoosh with a sharp metallic edge whistle, single crisp swing, isolated dark-fantasy game sound effect with no music or speech",
+      "retry_parameters": {
+        "take-02": {
+          "text": "Heavy battle axe and broadsword swung powerfully through the air, deep low-pitched wind rush and weighty air-cutting whoosh with subtle dark steel resonance, no whistle or high-pitched tone, single crisp swing, isolated dark-fantasy game sound effect with no music or speech"
+        }
+      },
+      "selected_take": "take-02"
     },
     {
       "id": "blade-cleave-sever",
@@ -351,7 +357,13 @@
       "duration_range_seconds": [0.18, 1.1],
       "loop": false,
       "prompt_influence": 0.65,
-      "text": "Metal ring pin pulled from a glass alchemical flask grenade with a sharp click, then a flint strike and bright chemical ignition flare hiss, isolated dark-fantasy game sound effect with no music or speech"
+      "text": "Metal ring pin pulled from a glass alchemical flask grenade with a sharp click, then a flint strike and bright chemical ignition flare hiss, isolated dark-fantasy game sound effect with no music or speech",
+      "retry_parameters": {
+        "take-02": {
+          "text": "Loud crisp metallic pin pulled from an iron grenade with a sharp clink, immediately followed by a bright roaring flint spark flare and loud sizzling fuse ignition hiss, full presence, isolated dark-fantasy game sound effect with no music or speech"
+        }
+      },
+      "selected_take": "take-02"
     },
     {
       "id": "grenade-fuse-sizzle",
@@ -428,7 +440,13 @@
       "duration_range_seconds": [0.2, 1.35],
       "loop": false,
       "prompt_influence": 0.6,
-      "text": "Taut barbed wire snagging and tangling a struggling creature, sharp wire twangs, scraping metal barbs tearing cloth and flesh, continuous struggle, isolated dark-fantasy game sound effect with no music or speech"
+      "text": "Taut barbed wire snagging and tangling a struggling creature, sharp wire twangs, scraping metal barbs tearing cloth and flesh, continuous struggle, isolated dark-fantasy game sound effect with no music or speech",
+      "retry_parameters": {
+        "take-02": {
+          "text": "Loud dense steel barbed wire coils snapping taut and whipping tight with resonant metallic twangs, harsh scraping iron barbs and heavy ripping snag, full-bodied foreground volume, isolated dark-fantasy game sound effect with no music or speech"
+        }
+      },
+      "selected_take": "take-02"
     },
     {
       "id": "ballista-crank-fire",
@@ -439,7 +457,14 @@
       "duration_range_seconds": [0.5, 2.6],
       "loop": false,
       "prompt_influence": 0.6,
-      "text": "Wooden siege ballista: rapid ratcheting winch crank creaking under rope tension, building straight into a heavy release thunk and bolt whoosh, continuous, isolated dark-fantasy game sound effect with no music or speech"
+      "text": "Wooden siege ballista: rapid ratcheting winch crank creaking under rope tension, building straight into a heavy release thunk and bolt whoosh, continuous, isolated dark-fantasy game sound effect with no music or speech",
+      "retry_parameters": {
+        "take-02": {
+          "text": "Siege ballista firing: two quick wooden ratchet clicks immediately releasing into a loud heavy bowstring snap, powerful wooden rail thwack, and fast heavy crossbow bolt launch whoosh firing forward, isolated dark-fantasy game sound effect with no music or speech"
+        }
+      },
+      "selected_take": "take-02",
+      "peak_limited": true
     },
     {
       "id": "fireball-conjure-explode",
@@ -461,7 +486,13 @@
       "duration_range_seconds": [0.35, 1.85],
       "loop": false,
       "prompt_influence": 0.6,
-      "text": "Dark magic chain lightning, violent electric crackling arcs jumping between targets with sharp zaps, buzzing sizzle and snapping thunder pops, continuous, isolated dark-fantasy game sound effect with no music or speech"
+      "text": "Dark magic chain lightning, violent electric crackling arcs jumping between targets with sharp zaps, buzzing sizzle and snapping thunder pops, continuous, isolated dark-fantasy game sound effect with no music or speech",
+      "retry_parameters": {
+        "take-02": {
+          "text": "Continuous high-voltage electric arc sizzling and crackling, rapid sharp Tesla coil zaps, buzzing electrical current and snapping plasma sparks arcing through the air, no bass impact or explosion, isolated dark-fantasy game sound effect with no music or speech"
+        }
+      },
+      "selected_take": "take-02"
     },
     {
       "id": "frost-nova-freeze-shatter",

@@ -5,7 +5,7 @@ import type {
   VelocitySample,
 } from '@par/xr-workspace';
 import * as THREE from 'three';
-import type { MvpDefenseId } from '../content/defenses.ts';
+import type { DefenseId } from '../content/defenses.ts';
 import { type EnemyArchetypeId, getEnemySpec, type HitZone } from '../content/enemies.ts';
 import type { P6WeaponId, WeaponId } from '../content/weapons.ts';
 import type { Vec2XZ } from '../nav/nav-grid.ts';
@@ -13,7 +13,7 @@ import type { EnemyPoseInput } from '../physics/hand-colliders.ts';
 import type { DefenseSegment } from '../sim/defense-store.ts';
 import type { HandInputFrame, InputRigState, InputSourceKind } from '../xr/input-rig.ts';
 
-export type BuildToolId = 'none' | MvpDefenseId | 'repair_tool';
+export type BuildToolId = 'none' | DefenseId | 'repair_tool';
 
 export interface WeaponEnemyTarget extends EnemyPoseInput {
   readonly state?: string;
@@ -171,7 +171,7 @@ export interface HandgunReloadCompleteEvent {
 
 export interface CommitDefensePolylineEvent {
   readonly type: 'commit_defense_polyline';
-  readonly defenseId: MvpDefenseId;
+  readonly defenseId: DefenseId;
   readonly points: readonly Vec2XZ[];
 }
 

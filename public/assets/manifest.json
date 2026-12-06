@@ -49,6 +49,26 @@
         "mp3": "./assets/audio/sfx/arrow-impact.mp3",
         "ogg": "./assets/audio/sfx/arrow-impact.ogg"
       },
+      "ballista-crank-fire": {
+        "mp3": "./assets/audio/sfx/ballista-crank-fire.mp3",
+        "ogg": "./assets/audio/sfx/ballista-crank-fire.ogg"
+      },
+      "barbed-wire-snare": {
+        "mp3": "./assets/audio/sfx/barbed-wire-snare.mp3",
+        "ogg": "./assets/audio/sfx/barbed-wire-snare.ogg"
+      },
+      "blade-armor-clang": {
+        "mp3": "./assets/audio/sfx/blade-armor-clang.mp3",
+        "ogg": "./assets/audio/sfx/blade-armor-clang.ogg"
+      },
+      "blade-cleave-sever": {
+        "mp3": "./assets/audio/sfx/blade-cleave-sever.mp3",
+        "ogg": "./assets/audio/sfx/blade-cleave-sever.ogg"
+      },
+      "blade-heavy-whoosh": {
+        "mp3": "./assets/audio/sfx/blade-heavy-whoosh.mp3",
+        "ogg": "./assets/audio/sfx/blade-heavy-whoosh.ogg"
+      },
       "blood-splat-01": {
         "mp3": "./assets/audio/sfx/blood-splat-01.mp3",
         "ogg": "./assets/audio/sfx/blood-splat-01.ogg"
@@ -56,6 +76,14 @@
       "blood-splat-02": {
         "mp3": "./assets/audio/sfx/blood-splat-02.mp3",
         "ogg": "./assets/audio/sfx/blood-splat-02.ogg"
+      },
+      "blunderbuss-boom": {
+        "mp3": "./assets/audio/sfx/blunderbuss-boom.mp3",
+        "ogg": "./assets/audio/sfx/blunderbuss-boom.ogg"
+      },
+      "blunderbuss-pump-reload": {
+        "mp3": "./assets/audio/sfx/blunderbuss-pump-reload.mp3",
+        "ogg": "./assets/audio/sfx/blunderbuss-pump-reload.ogg"
       },
       "bow-draw-creak": {
         "mp3": "./assets/audio/sfx/bow-draw-creak.mp3",
@@ -65,13 +93,29 @@
         "mp3": "./assets/audio/sfx/bow-twang-release.mp3",
         "ogg": "./assets/audio/sfx/bow-twang-release.ogg"
       },
+      "chain-lightning-crackle": {
+        "mp3": "./assets/audio/sfx/chain-lightning-crackle.mp3",
+        "ogg": "./assets/audio/sfx/chain-lightning-crackle.ogg"
+      },
+      "chainlink-rattle-snap": {
+        "mp3": "./assets/audio/sfx/chainlink-rattle-snap.mp3",
+        "ogg": "./assets/audio/sfx/chainlink-rattle-snap.ogg"
+      },
       "enemy-splat": {
         "mp3": "./assets/audio/sfx/enemy-splat.mp3",
         "ogg": "./assets/audio/sfx/enemy-splat.ogg"
       },
+      "fireball-conjure-explode": {
+        "mp3": "./assets/audio/sfx/fireball-conjure-explode.mp3",
+        "ogg": "./assets/audio/sfx/fireball-conjure-explode.ogg"
+      },
       "fist-smash-crunch": {
         "mp3": "./assets/audio/sfx/fist-smash-crunch.mp3",
         "ogg": "./assets/audio/sfx/fist-smash-crunch.ogg"
+      },
+      "frost-nova-freeze-shatter": {
+        "mp3": "./assets/audio/sfx/frost-nova-freeze-shatter.mp3",
+        "ogg": "./assets/audio/sfx/frost-nova-freeze-shatter.ogg"
       },
       "goblin-vocal": {
         "mp3": "./assets/audio/sfx/goblin-vocal.mp3",
@@ -80,6 +124,18 @@
       "gold-coin-clink": {
         "mp3": "./assets/audio/sfx/gold-coin-clink.mp3",
         "ogg": "./assets/audio/sfx/gold-coin-clink.ogg"
+      },
+      "grenade-fuse-sizzle": {
+        "mp3": "./assets/audio/sfx/grenade-fuse-sizzle.mp3",
+        "ogg": "./assets/audio/sfx/grenade-fuse-sizzle.ogg"
+      },
+      "grenade-ignite-hiss": {
+        "mp3": "./assets/audio/sfx/grenade-ignite-hiss.mp3",
+        "ogg": "./assets/audio/sfx/grenade-ignite-hiss.ogg"
+      },
+      "grenade-shrapnel-blast": {
+        "mp3": "./assets/audio/sfx/grenade-shrapnel-blast.mp3",
+        "ogg": "./assets/audio/sfx/grenade-shrapnel-blast.ogg"
       },
       "hand-grab": {
         "mp3": "./assets/audio/sfx/hand-grab.mp3",
@@ -113,6 +169,18 @@
         "mp3": "./assets/audio/sfx/limb-sever-02.mp3",
         "ogg": "./assets/audio/sfx/limb-sever-02.ogg"
       },
+      "mg-barrel-overheat-hiss": {
+        "mp3": "./assets/audio/sfx/mg-barrel-overheat-hiss.mp3",
+        "ogg": "./assets/audio/sfx/mg-barrel-overheat-hiss.ogg"
+      },
+      "mg-belt-reload": {
+        "mp3": "./assets/audio/sfx/mg-belt-reload.mp3",
+        "ogg": "./assets/audio/sfx/mg-belt-reload.ogg"
+      },
+      "mg-burst-chatter": {
+        "mp3": "./assets/audio/sfx/mg-burst-chatter.mp3",
+        "ogg": "./assets/audio/sfx/mg-burst-chatter.ogg"
+      },
       "orc-roar": {
         "mp3": "./assets/audio/sfx/orc-roar.mp3",
         "ogg": "./assets/audio/sfx/orc-roar.ogg"
@@ -144,6 +212,18 @@
       "spear-thrust-impale": {
         "mp3": "./assets/audio/sfx/spear-thrust-impale.mp3",
         "ogg": "./assets/audio/sfx/spear-thrust-impale.ogg"
+      },
+      "spike-trap-impale": {
+        "mp3": "./assets/audio/sfx/spike-trap-impale.mp3",
+        "ogg": "./assets/audio/sfx/spike-trap-impale.ogg"
+      },
+      "stone-wall-crumble": {
+        "mp3": "./assets/audio/sfx/stone-wall-crumble.mp3",
+        "ogg": "./assets/audio/sfx/stone-wall-crumble.ogg"
+      },
+      "stone-wall-impact": {
+        "mp3": "./assets/audio/sfx/stone-wall-impact.mp3",
+        "ogg": "./assets/audio/sfx/stone-wall-impact.ogg"
       },
       "troll-bellow-stomp": {
         "mp3": "./assets/audio/sfx/troll-bellow-stomp.mp3",
@@ -274,6 +354,76 @@
       "path": "./assets/audio/sfx/arrow-impact.ogg",
       "sha256": "202093f2a299871fc42c77ba93f299f4048724b67fdafcef1f44560fbad8effd"
     },
+    "assets/audio/sfx/ballista-crank-fire.mp3": {
+      "approval_status": "approved_by_owner",
+      "bytes": 20781,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/ballista-crank-fire.mp3",
+      "sha256": "1259111a28e75f54359fdf3078fd3d9c03352892f25315a083b069076cbf5a49"
+    },
+    "assets/audio/sfx/ballista-crank-fire.ogg": {
+      "approval_status": "approved_by_owner",
+      "bytes": 17702,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/ballista-crank-fire.ogg",
+      "sha256": "f3603310d556632210f8b7ad5304439fdbed8a50fe4ae0a05805ec4e93c1967c"
+    },
+    "assets/audio/sfx/barbed-wire-snare.mp3": {
+      "approval_status": "approved_by_owner",
+      "bytes": 5037,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/barbed-wire-snare.mp3",
+      "sha256": "6d878247a07e5a03063f88a4913866df2d17831ca377e7e5aa0e8e280db61020"
+    },
+    "assets/audio/sfx/barbed-wire-snare.ogg": {
+      "approval_status": "approved_by_owner",
+      "bytes": 3380,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/barbed-wire-snare.ogg",
+      "sha256": "3833bf3dfecc6130e6eab341496a57c4254d6d45ac7b8473f08c4191fe944533"
+    },
+    "assets/audio/sfx/blade-armor-clang.mp3": {
+      "approval_status": "approved_by_owner",
+      "bytes": 6189,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/blade-armor-clang.mp3",
+      "sha256": "81348b8bb32e5595c5c9ee1118fbd15e472e9e9920bf26e24d852555d947493b"
+    },
+    "assets/audio/sfx/blade-armor-clang.ogg": {
+      "approval_status": "approved_by_owner",
+      "bytes": 4378,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/blade-armor-clang.ogg",
+      "sha256": "a0036f0759e258b09606b46d5318537ccacb66eadab6da1c30ab0f5f01d0b566"
+    },
+    "assets/audio/sfx/blade-cleave-sever.mp3": {
+      "approval_status": "approved_by_owner",
+      "bytes": 6189,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/blade-cleave-sever.mp3",
+      "sha256": "38df18e145646e6c33c69b726bdf5e7b9e2d2d2b8a8f1647b89980e65dc2de44"
+    },
+    "assets/audio/sfx/blade-cleave-sever.ogg": {
+      "approval_status": "approved_by_owner",
+      "bytes": 4342,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/blade-cleave-sever.ogg",
+      "sha256": "fa485bc20aa2be1475814c66eabdf9cde90da5f95bd2b0843b60248374efcf22"
+    },
+    "assets/audio/sfx/blade-heavy-whoosh.mp3": {
+      "approval_status": "approved_by_owner",
+      "bytes": 5805,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/blade-heavy-whoosh.mp3",
+      "sha256": "a09bda0fb676d829a597c7e59eee4bd3131b3be34fadba028b943a76b4896dac"
+    },
+    "assets/audio/sfx/blade-heavy-whoosh.ogg": {
+      "approval_status": "approved_by_owner",
+      "bytes": 3318,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/blade-heavy-whoosh.ogg",
+      "sha256": "d52d6f07319ac7f5d334b3f04f3efc87ea3205ce69a60ff719c1516480ee5e0e"
+    },
     "assets/audio/sfx/blood-splat-01.mp3": {
       "approval_status": "approved_by_owner",
       "bytes": 4653,
@@ -301,6 +451,34 @@
       "category": "audio_sfx",
       "path": "./assets/audio/sfx/blood-splat-02.ogg",
       "sha256": "8dfc8ebf1df586dcf5f4868a78564f65417b8cb80ec5236578f7015eb552967f"
+    },
+    "assets/audio/sfx/blunderbuss-boom.mp3": {
+      "approval_status": "approved_by_owner",
+      "bytes": 13101,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/blunderbuss-boom.mp3",
+      "sha256": "07b1c03cb8677d78572e7e0131b7994af4b6d09af77f386fc8f3c60b84f4dce6"
+    },
+    "assets/audio/sfx/blunderbuss-boom.ogg": {
+      "approval_status": "approved_by_owner",
+      "bytes": 7931,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/blunderbuss-boom.ogg",
+      "sha256": "97fdbc5fd27c11db69d048669235777fa9f1e02d145e85c46e73219f20818d5a"
+    },
+    "assets/audio/sfx/blunderbuss-pump-reload.mp3": {
+      "approval_status": "approved_by_owner",
+      "bytes": 6189,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/blunderbuss-pump-reload.mp3",
+      "sha256": "b5fa9c04a8c77322d01c6341d3df5e5ee7dad1170a340122562e81592cd6aefb"
+    },
+    "assets/audio/sfx/blunderbuss-pump-reload.ogg": {
+      "approval_status": "approved_by_owner",
+      "bytes": 4062,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/blunderbuss-pump-reload.ogg",
+      "sha256": "3b912bf8583bb9cf8453693e857143f5d456b0cea93262bf7350297bd912d50a"
     },
     "assets/audio/sfx/bow-draw-creak.mp3": {
       "approval_status": "approved_by_owner",
@@ -330,6 +508,34 @@
       "path": "./assets/audio/sfx/bow-twang-release.ogg",
       "sha256": "bd707444f2fde5898f4c13a16acd519d5e0ba085f86f44a8d5ec8507e6f5f1d7"
     },
+    "assets/audio/sfx/chain-lightning-crackle.mp3": {
+      "approval_status": "approved_by_owner",
+      "bytes": 22317,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/chain-lightning-crackle.mp3",
+      "sha256": "5b86906ebd31a920d9522db0d75e08222b80147b256c4de1021a74cbccab39f8"
+    },
+    "assets/audio/sfx/chain-lightning-crackle.ogg": {
+      "approval_status": "approved_by_owner",
+      "bytes": 15202,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/chain-lightning-crackle.ogg",
+      "sha256": "1fba5bbcbef6196923c62c96fa7bbcfd73d860dfbe456216e090c11482d6ef63"
+    },
+    "assets/audio/sfx/chainlink-rattle-snap.mp3": {
+      "approval_status": "approved_by_owner",
+      "bytes": 13101,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/chainlink-rattle-snap.mp3",
+      "sha256": "b0593d20f59822144b3f8290faa59ef36b9944cc63b40e53322412c561429fbe"
+    },
+    "assets/audio/sfx/chainlink-rattle-snap.ogg": {
+      "approval_status": "approved_by_owner",
+      "bytes": 7741,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/chainlink-rattle-snap.ogg",
+      "sha256": "dc5b3e4dbb79a9ab85a9b4150bd5d9595226e78a3a65adb2a739af04cb1f97da"
+    },
     "assets/audio/sfx/enemy-splat.mp3": {
       "approval_status": "approved_by_owner",
       "bytes": 3501,
@@ -344,6 +550,20 @@
       "path": "./assets/audio/sfx/enemy-splat.ogg",
       "sha256": "85531a13a08890dbe0d9051fd8e46212bcfcbf023f78ca13f4216ca9d1370751"
     },
+    "assets/audio/sfx/fireball-conjure-explode.mp3": {
+      "approval_status": "approved_by_owner",
+      "bytes": 28461,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/fireball-conjure-explode.mp3",
+      "sha256": "d8d27d4a8cfafdf704140ac6537a12b7aa83186f4a20cf4ad6bc6a5ed1ac4000"
+    },
+    "assets/audio/sfx/fireball-conjure-explode.ogg": {
+      "approval_status": "approved_by_owner",
+      "bytes": 17711,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/fireball-conjure-explode.ogg",
+      "sha256": "f53aed84b341a79eba2ab260bb79532562fe22a1225e1e5736762d514873f261"
+    },
     "assets/audio/sfx/fist-smash-crunch.mp3": {
       "approval_status": "approved_by_owner",
       "bytes": 9261,
@@ -357,6 +577,20 @@
       "category": "audio_sfx",
       "path": "./assets/audio/sfx/fist-smash-crunch.ogg",
       "sha256": "73b64c642eb8402289a53ebf48de5504b25b039cd2c05022149a9c8f13c941c1"
+    },
+    "assets/audio/sfx/frost-nova-freeze-shatter.mp3": {
+      "approval_status": "approved_by_owner",
+      "bytes": 21165,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/frost-nova-freeze-shatter.mp3",
+      "sha256": "7069e62e3669b0113b5367c5119aafd35f0e27edb192ab5c9ef10af54e3bf48f"
+    },
+    "assets/audio/sfx/frost-nova-freeze-shatter.ogg": {
+      "approval_status": "approved_by_owner",
+      "bytes": 13607,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/frost-nova-freeze-shatter.ogg",
+      "sha256": "245381403ed21f7ecf6c6419e2f3ca25a1dcbd51401f817f2743ef49b00a5af0"
     },
     "assets/audio/sfx/goblin-vocal.mp3": {
       "approval_status": "approved_by_owner",
@@ -385,6 +619,48 @@
       "category": "audio_sfx",
       "path": "./assets/audio/sfx/gold-coin-clink.ogg",
       "sha256": "2633594252c0357e82d27f3f68d8c84094d9bcf81d2b2744ec5313e8210ae823"
+    },
+    "assets/audio/sfx/grenade-fuse-sizzle.mp3": {
+      "approval_status": "approved_by_owner",
+      "bytes": 35757,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/grenade-fuse-sizzle.mp3",
+      "sha256": "055428dba4a23fb6604c46ae77af6bdd4800ee74b93cf9832f85e23b37f7dd28"
+    },
+    "assets/audio/sfx/grenade-fuse-sizzle.ogg": {
+      "approval_status": "approved_by_owner",
+      "bytes": 23534,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/grenade-fuse-sizzle.ogg",
+      "sha256": "601bd06d7745d7899c7dcf7746c030fdefbedaee47966e562eaa6b13a1782620"
+    },
+    "assets/audio/sfx/grenade-ignite-hiss.mp3": {
+      "approval_status": "approved_by_owner",
+      "bytes": 11181,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/grenade-ignite-hiss.mp3",
+      "sha256": "db20e29a2efc02f9594ed4fb8a34987cb3e4def05afc42bd67897ad869c1c7d6"
+    },
+    "assets/audio/sfx/grenade-ignite-hiss.ogg": {
+      "approval_status": "approved_by_owner",
+      "bytes": 8028,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/grenade-ignite-hiss.ogg",
+      "sha256": "7644f7d68dd7ef491a44d447c70700cece87ed8f58450275ebc610f9c26dc0f2"
+    },
+    "assets/audio/sfx/grenade-shrapnel-blast.mp3": {
+      "approval_status": "approved_by_owner",
+      "bytes": 21549,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/grenade-shrapnel-blast.mp3",
+      "sha256": "5425b9d3d6bafa5e9b9c184b31e9a325666a2e7a871e63a3622bd48e403040a2"
+    },
+    "assets/audio/sfx/grenade-shrapnel-blast.ogg": {
+      "approval_status": "approved_by_owner",
+      "bytes": 14945,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/grenade-shrapnel-blast.ogg",
+      "sha256": "544bdd6bf62cda1fc9b4ff630f016cda8f71821404608bce2f6f7128a237bac6"
     },
     "assets/audio/sfx/hand-grab.mp3": {
       "approval_status": "approved_by_owner",
@@ -498,6 +774,48 @@
       "path": "./assets/audio/sfx/limb-sever-02.ogg",
       "sha256": "6c6b1c6b2f3b00f36474463cbc6c8009ed9b72d90b74db90f62c1c3c61242bff"
     },
+    "assets/audio/sfx/mg-barrel-overheat-hiss.mp3": {
+      "approval_status": "approved_by_owner",
+      "bytes": 20781,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/mg-barrel-overheat-hiss.mp3",
+      "sha256": "87c90f45f53649585f37d0a5f6f47c33852e5e6bfe2258aa1ac22a60a98888d7"
+    },
+    "assets/audio/sfx/mg-barrel-overheat-hiss.ogg": {
+      "approval_status": "approved_by_owner",
+      "bytes": 9802,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/mg-barrel-overheat-hiss.ogg",
+      "sha256": "2391dca2c3fd38831ff869c1f3ed55555b6c5652a091cd903a35c73c4791ad94"
+    },
+    "assets/audio/sfx/mg-belt-reload.mp3": {
+      "approval_status": "approved_by_owner",
+      "bytes": 11181,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/mg-belt-reload.mp3",
+      "sha256": "3e558595245edf5303f9b6dfbf995051532f50cc8f9b188fd5ac231e70232fbd"
+    },
+    "assets/audio/sfx/mg-belt-reload.ogg": {
+      "approval_status": "approved_by_owner",
+      "bytes": 7225,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/mg-belt-reload.ogg",
+      "sha256": "6eb0f6bd58a15c35f7fecd5cd5a1f79ffee357153307315a49b0ca101010265b"
+    },
+    "assets/audio/sfx/mg-burst-chatter.mp3": {
+      "approval_status": "approved_by_owner",
+      "bytes": 15405,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/mg-burst-chatter.mp3",
+      "sha256": "ef010ef123278165f96df37eaf1ee8ffbcd2161d246827644ca7fb561d909214"
+    },
+    "assets/audio/sfx/mg-burst-chatter.ogg": {
+      "approval_status": "approved_by_owner",
+      "bytes": 7642,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/mg-burst-chatter.ogg",
+      "sha256": "c2480a4a8eb9b0026845087601b0b2ec0f7f50ec1995dcc2dc00e0920dc6a864"
+    },
     "assets/audio/sfx/orc-roar.mp3": {
       "approval_status": "approved_by_owner",
       "bytes": 13869,
@@ -609,6 +927,48 @@
       "category": "audio_sfx",
       "path": "./assets/audio/sfx/spear-thrust-impale.ogg",
       "sha256": "bd11066879d8fba3ae2782a9902db209d71da84d0d0710e2ab4ebc16c9f9da24"
+    },
+    "assets/audio/sfx/spike-trap-impale.mp3": {
+      "approval_status": "approved_by_owner",
+      "bytes": 10413,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/spike-trap-impale.mp3",
+      "sha256": "3678b1b2c8a4e10d910a4cb0443fc31512258e571a0d3fc22ce21592957ae55a"
+    },
+    "assets/audio/sfx/spike-trap-impale.ogg": {
+      "approval_status": "approved_by_owner",
+      "bytes": 5625,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/spike-trap-impale.ogg",
+      "sha256": "fc02382b9f87510f155f49e1993398acfcc34331ef1b6ea5aff80544d03d9972"
+    },
+    "assets/audio/sfx/stone-wall-crumble.mp3": {
+      "approval_status": "approved_by_owner",
+      "bytes": 25005,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/stone-wall-crumble.mp3",
+      "sha256": "de7c6229433e4d68cdce20810f7d7341e9d5455634591b2f3ace73deb0d03532"
+    },
+    "assets/audio/sfx/stone-wall-crumble.ogg": {
+      "approval_status": "approved_by_owner",
+      "bytes": 16410,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/stone-wall-crumble.ogg",
+      "sha256": "5d79ba230055c6a532d375673db5186e61e615f40cd0f93a1cccff40981f50a6"
+    },
+    "assets/audio/sfx/stone-wall-impact.mp3": {
+      "approval_status": "approved_by_owner",
+      "bytes": 7725,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/stone-wall-impact.mp3",
+      "sha256": "469ec0fa2157220e69eb8b093560a9fe964500d1d6013a816babf1dad29410fb"
+    },
+    "assets/audio/sfx/stone-wall-impact.ogg": {
+      "approval_status": "approved_by_owner",
+      "bytes": 4842,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/stone-wall-impact.ogg",
+      "sha256": "7bfcb3244cd6d0b43a1b3eff4770f9429e5828d87022ebd3bf7d55efdda8d70d"
     },
     "assets/audio/sfx/troll-bellow-stomp.mp3": {
       "approval_status": "approved_by_owner",
@@ -806,6 +1166,104 @@
       "path": "./assets/models/enemies/troll_brute.glb",
       "sha256": "09c424591f237762ddf9626e4c99c1f1a2466d4b0032d78ce7d67c8e433394ba"
     },
+    "assets/models/p6-defenses/ballista_turret.glb": {
+      "approval_status": "approved_by_owner",
+      "bytes": 64820,
+      "category": "model_glb",
+      "path": "./assets/models/p6-defenses/ballista_turret.glb",
+      "sha256": "9a63afb1700d5b8b572ae50043d877b58440661141488f12f1590ca38381d43a"
+    },
+    "assets/models/p6-defenses/barbed_wire.glb": {
+      "approval_status": "approved_by_owner",
+      "bytes": 103168,
+      "category": "model_glb",
+      "path": "./assets/models/p6-defenses/barbed_wire.glb",
+      "sha256": "b02c272e59ec3f144502f7cbcf62995f1f6c2c805a9ac79ea75a50ac4dd5a26a"
+    },
+    "assets/models/p6-defenses/chain_link_collapsed_breach.glb": {
+      "approval_status": "approved_by_owner",
+      "bytes": 23884,
+      "category": "model_glb",
+      "path": "./assets/models/p6-defenses/chain_link_collapsed_breach.glb",
+      "sha256": "64968e28b5ba037c22971873c65bb21a0ff2523177a7293deaa008dfab0d26f9"
+    },
+    "assets/models/p6-defenses/chain_link_intact.glb": {
+      "approval_status": "approved_by_owner",
+      "bytes": 44880,
+      "category": "model_glb",
+      "path": "./assets/models/p6-defenses/chain_link_intact.glb",
+      "sha256": "2b31db7537a43ad2fcf13cc37fcefcb1b3dae1ea4d221359180cd4e38872c94e"
+    },
+    "assets/models/p6-defenses/chain_link_torn_mesh.glb": {
+      "approval_status": "approved_by_owner",
+      "bytes": 26080,
+      "category": "model_glb",
+      "path": "./assets/models/p6-defenses/chain_link_torn_mesh.glb",
+      "sha256": "fa7aa3e29df8bb54d6745782b7f6c648cda720e3eea26d3ff9463972a3196604"
+    },
+    "assets/models/p6-defenses/spike_trap.glb": {
+      "approval_status": "approved_by_owner",
+      "bytes": 38956,
+      "category": "model_glb",
+      "path": "./assets/models/p6-defenses/spike_trap.glb",
+      "sha256": "5cb700c6f2c9c9625b0283d77fbeb9b98b5f5405a86e559139763532273cf607"
+    },
+    "assets/models/p6-defenses/stone_wall_cracked_masonry.glb": {
+      "approval_status": "approved_by_owner",
+      "bytes": 47408,
+      "category": "model_glb",
+      "path": "./assets/models/p6-defenses/stone_wall_cracked_masonry.glb",
+      "sha256": "b1ff6dd0a3bf26796e12b1414beee3c13b7dee73b0dea4266273f6a836d08614"
+    },
+    "assets/models/p6-defenses/stone_wall_intact.glb": {
+      "approval_status": "approved_by_owner",
+      "bytes": 61784,
+      "category": "model_glb",
+      "path": "./assets/models/p6-defenses/stone_wall_intact.glb",
+      "sha256": "b7c46f898048d3486f1659b4fbb33d214a8c32168b6602dd21b53b976da7571f"
+    },
+    "assets/models/p6-defenses/stone_wall_rubble_breach.glb": {
+      "approval_status": "approved_by_owner",
+      "bytes": 48528,
+      "category": "model_glb",
+      "path": "./assets/models/p6-defenses/stone_wall_rubble_breach.glb",
+      "sha256": "fd1b595df2a0735b9a7b1bd52ebcb54f2c62e77055ab0a6290643b03084b609c"
+    },
+    "assets/models/p6-weapons/battle_axe.glb": {
+      "approval_status": "approved_by_owner",
+      "bytes": 77008,
+      "category": "model_glb",
+      "path": "./assets/models/p6-weapons/battle_axe.glb",
+      "sha256": "80b050e3a6dabbf0d76f9038cb58dbbfa87c2825981adc5f5dcfc8a8ce3fa20c"
+    },
+    "assets/models/p6-weapons/grenade.glb": {
+      "approval_status": "approved_by_owner",
+      "bytes": 40224,
+      "category": "model_glb",
+      "path": "./assets/models/p6-weapons/grenade.glb",
+      "sha256": "6094b25393b04000c0b31d77c470cc70f8903bebedf06ef9a2cdfc3120906936"
+    },
+    "assets/models/p6-weapons/machine_gun.glb": {
+      "approval_status": "approved_by_owner",
+      "bytes": 114288,
+      "category": "model_glb",
+      "path": "./assets/models/p6-weapons/machine_gun.glb",
+      "sha256": "e11b0e8ae92003e2ce1bbc4845d7060f4069af9094bed795a713ece990a0d8f1"
+    },
+    "assets/models/p6-weapons/shotgun.glb": {
+      "approval_status": "approved_by_owner",
+      "bytes": 79292,
+      "category": "model_glb",
+      "path": "./assets/models/p6-weapons/shotgun.glb",
+      "sha256": "1a35305a0d74e0fd9e6d332271a28fec6a94c7789378c3ed91a51a700eab9c40"
+    },
+    "assets/models/p6-weapons/sword.glb": {
+      "approval_status": "approved_by_owner",
+      "bytes": 81444,
+      "category": "model_glb",
+      "path": "./assets/models/p6-weapons/sword.glb",
+      "sha256": "82d725859b0d4022915554fae703f33d6ffd491f9da30ace79762dfe59d5f71f"
+    },
     "assets/models/structures/keep.glb": {
       "approval_status": "approved_by_owner",
       "bytes": 341392,
@@ -1001,6 +1459,195 @@
       "category": "texture_ktx2",
       "path": "./assets/textures/enemies/troll_brute_orm.ktx2",
       "sha256": "0e1f83445ed78312e938e74bb2c293a64070b666ccb72acea47c1d64b940203d"
+    },
+    "assets/textures/p6-defenses/chain_link_trim_baseColor.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 93495,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/p6-defenses/chain_link_trim_baseColor.ktx2",
+      "sha256": "0d0f83c69b6a47bd75b9cd19fd6667cffbd649da769d36a31641cdffa5b34d14"
+    },
+    "assets/textures/p6-defenses/chain_link_trim_normal.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 77876,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/p6-defenses/chain_link_trim_normal.ktx2",
+      "sha256": "6ed53f91897eba4500f42a3f2508b8198292cf19765cb4679872f053b3bfb7be"
+    },
+    "assets/textures/p6-defenses/chain_link_trim_orm.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 70563,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/p6-defenses/chain_link_trim_orm.ktx2",
+      "sha256": "f94dc3b4770c9486e377d93c53410220cd1038af9bf2280180f8ea1ba272d31e"
+    },
+    "assets/textures/p6-defenses/p6_defense_trim_baseColor.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 148557,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/p6-defenses/p6_defense_trim_baseColor.ktx2",
+      "sha256": "765b2a9c4cf375dea5af82872918af7d5ef3962554bef4f4942e648b5ae4747d"
+    },
+    "assets/textures/p6-defenses/p6_defense_trim_emissive.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 6493,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/p6-defenses/p6_defense_trim_emissive.ktx2",
+      "sha256": "9eb0671aba24511bf459a1b05f53ba256c04db0b2c0bd562aa551431765a4d93"
+    },
+    "assets/textures/p6-defenses/p6_defense_trim_normal.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 149278,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/p6-defenses/p6_defense_trim_normal.ktx2",
+      "sha256": "e99e06e2c76e22f1dbcfd2b0add43da09654e6ab6da025ce1039af23a11af181"
+    },
+    "assets/textures/p6-defenses/p6_defense_trim_orm.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 137291,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/p6-defenses/p6_defense_trim_orm.ktx2",
+      "sha256": "e9951ddf8b0d9af78deaeb0e7e034da650a2d4e9691d479e3af5df0fc3a057d5"
+    },
+    "assets/textures/p6-weapons/battle_axe_baseColor.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 507759,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/p6-weapons/battle_axe_baseColor.ktx2",
+      "sha256": "66c5a1f41a522f59b4e27bf3e5f5b3fabb7e146bf8d68595969ed1d359a45f16"
+    },
+    "assets/textures/p6-weapons/battle_axe_emissive.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 12484,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/p6-weapons/battle_axe_emissive.ktx2",
+      "sha256": "92ba33be3651d52e3ecca4d7a70dfad9961905a0d0446dc4af651670fc330852"
+    },
+    "assets/textures/p6-weapons/battle_axe_normal.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 643190,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/p6-weapons/battle_axe_normal.ktx2",
+      "sha256": "36a171ff4753e29d51d6ec7d2af8532ba8a3a7833c450ff09c2f19775269e293"
+    },
+    "assets/textures/p6-weapons/battle_axe_orm.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 503261,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/p6-weapons/battle_axe_orm.ktx2",
+      "sha256": "6a7201bbe11218e07d1b8f766c35ec4e7f8954fc852cbb013ceb3dd4cb18a82d"
+    },
+    "assets/textures/p6-weapons/grenade_baseColor.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 379455,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/p6-weapons/grenade_baseColor.ktx2",
+      "sha256": "76d411bd0a2219dc1baaaa8a1ca9abc583f298a05c43270699c12bdd06703759"
+    },
+    "assets/textures/p6-weapons/grenade_emissive.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 24918,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/p6-weapons/grenade_emissive.ktx2",
+      "sha256": "dc306607453c9151fef73bbd6bf510fedec0c7b2ee290ff5f1ea31dc39a011de"
+    },
+    "assets/textures/p6-weapons/grenade_normal.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 496335,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/p6-weapons/grenade_normal.ktx2",
+      "sha256": "1aabac565e112bcf245f6b4549da1826487d8acaa9837438171222d3b43efa95"
+    },
+    "assets/textures/p6-weapons/grenade_orm.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 355028,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/p6-weapons/grenade_orm.ktx2",
+      "sha256": "76e4c955afe823e53d79095ca79a8e1ca7ade158a7edb9b7fc6347ab9634f19e"
+    },
+    "assets/textures/p6-weapons/machine_gun_baseColor.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 542734,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/p6-weapons/machine_gun_baseColor.ktx2",
+      "sha256": "a5f27a13114774778da6092d81843604fb0519c61a2f0e5fdcbbfbab2be88d8a"
+    },
+    "assets/textures/p6-weapons/machine_gun_emissive.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 7948,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/p6-weapons/machine_gun_emissive.ktx2",
+      "sha256": "de81f3c63af0562d67c99dc80f7d75f96303ff2300ca7c779bb921324ae081d3"
+    },
+    "assets/textures/p6-weapons/machine_gun_normal.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 673606,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/p6-weapons/machine_gun_normal.ktx2",
+      "sha256": "6a07f1637ff3d57ffc98cbaf910a4fba3c9c4fa0237a69778fe77facf2a6b727"
+    },
+    "assets/textures/p6-weapons/machine_gun_orm.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 531650,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/p6-weapons/machine_gun_orm.ktx2",
+      "sha256": "cca7143a7dde06b363b711cbadb6a3e855f12a6ecd9f15ceb2483f9380845745"
+    },
+    "assets/textures/p6-weapons/shotgun_baseColor.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 535357,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/p6-weapons/shotgun_baseColor.ktx2",
+      "sha256": "9ac4e3c04b7506c4e2069c84024d38f4926fc84d586b31250bd156038490ed06"
+    },
+    "assets/textures/p6-weapons/shotgun_emissive.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 6676,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/p6-weapons/shotgun_emissive.ktx2",
+      "sha256": "b36937ca8aa0cf9decb9388465f5bc86bcf088fe037f8ee2b646f10136d29ad3"
+    },
+    "assets/textures/p6-weapons/shotgun_normal.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 635403,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/p6-weapons/shotgun_normal.ktx2",
+      "sha256": "8dafcca7d67bc4be0867e4b21d2229a5c938ebafa61ebdfabf55b7937bb8ba82"
+    },
+    "assets/textures/p6-weapons/shotgun_orm.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 526937,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/p6-weapons/shotgun_orm.ktx2",
+      "sha256": "92e68f89db3e8c6df6b44a813f27ed535165b95d6311fc4daae703a8aa8f3a72"
+    },
+    "assets/textures/p6-weapons/sword_baseColor.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 457884,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/p6-weapons/sword_baseColor.ktx2",
+      "sha256": "7d5cf4ade493c901fa76e61659abcb712948703423aa60a1b7d269696b2931e9"
+    },
+    "assets/textures/p6-weapons/sword_emissive.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 15399,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/p6-weapons/sword_emissive.ktx2",
+      "sha256": "6aa68d4ee7858e168ce6de9611e6bd9190e76c90d6d62120b2eeca5d116ea1c3"
+    },
+    "assets/textures/p6-weapons/sword_normal.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 541545,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/p6-weapons/sword_normal.ktx2",
+      "sha256": "34525223f066f2960edd8cb6381a8a41a7cafb58171aec809fedea32c722b3d8"
+    },
+    "assets/textures/p6-weapons/sword_orm.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 413009,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/p6-weapons/sword_orm.ktx2",
+      "sha256": "5492049dd0f16342e9eb466e67ba6f045a2db5cb54830450608b5030f1d6dc62"
     },
     "assets/textures/structures/keep_atlas_baseColor.ktx2": {
       "approval_status": "approved_by_owner",
@@ -1268,6 +1915,20 @@
       "path": "./assets/textures/weapons/spear_orm.ktx2",
       "sha256": "854f47c1d3c98772206f9715eea9a7f013f9b55e9b8566b7dcd25af51bfbd26d"
     },
+    "assets/ui/war-chest-icons-p6.json": {
+      "approval_status": "approved_by_owner",
+      "bytes": 13176,
+      "category": "ui_atlas",
+      "path": "./assets/ui/war-chest-icons-p6.json",
+      "sha256": "7dbad54281df5d50db2c10d76ec5bb6a1c724ffbd27dbf2cc4897f95c6b2204c"
+    },
+    "assets/ui/war-chest-icons-p6.png": {
+      "approval_status": "approved_by_owner",
+      "bytes": 1765706,
+      "category": "ui_atlas",
+      "path": "./assets/ui/war-chest-icons-p6.png",
+      "sha256": "4f0fb3c594aa802fa07a849ab2656e01f0909a69a88c2350d8a9b3e96879c198"
+    },
     "assets/ui/war-chest-icons.json": {
       "approval_status": "approved_by_owner",
       "bytes": 7961,
@@ -1306,19 +1967,33 @@
   },
   "models": {
     "arrow": "./assets/models/weapons/arrow.glb",
+    "ballista_turret": "./assets/models/p6-defenses/ballista_turret.glb",
+    "barbed_wire": "./assets/models/p6-defenses/barbed_wire.glb",
+    "battle_axe": "./assets/models/p6-weapons/battle_axe.glb",
     "bow": "./assets/models/weapons/bow.glb",
+    "chain_link_collapsed_breach": "./assets/models/p6-defenses/chain_link_collapsed_breach.glb",
+    "chain_link_intact": "./assets/models/p6-defenses/chain_link_intact.glb",
+    "chain_link_torn_mesh": "./assets/models/p6-defenses/chain_link_torn_mesh.glb",
     "defense_corner_post": "./assets/models/defenses/defense_corner_post.glb",
     "defense_splinter_chip_a": "./assets/models/defenses/defense_splinter_chip_a.glb",
     "defense_splinter_chip_b": "./assets/models/defenses/defense_splinter_chip_b.glb",
     "defense_splinter_chip_c": "./assets/models/defenses/defense_splinter_chip_c.glb",
     "goblin_raider": "./assets/models/enemies/goblin_raider.glb",
+    "grenade": "./assets/models/p6-weapons/grenade.glb",
     "handgun": "./assets/models/weapons/handgun.glb",
     "keep": "./assets/models/structures/keep.glb",
+    "machine_gun": "./assets/models/p6-weapons/machine_gun.glb",
     "orc_marauder": "./assets/models/enemies/orc_marauder.glb",
     "rift_portal": "./assets/models/structures/rift_portal.glb",
     "shell": "./assets/models/weapons/shell.glb",
+    "shotgun": "./assets/models/p6-weapons/shotgun.glb",
     "skeleton_sapper": "./assets/models/enemies/skeleton_sapper.glb",
     "spear": "./assets/models/weapons/spear.glb",
+    "spike_trap": "./assets/models/p6-defenses/spike_trap.glb",
+    "stone_wall_cracked_masonry": "./assets/models/p6-defenses/stone_wall_cracked_masonry.glb",
+    "stone_wall_intact": "./assets/models/p6-defenses/stone_wall_intact.glb",
+    "stone_wall_rubble_breach": "./assets/models/p6-defenses/stone_wall_rubble_breach.glb",
+    "sword": "./assets/models/p6-weapons/sword.glb",
     "troll_brute": "./assets/models/enemies/troll_brute.glb",
     "vr_table": "./assets/models/structures/vr_table.glb",
     "war_chest": "./assets/models/structures/war_chest.glb",
@@ -1350,6 +2025,33 @@
     "enemies/troll_brute_emissive.ktx2": "./assets/textures/enemies/troll_brute_emissive.ktx2",
     "enemies/troll_brute_normal.ktx2": "./assets/textures/enemies/troll_brute_normal.ktx2",
     "enemies/troll_brute_orm.ktx2": "./assets/textures/enemies/troll_brute_orm.ktx2",
+    "p6-defenses/chain_link_trim_baseColor.ktx2": "./assets/textures/p6-defenses/chain_link_trim_baseColor.ktx2",
+    "p6-defenses/chain_link_trim_normal.ktx2": "./assets/textures/p6-defenses/chain_link_trim_normal.ktx2",
+    "p6-defenses/chain_link_trim_orm.ktx2": "./assets/textures/p6-defenses/chain_link_trim_orm.ktx2",
+    "p6-defenses/p6_defense_trim_baseColor.ktx2": "./assets/textures/p6-defenses/p6_defense_trim_baseColor.ktx2",
+    "p6-defenses/p6_defense_trim_emissive.ktx2": "./assets/textures/p6-defenses/p6_defense_trim_emissive.ktx2",
+    "p6-defenses/p6_defense_trim_normal.ktx2": "./assets/textures/p6-defenses/p6_defense_trim_normal.ktx2",
+    "p6-defenses/p6_defense_trim_orm.ktx2": "./assets/textures/p6-defenses/p6_defense_trim_orm.ktx2",
+    "p6-weapons/battle_axe_baseColor.ktx2": "./assets/textures/p6-weapons/battle_axe_baseColor.ktx2",
+    "p6-weapons/battle_axe_emissive.ktx2": "./assets/textures/p6-weapons/battle_axe_emissive.ktx2",
+    "p6-weapons/battle_axe_normal.ktx2": "./assets/textures/p6-weapons/battle_axe_normal.ktx2",
+    "p6-weapons/battle_axe_orm.ktx2": "./assets/textures/p6-weapons/battle_axe_orm.ktx2",
+    "p6-weapons/grenade_baseColor.ktx2": "./assets/textures/p6-weapons/grenade_baseColor.ktx2",
+    "p6-weapons/grenade_emissive.ktx2": "./assets/textures/p6-weapons/grenade_emissive.ktx2",
+    "p6-weapons/grenade_normal.ktx2": "./assets/textures/p6-weapons/grenade_normal.ktx2",
+    "p6-weapons/grenade_orm.ktx2": "./assets/textures/p6-weapons/grenade_orm.ktx2",
+    "p6-weapons/machine_gun_baseColor.ktx2": "./assets/textures/p6-weapons/machine_gun_baseColor.ktx2",
+    "p6-weapons/machine_gun_emissive.ktx2": "./assets/textures/p6-weapons/machine_gun_emissive.ktx2",
+    "p6-weapons/machine_gun_normal.ktx2": "./assets/textures/p6-weapons/machine_gun_normal.ktx2",
+    "p6-weapons/machine_gun_orm.ktx2": "./assets/textures/p6-weapons/machine_gun_orm.ktx2",
+    "p6-weapons/shotgun_baseColor.ktx2": "./assets/textures/p6-weapons/shotgun_baseColor.ktx2",
+    "p6-weapons/shotgun_emissive.ktx2": "./assets/textures/p6-weapons/shotgun_emissive.ktx2",
+    "p6-weapons/shotgun_normal.ktx2": "./assets/textures/p6-weapons/shotgun_normal.ktx2",
+    "p6-weapons/shotgun_orm.ktx2": "./assets/textures/p6-weapons/shotgun_orm.ktx2",
+    "p6-weapons/sword_baseColor.ktx2": "./assets/textures/p6-weapons/sword_baseColor.ktx2",
+    "p6-weapons/sword_emissive.ktx2": "./assets/textures/p6-weapons/sword_emissive.ktx2",
+    "p6-weapons/sword_normal.ktx2": "./assets/textures/p6-weapons/sword_normal.ktx2",
+    "p6-weapons/sword_orm.ktx2": "./assets/textures/p6-weapons/sword_orm.ktx2",
     "structures/keep_atlas_baseColor.ktx2": "./assets/textures/structures/keep_atlas_baseColor.ktx2",
     "structures/keep_atlas_emissive.ktx2": "./assets/textures/structures/keep_atlas_emissive.ktx2",
     "structures/keep_atlas_normal.ktx2": "./assets/textures/structures/keep_atlas_normal.ktx2",
@@ -1391,6 +2093,8 @@
   },
   "ui": {
     "atlasImage": "./assets/ui/war-chest-icons.png",
-    "atlasMeta": "./assets/ui/war-chest-icons.json"
+    "atlasImageP6": "./assets/ui/war-chest-icons-p6.png",
+    "atlasMeta": "./assets/ui/war-chest-icons.json",
+    "atlasMetaP6": "./assets/ui/war-chest-icons-p6.json"
   }
 }

@@ -1,5 +1,6 @@
 import { createRadialMenu, type RadialMenuTheme, setScalableLabelColor } from '@par/xr-workspace';
 import * as THREE from 'three';
+import type { RuntimeAssetManifest } from '../render/asset-manifest.ts';
 
 /** Dark-fantasy War-Chest palette (docs/art-bible.md §3). */
 export const WAR_CHEST_PALETTE = {
@@ -81,6 +82,24 @@ export interface WarChestUvWindow {
 export const WAR_CHEST_ATLAS_JSON_URL = './assets/ui/war-chest-icons.json';
 export const WAR_CHEST_ATLAS_IMAGE_URL = './assets/ui/war-chest-icons.png';
 
+/**
+ * Atlas URLs to load: the Phase 6 atlas (a superset of the P3 frames) when the manifest promotes
+ * both its image and metadata, otherwise the manifest's P3 entries, otherwise the P3 constants.
+ */
+export function resolveWarChestAtlasUrls(manifest: Pick<RuntimeAssetManifest, 'ui'>): {
+  jsonUrl: string;
+  imageUrl: string;
+} {
+  const ui = manifest.ui;
+  if (ui.atlasMetaP6 && ui.atlasImageP6) {
+    return { jsonUrl: ui.atlasMetaP6, imageUrl: ui.atlasImageP6 };
+  }
+  if (ui.atlasMeta && ui.atlasImage) {
+    return { jsonUrl: ui.atlasMeta, imageUrl: ui.atlasImage };
+  }
+  return { jsonUrl: WAR_CHEST_ATLAS_JSON_URL, imageUrl: WAR_CHEST_ATLAS_IMAGE_URL };
+}
+
 /** Radial item id to atlas frame key. Ids without art (`back:root`, `recenter`, ...) get no badge. */
 export const WAR_CHEST_ICON_KEYS: Readonly<Record<string, string>> = Object.freeze({
   'branch:weapons': 'handgun',
@@ -98,6 +117,32 @@ export const WAR_CHEST_ICON_KEYS: Readonly<Record<string, string>> = Object.free
   start_wave: 'start-wave',
   settings: 'settings',
 });
+
+/**
+ * Phase 6 radial ids to frame keys, present only in `war-chest-icons-p6.json`. Kept apart from
+ * `WAR_CHEST_ICON_KEYS` so the P3 atlas stays complete; with the P3 atlas these ids render text-only.
+ */
+export const WAR_CHEST_P6_ICON_KEYS: Readonly<Record<string, string>> = Object.freeze({
+  'page:weapons-p6': 'sword',
+  'page:fortifications-p6': 'stone-wall',
+  sword: 'sword',
+  battle_axe: 'battle-axe',
+  shotgun: 'shotgun',
+  grenade: 'grenade',
+  chain_link: 'chain-link',
+  stone_wall: 'stone-wall',
+  spike_trap: 'spike-trap',
+  barbed_wire: 'barbed-wire',
+  ballista_turret: 'ballista-turret',
+  fireball: 'fireball',
+  chain_lightning: 'chain-lightning',
+  frost_nova: 'frost-nova',
+});
+
+/** Frame key for a radial item id from the P3 map, then the P6 map. */
+export function resolveWarChestIconKey(itemId: string): string | undefined {
+  return WAR_CHEST_ICON_KEYS[itemId] ?? WAR_CHEST_P6_ICON_KEYS[itemId];
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -181,7 +226,7 @@ export function resolveWarChestItemUv(
   atlas: WarChestIconAtlas,
   itemId: string,
 ): WarChestUvWindow | null {
-  const key = WAR_CHEST_ICON_KEYS[itemId];
+  const key = resolveWarChestIconKey(itemId);
   return key ? resolveWarChestUvWindow(atlas, key) : null;
 }
 
@@ -219,8 +264,11 @@ export async function loadWarChestIconAtlas(
 // ---------------------------------------------------------------------------
 
 export interface WarChestRadialSkinOptions {
-  /** Item ids whose badge should render dimmed (locked P6 teasers). */
-  readonly isLocked?: (itemId: string) => boolean;
+  /**
+   * Runtime lock state for a radial item id; the badge renders dimmed when true. Returning
+   * `undefined` (item unknown to the caller) falls back to the atlas frame's `locked` flag.
+   */
+  readonly isLocked?: (itemId: string) => boolean | undefined;
   readonly badgeSize?: number;
 }
 
@@ -231,6 +279,10 @@ export interface WarChestRadialSkin {
   setIconAtlas(atlas: WarChestIconAtlas | null, texture: THREE.Texture | null): void;
   /** Number of sector badges on the mounted wheel (diagnostics/tests). */
   badgeCount(): number;
+  /** Number of mounted badges using the dimmed locked material (diagnostics/tests). */
+  lockedBadgeCount(): number;
+  /** Re-evaluates `isLocked` for mounted badges after the caller's unlock set changes. */
+  refreshLocks(): void;
   /**
    * Detached wheel + badge/crest meshes sharing the live skin materials, so the loading-veil
    * precompile links every radial program before the first in-session open. `detach()` removes it
@@ -317,6 +369,10 @@ export function createWarChestRadialSkin(
   const targets: SkinnedTarget[] = [];
   let disposed = false;
 
+  function isBadgeLocked(itemId: string, key: string): boolean {
+    return options.isLocked?.(itemId) ?? atlas?.frames.get(key)?.locked === true;
+  }
+
   function badgeGeometry(key: string): THREE.BufferGeometry | null {
     if (!atlas) return null;
     const cached = badgeGeometries.get(key);
@@ -344,13 +400,13 @@ export function createWarChestRadialSkin(
     }
     if (!atlas || !texture) return;
     const itemId = target.group.userData.radialAction as string;
-    const key = WAR_CHEST_ICON_KEYS[itemId];
+    const key = resolveWarChestIconKey(itemId);
     const geometry = key ? badgeGeometry(key) : null;
-    if (!geometry) return;
-    const locked = options.isLocked
-      ? options.isLocked(itemId)
-      : atlas.frames.get(key)?.locked === true;
-    const badge = new THREE.Mesh(geometry, locked ? lockedBadgeMaterial : badgeMaterial);
+    if (!key || !geometry) return;
+    const badge = new THREE.Mesh(
+      geometry,
+      isBadgeLocked(itemId, key) ? lockedBadgeMaterial : badgeMaterial,
+    );
     badge.name = `war-chest-badge-${key}`;
     badge.scale.setScalar(badgeSize);
     badge.raycast = () => undefined;
@@ -490,6 +546,24 @@ export function createWarChestRadialSkin(
       let count = 0;
       for (const target of targets) if (target.badge) count += 1;
       return count;
+    },
+    lockedBadgeCount() {
+      let count = 0;
+      for (const target of targets) {
+        if (target.badge?.material === lockedBadgeMaterial) count += 1;
+      }
+      return count;
+    },
+    refreshLocks() {
+      if (disposed) return;
+      for (const target of targets) {
+        const badge = target.badge;
+        if (!badge) continue;
+        const itemId = target.group.userData.radialAction as string;
+        const key = resolveWarChestIconKey(itemId);
+        if (!key) continue;
+        badge.material = isBadgeLocked(itemId, key) ? lockedBadgeMaterial : badgeMaterial;
+      }
     },
     dispose() {
       if (disposed) return;

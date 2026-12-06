@@ -137,5 +137,21 @@
       "cutoutJobId": "80fed30f-e3b2-4475-8c35-5fac25442ea5",
       "quotedCredits": 3.0
     }
-  ]
+  ],
+  "derivatives": {
+    "atlas": {
+      "image": {
+        "file": "atlas/war-chest-icons-p6.png",
+        "sha256": "4f0fb3c594aa802fa07a849ab2656e01f0909a69a88c2350d8a9b3e96879c198",
+        "bytes": 1765706,
+        "width": 1024,
+        "height": 2048
+      },
+      "meta": {
+        "file": "atlas/war-chest-icons-p6.json",
+        "sha256": "7dbad54281df5d50db2c10d76ec5bb6a1c724ffbd27dbf2cc4897f95c6b2204c",
+        "bytes": 13176
+      }
+    }
+  }
 }

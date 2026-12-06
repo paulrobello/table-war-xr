@@ -963,6 +963,61 @@ describe('P1-T6 WarChestMenu: gesture suppression, 3-branch navigation & ActionB
     rig.dispose();
   });
 
+  it('pages into the P6 weapons overflow wheel via More when session uptime exceeds 5s', () => {
+    const rightCtrl = makeMockControllerSource('right', new THREE.Vector3(0.25, 1.1, -0.4));
+    const env = makeMockXrEnvironment([rightCtrl.source], [], [rightCtrl]);
+    const rig = createInputRig({ mountVisuals: false });
+    const bus = createActionBus();
+    const chest = createWarChestMenu({ actionBus: bus, inputRig: rig });
+    chest.setUnlockedWeapons(['sword']);
+
+    let t = 5.0;
+    const step = (dt = 1 / 60) => {
+      t += dt;
+      const inputState = rig.update(env.session, env.frame, env.referenceSpace, t);
+      chest.update(inputState, env.frame, env.referenceSpace, dt);
+    };
+    const axes = rightCtrl.source.gamepad?.axes as number[];
+    const pickWedge = (index: number, count: number): void => {
+      axes[2] = 0;
+      axes[3] = 0;
+      step();
+      for (let i = 0; i < 48; i += 1) step();
+      const angle = (2 * Math.PI * index) / count;
+      axes[2] = Math.sin(angle);
+      axes[3] = -Math.cos(angle);
+      step();
+      chest.handleSelectStart(rightCtrl.source);
+      expect(chest.handleSelect(rightCtrl.source)).toBe(true);
+    };
+
+    for (let i = 0; i < 25; i += 1) step(0.25);
+    rightCtrl.stickBtn.pressed = true;
+    step();
+    rightCtrl.stickBtn.pressed = false;
+    expect(chest.isOpen).toBe(true);
+
+    pickWedge(0, 3);
+    expect(chest.activeBranch).toBe('weapons');
+    expect(chest.getRadialItems()).toHaveLength(8);
+
+    pickWedge(6, 8);
+    expect(chest.radialPage).toBe('overflow');
+    expect(chest.getRadialItems()).toHaveLength(5);
+
+    pickWedge(0, 5);
+    expect(bus.history()).toContainEqual({
+      type: 'equip_weapon',
+      weaponId: 'sword',
+      hand: 'right',
+    });
+    expect(chest.selectedWeapon).toBe('sword');
+    expect(chest.isOpen).toBe(false);
+
+    chest.dispose();
+    rig.dispose();
+  });
+
   it('gates pressControl on isOpen and isSettingsOpen', () => {
     const bus = createActionBus();
     const chest = createWarChestMenu({ actionBus: bus });

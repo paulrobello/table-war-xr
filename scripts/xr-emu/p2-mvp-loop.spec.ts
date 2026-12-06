@@ -1931,9 +1931,28 @@ try {
       };
 
       // Ensure active wave with a marching non-sapper attacker (so setEnemyPose cleanly engages target fence)
+      // Bystander enemies keep marching while Step 4 stages one attacker at a time; left alone they
+      // chip the Keep to game_over or scratch the staged segments. Hold them in place (no state
+      // change, no damage) so each sub-step only measures its designated enemy.
+      const holdBystanders = (activeIds: ReadonlySet<string>, sec = 1) => {
+        for (const e of engine.getSnapshot().activeEnemies) {
+          if (!activeIds.has(e.id) && e.state !== 'dead' && e.state !== 'grabbed') {
+            engine.holdEnemy(e.id, sec);
+          }
+        }
+      };
+
       const ensureWaveAttacker = async (excludeIds: ReadonlySet<string> = new Set()) => {
         for (let step = 0; step < 60 * 18; step += 1) {
           const snapNow = engine.getSnapshot();
+          for (const e of snapNow.activeEnemies) {
+            if (
+              e.state !== 'dead' &&
+              (e.state === 'attacking_keep' || Math.hypot(e.x, e.z) < 0.3)
+            ) {
+              engine.holdEnemy(e.id, 0.5);
+            }
+          }
           if (app.phase === 'game_over' || snapNow.runState === 'game_over') {
             throw new Error(
               `Keep fell before Step 4 attacker acquired (wave=${snapNow.waveNumber}, keepHp=${snapNow.keepHp})`,
@@ -1948,7 +1967,10 @@ try {
               !excludeIds.has(e.id) && e.state === 'marching' && e.archetype !== 'skeleton_sapper',
           );
           const attacker = candidates.find((e) => e.archetype === 'orc_marauder') ?? candidates[0];
-          if (attacker) return attacker;
+          if (attacker) {
+            engine.releaseEnemyHold(attacker.id);
+            return attacker;
+          }
           if (step > 0 && step % 30 === 0) {
             // Clear stuck non-marching stragglers (including stunned/keep-attacking enemies) so intermission/next wave spawns fresh marchers
             const straggler =
@@ -2035,7 +2057,13 @@ try {
         splinteredTargetSeg.centerZ - 0.05,
       );
       for (let i = 0; i < 60 * 16; i += 1) {
+        if (i % 30 === 0) holdBystanders(new Set([splinterAttacker.id]));
         app.stepCombat(1 / 60);
+        const splinterSeg = app.combatEngine.defenseStore.getSegment(splinteredTargetSeg.id);
+        if (splinterSeg?.state === 'breached') {
+          // A heavy hit can skip the splintered window: restore the fence and let it splinter again.
+          app.combatEngine.rebuildDefenseSegment(splinteredTargetSeg.id);
+        }
         const sa = app.combatEngine.getEnemy(splinterAttacker.id);
         if (!sa || sa.state === 'dead') {
           splinterAttacker = await ensureWaveAttacker();
@@ -2052,6 +2080,8 @@ try {
         }
       }
       // Dispatch splinter attacker cleanly via real Bare-Hands smash so it doesn't finish breaking seg-3
+      // (held first: the smash spans live XR frames in which it would otherwise keep chopping).
+      holdBystanders(new Set(), 3);
       await smashEnemyWithBareHands(splinterAttacker.id);
 
       // Repair any incidental non-target scratch before testing localized seg-2 breach
@@ -2072,6 +2102,7 @@ try {
         breachedTargetSeg.centerZ - 0.05,
       );
       for (let i = 0; i < 60 * 20; i += 1) {
+        if (i % 30 === 0) holdBystanders(new Set([breachAttacker.id]));
         app.stepCombat(1 / 60);
         const ba = app.combatEngine.getEnemy(breachAttacker.id);
         if (!ba || ba.state === 'dead') {
@@ -2156,6 +2187,7 @@ try {
         splinteredTargetSeg.centerZ - 0.1 - breachedTargetSeg.centerZ,
       );
       for (let s = 0; s < 45; s += 1) {
+        if (s % 30 === 0) holdBystanders(new Set([rerouteEnemy.id]));
         app.stepCombat(1 / 60);
       }
       const movedEnemy = app.combatEngine.getEnemy(rerouteEnemy.id);
@@ -2167,6 +2199,9 @@ try {
         : initialDistToBreach;
 
       // 4D. Keep stray enemies off seg-3 and the Keep during the repair tap, then select Repair Tool & pinch-tap seg-3
+      // Freeze everyone first: the reroute enemy stands on seg-3 and would otherwise breach it
+      // during the smash frames below, before the repair tap is measured.
+      holdBystanders(new Set(), 3);
       await protectOtherDefenses('');
       for (const e of app.combatEngine.getSnapshot().activeEnemies) {
         if (
@@ -2184,6 +2219,8 @@ try {
       if (!selectedRepair) {
         throw new Error('War-Chest must select repair_tool');
       }
+      // Re-freeze across the repair tap so kill gold cannot land inside the measured gold delta.
+      holdBystanders(new Set(), 2);
       const goldBeforeRepair = app.combatEngine.getSnapshot().gold;
       const phaseBeforeRepair = app.phase;
       const keepHpBeforeRepair = app.combatEngine.getSnapshot().keepHp;

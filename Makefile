@@ -52,6 +52,7 @@ xr-emu: build iwer-build
 	bun scripts/xr-emu/p2-mvp-loop.spec.ts
 	bun scripts/xr-emu/p5-load-test-smoke.spec.ts
 	bun scripts/xr-emu/p4-visual-and-audio.spec.ts
+	bun scripts/xr-emu/p6-expansion.spec.ts
 
 quest-perf:
 	bun scripts/perf-quest.ts

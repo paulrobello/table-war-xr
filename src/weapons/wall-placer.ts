@@ -1,5 +1,5 @@
 import type { Handedness } from '@par/xr-workspace';
-import { DEFENSE_BY_ID, getDefenseSpec, type MvpDefenseId } from '../content/defenses.ts';
+import { DEFENSE_BY_ID, type DefenseId, getDefenseSpec } from '../content/defenses.ts';
 import type { Vec2XZ } from '../nav/nav-grid.ts';
 import {
   DEFAULT_ENDPOINT_SNAP_RADIUS_METERS,
@@ -28,7 +28,7 @@ const BOUNDS_EPSILON = 1e-4;
 const MIN_SPACING_FLOOR_METERS = 0.03;
 
 export interface PreviewDefenseSegment extends SubdividedSegment {
-  readonly defenseId: MvpDefenseId;
+  readonly defenseId: DefenseId;
   readonly valid: boolean;
   readonly goldCost: number;
   readonly reason?: string;
@@ -197,7 +197,7 @@ function projectToTabletopXZ(frame: HandInputFrame, out: { x: number; z: number 
 }
 
 /**
- * Creates the live snapped polyline fortification placer (`wooden_fence`, `wooden_wall`)
+ * Creates the live snapped polyline fortification placer
  * and pinch-tap segment repair/rebuild controller (`repair_tool`).
  */
 export function createWallPlacer(): WallPlacerController {
@@ -238,7 +238,7 @@ export function createWallPlacer(): WallPlacerController {
     mutableState.hoveredGoldCost = 0;
   }
 
-  function rebuildPreview(defenseId: MvpDefenseId, context: WeaponStepContext): void {
+  function rebuildPreview(defenseId: DefenseId, context: WeaponStepContext): void {
     previewSegments.length = 0;
     mutableState.totalGoldCost = 0;
     mutableState.allValid = false;
@@ -534,7 +534,7 @@ export function createWallPlacer(): WallPlacerController {
 
       // Fortification polyline placement ('wooden_fence' | 'wooden_wall')
       clearRepairHover();
-      const defenseId: MvpDefenseId = tool;
+      const defenseId: DefenseId = tool;
 
       if (pinchRising) {
         strokePoints.length = 0;

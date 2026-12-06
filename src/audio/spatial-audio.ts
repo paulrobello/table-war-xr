@@ -35,6 +35,37 @@ export const SFX_CUE_IDS = [
 
 export type SfxCueId = (typeof SFX_CUE_IDS)[number];
 
+/**
+ * Phase 6 arsenal, defense and dark-magic cues. Kept separate from `SFX_CUE_IDS` so the MVP
+ * preload set (32 SFX + 2 stingers) stays pinned; load these with their own `loadCue` pass.
+ */
+export const P6_SFX_CUE_IDS = [
+  'mg-burst-chatter',
+  'mg-barrel-overheat-hiss',
+  'mg-belt-reload',
+  'blade-heavy-whoosh',
+  'blade-cleave-sever',
+  'blade-armor-clang',
+  'blunderbuss-boom',
+  'blunderbuss-pump-reload',
+  'grenade-ignite-hiss',
+  'grenade-fuse-sizzle',
+  'grenade-shrapnel-blast',
+  'chainlink-rattle-snap',
+  'stone-wall-impact',
+  'stone-wall-crumble',
+  'spike-trap-impale',
+  'barbed-wire-snare',
+  'ballista-crank-fire',
+  'fireball-conjure-explode',
+  'chain-lightning-crackle',
+  'frost-nova-freeze-shatter',
+] as const;
+
+export type P6SfxCueId = (typeof P6_SFX_CUE_IDS)[number];
+
+export type AnySfxCueId = SfxCueId | P6SfxCueId;
+
 export const MUSIC_LAYER_IDS = [
   'tavern-war-room',
   'goblin-skirmish',
@@ -61,7 +92,7 @@ export type SfxVoiceClass =
   | 'portal_ambient';
 
 export interface SfxCueMetadata {
-  readonly id: SfxCueId;
+  readonly id: AnySfxCueId;
   readonly voiceClass: SfxVoiceClass;
   readonly priority: number;
   readonly spatial: boolean;
@@ -441,6 +472,90 @@ export const SFX_CUE_TABLE: Readonly<Record<SfxCueId, SfxCueMetadata>> = Object.
   },
 });
 
+function p6Cue(
+  id: P6SfxCueId,
+  voiceClass: SfxVoiceClass,
+  priority: number,
+  duck: {
+    readonly music: number | null;
+    readonly sfx: number | null;
+    readonly hold: number;
+    readonly release: number;
+  } | null = null,
+): SfxCueMetadata {
+  return {
+    id,
+    voiceClass,
+    priority,
+    spatial: true,
+    loop: false,
+    duckMusicGain: duck?.music ?? null,
+    duckSfxGain: duck?.sfx ?? null,
+    duckHoldSec: duck?.hold ?? 0,
+    duckReleaseSec: duck?.release ?? 0,
+  };
+}
+
+/**
+ * Phase 6 cue metadata reusing the MVP voice classes. `mg-burst-chatter` is the lowest-priority
+ * weapon cue: sustained fire re-triggers every ~0.18 s on a 1.2 s clip, so bursts must only
+ * steal each other and never starve overheat, reload, or swing cues out of the weapon cap.
+ * Player explosions stay in `weapon` so the 2-voice `alarm` class remains reserved for keep cues.
+ */
+export const P6_SFX_CUE_TABLE: Readonly<Record<P6SfxCueId, SfxCueMetadata>> = Object.freeze({
+  'mg-burst-chatter': p6Cue('mg-burst-chatter', 'weapon', 60),
+  'mg-barrel-overheat-hiss': p6Cue('mg-barrel-overheat-hiss', 'weapon', 70),
+  'mg-belt-reload': p6Cue('mg-belt-reload', 'weapon', 66),
+  'blade-heavy-whoosh': p6Cue('blade-heavy-whoosh', 'weapon', 64),
+  'blade-cleave-sever': p6Cue('blade-cleave-sever', 'gore', 64),
+  'blade-armor-clang': p6Cue('blade-armor-clang', 'weapon', 68),
+  'blunderbuss-boom': p6Cue('blunderbuss-boom', 'weapon', 78, {
+    music: 0.7,
+    sfx: null,
+    hold: 0.12,
+    release: 0.35,
+  }),
+  'blunderbuss-pump-reload': p6Cue('blunderbuss-pump-reload', 'weapon', 66),
+  'grenade-ignite-hiss': p6Cue('grenade-ignite-hiss', 'weapon', 64),
+  'grenade-fuse-sizzle': p6Cue('grenade-fuse-sizzle', 'weapon', 62),
+  'grenade-shrapnel-blast': p6Cue('grenade-shrapnel-blast', 'weapon', 82, {
+    music: 0.5,
+    sfx: 0.8,
+    hold: 0.35,
+    release: 0.6,
+  }),
+  'chainlink-rattle-snap': p6Cue('chainlink-rattle-snap', 'wood', 58),
+  'stone-wall-impact': p6Cue('stone-wall-impact', 'wood', 56),
+  'stone-wall-crumble': p6Cue('stone-wall-crumble', 'wood', 74, {
+    music: 0.72,
+    sfx: null,
+    hold: 0.25,
+    release: 0.45,
+  }),
+  'spike-trap-impale': p6Cue('spike-trap-impale', 'gore', 62),
+  'barbed-wire-snare': p6Cue('barbed-wire-snare', 'wood', 57),
+  'ballista-crank-fire': p6Cue('ballista-crank-fire', 'weapon', 58),
+  'fireball-conjure-explode': p6Cue('fireball-conjure-explode', 'weapon', 80, {
+    music: 0.6,
+    sfx: null,
+    hold: 0.3,
+    release: 0.5,
+  }),
+  'chain-lightning-crackle': p6Cue('chain-lightning-crackle', 'weapon', 72),
+  'frost-nova-freeze-shatter': p6Cue('frost-nova-freeze-shatter', 'weapon', 74, {
+    music: 0.7,
+    sfx: null,
+    hold: 0.2,
+    release: 0.45,
+  }),
+});
+
+/** Every playable SFX cue (MVP + Phase 6), the lookup `playSfx` resolves metadata from. */
+export const ALL_SFX_CUE_TABLE: Readonly<Record<AnySfxCueId, SfxCueMetadata>> = Object.freeze({
+  ...SFX_CUE_TABLE,
+  ...P6_SFX_CUE_TABLE,
+});
+
 export interface AudioVolumeSettings {
   readonly masterVolume: number;
   readonly musicVolume: number;
@@ -463,7 +578,7 @@ export interface PlaySfxOptions {
 
 export interface PlaySfxHandle {
   readonly voiceId: number;
-  readonly cueId: SfxCueId;
+  readonly cueId: AnySfxCueId;
   readonly voiceClass: SfxVoiceClass;
   readonly priority: number;
   stop(): void;
@@ -593,11 +708,11 @@ export interface SpatialAudioEngineOptions {
 
 export interface SpatialAudioEngine {
   unlock(): Promise<boolean>;
-  setBuffer(id: SfxCueId | MusicTrackId, buffer: AudioBuffer): void;
-  hasBuffer(id: SfxCueId | MusicTrackId): boolean;
-  loadCue(id: SfxCueId): Promise<boolean>;
+  setBuffer(id: AnySfxCueId | MusicTrackId, buffer: AudioBuffer): void;
+  hasBuffer(id: AnySfxCueId | MusicTrackId): boolean;
+  loadCue(id: AnySfxCueId): Promise<boolean>;
   loadMusicTrack(id: MusicTrackId): Promise<boolean>;
-  playSfx(cueId: SfxCueId, options?: PlaySfxOptions): PlaySfxHandle | null;
+  playSfx(cueId: AnySfxCueId, options?: PlaySfxOptions): PlaySfxHandle | null;
   setMusicLayer(
     layerId: MusicLayerId | null,
     options?: MusicCrossfadeOptions,
@@ -617,7 +732,7 @@ export interface SpatialAudioEngine {
 
 interface ActiveVoice {
   readonly voiceId: number;
-  readonly cueId: SfxCueId;
+  readonly cueId: AnySfxCueId;
   readonly voiceClass: SfxVoiceClass;
   readonly priority: number;
   readonly startedAt: number;
@@ -775,7 +890,7 @@ export function createSpatialAudioEngine(
 
   let disposed = false;
   let nextVoiceId = 1;
-  const buffers = new Map<SfxCueId | MusicTrackId, AudioBuffer>();
+  const buffers = new Map<AnySfxCueId | MusicTrackId, AudioBuffer>();
   const inflightLoads = new Map<string, Promise<boolean>>();
   const activeVoices: ActiveVoice[] = [];
   const activeStingers = new Set<AudioBufferSourceNodeLike>();
@@ -947,7 +1062,7 @@ export function createSpatialAudioEngine(
   }
 
   async function loadAssetBuffer(
-    id: SfxCueId | MusicTrackId,
+    id: AnySfxCueId | MusicTrackId,
     subdir: 'sfx' | 'music',
   ): Promise<boolean> {
     if (disposed) return false;
@@ -987,9 +1102,9 @@ export function createSpatialAudioEngine(
     return task;
   }
 
-  function playSfx(cueId: SfxCueId, playOptions: PlaySfxOptions = {}): PlaySfxHandle | null {
+  function playSfx(cueId: AnySfxCueId, playOptions: PlaySfxOptions = {}): PlaySfxHandle | null {
     if (disposed) return null;
-    const meta = SFX_CUE_TABLE[cueId];
+    const meta = ALL_SFX_CUE_TABLE[cueId];
     const audioCtx = ensureGraph();
     if (!audioCtx || !sfxBusGain || !alarmBusGain) return null;
 
@@ -1436,7 +1551,7 @@ export function createSpatialAudioEngine(
       }
       return true;
     },
-    setBuffer(id: SfxCueId | MusicTrackId, buffer: AudioBuffer): void {
+    setBuffer(id: AnySfxCueId | MusicTrackId, buffer: AudioBuffer): void {
       if (disposed) return;
       buffers.set(id, buffer);
       // If a music layer was previously requested while silent, start it once its buffer arrives.
@@ -1446,10 +1561,10 @@ export function createSpatialAudioEngine(
         setMusicLayer(pendingTarget, { fadeSeconds: lastFadeSeconds });
       }
     },
-    hasBuffer(id: SfxCueId | MusicTrackId): boolean {
+    hasBuffer(id: AnySfxCueId | MusicTrackId): boolean {
       return buffers.has(id);
     },
-    loadCue: (id: SfxCueId) => loadAssetBuffer(id, 'sfx'),
+    loadCue: (id: AnySfxCueId) => loadAssetBuffer(id, 'sfx'),
     loadMusicTrack: (id: MusicTrackId) => loadAssetBuffer(id, 'music'),
     playSfx,
     setMusicLayer,

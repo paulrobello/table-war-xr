@@ -1,6 +1,8 @@
 import type { SimEvent } from '../sim/combat-engine.ts';
+import type { DarkMagicEvent } from '../weapons/dark-magic.ts';
 import type { WeaponCombatEvent } from '../weapons/types.ts';
 import {
+  type AnySfxCueId,
   resolveMusicLayerForWave,
   type SfxCueId,
   type SpatialAudioEngine,
@@ -9,10 +11,14 @@ import {
 
 export type ArenaToWorldPoint = (x: number, y: number, z: number) => SpatialVec3;
 
-/** Resolves a defense segment's arena-local center so splinter/repair cues play at the wall. */
+/**
+ * Resolves a defense segment's arena-local center so splinter/repair cues play at the wall.
+ * `defenseId` (optional) selects the material cue family; missing or unknown ids keep the MVP
+ * wood cues.
+ */
 export type SegmentCenterResolver = (
   segmentId: string,
-) => { readonly x: number; readonly z: number } | null | undefined;
+) => { readonly x: number; readonly z: number; readonly defenseId?: string } | null | undefined;
 
 export interface SimAudioBridgeOptions {
   readonly toWorldPoint?: ArenaToWorldPoint;
@@ -21,12 +27,15 @@ export interface SimAudioBridgeOptions {
   readonly keepAlarmCooldownSec?: number;
   readonly spawnVocalCooldownSec?: number;
   readonly splatMinSpeed?: number;
+  /** Minimum bridge-clock gap between `mg-burst-chatter` triggers (the clip is a 1.2 s burst). */
+  readonly machineGunBurstIntervalSec?: number;
   readonly nowSec?: () => number;
 }
 
 export interface SimAudioBridge {
   handleSimEvents(events: readonly SimEvent[]): void;
   handleWeaponEvents(events: readonly WeaponCombatEvent[]): void;
+  handleDarkMagicEvents(events: readonly DarkMagicEvent[]): void;
   handleRagdollImpact(position: readonly [number, number, number], speed: number): void;
   handlePhaseChange(
     phase: 'launch' | 'place_base' | 'prep' | 'wave' | 'intermission' | 'game_over',
@@ -42,8 +51,48 @@ const DEFAULT_KEEP_LOW_HP_RATIO = 0.35;
 const DEFAULT_KEEP_ALARM_COOLDOWN_SEC = 4.0;
 const DEFAULT_SPAWN_VOCAL_COOLDOWN_SEC = 0.9;
 const DEFAULT_SPLAT_MIN_SPEED = 1.8;
+export const DEFAULT_MACHINE_GUN_BURST_INTERVAL_SEC = 0.18;
+const THROTTLE_EPSILON_SEC = 1e-3;
 
 const IDENTITY_TO_WORLD: ArenaToWorldPoint = (x, y, z) => ({ x, y, z });
+
+interface DefenseCueSet {
+  readonly damaged: AnySfxCueId;
+  readonly breached: AnySfxCueId;
+  readonly damagedGain: number;
+}
+
+const WOOD_CUES: DefenseCueSet = {
+  damaged: 'wood-fence-splinter',
+  breached: 'wood-wall-breach',
+  damagedGain: 0.85,
+};
+
+const DEFENSE_CUES: Readonly<Record<string, DefenseCueSet>> = Object.freeze({
+  stone_wall: { damaged: 'stone-wall-impact', breached: 'stone-wall-crumble', damagedGain: 0.85 },
+  chain_link: {
+    damaged: 'chainlink-rattle-snap',
+    breached: 'chainlink-rattle-snap',
+    damagedGain: 0.7,
+  },
+  barbed_wire: { damaged: 'barbed-wire-snare', breached: 'barbed-wire-snare', damagedGain: 0.6 },
+  spike_trap: {
+    damaged: 'chainlink-rattle-snap',
+    breached: 'chainlink-rattle-snap',
+    damagedGain: 0.55,
+  },
+  ballista_turret: {
+    damaged: 'wood-fence-splinter',
+    breached: 'wood-wall-breach',
+    damagedGain: 0.85,
+  },
+});
+
+function defenseCues(defenseId: string | undefined): DefenseCueSet {
+  return defenseId !== undefined && Object.hasOwn(DEFENSE_CUES, defenseId)
+    ? (DEFENSE_CUES[defenseId] ?? WOOD_CUES)
+    : WOOD_CUES;
+}
 
 function archetypeVocalCue(archetype: string): SfxCueId {
   switch (archetype) {
@@ -72,20 +121,33 @@ export function createSimAudioBridge(
   const keepAlarmCooldownSec = options.keepAlarmCooldownSec ?? DEFAULT_KEEP_ALARM_COOLDOWN_SEC;
   const spawnVocalCooldownSec = options.spawnVocalCooldownSec ?? DEFAULT_SPAWN_VOCAL_COOLDOWN_SEC;
   const splatMinSpeed = options.splatMinSpeed ?? DEFAULT_SPLAT_MIN_SPEED;
+  const machineGunBurstIntervalSec =
+    options.machineGunBurstIntervalSec ?? DEFAULT_MACHINE_GUN_BURST_INTERVAL_SEC;
   const nowSec = options.nowSec ?? (() => performance.now() / 1000);
 
   let severToggle = 0;
   let bloodToggle = 0;
   let lastKeepAlarmSec = -Infinity;
   let lastSpawnVocalSec = -Infinity;
+  let lastMachineGunBurstSec = -Infinity;
+  // Breached segments may already be gone from the store when the event is routed, so remember
+  // each segment's defense type from placement and earlier resolver hits.
+  const segmentDefenseIds = new Map<string, string>();
 
   function worldFromTuple(pos: readonly [number, number, number]): SpatialVec3 {
     return toWorld(pos[0], pos[1], pos[2]);
   }
 
-  function segmentWorldPoint(segmentId: string): SpatialVec3 {
+  function resolveSegment(segmentId: string): {
+    readonly position: SpatialVec3;
+    readonly cues: DefenseCueSet;
+  } {
     const center = resolveSegmentCenter?.(segmentId);
-    return center ? toWorld(center.x, 0.08, center.z) : toWorld(0, 0.08, 0);
+    if (center?.defenseId !== undefined) segmentDefenseIds.set(segmentId, center.defenseId);
+    return {
+      position: center ? toWorld(center.x, 0.08, center.z) : toWorld(0, 0.08, 0),
+      cues: defenseCues(segmentDefenseIds.get(segmentId)),
+    };
   }
 
   function handleSimEvents(events: readonly SimEvent[]): void {
@@ -156,17 +218,20 @@ export function createSimAudioBridge(
           const def = ev.event;
           switch (def.type) {
             case 'segment_damaged': {
-              audio.playSfx('wood-fence-splinter', {
-                position: segmentWorldPoint(def.segmentId),
-                gain: 0.85,
+              const seg = resolveSegment(def.segmentId);
+              audio.playSfx(seg.cues.damaged, {
+                position: seg.position,
+                gain: seg.cues.damagedGain,
               });
               break;
             }
             case 'segment_breached': {
-              audio.playSfx('wood-wall-breach', { position: toWorld(def.x, 0.08, def.z) });
+              const seg = resolveSegment(def.segmentId);
+              audio.playSfx(seg.cues.breached, { position: toWorld(def.x, 0.08, def.z) });
               break;
             }
             case 'segment_placed': {
+              segmentDefenseIds.set(def.segment.id, def.segment.defenseId);
               audio.playSfx('wall-repair-hammer', {
                 position: toWorld(def.segment.centerX, 0.08, def.segment.centerZ),
                 gain: 0.85,
@@ -175,7 +240,9 @@ export function createSimAudioBridge(
             }
             case 'segment_repaired':
             case 'segment_rebuilt': {
-              audio.playSfx('wall-repair-hammer', { position: segmentWorldPoint(def.segmentId) });
+              audio.playSfx('wall-repair-hammer', {
+                position: resolveSegment(def.segmentId).position,
+              });
               break;
             }
           }
@@ -191,6 +258,21 @@ export function createSimAudioBridge(
         case 'game_over': {
           audio.setMusicLayer(null, { fadeSeconds: 1.5 });
           audio.playStinger('the-keep-has-fallen');
+          break;
+        }
+        case 'trap_triggered': {
+          if (ev.defenseId === 'spike_trap' || ev.defenseId === 'barbed_wire') {
+            audio.playSfx(
+              ev.defenseId === 'spike_trap' ? 'spike-trap-impale' : 'barbed-wire-snare',
+              {
+                position: toWorld(ev.x, 0.04, ev.z),
+              },
+            );
+          }
+          break;
+        }
+        case 'turret_fired': {
+          audio.playSfx('ballista-crank-fire', { position: toWorld(ev.x, 0.1, ev.z) });
           break;
         }
         case 'enemy_damaged':
@@ -254,7 +336,56 @@ export function createSimAudioBridge(
           audio.playSfx('handgun-reload');
           break;
         }
-        case 'hit':
+        case 'hit': {
+          if (ev.weaponId === 'sword' || ev.weaponId === 'battle_axe') {
+            audio.playSfx(ev.zone === 'head' ? 'blade-armor-clang' : 'blade-cleave-sever', {
+              position: worldFromTuple(ev.hitPosition),
+            });
+          }
+          break;
+        }
+        case 'machine_gun_fire': {
+          const t = nowSec();
+          if (t - lastMachineGunBurstSec + THROTTLE_EPSILON_SEC >= machineGunBurstIntervalSec) {
+            lastMachineGunBurstSec = t;
+            audio.playSfx('mg-burst-chatter', { position: worldFromTuple(ev.origin) });
+          }
+          break;
+        }
+        case 'machine_gun_overheat': {
+          audio.playSfx('mg-barrel-overheat-hiss');
+          break;
+        }
+        case 'p6_reload_start': {
+          audio.playSfx(
+            ev.weaponId === 'machine_gun' ? 'mg-belt-reload' : 'blunderbuss-pump-reload',
+          );
+          break;
+        }
+        case 'blade_swing': {
+          audio.playSfx('blade-heavy-whoosh', { position: worldFromTuple(ev.tipPosition) });
+          break;
+        }
+        case 'shotgun_blast': {
+          audio.playSfx('blunderbuss-boom', { position: worldFromTuple(ev.origin) });
+          break;
+        }
+        case 'grenade_ignite': {
+          audio.playSfx('grenade-ignite-hiss', { position: worldFromTuple(ev.position) });
+          break;
+        }
+        case 'grenade_throw': {
+          audio.playSfx('grenade-fuse-sizzle', {
+            position: worldFromTuple(ev.position),
+            gain: 0.8,
+          });
+          break;
+        }
+        case 'grenade_detonate': {
+          audio.playSfx('grenade-shrapnel-blast', { position: worldFromTuple(ev.position) });
+          break;
+        }
+        case 'p6_reload_complete':
         case 'grab_hold':
         case 'impale_hold':
         case 'impale_launch':
@@ -263,6 +394,46 @@ export function createSimAudioBridge(
         case 'commit_defense_polyline':
         case 'repair_segment':
         case 'rebuild_segment':
+        case 'haptic':
+          break;
+      }
+    }
+  }
+
+  function handleDarkMagicEvents(events: readonly DarkMagicEvent[]): void {
+    for (let i = 0; i < events.length; i += 1) {
+      const ev = events[i];
+      if (!ev) continue;
+      switch (ev.type) {
+        case 'fireball_explode': {
+          audio.playSfx('fireball-conjure-explode', { position: worldFromTuple(ev.position) });
+          break;
+        }
+        case 'chain_lightning': {
+          audio.playSfx('chain-lightning-crackle', { position: worldFromTuple(ev.origin) });
+          break;
+        }
+        case 'frost_nova': {
+          audio.playSfx('frost-nova-freeze-shatter', { position: worldFromTuple(ev.position) });
+          break;
+        }
+        case 'enemy_shatter': {
+          audio.playSfx('frost-nova-freeze-shatter', {
+            position: worldFromTuple(ev.position),
+            gain: 0.75,
+            playbackRate: 1.15,
+          });
+          break;
+        }
+        // The single conjure+explode clip plays once on detonation; launch, charge, hit and
+        // fizzle stay silent so the explosion is not doubled.
+        case 'spell_charge_start':
+        case 'spell_charge_cancel':
+        case 'fireball_ready':
+        case 'fireball_launch':
+        case 'enemy_thaw':
+        case 'spell_hit':
+        case 'spell_fizzle':
         case 'haptic':
           break;
       }
@@ -286,6 +457,7 @@ export function createSimAudioBridge(
   return {
     handleSimEvents,
     handleWeaponEvents,
+    handleDarkMagicEvents,
     handleRagdollImpact,
     handlePhaseChange,
     playUiConfirm: () => {
@@ -299,6 +471,8 @@ export function createSimAudioBridge(
       bloodToggle = 0;
       lastKeepAlarmSec = -Infinity;
       lastSpawnVocalSec = -Infinity;
+      lastMachineGunBurstSec = -Infinity;
+      segmentDefenseIds.clear();
     },
   };
 }

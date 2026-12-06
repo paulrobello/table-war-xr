@@ -31,6 +31,14 @@ import {
   KEEP_FOOTPRINT_HALF_EXTENT_METERS,
   pointToSegmentDistSq,
 } from './defense-store.ts';
+import {
+  computeStructureDamage,
+  createTrapSystem,
+  createTurretSystem,
+  type ExpansionEnemyView,
+  type StructureDamageSource,
+  TURRET_WEAPON_ID,
+} from './expansion-defenses.ts';
 
 export const FIXED_DT = 1 / 60;
 export const DEFAULT_INTERMISSION_SEC = 10;
@@ -76,6 +84,8 @@ export interface SimHitInput {
   readonly weaponId: string;
   readonly isCrit?: boolean;
   readonly fromPlayerThrow?: boolean;
+  /** Scales kill gold (automated turrets award a reduced bounty). */
+  readonly goldRewardMultiplier?: number;
 }
 
 export type SimEvent =
@@ -160,6 +170,25 @@ export type SimEvent =
       readonly type: 'weapon_unlocked';
       readonly weaponId: string;
       readonly goldSpent: number;
+    }
+  | {
+      readonly type: 'trap_triggered';
+      readonly segmentId: string;
+      readonly defenseId: string;
+      readonly enemyId: string;
+      readonly chargesRemaining: number;
+      readonly x: number;
+      readonly z: number;
+    }
+  | {
+      readonly type: 'turret_fired';
+      readonly turretSegmentId: string;
+      readonly targetEnemyId: string;
+      readonly x: number;
+      readonly z: number;
+      readonly targetX: number;
+      readonly targetZ: number;
+      readonly yawRadians: number;
     }
   | {
       readonly type: 'game_over';
@@ -316,6 +345,16 @@ export interface CombatEngine {
   repairDefenseSegment(segmentId: string): RepairDefenseResult;
   rebuildDefenseSegment(segmentId: string): RebuildDefenseResult;
   startWave(early?: boolean): StartWaveResult;
+  /** Applies structure damage through the shared wall multipliers (sapper/troll/light slash). */
+  damageDefenseSegment(
+    segmentId: string,
+    rawDamage: number,
+    source: StructureDamageSource,
+  ): readonly SimEvent[];
+  /** Freezes or stuns an enemy in place for `seconds` without entering ragdoll. */
+  holdEnemy(enemyId: string, seconds: number): boolean;
+  releaseEnemyHold(enemyId: string): void;
+  isEnemyHeld(enemyId: string): boolean;
 }
 
 const DEFAULT_ARENA: NavArenaInput = {
@@ -362,6 +401,10 @@ const STEP_EPSILON = 1e-12;
 const HEADSHOT_CRIT_DEFAULT = 1.5;
 const STUN_IMPULSE_THRESHOLD = 4.0;
 const EDGE_THROW_MIN_BONUS_GOLD = 2;
+const TRAP_RNG_SALT = 0x74726170;
+const TURRET_GOLD_MULTIPLIER = getDefenseSpec('ballista_turret').goldRewardMultiplier;
+/** Trap bleed is applied in chunks so a sub-HP per-tick DoT does not spam blood/hit events. */
+const TRAP_BLEED_CHUNK_HP = 5;
 
 function normalizeZero(value: number): number {
   return Math.abs(value) < 1e-12 ? 0 : value;
@@ -488,6 +531,13 @@ export function createCombatEngine(config: CombatEngineConfig = {}): CombatEngin
   const enemies: SimEnemy[] = [];
   const enemyById = new Map<string, SimEnemy>();
   const pendingEvents: SimEvent[] = [];
+
+  // P6 expansion defenses. The trap RNG is a fork so the shared wave/ai/loot streams never shift.
+  const trapSystem = createTrapSystem({ store: defenseStore, rng: rng.loot.fork(TRAP_RNG_SALT) });
+  const turretSystem = createTurretSystem({ store: defenseStore });
+  const trapSpeedById = new Map<string, number>();
+  const trapBleedById = new Map<string, number>();
+  const holdById = new Map<string, number>();
 
   function pushEvent(event: SimEvent, localBatch?: SimEvent[]): void {
     pendingEvents.push(event);
@@ -762,6 +812,9 @@ export function createCombatEngine(config: CombatEngineConfig = {}): CombatEngin
       const dismemberBonus = enemy.severedZones.length * 2;
       const throwBonus = input.fromPlayerThrow ? 3 : 0;
       goldAwarded = spec.goldReward + headshotBonus + dismemberBonus + throwBonus;
+      if (input.goldRewardMultiplier !== undefined && input.goldRewardMultiplier >= 0) {
+        goldAwarded = Math.floor(goldAwarded * input.goldRewardMultiplier);
+      }
       scoreAwarded =
         spec.scoreValue +
         (input.zone === 'head' ? 50 : 0) +
@@ -1037,6 +1090,18 @@ export function createCombatEngine(config: CombatEngineConfig = {}): CombatEngin
 
     const spec = getEnemySpec(enemy.archetype);
 
+    const hold = holdById.get(enemy.id);
+    if (hold !== undefined) {
+      if (enemy.state === 'grabbed' || enemy.state === 'ragdoll_stunned') {
+        holdById.delete(enemy.id);
+      } else if (hold > dt) {
+        holdById.set(enemy.id, hold - dt);
+        return;
+      } else {
+        holdById.delete(enemy.id);
+      }
+    }
+
     switch (enemy.state) {
       case 'spawning': {
         enemy.state = 'marching';
@@ -1112,7 +1177,8 @@ export function createCombatEngine(config: CombatEngineConfig = {}): CombatEngin
           const lostLegs =
             (enemy.severedZones.includes('left_leg') ? 1 : 0) +
             (enemy.severedZones.includes('right_leg') ? 1 : 0);
-          const speedMult = lostLegs === 0 ? 1 : lostLegs === 1 ? 0.5 : 0.2;
+          const speedMult =
+            (lostLegs === 0 ? 1 : lostLegs === 1 ? 0.5 : 0.2) * (trapSpeedById.get(enemy.id) ?? 1);
           enemy.x += ux * spec.moveSpeedMps * speedMult * dt;
           enemy.z += uz * spec.moveSpeedMps * speedMult * dt;
           enemy.yawRadians = normalizeZero(Math.atan2(ux, uz));
@@ -1148,7 +1214,11 @@ export function createCombatEngine(config: CombatEngineConfig = {}): CombatEngin
         enemy.attackCooldownSec -= dt;
         while (enemy.attackCooldownSec <= 0) {
           enemy.attackCooldownSec += spec.attackIntervalSec;
-          const swingDmg = spec.wallDps * spec.attackIntervalSec;
+          const swingDmg = computeStructureDamage(
+            seg.defenseId,
+            spec.wallDps * spec.attackIntervalSec,
+            { kind: 'enemy_melee', archetype: enemy.archetype },
+          );
           const res = defenseStore.damageSegment(seg.id, swingDmg, enemy.id);
           for (const event of res.events) {
             pushEvent({ type: 'defense_event', event });
@@ -1187,6 +1257,146 @@ export function createCombatEngine(config: CombatEngineConfig = {}): CombatEngin
     }
   }
 
+  function severZoneDirect(enemy: SimEnemy, zone: SeverZone): void {
+    if (enemy.state === 'dead' || enemy.severedZones.includes(zone)) return;
+    enemy.severedZones.push(zone);
+    dismemberments += 1;
+    pushEvent({
+      type: 'enemy_dismembered',
+      enemyId: enemy.id,
+      zone,
+      x: enemy.x,
+      y: enemy.y,
+      z: enemy.z,
+      impulse: [0, 0.6, 0],
+    });
+  }
+
+  function stepExpansionDefenses(dt: number): void {
+    trapSpeedById.clear();
+    let hasTraps = false;
+    let hasTurrets = false;
+    for (const seg of defenseStore.getAllSegments()) {
+      const category = getDefenseSpec(seg.defenseId)?.category;
+      if (category === 'trap') hasTraps = true;
+      else if (category === 'turret') hasTurrets = true;
+    }
+    if (!hasTraps && !hasTurrets) return;
+
+    let navDirty = false;
+    if (hasTraps) {
+      const res = trapSystem.step(enemies, dt);
+      for (const ev of res.events) {
+        if (ev.type === 'defense_event') {
+          pushEvent({ type: 'defense_event', event: ev.event });
+          if (ev.event.type === 'segment_breached') navDirty = true;
+        } else if (ev.type === 'trap_triggered') {
+          const seg = defenseStore.getSegment(ev.segmentId);
+          pushEvent({
+            type: 'trap_triggered',
+            segmentId: ev.segmentId,
+            defenseId: seg?.defenseId ?? 'spike_trap',
+            enemyId: ev.enemyId,
+            chargesRemaining: ev.chargesRemaining,
+            x: seg?.centerX ?? 0,
+            z: seg?.centerZ ?? 0,
+          });
+        }
+      }
+      for (const effect of res.effects) {
+        const enemy = enemyById.get(effect.enemyId);
+        if (!enemy || enemy.state === 'dead') continue;
+        if (effect.speedMultiplier < 1) trapSpeedById.set(enemy.id, effect.speedMultiplier);
+        for (const zone of effect.severedZones) severZoneDirect(enemy, zone);
+        if (effect.bleedDamage > 0) {
+          const pending = (trapBleedById.get(enemy.id) ?? 0) + effect.bleedDamage;
+          if (pending >= TRAP_BLEED_CHUNK_HP || pending >= enemy.hp) {
+            trapBleedById.delete(enemy.id);
+            applyHitInternal({
+              enemyId: enemy.id,
+              zone: 'left_leg',
+              damage: pending,
+              impulse: [0, 0, 0],
+              weaponId: 'spike_trap',
+            });
+          } else {
+            trapBleedById.set(enemy.id, pending);
+          }
+        }
+      }
+    }
+
+    if (hasTurrets) {
+      const views: ExpansionEnemyView[] = [];
+      for (const enemy of enemies) {
+        if (enemy.state === 'dead') continue;
+        views.push({
+          id: enemy.id,
+          archetype: enemy.archetype,
+          state: enemy.state,
+          x: enemy.x,
+          y: enemy.y,
+          z: enemy.z,
+          hp: enemy.hp,
+          severedZones: enemy.severedZones,
+        });
+      }
+      for (const ev of turretSystem.step(views, dt)) {
+        if (ev.type === 'turret_fired') {
+          const target = enemyById.get(ev.targetEnemyId);
+          pushEvent({
+            type: 'turret_fired',
+            turretSegmentId: ev.turretSegmentId,
+            targetEnemyId: ev.targetEnemyId,
+            x: ev.x,
+            z: ev.z,
+            targetX: target?.x ?? ev.x,
+            targetZ: target?.z ?? ev.z,
+            yawRadians: ev.yawRadians,
+          });
+        } else if (ev.type === 'turret_projectile_hit') {
+          const target = enemyById.get(ev.enemyId);
+          const projectile = turretSystem.getProjectiles()[ev.projectileId];
+          if (!target) continue;
+          const dx = target.x - (projectile?.x ?? 0);
+          const dz = target.z - (projectile?.z ?? 0);
+          const len = Math.hypot(dx, dz) || 1;
+          applyHitInternal({
+            enemyId: ev.enemyId,
+            zone: 'torso',
+            damage: ev.damage,
+            impulse: [(dx / len) * 2.2, 0.8, (dz / len) * 2.2],
+            weaponId: TURRET_WEAPON_ID,
+            goldRewardMultiplier: TURRET_GOLD_MULTIPLIER,
+          });
+        }
+      }
+    }
+    if (navDirty) syncNavGrid();
+  }
+
+  function damageDefenseSegment(
+    segmentId: string,
+    rawDamage: number,
+    source: StructureDamageSource,
+  ): readonly SimEvent[] {
+    const seg = defenseStore.getSegment(segmentId);
+    if (!seg || isGameOver()) return [];
+    const damage = computeStructureDamage(seg.defenseId, rawDamage, source);
+    const res = defenseStore.damageSegment(segmentId, damage);
+    const batch: SimEvent[] = [];
+    for (const event of res.events) pushEvent({ type: 'defense_event', event }, batch);
+    if (res.navDirty) syncNavGrid();
+    return batch;
+  }
+
+  function holdEnemy(enemyId: string, seconds: number): boolean {
+    const enemy = enemyById.get(enemyId);
+    if (!enemy || enemy.state === 'dead' || !(seconds > 0)) return false;
+    holdById.set(enemyId, Math.max(holdById.get(enemyId) ?? 0, seconds));
+    return true;
+  }
+
   function isGameOver(): boolean {
     return runState === 'game_over';
   }
@@ -1221,6 +1431,8 @@ export function createCombatEngine(config: CombatEngineConfig = {}): CombatEngin
         spawnCursor += 1;
         liveCount += 1;
       }
+
+      stepExpansionDefenses(dt);
 
       for (let i = 0; i < enemies.length; i += 1) {
         if (isGameOver()) break;
@@ -1760,5 +1972,11 @@ export function createCombatEngine(config: CombatEngineConfig = {}): CombatEngin
     repairDefenseSegment,
     rebuildDefenseSegment,
     startWave,
+    damageDefenseSegment,
+    holdEnemy,
+    releaseEnemyHold: (enemyId: string) => {
+      holdById.delete(enemyId);
+    },
+    isEnemyHeld: (enemyId: string) => (holdById.get(enemyId) ?? 0) > 0,
   };
 }

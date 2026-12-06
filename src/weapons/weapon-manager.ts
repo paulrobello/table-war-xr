@@ -1,9 +1,19 @@
 import * as THREE from 'three';
-import type { MvpWeaponId } from '../content/weapons.ts';
+import type { WeaponId } from '../content/weapons.ts';
 import type { InputRigState } from '../xr/input-rig.ts';
 import { type BareHandsController, createBareHandsController } from './bare-hands.ts';
 import { type BowArrowController, createBowArrowController } from './bow-arrow.ts';
+import {
+  createDarkMagicController,
+  type DarkMagicController,
+  type DarkMagicEvent,
+  type DarkMagicStepContext,
+} from './dark-magic.ts';
+import { createGrenadeController, type GrenadeController } from './grenade.ts';
 import { createHandgunController, type HandgunController } from './handgun.ts';
+import { createMachineGunController, type MachineGunController } from './machine-gun.ts';
+import { createMeleeBladeController, type MeleeBladeController } from './melee-blade.ts';
+import { createShotgunController, type ShotgunController } from './shotgun.ts';
 import { createSpearController, type SpearController } from './spear.ts';
 import {
   type ArenaInputTransformer,
@@ -18,12 +28,15 @@ import { createWallPlacer, type WallPlacerController } from './wall-placer.ts';
 export * from './bare-hands.ts';
 export * from './bow-arrow.ts';
 export * from './handgun.ts';
+
 export * from './spear.ts';
 export * from './types.ts';
 export * from './wall-placer.ts';
 
+export const EMPTY_DARK_MAGIC_EVENTS: readonly DarkMagicEvent[] = Object.freeze([]);
+
 export interface WeaponManagerOptions {
-  readonly initialWeaponId?: MvpWeaponId;
+  readonly initialWeaponId?: WeaponId;
   readonly initialBuildTool?: BuildToolId;
 }
 
@@ -32,17 +45,30 @@ export interface WeaponManager {
   readonly spear: SpearController;
   readonly bowArrow: BowArrowController;
   readonly handgun: HandgunController;
+  readonly machineGun: MachineGunController;
+  readonly sword: MeleeBladeController;
+  readonly battleAxe: MeleeBladeController;
+  readonly shotgun: ShotgunController;
+  readonly grenade: GrenadeController;
+  readonly darkMagic: DarkMagicController;
   readonly wallPlacer: WallPlacerController;
-  readonly activeWeaponId: MvpWeaponId;
+  readonly activeWeaponId: WeaponId;
   readonly activeBuildTool: BuildToolId;
-  equipWeapon(weaponId: MvpWeaponId): readonly WeaponCombatEvent[];
+  equipWeapon(weaponId: WeaponId): readonly WeaponCombatEvent[];
   setBuildTool(tool: BuildToolId): readonly WeaponCombatEvent[];
   isCombatBusy(): boolean;
+  /** War-Chest open state fed into the Dark Magic step context (cancels charges, blocks casts). */
+  setMenuOpen(open: boolean): void;
   step(
     inputState: InputRigState,
     dt: number,
     context: WeaponStepContext,
   ): readonly WeaponCombatEvent[];
+  /**
+   * Dark Magic events from the most recent `step`. The gauntlet keeps ticking in the background
+   * while frozen enemies or fireballs are live so thaw timers and in-flight orbs never stall.
+   */
+  takeDarkMagicEvents(): readonly DarkMagicEvent[];
   reset(): void;
 }
 
@@ -93,21 +119,73 @@ function createUntrackedIdleInput(dominantHand: InputRigState['dominantHand']): 
 }
 
 /**
- * Coordinates the 4 MVP weapon controllers (`bare_hands`, `spear`, `bow_arrow`, `handgun`)
- * and `wall-placer.ts` (`wooden_fence`, `wooden_wall`, `repair_tool`), exposing
- * `isCombatBusy()` for `WarChestMenu` suppression and emitting typed `WeaponCombatEvent[]`.
+ * Coordinates the MVP weapon controllers (`bare_hands`, `spear`, `bow_arrow`, `handgun`), the
+ * Phase 6 arsenal (`machine_gun`, `sword`, `battle_axe`, `shotgun`, `grenade`, `dark_magic`) and
+ * `wall-placer.ts` (every defense id plus `repair_tool`), exposing `isCombatBusy()` for
+ * `WarChestMenu` suppression and emitting typed `WeaponCombatEvent[]`.
  */
 export function createWeaponManager(options: WeaponManagerOptions = {}): WeaponManager {
   const bareHands = createBareHandsController();
   const spear = createSpearController();
   const bowArrow = createBowArrowController();
   const handgun = createHandgunController();
+  const machineGun = createMachineGunController();
+  const sword = createMeleeBladeController('sword');
+  const battleAxe = createMeleeBladeController('battle_axe');
+  const shotgun = createShotgunController();
+  const grenade = createGrenadeController();
+  const darkMagic = createDarkMagicController();
   const wallPlacer = createWallPlacer();
   const arenaTransformer: ArenaInputTransformer = createArenaInputTransformer();
   const idleRightInput = createUntrackedIdleInput('right');
+  const darkMagicContext: { -readonly [K in keyof DarkMagicStepContext]: DarkMagicStepContext[K] } =
+    {
+      enemies: [],
+      menuOpen: false,
+    };
 
-  let activeWeaponId: MvpWeaponId = options.initialWeaponId ?? 'bare_hands';
+  let activeWeaponId: WeaponId = options.initialWeaponId ?? 'bare_hands';
   let activeBuildTool: BuildToolId = options.initialBuildTool ?? 'none';
+  let menuOpen = false;
+  let lastDarkMagicEvents: readonly DarkMagicEvent[] = EMPTY_DARK_MAGIC_EVENTS;
+
+  function resetP6Transients(previous: WeaponId): void {
+    switch (previous) {
+      case 'machine_gun':
+        machineGun.reset();
+        break;
+      case 'sword':
+        sword.reset();
+        break;
+      case 'battle_axe':
+        battleAxe.reset();
+        break;
+      case 'shotgun':
+        shotgun.reset();
+        break;
+      case 'grenade':
+        // A thrown grenade keeps flying and detonates in the background.
+        if (grenade.state.phase !== 'thrown') grenade.reset();
+        break;
+      case 'dark_magic':
+        darkMagic.cancelCasting();
+        break;
+      default:
+        break;
+    }
+  }
+
+  function stepDarkMagic(
+    input: InputRigState,
+    dt: number,
+    context: WeaponStepContext,
+  ): readonly DarkMagicEvent[] {
+    darkMagicContext.enemies = context.enemies;
+    darkMagicContext.canGrab = context.canGrab;
+    darkMagicContext.defenses = context.defenses;
+    darkMagicContext.menuOpen = menuOpen;
+    return darkMagic.step(input, dt, darkMagicContext);
+  }
 
   function releaseActiveWeaponTransients(): readonly WeaponCombatEvent[] {
     const releaseEvents = bareHands.forceReleaseAll();
@@ -124,6 +202,12 @@ export function createWeaponManager(options: WeaponManagerOptions = {}): WeaponM
     spear,
     bowArrow,
     handgun,
+    machineGun,
+    sword,
+    battleAxe,
+    shotgun,
+    grenade,
+    darkMagic,
     wallPlacer,
 
     get activeWeaponId() {
@@ -142,6 +226,8 @@ export function createWeaponManager(options: WeaponManagerOptions = {}): WeaponM
           spear.reset();
         } else if (activeWeaponId === 'bow_arrow' && bowArrow.isActivelyDrawing()) {
           bowArrow.step(idleRightInput, 0, { enemies: [] });
+        } else {
+          resetP6Transients(activeWeaponId);
         }
       }
       wallPlacer.cancelStroke();
@@ -154,6 +240,7 @@ export function createWeaponManager(options: WeaponManagerOptions = {}): WeaponM
       let events = EMPTY_WEAPON_EVENTS;
       if (tool !== 'none') {
         events = releaseActiveWeaponTransients();
+        resetP6Transients(activeWeaponId);
       } else {
         wallPlacer.cancelStroke();
       }
@@ -165,7 +252,21 @@ export function createWeaponManager(options: WeaponManagerOptions = {}): WeaponM
       if (activeBuildTool !== 'none') {
         return false;
       }
-      return bareHands.isHoldingEnemy() || bowArrow.isActivelyDrawing();
+      return (
+        bareHands.isHoldingEnemy() ||
+        bowArrow.isActivelyDrawing() ||
+        (activeWeaponId === 'dark_magic' && darkMagic.isCasting())
+      );
+    },
+
+    setMenuOpen(open) {
+      menuOpen = open;
+    },
+
+    takeDarkMagicEvents() {
+      const out = lastDarkMagicEvents;
+      lastDarkMagicEvents = EMPTY_DARK_MAGIC_EVENTS;
+      return out;
     },
 
     step(inputState, dt, context) {
@@ -173,7 +274,14 @@ export function createWeaponManager(options: WeaponManagerOptions = {}): WeaponM
         ? arenaTransformer.transform(inputState, context.arenaWorldMatrix)
         : inputState;
 
-      let primaryEvents: readonly WeaponCombatEvent[];
+      let primaryEvents: readonly WeaponCombatEvent[] = EMPTY_WEAPON_EVENTS;
+      lastDarkMagicEvents = EMPTY_DARK_MAGIC_EVENTS;
+      const magicActive = activeBuildTool === 'none' && activeWeaponId === 'dark_magic';
+      if (magicActive) {
+        lastDarkMagicEvents = stepDarkMagic(localInput, dt, context);
+      } else if (darkMagic.frozenCount() > 0 || darkMagic.activeProjectileCount() > 0) {
+        lastDarkMagicEvents = stepDarkMagic(idleRightInput, dt, context);
+      }
       if (activeBuildTool !== 'none') {
         primaryEvents = wallPlacer.step(activeBuildTool, localInput, dt, context);
       } else {
@@ -190,6 +298,35 @@ export function createWeaponManager(options: WeaponManagerOptions = {}): WeaponM
           case 'handgun':
             primaryEvents = handgun.step(localInput, dt, context);
             break;
+          case 'machine_gun':
+            primaryEvents = machineGun.step(localInput, dt, context);
+            break;
+          case 'sword':
+            primaryEvents = sword.step(localInput, dt, context);
+            break;
+          case 'battle_axe':
+            primaryEvents = battleAxe.step(localInput, dt, context);
+            break;
+          case 'shotgun':
+            primaryEvents = shotgun.step(localInput, dt, context);
+            break;
+          case 'grenade':
+            primaryEvents = grenade.step(localInput, dt, context);
+            break;
+          case 'dark_magic':
+            break;
+        }
+      }
+
+      // A thrown grenade keeps flying and detonates while another weapon or build tool is active.
+      if (
+        (activeBuildTool !== 'none' || activeWeaponId !== 'grenade') &&
+        grenade.state.phase === 'thrown'
+      ) {
+        const bgGrenadeEvents = grenade.step(idleRightInput, dt, context);
+        if (bgGrenadeEvents.length > 0) {
+          primaryEvents =
+            primaryEvents.length === 0 ? bgGrenadeEvents : [...primaryEvents, ...bgGrenadeEvents];
         }
       }
 
@@ -215,6 +352,14 @@ export function createWeaponManager(options: WeaponManagerOptions = {}): WeaponM
       spear.reset();
       bowArrow.reset();
       handgun.reset();
+      machineGun.reset();
+      sword.reset();
+      battleAxe.reset();
+      shotgun.reset();
+      grenade.reset();
+      darkMagic.reset();
+      menuOpen = false;
+      lastDarkMagicEvents = EMPTY_DARK_MAGIC_EVENTS;
       wallPlacer.reset();
     },
   };

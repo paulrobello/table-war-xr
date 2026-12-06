@@ -52,6 +52,8 @@ DEFAULT_MANIFESTS = (
     ROOT / "assets-source/defenses/manifest.json",
     ROOT / "assets-source/weapons/manifest.json",
     ROOT / "assets-source/enemies/manifest.json",
+    ROOT / "assets-source/p6-weapons/manifest.json",
+    ROOT / "assets-source/p6-defenses/manifest.json",
 )
 
 COMPONENTS = {5120: "b", 5121: "B", 5122: "h", 5123: "H", 5125: "I", 5126: "f"}

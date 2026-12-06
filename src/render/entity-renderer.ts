@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
+import { DEFENSE_BY_ID, type P6DefenseId } from '../content/defenses.ts';
 import { ENEMY_BY_ID, type EnemyArchetypeId, type SeverZone } from '../content/enemies.ts';
 import { ENEMY_ANATOMY_PART_SPECS } from '../physics/hand-colliders.ts';
 import type { RagdollBoneTransformInput } from '../physics/ragdoll-pool.ts';
@@ -20,6 +21,7 @@ import {
   type BlockoutRendererOptions,
   type BlockoutSyncState,
   createBlockoutRenderer,
+  type P6WeaponModelId,
 } from './blockouts.ts';
 import {
   bindRiftApertureMesh,
@@ -74,6 +76,88 @@ export const PROMOTED_ENTITY_MODEL_IDS = [
   ...ENEMY_ARCHETYPE_IDS,
 ] as const;
 export type PromotedEntityModelId = (typeof PROMOTED_ENTITY_MODEL_IDS)[number];
+
+export type { P6WeaponModelId, P6WeaponPose } from './blockouts.ts';
+
+export const P6_WEAPON_MODEL_IDS: readonly P6WeaponModelId[] = Object.freeze([
+  'machine_gun',
+  'sword',
+  'battle_axe',
+  'shotgun',
+  'grenade',
+]);
+
+export const P6_DEFENSE_MODEL_IDS = [
+  'chain_link_intact',
+  'chain_link_torn_mesh',
+  'chain_link_collapsed_breach',
+  'stone_wall_intact',
+  'stone_wall_cracked_masonry',
+  'stone_wall_rubble_breach',
+  'spike_trap',
+  'barbed_wire',
+  'ballista_turret',
+] as const;
+export type P6DefenseModelId = (typeof P6_DEFENSE_MODEL_IDS)[number];
+
+/**
+ * Phase 6 promoted GLBs, kept separate from `PROMOTED_ENTITY_MODEL_IDS` so the Phase 4 load
+ * contract (and its tests) stay unchanged; `loadPromotedAssets` loads both lists.
+ */
+export const P6_PROMOTED_MODEL_IDS = [
+  'machine_gun',
+  'sword',
+  'battle_axe',
+  'shotgun',
+  'grenade',
+  ...P6_DEFENSE_MODEL_IDS,
+] as const;
+export type P6PromotedModelId = (typeof P6_PROMOTED_MODEL_IDS)[number];
+export type AnyPromotedModelId = PromotedEntityModelId | P6PromotedModelId;
+
+interface P6DefenseVisual {
+  readonly intact: P6DefenseModelId;
+  readonly splintered: P6DefenseModelId;
+  readonly breached: P6DefenseModelId;
+  /** Single-model traps/turrets: a breached segment shows its model flattened into wreckage. */
+  readonly flattenBreached: boolean;
+}
+
+export const P6_DEFENSE_VISUALS: Readonly<Record<P6DefenseId, P6DefenseVisual>> = Object.freeze({
+  chain_link: {
+    intact: 'chain_link_intact',
+    splintered: 'chain_link_torn_mesh',
+    breached: 'chain_link_collapsed_breach',
+    flattenBreached: false,
+  },
+  stone_wall: {
+    intact: 'stone_wall_intact',
+    splintered: 'stone_wall_cracked_masonry',
+    breached: 'stone_wall_rubble_breach',
+    flattenBreached: false,
+  },
+  spike_trap: {
+    intact: 'spike_trap',
+    splintered: 'spike_trap',
+    breached: 'spike_trap',
+    flattenBreached: true,
+  },
+  barbed_wire: {
+    intact: 'barbed_wire',
+    splintered: 'barbed_wire',
+    breached: 'barbed_wire',
+    flattenBreached: true,
+  },
+  ballista_turret: {
+    intact: 'ballista_turret',
+    splintered: 'ballista_turret',
+    breached: 'ballista_turret',
+    flattenBreached: true,
+  },
+});
+const P6_DEFENSE_IDS = Object.keys(P6_DEFENSE_VISUALS) as P6DefenseId[];
+/** Y scale of a breached single-model trap/turret: a flattened wreck marking the rebuild spot. */
+export const P6_BREACHED_FLATTEN_Y = 0.3;
 
 export const WEAPON_SOCKET_NAMES = [
   'gripSocket',
@@ -145,9 +229,11 @@ export interface PromotedAssetSource {
 }
 
 export interface PromotedLoadReport {
-  readonly loaded: readonly PromotedEntityModelId[];
-  readonly failed: readonly PromotedEntityModelId[];
+  readonly loaded: readonly AnyPromotedModelId[];
+  readonly failed: readonly AnyPromotedModelId[];
   readonly missing: readonly PromotedEntityModelId[];
+  /** Phase 6 ids absent from the manifest (skipped; their blockout fallback stays). */
+  readonly missingP6: readonly P6PromotedModelId[];
 }
 
 export interface EntityRendererOptions extends BlockoutRendererOptions {
@@ -179,8 +265,8 @@ export interface EntityRenderer extends BlockoutRenderer {
   readonly promotedRoot: THREE.Group;
   readonly portalMaterial: RiftPortalMaterialHandle;
   readonly keepDamageUniforms: KeepDamageUniforms;
-  readonly installedModels: ReadonlySet<PromotedEntityModelId>;
-  installTemplate(id: PromotedEntityModelId, asset: PromotedGltfAsset): boolean;
+  readonly installedModels: ReadonlySet<AnyPromotedModelId>;
+  installTemplate(id: AnyPromotedModelId, asset: PromotedGltfAsset): boolean;
   loadPromotedAssets(
     source: PromotedAssetSource,
     manifest: RuntimeAssetManifest,
@@ -192,7 +278,7 @@ export interface EntityRenderer extends BlockoutRenderer {
     socket: WeaponSocketName,
     target: THREE.Vector3,
   ): boolean;
-  getTemplate(id: PromotedEntityModelId): THREE.Object3D | null;
+  getTemplate(id: AnyPromotedModelId): THREE.Object3D | null;
   captureRagdollPose(
     enemyId: string,
   ): Partial<Record<RagdollPartName, RagdollBoneTransformInput>> | null;
@@ -255,6 +341,18 @@ function isEnemyArchetype(id: string): id is EnemyArchetypeId {
 
 function isDefenseStateModel(id: string): id is DefenseStateModelId {
   return (DEFENSE_STATE_MODEL_IDS as readonly string[]).includes(id);
+}
+
+function isP6DefenseModel(id: string): id is P6DefenseModelId {
+  return (P6_DEFENSE_MODEL_IDS as readonly string[]).includes(id);
+}
+
+function isP6WeaponModel(id: string): id is P6WeaponModelId {
+  return (P6_WEAPON_MODEL_IDS as readonly string[]).includes(id);
+}
+
+function isP6Defense(id: string): id is P6DefenseId {
+  return Object.hasOwn(P6_DEFENSE_VISUALS, id);
 }
 
 function wrapObjectMaterials(root: THREE.Object3D, wrap: MaterialWrapper | null): void {
@@ -605,8 +703,8 @@ export function createEntityRenderer(
   promotedRoot.name = 'table-war-promoted-entities';
   arenaRoot.add(promotedRoot);
 
-  const installed = new Set<PromotedEntityModelId>();
-  const templates = new Map<PromotedEntityModelId, THREE.Object3D>();
+  const installed = new Set<AnyPromotedModelId>();
+  const templates = new Map<AnyPromotedModelId, THREE.Object3D>();
   const ownedGeometries = new Set<THREE.BufferGeometry>();
   const ownedMaterials = new Set<THREE.Material>();
   const overrides: {
@@ -621,6 +719,7 @@ export function createEntityRenderer(
     bow: false,
     arrows: false,
     enemyArchetypes: new Set<EnemyArchetypeId>(),
+    p6Defenses: new Set<P6DefenseId>(),
   };
   let disposed = false;
 
@@ -740,12 +839,21 @@ export function createEntityRenderer(
     for (let i = 0; i < DEFENSE_STATE_MODEL_IDS.length; i += 1) {
       defenseCounts[DEFENSE_STATE_MODEL_IDS[i]] = 0;
     }
+    for (let i = 0; i < P6_DEFENSE_MODEL_IDS.length; i += 1) {
+      const family = p6DefenseInstances[P6_DEFENSE_MODEL_IDS[i]];
+      if (family) family.count = 0;
+    }
     let postCount = 0;
     const defs = state.arenaPlaced ? state.defenses : [];
     const fenceDims = BLOCKOUT_DIMENSIONS.wooden_fence;
     const wallDims = BLOCKOUT_DIMENSIONS.wooden_wall;
+    const p6Ready = overrides.p6Defenses as ReadonlySet<string>;
     for (let i = 0; i < defs.length; i += 1) {
       const seg = defs[i];
+      if (p6Ready.size > 0 && isP6Defense(seg.defenseId) && p6Ready.has(seg.defenseId)) {
+        placeP6Segment(seg.defenseId, seg);
+        continue;
+      }
       const isFence = seg.defenseId === 'wooden_fence' || seg.defenseId === 'chain_link';
       if (isFence ? !overrides.fences : !overrides.walls) continue;
       let id: DefenseStateModelId;
@@ -800,6 +908,140 @@ export function createEntityRenderer(
       cornerPosts.count = postCount;
       cornerPosts.visible = postCount > 0;
       if (postCount > 0) cornerPosts.instanceMatrix.needsUpdate = true;
+    }
+    for (let i = 0; i < P6_DEFENSE_MODEL_IDS.length; i += 1) {
+      const family = p6DefenseInstances[P6_DEFENSE_MODEL_IDS[i]];
+      if (!family) continue;
+      for (let m = 0; m < family.meshes.length; m += 1) {
+        const inst = family.meshes[m];
+        inst.count = family.count;
+        inst.visible = family.count > 0;
+        if (family.count > 0) inst.instanceMatrix.needsUpdate = true;
+      }
+    }
+  }
+
+  // =========================================================================
+  // Phase 6 defenses (instanced per GLB mesh per state model, never cast shadows)
+  // =========================================================================
+  interface P6DefenseInstances {
+    readonly meshes: readonly THREE.InstancedMesh[];
+    count: number;
+  }
+  const p6DefenseInstances: Partial<Record<P6DefenseModelId, P6DefenseInstances>> = {};
+
+  function installP6Defense(id: P6DefenseModelId, asset: PromotedGltfAsset): boolean {
+    asset.scene.updateMatrixWorld(true);
+    const sources: THREE.Mesh[] = [];
+    asset.scene.traverse((obj) => {
+      if (obj instanceof THREE.Mesh) sources.push(obj);
+    });
+    if (sources.length === 0) return false;
+    const meshes: THREE.InstancedMesh[] = [];
+    for (let i = 0; i < sources.length; i += 1) {
+      const src = sources[i];
+      const geometry = src.geometry.clone();
+      geometry.applyMatrix4(src.matrixWorld);
+      ownedGeometries.add(geometry);
+      const raw = src.material as THREE.Material;
+      const inst = new THREE.InstancedMesh(geometry, wrap ? wrap(raw) : raw, maxWalls);
+      inst.name = sources.length === 1 ? `promoted-${id}` : `promoted-${id}-${i}`;
+      inst.count = 0;
+      inst.visible = false;
+      inst.frustumCulled = false;
+      inst.castShadow = false;
+      inst.receiveShadow = true;
+      inst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      promotedRoot.add(inst);
+      meshes.push(inst);
+    }
+    p6DefenseInstances[id] = { meshes, count: 0 };
+    const ready = overrides.p6Defenses as Set<P6DefenseId>;
+    for (const family of P6_DEFENSE_IDS) {
+      const v = P6_DEFENSE_VISUALS[family];
+      if (
+        p6DefenseInstances[v.intact] &&
+        p6DefenseInstances[v.splintered] &&
+        p6DefenseInstances[v.breached]
+      ) {
+        ready.add(family);
+      }
+    }
+    return true;
+  }
+
+  function placeP6Segment(
+    defenseId: P6DefenseId,
+    seg: BlockoutSyncState['defenses'][number],
+  ): void {
+    const visual = P6_DEFENSE_VISUALS[defenseId];
+    const modelId = visual[seg.state];
+    const family = p6DefenseInstances[modelId];
+    if (!family || family.count >= maxWalls) return;
+    const spec = DEFENSE_BY_ID[defenseId];
+    const flatten = visual.flattenBreached && seg.state === 'breached' ? P6_BREACHED_FLATTEN_Y : 1;
+    sPos.set(seg.centerX, 0, seg.centerZ);
+    sEuler.set(0, seg.yawRadians, 0, 'YXZ');
+    sQuat.setFromEuler(sEuler);
+    sScale.set(
+      seg.widthMeters / spec.segmentWidthMeters,
+      (seg.heightMeters / spec.heightMeters) * flatten,
+      seg.thicknessMeters / spec.thicknessMeters,
+    );
+    sM.compose(sPos, sQuat, sScale);
+    for (let m = 0; m < family.meshes.length; m += 1)
+      family.meshes[m].setMatrixAt(family.count, sM);
+    family.count += 1;
+  }
+
+  // =========================================================================
+  // Phase 6 held weapons (grip-origin GLBs, blade/barrel along +Z, authored at table scale)
+  // =========================================================================
+  const p6WeaponHolders: Partial<Record<P6WeaponModelId, THREE.Group>> = {};
+  const p6LastRight = new THREE.Vector3(1, 0, 0);
+
+  function installP6Weapon(id: P6WeaponModelId, asset: PromotedGltfAsset): boolean {
+    if (!firstMesh(asset.scene)) return false;
+    const holder = new THREE.Group();
+    holder.name = `promoted-p6-weapon-${id}`;
+    holder.visible = false;
+    const visual = asset.scene.clone(true);
+    visual.name = `promoted-${id}`;
+    setShadowFlags(visual, false, false);
+    wrapObjectMaterials(visual, wrap);
+    holder.add(visual);
+    promotedRoot.add(holder);
+    p6WeaponHolders[id] = holder;
+    return true;
+  }
+
+  function syncP6Weapons(state: BlockoutSyncState): void {
+    const pose = state.arenaPlaced ? (state.p6WeaponPose ?? null) : null;
+    for (let i = 0; i < P6_WEAPON_MODEL_IDS.length; i += 1) {
+      const id = P6_WEAPON_MODEL_IDS[i];
+      const holder = p6WeaponHolders[id];
+      if (!holder) continue;
+      if (!pose || pose.modelId !== id) {
+        holder.visible = false;
+        continue;
+      }
+      holder.visible = true;
+      holder.position.copy(pose.position);
+      // Basis: +Z along forward, +X horizontal; near-vertical forwards reuse last frame's right
+      // axis so a raised blade does not spin through the world-up singularity.
+      sC.copy(pose.forward);
+      if (sC.lengthSq() < 1e-8) sC.set(0, 0, -1);
+      sC.normalize();
+      sA.crossVectors(plusY, sC);
+      if (sA.lengthSq() < 0.01) {
+        sA.copy(p6LastRight).addScaledVector(sC, -p6LastRight.dot(sC));
+        if (sA.lengthSq() < 1e-8) sA.set(1, 0, 0).addScaledVector(sC, -sC.x);
+      }
+      sA.normalize();
+      p6LastRight.copy(sA);
+      sB.crossVectors(sC, sA);
+      sM.makeBasis(sA, sB, sC);
+      holder.quaternion.setFromRotationMatrix(sM);
     }
   }
 
@@ -1339,10 +1581,12 @@ export function createEntityRenderer(
   // =========================================================================
   // Installation & loading
   // =========================================================================
-  function installTemplate(id: PromotedEntityModelId, asset: PromotedGltfAsset): boolean {
+  function installTemplate(id: AnyPromotedModelId, asset: PromotedGltfAsset): boolean {
     if (disposed || installed.has(id)) return installed.has(id);
     let ok = false;
-    if (id === 'keep') ok = installKeep(asset);
+    if (isP6DefenseModel(id)) ok = installP6Defense(id, asset);
+    else if (isP6WeaponModel(id)) ok = installP6Weapon(id, asset);
+    else if (id === 'keep') ok = installKeep(asset);
     else if (id === 'rift_portal') ok = installPortal(asset);
     else if (isDefenseStateModel(id)) ok = installDefense(id, asset);
     else if (id === 'defense_corner_post') {
@@ -1367,14 +1611,23 @@ export function createEntityRenderer(
     source: PromotedAssetSource,
     manifest: RuntimeAssetManifest,
   ): Promise<PromotedLoadReport> {
-    const loaded: PromotedEntityModelId[] = [];
-    const failed: PromotedEntityModelId[] = [];
+    const loaded: AnyPromotedModelId[] = [];
+    const failed: AnyPromotedModelId[] = [];
     const missing: PromotedEntityModelId[] = [];
+    const missingP6: P6PromotedModelId[] = [];
     const jobs: Promise<void>[] = [];
-    for (const id of PROMOTED_ENTITY_MODEL_IDS) {
+    const ids: readonly AnyPromotedModelId[] = [
+      ...PROMOTED_ENTITY_MODEL_IDS,
+      ...P6_PROMOTED_MODEL_IDS,
+    ];
+    for (const id of ids) {
       const url = resolvePromotedModelUrl(manifest, id);
       if (!url) {
-        missing.push(id);
+        if ((P6_PROMOTED_MODEL_IDS as readonly string[]).includes(id)) {
+          missingP6.push(id as P6PromotedModelId);
+        } else {
+          missing.push(id as PromotedEntityModelId);
+        }
         continue;
       }
       jobs.push(
@@ -1390,7 +1643,7 @@ export function createEntityRenderer(
       );
     }
     await Promise.all(jobs);
-    return { loaded, failed, missing };
+    return { loaded, failed, missing, missingP6 };
   }
 
   // =========================================================================
@@ -1401,9 +1654,10 @@ export function createEntityRenderer(
     blockouts.sync(state);
     promotedRoot.visible = state.arenaPlaced;
     if (overrides.keep) syncKeep(state);
-    if (overrides.fences || overrides.walls) syncDefenses(state);
+    if (overrides.fences || overrides.walls || overrides.p6Defenses.size > 0) syncDefenses(state);
     if (overrides.enemyArchetypes.size > 0) syncEnemies(state);
     if (state.arenaPlaced) syncWeapons(state);
+    syncP6Weapons(state);
   }
 
   function update(dt: number): void {
@@ -1536,6 +1790,9 @@ export function createEntityRenderer(
     keepVisual?.removeFromParent();
     for (const id of DEFENSE_STATE_MODEL_IDS) defenseInstances[id]?.dispose();
     cornerPosts?.dispose();
+    for (const id of P6_DEFENSE_MODEL_IDS) {
+      for (const inst of p6DefenseInstances[id]?.meshes ?? []) inst.dispose();
+    }
     for (const geo of ownedGeometries) geo.dispose();
     ownedGeometries.clear();
     for (const mat of ownedMaterials) mat.dispose();

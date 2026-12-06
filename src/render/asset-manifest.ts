@@ -18,6 +18,9 @@ export interface RuntimeAssetManifest {
   readonly ui: Readonly<{
     readonly atlasImage?: string;
     readonly atlasMeta?: string;
+    /** Phase 6 War-Chest atlas (P3 frames plus P6 items and spells); optional. */
+    readonly atlasImageP6?: string;
+    readonly atlasMetaP6?: string;
   }>;
   readonly audio: Readonly<{
     readonly sfx: Readonly<Record<string, Readonly<Record<string, string>>>>;
@@ -113,6 +116,8 @@ export function parseRuntimeAssetManifest(raw: unknown): RuntimeAssetManifest {
     ui: {
       ...(typeof uiRaw.atlasImage === 'string' ? { atlasImage: uiRaw.atlasImage } : {}),
       ...(typeof uiRaw.atlasMeta === 'string' ? { atlasMeta: uiRaw.atlasMeta } : {}),
+      ...(typeof uiRaw.atlasImageP6 === 'string' ? { atlasImageP6: uiRaw.atlasImageP6 } : {}),
+      ...(typeof uiRaw.atlasMetaP6 === 'string' ? { atlasMetaP6: uiRaw.atlasMetaP6 } : {}),
     },
     audio: { sfx, music },
     files,

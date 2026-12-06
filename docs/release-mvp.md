@@ -9,7 +9,7 @@
 - [ ] `make checkall-ci` exits 0 on release commit (zero Gitleaks findings)
 - [ ] `make model-check` exits 0 (all GLBs and KTX2 RGBA8 pixel checks pass)
 - [ ] `make promote-check` exits 0 (all promoted assets in `public/assets/manifest.json` verified)
-- [ ] `make xr-emu` exits 0 on local Metal GPU (`p0-smoke`, `p1-arena-and-hands`, `p2-mvp-loop`, `p4-visual-and-audio`, `p5-load-test-smoke`)
+- [ ] `make xr-emu` exits 0 on local Metal GPU (`p0-smoke`, `p1-arena-and-hands`, `p2-mvp-loop`, `p5-load-test-smoke`, `p4-visual-and-audio`, `p6-expansion`)
 - [ ] GitHub Actions CI + GitHub Pages deploy green on release commit
 
 ## 2. Live HTTPS & PWA Manifest Smoke (`https://table-war-xr.pardev.net/`)

@@ -21,6 +21,8 @@ MANIFEST_SCHEMA_VERSION = 1
 APPROVAL_MARKER = "OWNER_SIGN_OFF: APPROVED"
 
 MODEL_MANIFEST_FAMILIES = ("structures", "defenses", "weapons", "enemies")
+P6_MODEL_FAMILIES = ("p6-weapons", "p6-defenses")
+P6_ART_REVIEW = "docs/art-review-p6.md"
 
 
 def sha256_file(path: Path) -> str:
@@ -165,7 +167,10 @@ def promote_audio(repo_root: Path, public_dir: Path) -> dict[str, Any]:
             formats[ext] = entry["path"]
         music_map[track_id] = {"loop": bool(track.get("loop", False)), "formats": formats}
 
-    audio_section["sfx"] = sfx_map
+    # Keep sfx cues owned by other batches (P6); replace only P4's own cue entries.
+    p4_ids = set(sfx_map)
+    foreign = {k: v for k, v in audio_section.get("sfx", {}).items() if k not in p4_ids}
+    audio_section["sfx"] = {**foreign, **sfx_map}
     audio_section["music"] = music_map
     write_json(public_dir / "assets" / "manifest.json", manifest)
     return manifest
@@ -271,6 +276,180 @@ def promote_visuals(repo_root: Path, public_dir: Path) -> dict[str, Any]:
     return manifest
 
 
+def check_p6_owner_approval(repo_root: Path) -> None:
+    review = repo_root / P6_ART_REVIEW
+    require(review.is_file(), f"{P6_ART_REVIEW} does not exist yet; refusing P6 promotion")
+    require(
+        APPROVAL_MARKER in review.read_text(encoding="utf-8"),
+        f"{P6_ART_REVIEW} is missing '{APPROVAL_MARKER}'; refusing P6 promotion",
+    )
+
+
+def require_sha(src: Path, expected: Any, label: str) -> None:
+    require(src.is_file(), f"missing staged {label}: {src}")
+    require(isinstance(expected, str) and len(expected) == 64, f"{label} has no sha256: {src}")
+    require(sha256_file(src) == expected, f"{label} SHA-256 mismatch: {src}")
+
+
+def copy_planned(
+    manifest: dict[str, Any], public_dir: Path, plan: list[tuple[Path, str, str]]
+) -> dict[str, str]:
+    """Copy (source, public_rel, category) entries only after every check has passed."""
+    return {
+        public_rel: record_promoted_file(
+            manifest, src, public_dir, public_rel, category=category, approval="approved_by_owner"
+        )["path"]
+        for src, public_rel, category in plan
+    }
+
+
+def promote_p6_visuals(repo_root: Path, public_dir: Path) -> dict[str, Any]:
+    check_p6_owner_approval(repo_root)
+    manifest = load_or_init_manifest(public_dir)
+    models_map = manifest.setdefault("models", {})
+    textures_map = manifest.setdefault("textures", {})
+
+    plan: list[tuple[Path, str, str]] = []
+    texture_keys: list[tuple[str, str]] = []
+    model_keys: list[tuple[str, str]] = []
+    for family in P6_MODEL_FAMILIES:
+        fam_dir = repo_root / "assets-source" / family
+        fam_manifest_path = fam_dir / "manifest.json"
+        require(fam_manifest_path.is_file(), f"missing P6 manifest: {fam_manifest_path}")
+        fam_manifest = load_json(fam_manifest_path)
+        foreign_names = {
+            key.split("/", 1)[1]: key
+            for key in textures_map
+            if "/" in key and key.split("/", 1)[0] != family
+        }
+        foreign_names.update({name: f"{fam}/{name}" for fam, name in texture_keys if fam != family})
+
+        for tex in fam_manifest.get("textures", []):
+            src = safe_relative_path(fam_dir, tex["file"])
+            require_sha(src, tex.get("sha256"), "P6 texture")
+            name = Path(tex["file"]).name
+            clash = foreign_names.get(name)
+            require(
+                clash is None, f"P6 texture name {name!r} collides with promoted texture {clash!r}"
+            )
+            plan.append((src, f"assets/textures/{family}/{name}", "texture_ktx2"))
+            texture_keys.append((family, name))
+
+        for model in fam_manifest.get("models", []):
+            src = safe_relative_path(fam_dir, model["file"])
+            require_sha(src, model.get("sha256"), "P6 model")
+            model_id = model["id"]
+            lod = int(model.get("lod", 0))
+            key = model_id if lod == 0 else f"{model_id}@lod{lod}"
+            pub_rel = f"assets/models/{family}/{Path(model['file']).name}"
+            existing = models_map.get(key)
+            require(
+                existing is None or existing == f"./{pub_rel}",
+                f"P6 model id {key!r} collides with promoted model {existing!r}",
+            )
+            require(key not in {k for k, _ in model_keys}, f"duplicate P6 model id {key!r}")
+            plan.append((src, pub_rel, "model_glb"))
+            model_keys.append((key, pub_rel))
+
+    paths = copy_planned(manifest, public_dir, plan)
+    for family, name in texture_keys:
+        textures_map[f"{family}/{name}"] = paths[f"assets/textures/{family}/{name}"]
+    for key, pub_rel in model_keys:
+        models_map[key] = paths[pub_rel]
+    write_json(public_dir / "assets" / "manifest.json", manifest)
+    return manifest
+
+
+def promote_p6_ui(repo_root: Path, public_dir: Path) -> dict[str, Any]:
+    check_p6_owner_approval(repo_root)
+    ui_dir = repo_root / "assets-source/p6-ui"
+    ui_manifest_path = ui_dir / "manifest.json"
+    require(ui_manifest_path.is_file(), f"missing P6 UI manifest: {ui_manifest_path}")
+    ui_manifest = load_json(ui_manifest_path)
+    require(
+        ui_manifest.get("approval_status") == "approved_by_owner",
+        "P6 UI icon batch is not approved_by_owner; refusing promotion",
+    )
+    icons = ui_manifest.get("icons", [])
+    require(len(icons) > 0, "P6 UI manifest lists no icons")
+    for icon in icons:
+        require_sha(
+            safe_relative_path(ui_dir, icon["cutoutFile"]), icon.get("cutoutSha256"), "P6 cutout"
+        )
+    atlas = ui_manifest.get("derivatives", {}).get("atlas", {})
+    require(
+        "image" in atlas and "meta" in atlas,
+        "P6 UI manifest has no derivatives.atlas record; run build_p6_ui_atlas.py",
+    )
+    image_src = safe_relative_path(ui_dir, atlas["image"]["file"])
+    meta_src = safe_relative_path(ui_dir, atlas["meta"]["file"])
+    require_sha(image_src, atlas["image"].get("sha256"), "P6 atlas image")
+    require_sha(meta_src, atlas["meta"].get("sha256"), "P6 atlas meta")
+
+    manifest = load_or_init_manifest(public_dir)
+    ui_map = manifest.setdefault("ui", {})
+    paths = copy_planned(
+        manifest,
+        public_dir,
+        [
+            (image_src, "assets/ui/war-chest-icons-p6.png", "ui_atlas"),
+            (meta_src, "assets/ui/war-chest-icons-p6.json", "ui_atlas"),
+        ],
+    )
+    ui_map["atlasImageP6"] = paths["assets/ui/war-chest-icons-p6.png"]
+    ui_map["atlasMetaP6"] = paths["assets/ui/war-chest-icons-p6.json"]
+    write_json(public_dir / "assets" / "manifest.json", manifest)
+    return manifest
+
+
+def promote_p6_audio(repo_root: Path, public_dir: Path) -> dict[str, Any]:
+    stage = repo_root / "assets-source/audio/p6-sfx/staging"
+    prov_path = stage / "provenance.json"
+    require(prov_path.is_file(), f"missing P6 SFX provenance: {prov_path}")
+    prov = load_json(prov_path)
+    require(
+        prov.get("approval_status") == "approved_by_owner",
+        "P6 SFX batch is not approved_by_owner; refusing promotion",
+    )
+    cues = prov.get("cues", [])
+    require(len(cues) > 0, "P6 SFX provenance lists no cues")
+
+    p4_prov_path = repo_root / "assets-source/audio/sfx/staging/provenance.json"
+    p4_ids = (
+        {cue["id"] for cue in load_json(p4_prov_path).get("cues", [])}
+        if p4_prov_path.is_file()
+        else set()
+    )
+    plan: list[tuple[Path, str, str]] = []
+    cue_formats: dict[str, dict[str, str]] = {}
+    for cue in cues:
+        cue_id = cue["id"]
+        require(
+            cue.get("approval_status") == "approved_by_owner",
+            f"P6 SFX cue {cue_id!r} is not approved_by_owner; refusing promotion",
+        )
+        require(cue_id not in p4_ids, f"P6 SFX cue id {cue_id!r} collides with a P4 cue id")
+        require(cue_id not in cue_formats, f"duplicate P6 SFX cue id {cue_id!r}")
+        derivatives = cue.get("derivatives", {})
+        require(len(derivatives) > 0, f"P6 SFX cue {cue_id!r} has no derivatives")
+        cue_formats[cue_id] = {}
+        for ext, info in derivatives.items():
+            src = safe_relative_path(stage, info["file"])
+            require_sha(src, info.get("sha256"), f"P6 SFX derivative {cue_id}.{ext}")
+            pub_rel = f"assets/audio/sfx/{cue_id}.{ext}"
+            plan.append((src, pub_rel, "audio_sfx"))
+            cue_formats[cue_id][ext] = pub_rel
+
+    manifest = load_or_init_manifest(public_dir)
+    audio_section = manifest.setdefault("audio", {"sfx": {}, "music": {}})
+    sfx_map = audio_section.setdefault("sfx", {})
+    paths = copy_planned(manifest, public_dir, plan)
+    for cue_id, formats in cue_formats.items():
+        sfx_map[cue_id] = {ext: paths[pub_rel] for ext, pub_rel in formats.items()}
+    write_json(public_dir / "assets" / "manifest.json", manifest)
+    return manifest
+
+
 def verify_promoted_manifest(public_dir: Path) -> tuple[bool, int]:
     manifest_path = public_dir / "assets" / "manifest.json"
     if not manifest_path.is_file():
@@ -316,8 +495,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--promote-visuals", action="store_true", help="Promote approved Phase 3 visual assets"
     )
+    parser.add_argument(
+        "--promote-p6",
+        action="store_true",
+        help="Promote approved Phase 6 visuals, UI atlas, and SFX",
+    )
     args = parser.parse_args(argv)
     public_dir = args.public_dir or (args.repo_root / "public")
+    promoting = args.promote_audio or args.promote_visuals or args.promote_p6
 
     try:
         if args.promote_audio:
@@ -326,7 +511,18 @@ def main(argv: list[str] | None = None) -> int:
         if args.promote_visuals:
             manifest = promote_visuals(args.repo_root, public_dir)
             print(f"Promoted approved visuals ({len(manifest['files'])} total files in manifest).")
-        if args.verify or (not args.promote_audio and not args.promote_visuals):
+        if args.promote_p6:
+            manifest = promote_p6_visuals(args.repo_root, public_dir)
+            manifest = promote_p6_ui(args.repo_root, public_dir)
+            manifest = promote_p6_audio(args.repo_root, public_dir)
+            p6_models = sum(1 for p in manifest["models"].values() if "/p6-" in p)
+            p6_textures = sum(1 for k in manifest["textures"] if k.startswith("p6-"))
+            print(
+                f"Promoted approved Phase 6 assets: {p6_models} models, {p6_textures} textures, "
+                f"2 UI atlas files; manifest now holds {len(manifest['audio']['sfx'])} SFX cues "
+                f"and {len(manifest['files'])} total files."
+            )
+        if args.verify or not promoting:
             present, count = verify_promoted_manifest(public_dir)
             if not present:
                 print("No promoted runtime asset manifest yet (public/assets/manifest.json absent).")

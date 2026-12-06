@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import { DEFENSE_BY_ID } from '../content/defenses.ts';
+import { DEFENSE_BY_ID, type P6DefenseId } from '../content/defenses.ts';
 import { ENEMY_BY_ID, type EnemyArchetypeId, type SeverZone } from '../content/enemies.ts';
-import type { MvpWeaponId } from '../content/weapons.ts';
+import type { WeaponId } from '../content/weapons.ts';
 import type { ArenaOcclusion } from '../mr/occlusion.ts';
 import type { PortalAnchor } from '../nav/spawn-points.ts';
 import { ENEMY_ANATOMY_PART_SPECS } from '../physics/hand-colliders.ts';
@@ -104,6 +104,19 @@ export interface WallCursorSyncState {
   readonly mode?: 'build' | 'repair' | 'rebuild';
 }
 
+export type P6WeaponModelId = 'machine_gun' | 'sword' | 'battle_axe' | 'shotgun' | 'grenade';
+
+/**
+ * Held Phase 6 weapon pose in arena-local space (same space as `handgun.muzzleOrigin`).
+ * `position` is the GRIP point: every P6 weapon GLB has its `gripSocket` at the origin with the
+ * blade or barrel running along local +Z, which is aligned to `forward`.
+ */
+export interface P6WeaponPose {
+  readonly modelId: P6WeaponModelId;
+  readonly position: THREE.Vector3;
+  readonly forward: THREE.Vector3;
+}
+
 export interface BlockoutSyncState {
   readonly arenaPlaced: boolean;
   readonly keepHp: number;
@@ -116,12 +129,13 @@ export interface BlockoutSyncState {
   readonly portals: readonly PortalAnchor[];
   readonly previewSegments?: readonly PreviewDefenseSegment[];
   readonly wallCursor?: WallCursorSyncState | null;
-  readonly activeWeaponId?: MvpWeaponId;
+  readonly activeWeaponId?: WeaponId;
   readonly activeBuildTool?: BuildToolId;
   readonly spear?: SpearState | null;
   readonly bow?: BowState | null;
   readonly arrows?: readonly PooledArrowSnapshot[];
   readonly handgun?: HandgunState | null;
+  readonly p6WeaponPose?: P6WeaponPose | null;
   readonly timeSec?: number;
 }
 
@@ -140,6 +154,8 @@ export interface BlockoutPromotedOverrides {
   readonly bow: boolean;
   readonly arrows: boolean;
   readonly enemyArchetypes: ReadonlySet<EnemyArchetypeId>;
+  /** Phase 6 defense families drawn by promoted GLBs; their segments skip the blockout boxes. */
+  readonly p6Defenses: ReadonlySet<P6DefenseId>;
 }
 
 export interface BlockoutRenderer {
@@ -261,6 +277,7 @@ export function createBlockoutRenderer(
     bow: false,
     arrows: false,
     enemyArchetypes: new Set<EnemyArchetypeId>(),
+    p6Defenses: new Set<P6DefenseId>(),
   };
 
   const registerMat = <T extends THREE.Material>(raw: T, skipOcclusion = false): T => {
@@ -1131,11 +1148,17 @@ export function createBlockoutRenderer(
     let wiCount = 0;
     let wsCount = 0;
     let wbCount = 0;
+    let promotedP6Count = 0;
 
     if (state.arenaPlaced) {
       const defs = state.defenses;
+      const p6Promoted = promoted.p6Defenses as ReadonlySet<string>;
       for (let i = 0; i < defs.length; i += 1) {
         const seg = defs[i];
+        if (p6Promoted.size > 0 && p6Promoted.has(seg.defenseId)) {
+          promotedP6Count += 1;
+          continue;
+        }
         const isFence = seg.defenseId === 'wooden_fence' || seg.defenseId === 'chain_link';
         const jitter = (hashIdDeterministically(seg.id) - 0.5) * 0.14;
 
@@ -1226,7 +1249,7 @@ export function createBlockoutRenderer(
     finalizeInstancedMesh(wallIntactInst, wiCount);
     finalizeInstancedMesh(wallSplinteredInst, wsCount);
     finalizeInstancedMesh(wallBreachedInst, wbCount);
-    renderedWalls = fiCount + fsCount + fbCount + wiCount + wsCount + wbCount;
+    renderedWalls = fiCount + fsCount + fbCount + wiCount + wsCount + wbCount + promotedP6Count;
     if (promoted.fences) {
       fenceIntactInst.visible = false;
       fenceSplinteredInst.visible = false;
@@ -1707,6 +1730,11 @@ export function createBlockoutRenderer(
       const target = promoted.enemyArchetypes as Set<EnemyArchetypeId>;
       target.clear();
       for (const id of overrides.enemyArchetypes) target.add(id);
+    }
+    if (overrides.p6Defenses !== undefined) {
+      const target = promoted.p6Defenses as Set<P6DefenseId>;
+      target.clear();
+      for (const id of overrides.p6Defenses) target.add(id);
     }
 
     keepPlinth.visible = !promoted.keep;

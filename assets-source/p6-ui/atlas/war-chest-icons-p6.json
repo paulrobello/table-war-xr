@@ -1,0 +1,695 @@
+{
+  "image": "war-chest-icons-p6.png",
+  "width": 1024,
+  "height": 2048,
+  "cell": 256,
+  "contentMax": 216,
+  "gutter": 20,
+  "columns": 4,
+  "rows": 8,
+  "alpha": "straight",
+  "colorSpace": "sRGB",
+  "uvOrigin": "top-left; v grows downward. With three.js Texture.flipY = true (default), sample with (u, 1 - v).",
+  "keyline": {
+    "color": "#2a2830",
+    "px": 3
+  },
+  "lockedPresentation": "Locked P6 teasers are flagged locked: true; the runtime desaturates/dims them. No separate lock art is baked.",
+  "frames": [
+    {
+      "key": "bare-hands",
+      "label": "Bare Hands",
+      "branch": "weapons",
+      "locked": false,
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "content": {
+        "x": 46,
+        "y": 20,
+        "w": 163,
+        "h": 216
+      },
+      "uv": {
+        "u0": 0.0,
+        "v0": 0.0,
+        "u1": 0.25,
+        "v1": 0.125
+      },
+      "source": "originals/cutouts/bare-hands.png"
+    },
+    {
+      "key": "spear",
+      "label": "Spear",
+      "branch": "weapons",
+      "locked": false,
+      "frame": {
+        "x": 256,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "content": {
+        "x": 276,
+        "y": 20,
+        "w": 215,
+        "h": 216
+      },
+      "uv": {
+        "u0": 0.25,
+        "v0": 0.0,
+        "u1": 0.5,
+        "v1": 0.125
+      },
+      "source": "originals/cutouts/spear.png"
+    },
+    {
+      "key": "bow-arrow",
+      "label": "Bow & Arrow",
+      "branch": "weapons",
+      "locked": false,
+      "frame": {
+        "x": 512,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "content": {
+        "x": 532,
+        "y": 28,
+        "w": 215,
+        "h": 200
+      },
+      "uv": {
+        "u0": 0.5,
+        "v0": 0.0,
+        "u1": 0.75,
+        "v1": 0.125
+      },
+      "source": "originals/cutouts/bow-arrow.png"
+    },
+    {
+      "key": "handgun",
+      "label": "Handgun",
+      "branch": "weapons",
+      "locked": false,
+      "frame": {
+        "x": 768,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "content": {
+        "x": 788,
+        "y": 45,
+        "w": 216,
+        "h": 165
+      },
+      "uv": {
+        "u0": 0.75,
+        "v0": 0.0,
+        "u1": 1.0,
+        "v1": 0.125
+      },
+      "source": "originals/cutouts/handgun.png"
+    },
+    {
+      "key": "wooden-fence",
+      "label": "Wooden Fence",
+      "branch": "fortifications",
+      "locked": false,
+      "frame": {
+        "x": 0,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      },
+      "content": {
+        "x": 21,
+        "y": 295,
+        "w": 214,
+        "h": 177
+      },
+      "uv": {
+        "u0": 0.0,
+        "v0": 0.125,
+        "u1": 0.25,
+        "v1": 0.25
+      },
+      "source": "originals/cutouts/wooden-fence.png"
+    },
+    {
+      "key": "wooden-wall",
+      "label": "Wooden Wall",
+      "branch": "fortifications",
+      "locked": false,
+      "frame": {
+        "x": 256,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      },
+      "content": {
+        "x": 288,
+        "y": 277,
+        "w": 191,
+        "h": 215
+      },
+      "uv": {
+        "u0": 0.25,
+        "v0": 0.125,
+        "u1": 0.5,
+        "v1": 0.25
+      },
+      "source": "originals/cutouts/wooden-wall.png"
+    },
+    {
+      "key": "repair-hammer",
+      "label": "Repair Hammer",
+      "branch": "fortifications",
+      "locked": false,
+      "frame": {
+        "x": 512,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      },
+      "content": {
+        "x": 533,
+        "y": 280,
+        "w": 215,
+        "h": 206
+      },
+      "uv": {
+        "u0": 0.5,
+        "v0": 0.125,
+        "u1": 0.75,
+        "v1": 0.25
+      },
+      "source": "originals/cutouts/repair-hammer.png"
+    },
+    {
+      "key": "start-wave",
+      "label": "Start Wave",
+      "branch": "match",
+      "locked": false,
+      "frame": {
+        "x": 768,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      },
+      "content": {
+        "x": 788,
+        "y": 292,
+        "w": 216,
+        "h": 184
+      },
+      "uv": {
+        "u0": 0.75,
+        "v0": 0.125,
+        "u1": 1.0,
+        "v1": 0.25
+      },
+      "source": "originals/cutouts/start-wave.png"
+    },
+    {
+      "key": "settings",
+      "label": "Settings",
+      "branch": "match",
+      "locked": false,
+      "frame": {
+        "x": 0,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      },
+      "content": {
+        "x": 27,
+        "y": 532,
+        "w": 201,
+        "h": 216
+      },
+      "uv": {
+        "u0": 0.0,
+        "v0": 0.25,
+        "u1": 0.25,
+        "v1": 0.375
+      },
+      "source": "originals/cutouts/settings.png"
+    },
+    {
+      "key": "gold-coin",
+      "label": "Gold Coin",
+      "branch": "hud",
+      "locked": false,
+      "frame": {
+        "x": 256,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      },
+      "content": {
+        "x": 276,
+        "y": 553,
+        "w": 215,
+        "h": 173
+      },
+      "uv": {
+        "u0": 0.25,
+        "v0": 0.25,
+        "u1": 0.5,
+        "v1": 0.375
+      },
+      "source": "originals/cutouts/gold-coin.png"
+    },
+    {
+      "key": "meta-soul",
+      "label": "Meta Soul",
+      "branch": "hud",
+      "locked": false,
+      "frame": {
+        "x": 512,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      },
+      "content": {
+        "x": 556,
+        "y": 532,
+        "w": 167,
+        "h": 216
+      },
+      "uv": {
+        "u0": 0.5,
+        "v0": 0.25,
+        "u1": 0.75,
+        "v1": 0.375
+      },
+      "source": "originals/cutouts/meta-soul.png"
+    },
+    {
+      "key": "gore-toggle",
+      "label": "Gore Toggle",
+      "branch": "settings",
+      "locked": false,
+      "frame": {
+        "x": 768,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      },
+      "content": {
+        "x": 801,
+        "y": 533,
+        "w": 190,
+        "h": 215
+      },
+      "uv": {
+        "u0": 0.75,
+        "v0": 0.25,
+        "u1": 1.0,
+        "v1": 0.375
+      },
+      "source": "originals/cutouts/gore-toggle.png"
+    },
+    {
+      "key": "seated-mode",
+      "label": "Seated Mode",
+      "branch": "settings",
+      "locked": false,
+      "frame": {
+        "x": 0,
+        "y": 768,
+        "w": 256,
+        "h": 256
+      },
+      "content": {
+        "x": 31,
+        "y": 788,
+        "w": 193,
+        "h": 216
+      },
+      "uv": {
+        "u0": 0.0,
+        "v0": 0.375,
+        "u1": 0.25,
+        "v1": 0.5
+      },
+      "source": "originals/cutouts/seated-mode.png"
+    },
+    {
+      "key": "machine-gun",
+      "label": "Machine Gun",
+      "branch": "weapons",
+      "locked": true,
+      "frame": {
+        "x": 256,
+        "y": 768,
+        "w": 256,
+        "h": 256
+      },
+      "content": {
+        "x": 276,
+        "y": 822,
+        "w": 216,
+        "h": 149
+      },
+      "uv": {
+        "u0": 0.25,
+        "v0": 0.375,
+        "u1": 0.5,
+        "v1": 0.5
+      },
+      "source": "originals/cutouts/machine-gun.png"
+    },
+    {
+      "key": "chain-link",
+      "label": "Chain Link",
+      "branch": "fortifications",
+      "locked": true,
+      "frame": {
+        "x": 512,
+        "y": 768,
+        "w": 256,
+        "h": 256
+      },
+      "content": {
+        "x": 541,
+        "y": 788,
+        "w": 197,
+        "h": 216
+      },
+      "uv": {
+        "u0": 0.5,
+        "v0": 0.375,
+        "u1": 0.75,
+        "v1": 0.5
+      },
+      "source": "originals/cutouts/chain-link.png"
+    },
+    {
+      "key": "dark-magic",
+      "label": "Dark Magic",
+      "branch": "magic",
+      "locked": true,
+      "frame": {
+        "x": 768,
+        "y": 768,
+        "w": 256,
+        "h": 256
+      },
+      "content": {
+        "x": 788,
+        "y": 795,
+        "w": 216,
+        "h": 201
+      },
+      "uv": {
+        "u0": 0.75,
+        "v0": 0.375,
+        "u1": 1.0,
+        "v1": 0.5
+      },
+      "source": "originals/cutouts/dark-magic.png"
+    },
+    {
+      "key": "sword",
+      "label": "Sword",
+      "branch": "weapons",
+      "locked": false,
+      "frame": {
+        "x": 0,
+        "y": 1024,
+        "w": 256,
+        "h": 256
+      },
+      "content": {
+        "x": 20,
+        "y": 1044,
+        "w": 215,
+        "h": 215
+      },
+      "uv": {
+        "u0": 0.0,
+        "v0": 0.5,
+        "u1": 0.25,
+        "v1": 0.625
+      },
+      "source": "originals/cutouts/sword.png"
+    },
+    {
+      "key": "battle-axe",
+      "label": "Battle Axe",
+      "branch": "weapons",
+      "locked": false,
+      "frame": {
+        "x": 256,
+        "y": 1024,
+        "w": 256,
+        "h": 256
+      },
+      "content": {
+        "x": 279,
+        "y": 1044,
+        "w": 210,
+        "h": 216
+      },
+      "uv": {
+        "u0": 0.25,
+        "v0": 0.5,
+        "u1": 0.5,
+        "v1": 0.625
+      },
+      "source": "originals/cutouts/battle-axe.png"
+    },
+    {
+      "key": "shotgun",
+      "label": "Blunderbuss",
+      "branch": "weapons",
+      "locked": false,
+      "frame": {
+        "x": 512,
+        "y": 1024,
+        "w": 256,
+        "h": 256
+      },
+      "content": {
+        "x": 532,
+        "y": 1095,
+        "w": 216,
+        "h": 114
+      },
+      "uv": {
+        "u0": 0.5,
+        "v0": 0.5,
+        "u1": 0.75,
+        "v1": 0.625
+      },
+      "source": "originals/cutouts/shotgun.png"
+    },
+    {
+      "key": "grenade",
+      "label": "Alchemical Grenade",
+      "branch": "weapons",
+      "locked": false,
+      "frame": {
+        "x": 768,
+        "y": 1024,
+        "w": 256,
+        "h": 256
+      },
+      "content": {
+        "x": 810,
+        "y": 1045,
+        "w": 171,
+        "h": 215
+      },
+      "uv": {
+        "u0": 0.75,
+        "v0": 0.5,
+        "u1": 1.0,
+        "v1": 0.625
+      },
+      "source": "originals/cutouts/grenade.png"
+    },
+    {
+      "key": "stone-wall",
+      "label": "Stone Wall",
+      "branch": "fortifications",
+      "locked": false,
+      "frame": {
+        "x": 0,
+        "y": 1280,
+        "w": 256,
+        "h": 256
+      },
+      "content": {
+        "x": 20,
+        "y": 1315,
+        "w": 216,
+        "h": 185
+      },
+      "uv": {
+        "u0": 0.0,
+        "v0": 0.625,
+        "u1": 0.25,
+        "v1": 0.75
+      },
+      "source": "originals/cutouts/stone-wall.png"
+    },
+    {
+      "key": "spike-trap",
+      "label": "Spike Trap",
+      "branch": "fortifications",
+      "locked": false,
+      "frame": {
+        "x": 256,
+        "y": 1280,
+        "w": 256,
+        "h": 256
+      },
+      "content": {
+        "x": 276,
+        "y": 1327,
+        "w": 216,
+        "h": 162
+      },
+      "uv": {
+        "u0": 0.25,
+        "v0": 0.625,
+        "u1": 0.5,
+        "v1": 0.75
+      },
+      "source": "originals/cutouts/spike-trap.png"
+    },
+    {
+      "key": "barbed-wire",
+      "label": "Barbed Wire",
+      "branch": "fortifications",
+      "locked": false,
+      "frame": {
+        "x": 512,
+        "y": 1280,
+        "w": 256,
+        "h": 256
+      },
+      "content": {
+        "x": 537,
+        "y": 1300,
+        "w": 207,
+        "h": 215
+      },
+      "uv": {
+        "u0": 0.5,
+        "v0": 0.625,
+        "u1": 0.75,
+        "v1": 0.75
+      },
+      "source": "originals/cutouts/barbed-wire.png"
+    },
+    {
+      "key": "ballista-turret",
+      "label": "Ballista Turret",
+      "branch": "fortifications",
+      "locked": false,
+      "frame": {
+        "x": 768,
+        "y": 1280,
+        "w": 256,
+        "h": 256
+      },
+      "content": {
+        "x": 789,
+        "y": 1311,
+        "w": 214,
+        "h": 194
+      },
+      "uv": {
+        "u0": 0.75,
+        "v0": 0.625,
+        "u1": 1.0,
+        "v1": 0.75
+      },
+      "source": "originals/cutouts/ballista-turret.png"
+    },
+    {
+      "key": "fireball",
+      "label": "Fireball",
+      "branch": "magic",
+      "locked": false,
+      "frame": {
+        "x": 0,
+        "y": 1536,
+        "w": 256,
+        "h": 256
+      },
+      "content": {
+        "x": 25,
+        "y": 1557,
+        "w": 206,
+        "h": 215
+      },
+      "uv": {
+        "u0": 0.0,
+        "v0": 0.75,
+        "u1": 0.25,
+        "v1": 0.875
+      },
+      "source": "originals/cutouts/fireball.png"
+    },
+    {
+      "key": "chain-lightning",
+      "label": "Chain Lightning",
+      "branch": "magic",
+      "locked": false,
+      "frame": {
+        "x": 256,
+        "y": 1536,
+        "w": 256,
+        "h": 256
+      },
+      "content": {
+        "x": 291,
+        "y": 1556,
+        "w": 186,
+        "h": 215
+      },
+      "uv": {
+        "u0": 0.25,
+        "v0": 0.75,
+        "u1": 0.5,
+        "v1": 0.875
+      },
+      "source": "originals/cutouts/chain-lightning.png"
+    },
+    {
+      "key": "frost-nova",
+      "label": "Frost Nova",
+      "branch": "magic",
+      "locked": false,
+      "frame": {
+        "x": 512,
+        "y": 1536,
+        "w": 256,
+        "h": 256
+      },
+      "content": {
+        "x": 544,
+        "y": 1557,
+        "w": 191,
+        "h": 214
+      },
+      "uv": {
+        "u0": 0.5,
+        "v0": 0.75,
+        "u1": 0.75,
+        "v1": 0.875
+      },
+      "source": "originals/cutouts/frost-nova.png"
+    }
+  ]
+}

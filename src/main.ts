@@ -10,11 +10,14 @@ import { createSimAudioBridge } from './audio/sim-audio-bridge.ts';
 import {
   createSpatialAudioEngine,
   MUSIC_STINGER_IDS,
+  P6_SFX_CUE_IDS,
   SFX_CUE_IDS,
   type SpatialAudioEngine,
 } from './audio/spatial-audio.ts';
+import { getDefenseSpec } from './content/defenses.ts';
+import { getEnemySpec } from './content/enemies.ts';
 import { BASE_KEEP_MAX_HP, BASE_STARTING_GOLD, computeMetaBonuses } from './content/meta-tree.ts';
-import { MVP_WEAPON_IDS, type MvpWeaponId } from './content/weapons.ts';
+import { getWeaponSpec, type WeaponId } from './content/weapons.ts';
 import { type ActionBus, createActionBus } from './core/actions.ts';
 import { createRngStreams, type RngStreams } from './core/rng.ts';
 import { createGameStateMachine, type GamePhase, type GameStateMachine } from './core/state.ts';
@@ -45,6 +48,7 @@ import {
   fetchRuntimeAssetManifest,
   resolvePromotedModelUrl,
 } from './render/asset-manifest.ts';
+import type { P6WeaponPose } from './render/blockouts.ts';
 import {
   type CombatFxCategory,
   type CombatFxCounters,
@@ -59,6 +63,7 @@ import {
 } from './render/entity-renderer.ts';
 import { createGoreVfxSystem, type GoreVfxSystem } from './render/gore-vfx.ts';
 import { createTableWarLighting, type TableWarLighting } from './render/lighting.ts';
+import { createMagicShaderSystem, type MagicShaderSystem } from './render/magic-shaders.ts';
 import { createLoadingVeil } from './render/precompile.ts';
 import {
   attachPromotedWarTable,
@@ -84,6 +89,7 @@ import {
   getCurrentBuildId,
   type UpdateController,
 } from './ui/version-check.ts';
+import type { DarkMagicEvent } from './weapons/dark-magic.ts';
 import {
   type BuildToolId,
   createArenaInputTransformer,
@@ -95,7 +101,7 @@ import {
 import { createHudPanel, type HudPanel } from './xr/hud-panel.ts';
 import { createInputRig, type InputRig, type InputRigState } from './xr/input-rig.ts';
 import { createWarChestMenu, type WarChestMenu } from './xr/war-chest-menu.ts';
-import { loadWarChestIconAtlas } from './xr/war-chest-theme.ts';
+import { loadWarChestIconAtlas, resolveWarChestAtlasUrls } from './xr/war-chest-theme.ts';
 
 export const BOOTSTRAP_TITLE = 'Table War XR';
 
@@ -150,11 +156,17 @@ export interface TableWarDebugHandle {
   readonly audioReady: Promise<number> | null;
   /** Per-category audio/VFX dispatch counts for the 13 P4-T6 combat moments. */
   readonly fxCounters: Readonly<CombatFxCounters>;
+  /** Per-moment audio/VFX dispatch counts for the Phase 6 arsenal, defenses and spells. */
+  readonly p6FxCounters: Readonly<P6FxCounters>;
+  readonly magicShaders: MagicShaderSystem;
+  /** Resolves with the number of Phase 6 SFX buffers decoded; `null` until the first XR entry. */
+  readonly p6AudioReady: Promise<number> | null;
   readonly rapierReady: Promise<boolean>;
   stepCombat(dt: number): void;
   /** Routes synthetic events through the live sim/weapon event pipeline (emulator captures only). */
   injectSimEvents(events: readonly SimEvent[]): void;
   injectWeaponEvents(events: readonly WeaponCombatEvent[]): void;
+  injectDarkMagicEvents(events: readonly DarkMagicEvent[]): void;
   confirmArenaPlacement(): Promise<ArenaSurfaceSpec | null>;
   triggerXrReload(): Promise<boolean>;
   dispose(): void;
@@ -177,8 +189,127 @@ function isIwerBuild(): boolean {
   return typeof __TABLE_WAR_IWER__ !== 'undefined' ? __TABLE_WAR_IWER__ : false;
 }
 
-function isMvpWeaponId(id: string): id is MvpWeaponId {
-  return (MVP_WEAPON_IDS as readonly string[]).includes(id);
+function isKnownWeaponId(id: string): id is WeaponId {
+  return getWeaponSpec(id) !== undefined;
+}
+
+export const P6_FX_MOMENTS = [
+  'machine_gun',
+  'blade_cleave',
+  'shotgun',
+  'grenade',
+  'chain_link',
+  'stone_wall',
+  'spike_trap',
+  'barbed_wire',
+  'ballista',
+  'fireball',
+  'chain_lightning',
+  'frost_nova',
+  'frost_shatter',
+] as const;
+export type P6FxMoment = (typeof P6_FX_MOMENTS)[number];
+export type P6FxCounters = Record<P6FxMoment, { audio: number; vfx: number }>;
+
+function createP6FxCounters(): P6FxCounters {
+  const out = {} as P6FxCounters;
+  for (const moment of P6_FX_MOMENTS) out[moment] = { audio: 0, vfx: 0 };
+  return out;
+}
+
+const MUZZLE_OFFSET_METERS = 0.03;
+const UP_AXIS = new THREE.Vector3(0, 1, 0);
+
+function handOrbId(side: 'left' | 'right'): number {
+  return side === 'left' ? -1 : -2;
+}
+
+function defenseP6Moment(defenseId: string): P6FxMoment | null {
+  switch (defenseId) {
+    case 'chain_link':
+      return 'chain_link';
+    case 'stone_wall':
+      return 'stone_wall';
+    case 'spike_trap':
+      return 'spike_trap';
+    case 'barbed_wire':
+      return 'barbed_wire';
+    case 'ballista_turret':
+      return 'ballista';
+    default:
+      return null;
+  }
+}
+
+function simEventP6Moment(ev: SimEvent): P6FxMoment | null {
+  switch (ev.type) {
+    case 'trap_triggered':
+      return defenseP6Moment(ev.defenseId);
+    case 'turret_fired':
+      return 'ballista';
+    case 'enemy_killed':
+    case 'enemy_damaged':
+      return ev.weaponId === 'ballista_turret' ? 'ballista' : null;
+    default:
+      return null;
+  }
+}
+
+function weaponEventP6Moment(ev: WeaponCombatEvent): P6FxMoment | null {
+  switch (ev.type) {
+    case 'machine_gun_fire':
+    case 'machine_gun_overheat':
+      return 'machine_gun';
+    case 'p6_reload_start':
+    case 'p6_reload_complete':
+      return ev.weaponId === 'machine_gun' ? 'machine_gun' : 'shotgun';
+    case 'blade_swing':
+      return 'blade_cleave';
+    case 'shotgun_blast':
+      return 'shotgun';
+    case 'grenade_ignite':
+    case 'grenade_throw':
+    case 'grenade_detonate':
+      return 'grenade';
+    case 'hit':
+      switch (ev.weaponId) {
+        case 'machine_gun':
+          return 'machine_gun';
+        case 'sword':
+        case 'battle_axe':
+          return 'blade_cleave';
+        case 'shotgun':
+          return 'shotgun';
+        case 'grenade':
+          return 'grenade';
+        default:
+          return null;
+      }
+    default:
+      return null;
+  }
+}
+
+function darkMagicEventP6Moment(ev: DarkMagicEvent): P6FxMoment | null {
+  switch (ev.type) {
+    case 'fireball_explode':
+    case 'fireball_launch':
+      return 'fireball';
+    case 'chain_lightning':
+      return 'chain_lightning';
+    case 'frost_nova':
+      return 'frost_nova';
+    case 'enemy_shatter':
+      return 'frost_shatter';
+    case 'spell_hit':
+      return ev.spell === 'chain_lightning'
+        ? 'chain_lightning'
+        : ev.spell === 'frost_nova'
+          ? 'frost_nova'
+          : 'fireball';
+    default:
+      return null;
+  }
 }
 
 export function configureTableWarFonts(): void {
@@ -381,10 +512,33 @@ export function bootTableWarApp(
     },
     resolveSegmentCenter: (segmentId) => {
       const seg = combatEngine?.defenseStore.getSegment(segmentId);
-      return seg ? { x: seg.centerX, z: seg.centerZ } : null;
+      return seg ? { x: seg.centerX, z: seg.centerZ, defenseId: seg.defenseId } : null;
     },
   });
   const fxCounters = createCombatFxCounters();
+  const p6FxCounters = createP6FxCounters();
+  const singleDarkMagicEvent: DarkMagicEvent[] = [];
+  let p6AudioReady: Promise<number> | null = null;
+
+  async function preloadP6AudioBuffers(): Promise<number> {
+    await spatialAudio.unlock();
+    const results = await Promise.all(P6_SFX_CUE_IDS.map((cue) => spatialAudio.loadCue(cue)));
+    const loaded = results.filter(Boolean).length;
+    perfRecorder.mark('audio-preload-p6', `ok=${loaded}/${results.length}`);
+    return loaded;
+  }
+
+  function countP6(
+    moment: P6FxMoment | null,
+    playbackBefore: number,
+    spawned: number | boolean,
+  ): void {
+    if (!moment) return;
+    p6FxCounters[moment].audio += spatialAudio.playbackCount() - playbackBefore;
+    if (spawned === true || (typeof spawned === 'number' && spawned > 0)) {
+      p6FxCounters[moment].vfx += 1;
+    }
+  }
   const singleSimEvent: SimEvent[] = [];
   const singleWeaponEvent: WeaponCombatEvent[] = [];
   let audioReady: Promise<number> | null = null;
@@ -448,6 +602,11 @@ export function bootTableWarApp(
     keyLightDirection: lighting.keyLight.position.clone().sub(lighting.keyLight.target.position),
   });
   arenaManager.arenaRoot.add(goreVfx.group);
+  // Additive ShaderMaterials with custom vertex shaders: occlusion wrappers would only clone them
+  // (and split the shared uTime uniform), never occlude them.
+  const magicShaders = createMagicShaderSystem();
+  magicShaders.group.userData.skipArenaOcclusion = true;
+  arenaManager.arenaRoot.add(magicShaders.group);
   const bloodPool: BloodPoolDebugView = {
     activeDropletCount: () => goreVfx.getActiveCounts().droplets,
     activePoolCount: () => goreVfx.getActiveCounts().pools,
@@ -503,7 +662,7 @@ export function bootTableWarApp(
 
     if (warChestMenu) {
       try {
-        const icons = await loadWarChestIconAtlas();
+        const icons = await loadWarChestIconAtlas(resolveWarChestAtlasUrls(manifest));
         if (disposed) {
           icons.texture.dispose();
           return false;
@@ -621,6 +780,13 @@ export function bootTableWarApp(
     keepCenterX: 0,
     keepCenterZ: 0,
     arenaWorldMatrix: arenaManager.arenaRoot.matrixWorld,
+  };
+
+  const chainPoints: Array<readonly [number, number, number]> = [];
+  const p6PoseScratch: { -readonly [K in keyof P6WeaponPose]: P6WeaponPose[K] } = {
+    modelId: 'machine_gun',
+    position: new THREE.Vector3(),
+    forward: new THREE.Vector3(0, 0, -1),
   };
 
   function normalFromImpulse(
@@ -794,12 +960,56 @@ export function bootTableWarApp(
       bow: weaponManager.bowArrow.bowState,
       arrows: weaponManager.bowArrow.arrows,
       handgun: weaponManager.handgun.state,
+      p6WeaponPose: resolveP6WeaponPose(),
       timeSec: combatClockSec,
     });
 
     lastSyncedEnemies = activeEnemies.length;
     lastSyncedRagdolls = ragdolls.length;
     lastSyncedDecals = goreVfx.getActiveCounts().pools;
+  }
+
+  function resolveP6WeaponPose(): P6WeaponPose | null {
+    if (weaponManager.activeBuildTool !== 'none') return null;
+    const id = weaponManager.activeWeaponId;
+    switch (id) {
+      case 'machine_gun': {
+        const st = weaponManager.machineGun.state;
+        if (!st.aimActive) return null;
+        return writeP6Pose(id, st.muzzleOrigin, st.aimDirection);
+      }
+      case 'shotgun': {
+        const st = weaponManager.shotgun.state;
+        if (!st.aimActive) return null;
+        return writeP6Pose(id, st.muzzleOrigin, st.aimDirection);
+      }
+      case 'sword':
+      case 'battle_axe': {
+        const st = (id === 'sword' ? weaponManager.sword : weaponManager.battleAxe).state;
+        if (!st.active) return null;
+        return writeP6Pose(id, st.gripPosition, st.bladeAxis);
+      }
+      case 'grenade': {
+        const st = weaponManager.grenade.state;
+        if (st.phase === 'cooldown') return null;
+        return writeP6Pose(id, st.position, st.velocity.lengthSq() > 1e-6 ? st.velocity : UP_AXIS);
+      }
+      default:
+        return null;
+    }
+  }
+
+  function writeP6Pose(
+    modelId: P6WeaponPose['modelId'],
+    position: THREE.Vector3,
+    forward: THREE.Vector3,
+  ): P6WeaponPose {
+    p6PoseScratch.modelId = modelId;
+    p6PoseScratch.position.copy(position);
+    p6PoseScratch.forward.copy(forward);
+    if (p6PoseScratch.forward.lengthSq() < 1e-8) p6PoseScratch.forward.set(0, 0, -1);
+    p6PoseScratch.forward.normalize();
+    return p6PoseScratch;
   }
 
   function startNewCombatRun(
@@ -824,6 +1034,7 @@ export function bootTableWarApp(
 
     weaponManager.reset();
     goreVfx.clear();
+    magicShaders.reset();
     goreVfx.setArenaSurface(
       resolved.navArena.width,
       resolved.navArena.depth,
@@ -879,6 +1090,7 @@ export function bootTableWarApp(
     pendingPhysicsArena = null;
     weaponManager.reset();
     goreVfx.clear();
+    magicShaders.reset();
     equippedWeapon = 'bare_hands';
     activeDefense = null;
     runRewardsAwarded = false;
@@ -954,11 +1166,54 @@ export function bootTableWarApp(
     for (let i = 0; i < events.length; i += 1) {
       const ev = events[i];
       const category = simEventFxCategory(ev);
+      const p6Moment =
+        ev.type === 'defense_event'
+          ? defenseP6Moment(
+              ev.event.type === 'segment_placed'
+                ? ev.event.segment.defenseId
+                : (combatEngine.defenseStore.getSegment(ev.event.segmentId)?.defenseId ?? ''),
+            )
+          : simEventP6Moment(ev);
       const playbackBefore = spatialAudio.playbackCount();
       singleSimEvent[0] = ev;
       audioBridge.handleSimEvents(singleSimEvent);
       if (category) countAudio(category, playbackBefore);
+      countP6(p6Moment, playbackBefore, false);
       switch (ev.type) {
+        case 'trap_triggered': {
+          const enemy = combatEngine.getEnemy(ev.enemyId);
+          scratchNormalVec.set(0, 1, 0);
+          countP6(
+            p6Moment,
+            spatialAudio.playbackCount(),
+            goreVfx.spawnBloodJet(
+              [ev.x, 0.02, ev.z],
+              scratchNormalVec,
+              ev.defenseId === 'spike_trap' ? 8 : 4,
+              ev.defenseId === 'spike_trap' ? 1 : 0.7,
+              enemy?.archetype ?? null,
+            ),
+          );
+          break;
+        }
+        case 'turret_fired': {
+          const turret = combatEngine.defenseStore.getSegment(ev.turretSegmentId);
+          const muzzleY = turret ? turret.heightMeters * 0.8 : 0.06;
+          const target = combatEngine.getEnemy(ev.targetEnemyId);
+          const targetY = target
+            ? target.y + getEnemySpec(target.archetype).heightMeters * 0.5
+            : 0.05;
+          countP6(
+            p6Moment,
+            spatialAudio.playbackCount(),
+            goreVfx.spawnWeaponEffect({
+              kind: 'arrow_trail',
+              from: [ev.x, muzzleY, ev.z],
+              to: [ev.targetX, targetY, ev.targetZ],
+            }),
+          );
+          break;
+        }
         case 'wave_started': {
           if (fsm.canTransition('wave')) {
             fsm.transition('wave');
@@ -1129,28 +1384,43 @@ export function bootTableWarApp(
       case 'segment_damaged': {
         const seg = combatEngine?.defenseStore.getSegment(def.segmentId);
         if (!seg) return;
-        scratchNormalVec.set(Math.sin(seg.yawRadians), 0.6, Math.cos(seg.yawRadians));
-        countVfx(
-          'wall_damaged',
-          goreVfx.spawnWoodSplinters(
+        const moment = defenseP6Moment(seg.defenseId);
+        let spawned: number;
+        if (seg.defenseId === 'stone_wall') {
+          spawned = goreVfx.spawnDustPuff(
+            seg.centerX,
+            seg.heightMeters * 0.6,
+            seg.centerZ,
+            Math.min(1.8, 0.7 + def.damage / 40),
+            'stone',
+          );
+        } else {
+          scratchNormalVec.set(Math.sin(seg.yawRadians), 0.6, Math.cos(seg.yawRadians));
+          spawned = goreVfx.spawnWoodSplinters(
             [seg.centerX, seg.heightMeters * 0.6, seg.centerZ],
             scratchNormalVec,
             {
               count: Math.max(6, Math.min(18, Math.round(def.damage * 0.8))),
             },
-          ),
-        );
+          );
+        }
+        countVfx('wall_damaged', spawned);
+        countP6(moment, spatialAudio.playbackCount(), spawned);
         return;
       }
       case 'segment_breached': {
         const seg = combatEngine?.defenseStore.getSegment(def.segmentId);
         const height = seg ? seg.heightMeters : 0.12;
+        const stone = seg?.defenseId === 'stone_wall';
         scratchNormalVec.set(0, 1, 0);
-        let spawned = goreVfx.spawnWoodSplinters([def.x, height * 0.5, def.z], scratchNormalVec, {
-          breach: true,
-        });
-        spawned += goreVfx.spawnDustPuff(def.x, 0.02, def.z, 1.6, 'wood');
+        let spawned = stone
+          ? goreVfx.spawnDustPuff(def.x, height * 0.5, def.z, 2, 'stone')
+          : goreVfx.spawnWoodSplinters([def.x, height * 0.5, def.z], scratchNormalVec, {
+              breach: true,
+            });
+        spawned += goreVfx.spawnDustPuff(def.x, 0.02, def.z, 1.6, stone ? 'stone' : 'wood');
         countVfx('wall_breached', spawned);
+        countP6(seg ? defenseP6Moment(seg.defenseId) : null, spatialAudio.playbackCount(), spawned);
         return;
       }
       case 'segment_repaired':
@@ -1159,7 +1429,13 @@ export function bootTableWarApp(
         if (!seg) return;
         countVfx(
           'wall_repaired',
-          goreVfx.spawnDustPuff(seg.centerX, seg.heightMeters, seg.centerZ, 0.8, 'wood'),
+          goreVfx.spawnDustPuff(
+            seg.centerX,
+            seg.heightMeters,
+            seg.centerZ,
+            0.8,
+            seg.defenseId === 'stone_wall' ? 'stone' : 'wood',
+          ),
         );
         return;
       }
@@ -1174,11 +1450,83 @@ export function bootTableWarApp(
     for (let i = 0; i < events.length; i += 1) {
       const ev = events[i];
       const category = weaponEventFxCategory(ev);
+      const p6Moment = weaponEventP6Moment(ev);
       const playbackBefore = spatialAudio.playbackCount();
       singleWeaponEvent[0] = ev;
       audioBridge.handleWeaponEvents(singleWeaponEvent);
       if (category) countAudio(category, playbackBefore);
+      countP6(p6Moment, playbackBefore, false);
       switch (ev.type) {
+        case 'machine_gun_fire': {
+          const mx = ev.origin[0] + ev.direction[0] * MUZZLE_OFFSET_METERS;
+          const my = ev.origin[1] + ev.direction[1] * MUZZLE_OFFSET_METERS;
+          const mz = ev.origin[2] + ev.direction[2] * MUZZLE_OFFSET_METERS;
+          lighting.flash('muzzle_flash', mx, my, mz, 0.7);
+          let spawned = goreVfx.spawnWeaponEffect({
+            kind: 'muzzle_flash',
+            origin: [mx, my, mz],
+            direction: ev.direction,
+          });
+          spawned += goreVfx.spawnWeaponEffect({
+            kind: 'arrow_trail',
+            from: [mx, my, mz],
+            to: [
+              mx + ev.direction[0] * 0.35,
+              my + ev.direction[1] * 0.35,
+              mz + ev.direction[2] * 0.35,
+            ],
+          });
+          countVfx('weapon_fire', spawned);
+          countP6(p6Moment, spatialAudio.playbackCount(), spawned);
+          break;
+        }
+        case 'shotgun_blast': {
+          const mx = ev.origin[0] + ev.direction[0] * MUZZLE_OFFSET_METERS;
+          const my = ev.origin[1] + ev.direction[1] * MUZZLE_OFFSET_METERS;
+          const mz = ev.origin[2] + ev.direction[2] * MUZZLE_OFFSET_METERS;
+          lighting.flash('muzzle_flash', mx, my, mz, 1.4);
+          const spawned = goreVfx.spawnWeaponEffect({
+            kind: 'muzzle_flash',
+            origin: [mx, my, mz],
+            direction: ev.direction,
+          });
+          countVfx('weapon_fire', spawned);
+          countP6(p6Moment, spatialAudio.playbackCount(), spawned);
+          break;
+        }
+        case 'blade_swing': {
+          countP6(
+            p6Moment,
+            spatialAudio.playbackCount(),
+            goreVfx.spawnWeaponEffect({
+              kind: 'arrow_trail',
+              from: ev.tipPosition,
+              to: [ev.tipPosition[0], ev.tipPosition[1] + 0.01, ev.tipPosition[2]],
+            }),
+          );
+          break;
+        }
+        case 'grenade_ignite': {
+          countP6(
+            p6Moment,
+            spatialAudio.playbackCount(),
+            goreVfx.spawnDustPuff(ev.position[0], ev.position[1], ev.position[2], 0.3, 'stone'),
+          );
+          break;
+        }
+        case 'grenade_detonate': {
+          lighting.flash(
+            'keg_explosion',
+            ev.position[0],
+            ev.position[1] + 0.04,
+            ev.position[2],
+            1.2,
+          );
+          magicShaders.spawnGrenadeBlast(ev.position, ev.radiusMeters);
+          const spawned = goreVfx.spawnSapperExplosion(ev.position, 1.1);
+          countP6(p6Moment, spatialAudio.playbackCount(), spawned + 1);
+          break;
+        }
         case 'grab_start': {
           const res = combatEngine.setEnemyGrabbed(ev.enemyId, true);
           if (res.ok) {
@@ -1335,6 +1683,16 @@ export function bootTableWarApp(
           break;
         }
         case 'hit': {
+          // A hit on a Frost-Nova-frozen enemy shatters it: the shatter damage replaces the hit.
+          const shatter = weaponManager.darkMagic.tryShatter(
+            ev.enemyId,
+            ev.weaponId === 'bare_hands' ? 'fist' : 'weapon',
+            ev.damage,
+          );
+          if (shatter) {
+            applyShatter(shatter, ev.weaponId, ev.impulse);
+            break;
+          }
           const hitRes = combatEngine.applyHit({
             enemyId: ev.enemyId,
             zone: ev.zone,
@@ -1344,6 +1702,9 @@ export function bootTableWarApp(
             isCrit: ev.isCrit,
           });
           processSimEvents(hitRes.events, ev.hitPosition);
+          if (p6Moment) {
+            countP6(p6Moment, spatialAudio.playbackCount(), hitRes.events.length);
+          }
           break;
         }
         case 'commit_defense_polyline': {
@@ -1365,6 +1726,11 @@ export function bootTableWarApp(
           inputRig.pulse(ev.hand, ev.preset);
           break;
         }
+        case 'p6_reload_start':
+        case 'p6_reload_complete':
+        case 'machine_gun_overheat':
+        case 'grenade_throw':
+          break;
         case 'handgun_fire': {
           lighting.flash(
             'muzzle_flash',
@@ -1386,6 +1752,135 @@ export function bootTableWarApp(
           );
           break;
         }
+      }
+    }
+  }
+
+  function applyShatter(
+    shatter: Extract<DarkMagicEvent, { type: 'enemy_shatter' }>,
+    weaponId: string,
+    impulse: readonly [number, number, number],
+  ): void {
+    if (!combatEngine) return;
+    const playbackBefore = spatialAudio.playbackCount();
+    singleDarkMagicEvent[0] = shatter;
+    audioBridge.handleDarkMagicEvents(singleDarkMagicEvent);
+    combatEngine.releaseEnemyHold(shatter.enemyId);
+    magicShaders.spawnFrostShatter(shatter.position, shatter.chunkCount, shatter.chunkSpeed);
+    countP6('frost_shatter', playbackBefore, 1);
+    const hitRes = combatEngine.applyHit({
+      enemyId: shatter.enemyId,
+      zone: 'torso',
+      damage: shatter.damage,
+      impulse,
+      weaponId,
+    });
+    processSimEvents(hitRes.events, shatter.position);
+  }
+
+  function processDarkMagicEvents(events: readonly DarkMagicEvent[]): void {
+    if (!combatEngine || events.length === 0) return;
+    for (let i = 0; i < events.length; i += 1) {
+      const ev = events[i];
+      if (ev.type === 'enemy_shatter') {
+        applyShatter(ev, 'dark_magic', [0, 1.2, 0]);
+        continue;
+      }
+      const moment = darkMagicEventP6Moment(ev);
+      const playbackBefore = spatialAudio.playbackCount();
+      singleDarkMagicEvent[0] = ev;
+      audioBridge.handleDarkMagicEvents(singleDarkMagicEvent);
+      switch (ev.type) {
+        case 'fireball_explode': {
+          magicShaders.clearFireballOrb(ev.projectileId);
+          magicShaders.spawnFireballExplosion(ev.position, ev.radius);
+          lighting.flash('keg_explosion', ev.position[0], ev.position[1], ev.position[2], 0.9);
+          countP6(moment, playbackBefore, 1);
+          break;
+        }
+        case 'chain_lightning': {
+          chainPoints.length = 0;
+          chainPoints.push(ev.origin);
+          for (let t = 0; t < ev.targetIds.length; t += 1) {
+            const enemy = combatEngine.getEnemy(ev.targetIds[t]);
+            if (!enemy) continue;
+            chainPoints.push([
+              enemy.x,
+              enemy.y + getEnemySpec(enemy.archetype).heightMeters * 0.6,
+              enemy.z,
+            ]);
+          }
+          if (chainPoints.length >= 2) magicShaders.spawnChainLightning(chainPoints);
+          lighting.flash('portal_surge', ev.origin[0], ev.origin[1], ev.origin[2], 0.6);
+          countP6(moment, playbackBefore, chainPoints.length >= 2);
+          break;
+        }
+        case 'frost_nova': {
+          magicShaders.spawnFrostNova(ev.position, ev.radius);
+          for (let f = 0; f < ev.frozenIds.length; f += 1) {
+            combatEngine.holdEnemy(ev.frozenIds[f], ev.durationSec);
+          }
+          countP6(moment, playbackBefore, 1);
+          break;
+        }
+        case 'enemy_thaw': {
+          combatEngine.releaseEnemyHold(ev.enemyId);
+          break;
+        }
+        case 'spell_hit': {
+          const hitRes = combatEngine.applyHit({
+            enemyId: ev.enemyId,
+            zone: ev.zone,
+            damage: ev.damage,
+            impulse: ev.impulse,
+            weaponId: ev.weaponId,
+          });
+          processSimEvents(hitRes.events, ev.hitPosition);
+          if (ev.stunSec > 0) combatEngine.holdEnemy(ev.enemyId, ev.stunSec);
+          countP6(moment, playbackBefore, hitRes.events.length);
+          break;
+        }
+        case 'fireball_launch':
+        case 'spell_charge_cancel':
+          for (let h = 0; h < HAND_SIDES.length; h += 1) {
+            magicShaders.clearFireballOrb(handOrbId(HAND_SIDES[h]));
+          }
+          break;
+        case 'haptic':
+          inputRig.pulse(ev.hand, ev.preset);
+          break;
+        default:
+          break;
+      }
+    }
+  }
+
+  function syncMagicOrbs(): void {
+    const magic = weaponManager.darkMagic;
+    const magicEquipped =
+      weaponManager.activeWeaponId === 'dark_magic' && weaponManager.activeBuildTool === 'none';
+    for (let h = 0; h < HAND_SIDES.length; h += 1) {
+      const side = HAND_SIDES[h];
+      const hold = magic.getFireball(side);
+      if (magicEquipped && hold.phase !== 'idle') {
+        magicShaders.syncFireballOrb(
+          handOrbId(side),
+          hold.position,
+          0.012 + 0.013 * hold.chargeProgress,
+          hold.chargeProgress,
+          false,
+        );
+      } else {
+        magicShaders.clearFireballOrb(handOrbId(side));
+      }
+    }
+    const projectiles = magic.projectiles;
+    for (let i = 0; i < projectiles.length; i += 1) {
+      const p = projectiles[i];
+      if (p.active) {
+        magicShaders.syncFireballOrb(p.id, p.position, 0.025, 1, true);
+      } else {
+        magicShaders.clearFireballOrb(p.id);
       }
     }
   }
@@ -1526,6 +2021,8 @@ export function bootTableWarApp(
         weaponContextScratch as WeaponStepContext,
       );
       processWeaponEvents(weaponEvents);
+      processDarkMagicEvents(weaponManager.takeDarkMagicEvents());
+      syncMagicOrbs();
 
       const simEvents = combatEngine.step(safeDt);
       processSimEvents(simEvents);
@@ -1538,6 +2035,7 @@ export function bootTableWarApp(
     }
 
     goreVfx.update(safeDt);
+    magicShaders.update(safeDt);
     lighting.update(safeDt);
     blockouts.update(safeDt);
 
@@ -1645,6 +2143,7 @@ export function bootTableWarApp(
       perfRecorder.mark('xr-enter', mode);
       if (realRenderer) {
         audioReady ??= preloadAudioBuffers();
+        p6AudioReady ??= audioReady.then(() => preloadP6AudioBuffers());
       } else {
         void spatialAudio.unlock();
       }
@@ -1949,9 +2448,12 @@ export function bootTableWarApp(
 
     equippedWeapon = action.weaponId;
     activeDefense = null;
-    if (isMvpWeaponId(action.weaponId)) {
+    if (isKnownWeaponId(action.weaponId)) {
       const events = weaponManager.equipWeapon(action.weaponId);
       processWeaponEvents(events);
+      if (action.weaponId !== 'dark_magic') {
+        processDarkMagicEvents(weaponManager.takeDarkMagicEvents());
+      }
     }
     syncWarChestEconomics();
     syncHudStats();
@@ -1972,7 +2474,7 @@ export function bootTableWarApp(
       return;
     }
 
-    if (action.defenseId === 'wooden_fence' || action.defenseId === 'wooden_wall') {
+    if (getDefenseSpec(action.defenseId)) {
       const events = weaponManager.setBuildTool(action.defenseId as BuildToolId);
       processWeaponEvents(events);
     }
@@ -2067,6 +2569,7 @@ export function bootTableWarApp(
       }
       const inputState = inputRig.update(xrSession, frame, referenceSpace, timeSeconds);
       warChestMenu?.update(inputState, frame, referenceSpace, dt);
+      weaponManager.setMenuOpen(warChestMenu?.isOpen ?? false);
 
       if (pendingConfirmResolvers.length > 0) {
         const resolvers = pendingConfirmResolvers.splice(0);
@@ -2181,6 +2684,11 @@ export function bootTableWarApp(
       return audioReady;
     },
     fxCounters,
+    p6FxCounters,
+    magicShaders,
+    get p6AudioReady() {
+      return p6AudioReady;
+    },
     rapierReady,
     fsm,
     actionBus,
@@ -2209,6 +2717,9 @@ export function bootTableWarApp(
     },
     injectWeaponEvents(events: readonly WeaponCombatEvent[]) {
       processWeaponEvents(events);
+    },
+    injectDarkMagicEvents(events: readonly DarkMagicEvent[]) {
+      processDarkMagicEvents(events);
     },
     confirmArenaPlacement,
     triggerXrReload() {
@@ -2253,6 +2764,7 @@ export function bootTableWarApp(
       arenaOcclusion.dispose();
       arenaManager.dispose();
       goreVfx.dispose();
+      magicShaders.dispose();
       warChestIconTexture?.dispose();
       warChestIconTexture = null;
       outlineVariant?.geometry.dispose();

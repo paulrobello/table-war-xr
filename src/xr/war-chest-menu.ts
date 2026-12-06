@@ -20,6 +20,9 @@ import {
   type WristMenuWatch,
 } from '@par/xr-workspace';
 import * as THREE from 'three';
+import { getDefenseSpec } from '../content/defenses.ts';
+import { META_UPGRADES } from '../content/meta-tree.ts';
+import { getWeaponSpec } from '../content/weapons.ts';
 import type { ActionBus } from '../core/actions.ts';
 import {
   DEFAULT_SETTINGS,
@@ -40,9 +43,31 @@ export type WarChestWeaponId =
   | 'bow_arrow'
   | 'handgun'
   | 'machine_gun'
-  | 'dark_magic';
+  | 'dark_magic'
+  | WarChestP6WeaponId;
 
-export type WarChestFortificationId = 'wooden_fence' | 'wooden_wall' | 'repair_tool';
+/** Phase 6 weapons reached through the weapons overflow page (`page:weapons-p6`). */
+export type WarChestP6WeaponId = 'sword' | 'battle_axe' | 'shotgun' | 'grenade';
+
+/** Phase 6 fortifications reached through the fortifications overflow page. */
+export type WarChestP6FortificationId =
+  | 'chain_link'
+  | 'stone_wall'
+  | 'spike_trap'
+  | 'barbed_wire'
+  | 'ballista_turret';
+
+export type WarChestFortificationId =
+  | 'wooden_fence'
+  | 'wooden_wall'
+  | 'repair_tool'
+  | WarChestP6FortificationId;
+
+/** Branches that own a Phase 6 overflow page. */
+export type WarChestOverflowBranch = 'weapons' | 'fortifications';
+
+/** Which radial wheel is mounted: branch picker, a branch's MVP items, or its P6 overflow page. */
+export type WarChestRadialPage = 'root' | 'branch' | 'overflow';
 
 export type WarChestMatchId = 'start_wave' | 'settings' | 'reposition_base' | 'recenter';
 
@@ -113,7 +138,15 @@ export interface WarChestMenu {
   setUnlockedWeapons(ids: readonly string[]): void;
   setSettings(settings: SettingsV1): void;
   setUpdateAvailable(available: boolean): void;
+  /** MVP items of a branch (or every MVP item). Phase 6 items live in `getP6Items`. */
   getItems(branch?: WarChestBranch): readonly WarChestItemView[];
+  /** Phase 6 overflow items of a branch, with runtime lock state; `match` has none. */
+  getP6Items(branch: WarChestBranch): readonly WarChestItemView[];
+  /** Mounted radial page and the wedges it lists (Back and More included). */
+  readonly radialPage: WarChestRadialPage;
+  getRadialItems(): readonly RadialMenuItem<string>[];
+  /** Runs a radial wedge action (`branch:*`, `page:*`, `back:*`, item id) as if it were selected. */
+  activateRadialAction(actionId: string): void;
   pressControl(controlId: string): boolean;
   handleSelectStart(source: XRInputSource): void;
   handleSelect(source: XRInputSource): boolean;
@@ -231,6 +264,61 @@ export const WAR_CHEST_ITEMS: readonly WarChestItemSpec[] = [
   },
 ] as const;
 
+/** Radial ids of the overflow-page nav wedges, shown only once a P6 item of the branch is unlocked. */
+export const WAR_CHEST_OVERFLOW_PAGE_IDS: Readonly<Record<WarChestOverflowBranch, string>> =
+  Object.freeze({
+    weapons: 'page:weapons-p6',
+    fortifications: 'page:fortifications-p6',
+  });
+
+/** Radial id of the overflow page's Back wedge (returns to the parent branch wheel). */
+export const WAR_CHEST_OVERFLOW_BACK_ID = 'back:branch';
+
+const OVERFLOW_MORE_LABEL = 'More ▸';
+
+function metaSoulCost(contentId: string): number | undefined {
+  return META_UPGRADES.find((node) => node.unlocksContentId === contentId)?.baseCostSouls;
+}
+
+function p6ItemSpec(
+  id: WarChestP6WeaponId | WarChestP6FortificationId,
+  branch: WarChestOverflowBranch,
+  content: {
+    readonly name: string;
+    readonly goldCost: number;
+    readonly metaUnlockedByDefault: boolean;
+  },
+  radialLabel: string,
+): WarChestItemSpec {
+  const soulCost = metaSoulCost(id);
+  return {
+    id,
+    branch,
+    label: content.name,
+    radialLabel,
+    goldCost: content.goldCost,
+    ...(soulCost !== undefined ? { soulCost } : {}),
+    ...(content.metaUnlockedByDefault ? {} : { lockedByDefault: true }),
+  };
+}
+
+/**
+ * Phase 6 War-Chest items, kept out of `WAR_CHEST_ITEMS` so the MVP wheels keep their pinned
+ * wedge counts. Gold costs come from the content specs, soul costs from the meta-tree node that
+ * unlocks the item (none for chain_link, spike_trap, barbed_wire, ballista_turret).
+ */
+export const WAR_CHEST_P6_ITEMS: readonly WarChestItemSpec[] = Object.freeze([
+  p6ItemSpec('sword', 'weapons', getWeaponSpec('sword'), 'Sword'),
+  p6ItemSpec('battle_axe', 'weapons', getWeaponSpec('battle_axe'), 'Battle Axe'),
+  p6ItemSpec('shotgun', 'weapons', getWeaponSpec('shotgun'), 'Blunderbuss'),
+  p6ItemSpec('grenade', 'weapons', getWeaponSpec('grenade'), 'Grenade'),
+  p6ItemSpec('chain_link', 'fortifications', getDefenseSpec('chain_link'), 'Chain-Link'),
+  p6ItemSpec('stone_wall', 'fortifications', getDefenseSpec('stone_wall'), 'Stone Wall'),
+  p6ItemSpec('spike_trap', 'fortifications', getDefenseSpec('spike_trap'), 'Spike Trap'),
+  p6ItemSpec('barbed_wire', 'fortifications', getDefenseSpec('barbed_wire'), 'Barbed Wire'),
+  p6ItemSpec('ballista_turret', 'fortifications', getDefenseSpec('ballista_turret'), 'Ballista'),
+]);
+
 const BRANCH_LABELS: Record<WarChestBranch, string> = {
   weapons: 'Weapons',
   fortifications: 'Fortifications',
@@ -244,8 +332,12 @@ const ROOT_RADIAL_ITEMS: readonly RadialMenuItem<string>[] = [
 ];
 
 const ITEM_BY_ID = new Map<WarChestItemId, WarChestItemSpec>(
-  WAR_CHEST_ITEMS.map((item) => [item.id, item]),
+  [...WAR_CHEST_ITEMS, ...WAR_CHEST_P6_ITEMS].map((item) => [item.id, item]),
 );
+
+function isOverflowBranch(branch: WarChestBranch): branch is WarChestOverflowBranch {
+  return branch === 'weapons' || branch === 'fortifications';
+}
 
 function formatItemDisplayLabel(
   spec: WarChestItemSpec,
@@ -315,7 +407,8 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
     options.inputRig?.state.dominantHand ?? dominantHand;
   let elapsedTime = 0;
   let disposed = false;
-  let radialView: 'root' | 'branch' = 'root';
+  let radialView: WarChestRadialPage = 'root';
+  let panelOverflow = false;
   let lastRadialSource: XRInputSource | null = null;
   let pendingRadialReopenSource: XRInputSource | null = null;
 
@@ -354,14 +447,30 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
   const getBranchItems = (branch: WarChestBranch = activeBranch): readonly WarChestItemView[] =>
     WAR_CHEST_ITEMS.filter((item) => item.branch === branch).map(buildItemView);
 
+  const getP6BranchItems = (branch: WarChestBranch): readonly WarChestItemView[] =>
+    WAR_CHEST_P6_ITEMS.filter((item) => item.branch === branch).map(buildItemView);
+
+  const hasUnlockedP6 = (branch: WarChestBranch): boolean =>
+    getP6BranchItems(branch).some((item) => !item.locked);
+
+  const toRadialItem = (item: WarChestItemView): RadialMenuItem<string> => ({
+    id: item.id,
+    label: item.locked ? `${item.radialLabel} (Locked)` : item.radialLabel,
+  });
+
   const buildRadialItems = (): readonly RadialMenuItem<string>[] => {
     if (radialView === 'root') {
       return ROOT_RADIAL_ITEMS;
     }
-    const items: RadialMenuItem<string>[] = getBranchItems(activeBranch).map((item) => ({
-      id: item.id,
-      label: item.locked ? `${item.radialLabel} (Locked)` : item.radialLabel,
-    }));
+    if (radialView === 'overflow' && isOverflowBranch(activeBranch)) {
+      const items = getP6BranchItems(activeBranch).map(toRadialItem);
+      items.push({ id: WAR_CHEST_OVERFLOW_BACK_ID, label: 'Back' });
+      return items;
+    }
+    const items: RadialMenuItem<string>[] = getBranchItems(activeBranch).map(toRadialItem);
+    if (isOverflowBranch(activeBranch) && hasUnlockedP6(activeBranch)) {
+      items.push({ id: WAR_CHEST_OVERFLOW_PAGE_IDS[activeBranch], label: OVERFLOW_MORE_LABEL });
+    }
     items.push({ id: 'back:root', label: 'Back' });
     return items;
   };
@@ -377,7 +486,10 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
     }));
     const goldLabel = gold === null ? 'War-Chest' : `War-Chest · ${Math.max(0, Math.floor(gold))}g`;
     const rows: MenuRow[] = [{ id: 'header', label: goldLabel }, headerRow];
-    for (const item of getBranchItems(activeBranch)) {
+    const showOverflow = isOverflowBranch(activeBranch) && hasUnlockedP6(activeBranch);
+    const onOverflowPage = panelOverflow && showOverflow;
+    const listed = onOverflowPage ? getP6BranchItems(activeBranch) : getBranchItems(activeBranch);
+    for (const item of listed) {
       rows.push({
         id: item.id,
         label: item.displayLabel,
@@ -388,6 +500,19 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
         onSelect: () => {
           selectItem(item.id);
         },
+      });
+    }
+    if (onOverflowPage) {
+      rows.push({
+        id: 'page-back',
+        label: '◂ Back',
+        onSelect: () => setPanelOverflow(false),
+      });
+    } else if (showOverflow) {
+      rows.push({
+        id: `page-${activeBranch}-p6`,
+        label: OVERFLOW_MORE_LABEL,
+        onSelect: () => setPanelOverflow(true),
       });
     }
     rows.push({
@@ -549,31 +674,54 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
     radialItems = buildRadialItems();
   };
 
+  const setPanelOverflow = (next: boolean): void => {
+    panelOverflow = next;
+    refreshPanel();
+    triggerHaptic('tick');
+  };
+
   const refreshSettingsPanel = (): void => {
     if (disposed) return;
     settingsPanel.setRows(buildSettingsRows());
   };
 
-  const radialMenu = createXrRadialMenu<string>(root as unknown as THREE.Scene, (actionId) => {
+  // Page changes reset the wheel and re-open it next update via pendingRadialReopenSource,
+  // which primes the toolkit clock so requestOpen() is not dropped once uptime exceeds 1s.
+  const showRadialPage = (page: WarChestRadialPage): void => {
+    radialView = page;
+    radialItems = buildRadialItems();
+    if (lastRadialSource) {
+      radialMenu.reset();
+      pendingRadialReopenSource = lastRadialSource;
+    }
+  };
+
+  const handleRadialAction = (actionId: string): void => {
     if (disposed) return;
     if (actionId.startsWith('branch:')) {
       const nextBranch = actionId.slice('branch:'.length) as WarChestBranch;
       selectBranch(nextBranch);
-      radialView = 'branch';
-      radialItems = buildRadialItems();
-      if (lastRadialSource) {
-        radialMenu.reset();
-        pendingRadialReopenSource = lastRadialSource;
-      }
+      showRadialPage('branch');
       return;
     }
     if (actionId === 'back:root') {
-      radialView = 'root';
-      radialItems = buildRadialItems();
-      if (lastRadialSource) {
-        radialMenu.reset();
-        pendingRadialReopenSource = lastRadialSource;
+      showRadialPage('root');
+      return;
+    }
+    if (actionId.startsWith('page:')) {
+      if (
+        isOverflowBranch(activeBranch) &&
+        actionId === WAR_CHEST_OVERFLOW_PAGE_IDS[activeBranch] &&
+        hasUnlockedP6(activeBranch)
+      ) {
+        triggerHaptic('tick');
+        showRadialPage('overflow');
       }
+      return;
+    }
+    if (actionId === WAR_CHEST_OVERFLOW_BACK_ID) {
+      triggerHaptic('tick');
+      showRadialPage('branch');
       return;
     }
     const selectedOk = selectItem(actionId as WarChestItemId);
@@ -590,13 +738,15 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
         close();
       }
     }
-  });
+  };
+
+  const radialMenu = createXrRadialMenu<string>(root as unknown as THREE.Scene, handleRadialAction);
 
   const radialHost = root.getObjectByName('xr-radial-menu-host') ?? root;
   const radialSkin: WarChestRadialSkin = createWarChestRadialSkin(radialHost, {
     isLocked: (itemId) => {
       const spec = ITEM_BY_ID.get(itemId as WarChestItemId);
-      return spec ? buildItemView(spec).locked : false;
+      return spec ? buildItemView(spec).locked : undefined;
     },
   });
 
@@ -627,6 +777,7 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
     settingsPanel.root.visible = false;
     pendingRadialReopenSource = null;
     radialView = 'root';
+    panelOverflow = false;
     if (radialMenu.isModal) {
       radialMenu.reset();
     }
@@ -642,6 +793,7 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
     if (!WAR_CHEST_BRANCHES.includes(branch)) return;
     activeBranch = branch;
     radialView = 'branch';
+    panelOverflow = false;
     refreshPanel();
     triggerHaptic('tick');
   };
@@ -828,6 +980,7 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
         unlockedWeapons.add(id);
       }
       refreshPanel();
+      radialSkin.refreshLocks();
     },
 
     setSettings(nextSettings) {
@@ -844,6 +997,22 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
 
     getItems(branch) {
       return branch ? getBranchItems(branch) : WAR_CHEST_ITEMS.map(buildItemView);
+    },
+
+    getP6Items(branch) {
+      return getP6BranchItems(branch);
+    },
+
+    get radialPage() {
+      return radialView;
+    },
+
+    getRadialItems() {
+      return radialItems;
+    },
+
+    activateRadialAction(actionId) {
+      handleRadialAction(actionId);
     },
 
     pressControl(controlId) {

@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import * as THREE from 'three';
 import type { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { describe, expect, it, vi } from 'vitest';
@@ -65,6 +67,7 @@ import {
   DARK_FANTASY_HAND_COLOR,
 } from '../src/xr/input-rig.ts';
 import { createWarChestMenu, WAR_CHEST_BRANCHES } from '../src/xr/war-chest-menu.ts';
+import { parseWarChestIconAtlas } from '../src/xr/war-chest-theme.ts';
 
 const HAND_JOINTS: readonly XRHandJoint[] = [
   'wrist',
@@ -874,6 +877,34 @@ describe('P1-T6 WarChestMenu: gesture suppression, 3-branch navigation & ActionB
     (rightCtrl.source.gamepad?.axes as number[])[2] = Math.sin((2 * Math.PI) / 3);
     (rightCtrl.source.gamepad?.axes as number[])[3] = -Math.cos((2 * Math.PI) / 3);
     step();
+
+    // P4-T5: the War-Chest skin re-themes the real createXrRadialMenu wheel (iron sectors, amber hover).
+    const sectorColors = (): string[] => {
+      const out: string[] = [];
+      chest.root.traverse((node) => {
+        const mesh = node as THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
+        if (mesh.isMesh && mesh.geometry.type === 'ShapeGeometry') {
+          out.push(`#${mesh.material.color.getHexString()}`);
+        }
+      });
+      return out;
+    };
+    const themed = sectorColors();
+    expect(themed.length).toBe(3);
+    expect(themed.filter((c) => c === '#f59e0b')).toHaveLength(1);
+    expect(themed.filter((c) => c === '#3b404a')).toHaveLength(2);
+    chest.radialSkin.setIconAtlas(
+      parseWarChestIconAtlas(
+        JSON.parse(
+          readFileSync(
+            resolve(import.meta.dirname, '../public/assets/ui/war-chest-icons.json'),
+            'utf8',
+          ),
+        ),
+      ),
+      new THREE.Texture(),
+    );
+    expect(chest.radialSkin.badgeCount()).toBe(3);
     chest.handleSelectStart(rightCtrl.source);
     expect(chest.handleSelect(rightCtrl.source)).toBe(true);
     expect(chest.activeBranch).toBe('fortifications');

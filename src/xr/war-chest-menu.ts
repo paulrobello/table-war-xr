@@ -30,6 +30,7 @@ import {
   TABLE_HEIGHT_OFFSET_CM_RANGE,
 } from '../persist/settings.ts';
 import type { InputRig, InputRigState } from './input-rig.ts';
+import { createWarChestRadialSkin, type WarChestRadialSkin } from './war-chest-theme.ts';
 
 export type WarChestBranch = 'weapons' | 'fortifications' | 'match';
 
@@ -98,6 +99,7 @@ export interface WarChestMenu {
   readonly panel: MenuPanel;
   readonly settingsPanel: MenuPanel;
   readonly wristWatch: WristMenuWatch;
+  readonly radialSkin: WarChestRadialSkin;
   readonly isOpen: boolean;
   readonly isSettingsOpen: boolean;
   readonly activeBranch: WarChestBranch;
@@ -590,6 +592,14 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
     }
   });
 
+  const radialHost = root.getObjectByName('xr-radial-menu-host') ?? root;
+  const radialSkin: WarChestRadialSkin = createWarChestRadialSkin(radialHost, {
+    isLocked: (itemId) => {
+      const spec = ITEM_BY_ID.get(itemId as WarChestItemId);
+      return spec ? buildItemView(spec).locked : false;
+    },
+  });
+
   const applyAnchorPose = (anchorPose: AnchorPoseLike): void => {
     panelGroup.position.set(anchorPose.position.x, anchorPose.position.y, anchorPose.position.z);
     const quat = anchorPose.quaternion ?? anchorPose.orientation;
@@ -775,6 +785,7 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
     panel,
     settingsPanel,
     wristWatch,
+    radialSkin,
 
     get isOpen() {
       return isOpen;
@@ -929,6 +940,7 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
         }
         panelGroup.visible = isOpen && (!radialMenu.isModal || isSettingsOpen);
       }
+      radialSkin.update();
     },
 
     dispose() {
@@ -937,6 +949,7 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
       pendingRadialReopenSource = null;
       stopKeepAbove();
       handMenuGesture.reset();
+      radialSkin.dispose();
       radialMenu.dispose();
       wristWatch.dispose();
       disposeScalableLabel(watchButton);

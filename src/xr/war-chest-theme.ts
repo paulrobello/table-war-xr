@@ -1,4 +1,4 @@
-import { type RadialMenuTheme, setScalableLabelColor } from '@par/xr-workspace';
+import { createRadialMenu, type RadialMenuTheme, setScalableLabelColor } from '@par/xr-workspace';
 import * as THREE from 'three';
 
 /** Dark-fantasy War-Chest palette (docs/art-bible.md §3). */
@@ -231,6 +231,13 @@ export interface WarChestRadialSkin {
   setIconAtlas(atlas: WarChestIconAtlas | null, texture: THREE.Texture | null): void;
   /** Number of sector badges on the mounted wheel (diagnostics/tests). */
   badgeCount(): number;
+  /**
+   * Detached wheel + badge/crest meshes sharing the live skin materials, so the loading-veil
+   * precompile links every radial program before the first in-session open. `detach()` removes it
+   * from the staging scene; its materials stay alive until the skin is disposed, because three.js
+   * deletes a program once no material references it and the live wheel would relink it.
+   */
+  createPrecompileVariant(): { readonly object: THREE.Object3D; detach(): void };
   dispose(): void;
 }
 
@@ -299,6 +306,7 @@ export function createWarChestRadialSkin(
   crestMaterial.name = 'war-chest-crest';
   const crestGeometry = new THREE.RingGeometry(0.075, 0.084, 48);
   const badgeGeometries = new Map<string, THREE.BufferGeometry>();
+  const precompileResources: Array<() => void> = [];
 
   let atlas: WarChestIconAtlas | null = null;
   let texture: THREE.Texture | null = null;
@@ -452,6 +460,32 @@ export function createWarChestRadialSkin(
       lockedBadgeMaterial.needsUpdate = true;
       for (const target of targets) attachBadge(target);
     },
+    createPrecompileVariant() {
+      const group = new THREE.Group();
+      group.name = 'war-chest-radial-precompile-variant';
+      const wheel = createRadialMenu<'precompile-a' | 'precompile-b'>({
+        items: [
+          { id: 'precompile-a', label: 'A' },
+          { id: 'precompile-b', label: 'B' },
+        ],
+        theme,
+      });
+      group.add(wheel.root);
+      const badgeGeometry = new THREE.PlaneGeometry(1, 1);
+      group.add(new THREE.Mesh(badgeGeometry, badgeMaterial));
+      group.add(new THREE.Mesh(badgeGeometry, lockedBadgeMaterial));
+      group.add(new THREE.Mesh(crestGeometry, crestMaterial));
+      precompileResources.push(() => {
+        wheel.dispose();
+        badgeGeometry.dispose();
+      });
+      return {
+        object: group,
+        detach() {
+          group.removeFromParent();
+        },
+      };
+    },
     badgeCount() {
       let count = 0;
       for (const target of targets) if (target.badge) count += 1;
@@ -465,6 +499,8 @@ export function createWarChestRadialSkin(
       targets.length = 0;
       for (const geometry of badgeGeometries.values()) geometry.dispose();
       badgeGeometries.clear();
+      for (const release of precompileResources) release();
+      precompileResources.length = 0;
       crestGeometry.dispose();
       badgeMaterial.dispose();
       lockedBadgeMaterial.dispose();

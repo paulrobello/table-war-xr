@@ -609,6 +609,8 @@ export interface SpatialAudioEngine {
   getMusicState(): MusicTransitionSnapshot;
   getDuckingState(): DuckingSnapshot;
   getStats(): SpatialAudioStats;
+  /** Monotonic count of SFX voices and music stingers actually started (allocation-free). */
+  playbackCount(): number;
   stopAllSfx(): void;
   dispose(): void;
 }
@@ -792,6 +794,7 @@ export function createSpatialAudioEngine(
   let sfxDuckReleaseAt = 0;
 
   let playedCount = 0;
+  let stingersPlayed = 0;
   let stolenCount = 0;
   let droppedByCap = 0;
   let droppedMissingBuffer = 0;
@@ -1271,6 +1274,7 @@ export function createSpatialAudioEngine(
     const duration = Math.max(1.0, Number.isFinite(buffer.duration) ? buffer.duration : 2.5);
     triggerDucking(0.25, null, Math.max(0.5, duration - 0.5), 0.75);
     source.start(now);
+    stingersPlayed += 1;
     return true;
   }
 
@@ -1456,6 +1460,7 @@ export function createSpatialAudioEngine(
     getMusicState,
     getDuckingState,
     getStats,
+    playbackCount: () => playedCount + stingersPlayed,
     stopAllSfx,
     dispose,
   };

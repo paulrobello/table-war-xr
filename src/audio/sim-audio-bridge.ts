@@ -9,8 +9,14 @@ import {
 
 export type ArenaToWorldPoint = (x: number, y: number, z: number) => SpatialVec3;
 
+/** Resolves a defense segment's arena-local center so splinter/repair cues play at the wall. */
+export type SegmentCenterResolver = (
+  segmentId: string,
+) => { readonly x: number; readonly z: number } | null | undefined;
+
 export interface SimAudioBridgeOptions {
   readonly toWorldPoint?: ArenaToWorldPoint;
+  readonly resolveSegmentCenter?: SegmentCenterResolver;
   readonly keepLowHpRatio?: number;
   readonly keepAlarmCooldownSec?: number;
   readonly spawnVocalCooldownSec?: number;
@@ -61,6 +67,7 @@ export function createSimAudioBridge(
   options: SimAudioBridgeOptions = {},
 ): SimAudioBridge {
   const toWorld = options.toWorldPoint ?? IDENTITY_TO_WORLD;
+  const resolveSegmentCenter = options.resolveSegmentCenter;
   const keepLowHpRatio = options.keepLowHpRatio ?? DEFAULT_KEEP_LOW_HP_RATIO;
   const keepAlarmCooldownSec = options.keepAlarmCooldownSec ?? DEFAULT_KEEP_ALARM_COOLDOWN_SEC;
   const spawnVocalCooldownSec = options.spawnVocalCooldownSec ?? DEFAULT_SPAWN_VOCAL_COOLDOWN_SEC;
@@ -74,6 +81,11 @@ export function createSimAudioBridge(
 
   function worldFromTuple(pos: readonly [number, number, number]): SpatialVec3 {
     return toWorld(pos[0], pos[1], pos[2]);
+  }
+
+  function segmentWorldPoint(segmentId: string): SpatialVec3 {
+    const center = resolveSegmentCenter?.(segmentId);
+    return center ? toWorld(center.x, 0.08, center.z) : toWorld(0, 0.08, 0);
   }
 
   function handleSimEvents(events: readonly SimEvent[]): void {
@@ -144,7 +156,10 @@ export function createSimAudioBridge(
           const def = ev.event;
           switch (def.type) {
             case 'segment_damaged': {
-              audio.playSfx('wood-fence-splinter', { position: toWorld(0, 0.08, 0), gain: 0.85 });
+              audio.playSfx('wood-fence-splinter', {
+                position: segmentWorldPoint(def.segmentId),
+                gain: 0.85,
+              });
               break;
             }
             case 'segment_breached': {
@@ -160,7 +175,7 @@ export function createSimAudioBridge(
             }
             case 'segment_repaired':
             case 'segment_rebuilt': {
-              audio.playSfx('wall-repair-hammer', { position: toWorld(0, 0.08, 0) });
+              audio.playSfx('wall-repair-hammer', { position: segmentWorldPoint(def.segmentId) });
               break;
             }
           }

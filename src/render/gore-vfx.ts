@@ -120,9 +120,12 @@ export type GoreWeaponEffect =
       readonly normal: GoreVec3Input;
       readonly archetype?: EnemyArchetypeId | null;
     }
-  | { readonly kind: 'spear_recall'; readonly origin: GoreVec3Input };
+  | { readonly kind: 'spear_recall'; readonly origin: GoreVec3Input }
+  | { readonly kind: 'rift_surge'; readonly origin: GoreVec3Input; readonly strength?: number };
 
 export type GoreWeaponEffectKind = GoreWeaponEffect['kind'];
+
+export type DustMaterial = 'wood' | 'stone';
 
 export interface GoreActiveCounts {
   droplets: number;
@@ -196,6 +199,14 @@ export interface GoreVfxSystem {
   ): number;
   spawnSapperExplosion(origin: GoreVec3Input, intensity?: number): number;
   spawnFistSmashRing(x: number, y: number, z: number, strength?: number): number;
+  /** Soft billboard dust puff (wood sawdust or stone grit) for grabs, throws, repairs and Keep hits. */
+  spawnDustPuff(
+    x: number,
+    y: number,
+    z: number,
+    strength?: number,
+    material?: DustMaterial,
+  ): number;
   spawnWeaponEffect(effect: GoreWeaponEffect): number;
   setGoreIntensity(mode: GoreIntensity): void;
   setArenaSurface(width: number, depth: number, floorOffsetY: number): void;
@@ -205,6 +216,8 @@ export interface GoreVfxSystem {
   getActiveCounts(): Readonly<GoreActiveCounts>;
   getPoolInstanceAlpha(index: number): number;
   totalPoolsSpawned(): number;
+  /** Pools retired by TTL fade-out, cap eviction, or a Reduced-gore trim (mirrors `blood-pool.ts`). */
+  totalPoolsExpired(): number;
   clear(): void;
   dispose(): void;
 }
@@ -863,6 +876,7 @@ export function createGoreVfxSystem(options: GoreVfxOptions = {}): GoreVfxSystem
   let poolSeq = 1;
   let debrisSeq = 1;
   let poolsSpawnedTotal = 0;
+  let poolsExpiredTotal = 0;
   let dropletsDirty = false;
   let poolsDirty = false;
   let debrisDirty = false;
@@ -1030,6 +1044,7 @@ export function createGoreVfxSystem(options: GoreVfxOptions = {}): GoreVfxSystem
         if (pools[i].seq < pools[oldest].seq) oldest = i;
       }
       slot = pools[oldest];
+      poolsExpiredTotal += 1;
     }
     slot.x = sx;
     slot.y = sy;
@@ -1551,6 +1566,58 @@ export function createGoreVfxSystem(options: GoreVfxOptions = {}): GoreVfxSystem
     return 3;
   }
 
+  function spawnDustPuff(
+    x: number,
+    y: number,
+    z: number,
+    strength = 1,
+    material: DustMaterial = 'wood',
+  ): number {
+    if (disposed) return 0;
+    const k = Number.isFinite(strength) ? Math.min(2, Math.max(0.3, strength)) : 1;
+    const sx = Number.isFinite(x) ? x : 0;
+    const sy = Number.isFinite(y) ? y : 0;
+    const sz = Number.isFinite(z) ? z : 0;
+    const stone = material === 'stone';
+    emitFx(
+      smokePool,
+      FX_DISC,
+      true,
+      sx,
+      sy + 0.01,
+      sz,
+      0.015,
+      0.06 * k,
+      0.6,
+      0.45,
+      stone ? COLOR.boneDust : COLOR.woodDust,
+      FADE_SMOKE,
+      0,
+      0,
+      0.06,
+      0,
+    );
+    emitFx(
+      smokePool,
+      FX_DISC,
+      true,
+      sx,
+      sy + 0.02,
+      sz,
+      0.01,
+      0.04 * k,
+      0.8,
+      0.3,
+      stone ? COLOR.kegSmoke : COLOR.woodRaw,
+      FADE_SMOKE,
+      0.05,
+      0,
+      0.04,
+      0,
+    );
+    return 2;
+  }
+
   function spawnWeaponEffect(effect: GoreWeaponEffect): number {
     if (disposed) return 0;
     switch (effect.kind) {
@@ -1728,6 +1795,43 @@ export function createGoreVfxSystem(options: GoreVfxOptions = {}): GoreVfxSystem
         }
         return 4;
       }
+      case 'rift_surge': {
+        readVec3Into(effect.origin, scratchA);
+        const k =
+          typeof effect.strength === 'number' && Number.isFinite(effect.strength)
+            ? Math.min(2, Math.max(0.3, effect.strength))
+            : 1;
+        emitFx(
+          glowPool,
+          FX_RING,
+          true,
+          scratchA.x,
+          scratchA.y,
+          scratchA.z,
+          0.03,
+          0.14 * k,
+          0.5,
+          0.9,
+          COLOR.riftViolet,
+          FADE_LINEAR,
+        );
+        emitFx(
+          glowPool,
+          FX_SPARKLE,
+          true,
+          scratchA.x,
+          scratchA.y,
+          scratchA.z,
+          0.02,
+          0.06 * k,
+          0.35,
+          0.85,
+          COLOR.arrowViolet,
+          FADE_QUAD,
+          0.04,
+        );
+        return 2;
+      }
       default:
         return 0;
     }
@@ -1785,7 +1889,10 @@ export function createGoreVfxSystem(options: GoreVfxOptions = {}): GoreVfxSystem
     for (let i = activePools - 1; i >= 0; i -= 1) {
       const p = pools[i];
       p.ageSec += dt;
-      if (p.ageSec >= ttl) removePool(i);
+      if (p.ageSec >= ttl) {
+        removePool(i);
+        poolsExpiredTotal += 1;
+      }
     }
     poolsDirty = true;
   }
@@ -2039,10 +2146,14 @@ export function createGoreVfxSystem(options: GoreVfxOptions = {}): GoreVfxSystem
         if (pools[i].seq < pools[oldest].seq) oldest = i;
       }
       removePool(oldest);
+      poolsExpiredTotal += 1;
     }
     const ttl = BLOOD_POOL_GROW_DURATION_SEC + holdDuration() + BLOOD_POOL_FADE_DURATION_SEC;
     for (let i = activePools - 1; i >= 0; i -= 1) {
-      if (pools[i].ageSec >= ttl) removePool(i);
+      if (pools[i].ageSec >= ttl) {
+        removePool(i);
+        poolsExpiredTotal += 1;
+      }
     }
     poolsDirty = true;
     syncDirty();
@@ -2138,6 +2249,7 @@ export function createGoreVfxSystem(options: GoreVfxOptions = {}): GoreVfxSystem
     spawnWoodSplinters,
     spawnSapperExplosion,
     spawnFistSmashRing,
+    spawnDustPuff,
     spawnWeaponEffect,
     setGoreIntensity,
     setArenaSurface,
@@ -2147,6 +2259,7 @@ export function createGoreVfxSystem(options: GoreVfxOptions = {}): GoreVfxSystem
     getPoolInstanceAlpha: (index: number) =>
       index >= 0 && index < activePools ? pools[index].alpha : 0,
     totalPoolsSpawned: () => poolsSpawnedTotal,
+    totalPoolsExpired: () => poolsExpiredTotal,
     clear,
     dispose,
   };

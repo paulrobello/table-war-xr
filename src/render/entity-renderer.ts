@@ -1617,7 +1617,7 @@ export async function precompileEntityShaders(
   camera: THREE.Camera,
   entities: EntityRenderer,
   warRoomKit: WarRoomMaterialKit | null = null,
-  options: Omit<PrecompileOptions, 'extraVariants'> = {},
+  options: PrecompileOptions = {},
 ): Promise<PrecompileResult> {
   const variants = entities.createPrecompileVariants(warRoomKit);
   // Reveal → compile → warm render → restore runs in one synchronous task (no `compileAsync`
@@ -1637,7 +1637,7 @@ export async function precompileEntityShaders(
   try {
     return await precompileSceneShaders(warmRenderer, scene, camera, {
       ...options,
-      extraVariants: variants.objects,
+      extraVariants: [...variants.objects, ...(options.extraVariants ?? [])],
     });
   } finally {
     variants.dispose();

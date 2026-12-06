@@ -7,7 +7,12 @@ import {
 import * as THREE from 'three';
 import { configureTextBuilder } from 'troika-three-text';
 import { createSimAudioBridge } from './audio/sim-audio-bridge.ts';
-import { createSpatialAudioEngine } from './audio/spatial-audio.ts';
+import {
+  createSpatialAudioEngine,
+  MUSIC_STINGER_IDS,
+  SFX_CUE_IDS,
+  type SpatialAudioEngine,
+} from './audio/spatial-audio.ts';
 import { BASE_KEEP_MAX_HP, BASE_STARTING_GOLD, computeMetaBonuses } from './content/meta-tree.ts';
 import { MVP_WEAPON_IDS, type MvpWeaponId } from './content/weapons.ts';
 import { type ActionBus, createActionBus } from './core/actions.ts';
@@ -40,12 +45,19 @@ import {
   fetchRuntimeAssetManifest,
   resolvePromotedModelUrl,
 } from './render/asset-manifest.ts';
-import { type BloodPoolSystem, createBloodPoolSystem } from './render/blood-pool.ts';
+import {
+  type CombatFxCategory,
+  type CombatFxCounters,
+  createCombatFxCounters,
+  simEventFxCategory,
+  weaponEventFxCategory,
+} from './render/combat-fx-categories.ts';
 import {
   createEntityRenderer,
   type EntityRenderer,
   precompileEntityShaders,
 } from './render/entity-renderer.ts';
+import { createGoreVfxSystem, type GoreVfxSystem } from './render/gore-vfx.ts';
 import { createTableWarLighting, type TableWarLighting } from './render/lighting.ts';
 import { createLoadingVeil } from './render/precompile.ts';
 import {
@@ -60,6 +72,7 @@ import {
   type SimEvent,
   type SimSnapshot,
 } from './sim/combat-engine.ts';
+import type { DefenseEvent } from './sim/defense-store.ts';
 import { type LaunchShellHandle, mountLaunchShell } from './ui/launch-shell.ts';
 import {
   createPwaInstallController,
@@ -82,6 +95,7 @@ import {
 import { createHudPanel, type HudPanel } from './xr/hud-panel.ts';
 import { createInputRig, type InputRig, type InputRigState } from './xr/input-rig.ts';
 import { createWarChestMenu, type WarChestMenu } from './xr/war-chest-menu.ts';
+import { loadWarChestIconAtlas } from './xr/war-chest-theme.ts';
 
 export const BOOTSTRAP_TITLE = 'Table War XR';
 
@@ -128,12 +142,29 @@ export interface TableWarDebugHandle {
   readonly entities: EntityRenderer;
   readonly lighting: TableWarLighting;
   readonly promotedAssetsReady: Promise<boolean>;
-  readonly bloodPool: BloodPoolSystem;
+  /** Blood-only read view over `goreVfx`, kept for the P2 droplet/pool TTL checks. */
+  readonly bloodPool: BloodPoolDebugView;
+  readonly goreVfx: GoreVfxSystem;
+  readonly spatialAudio: SpatialAudioEngine;
+  /** Resolves with the number of SFX/stinger buffers decoded; `null` until the first XR entry. */
+  readonly audioReady: Promise<number> | null;
+  /** Per-category audio/VFX dispatch counts for the 13 P4-T6 combat moments. */
+  readonly fxCounters: Readonly<CombatFxCounters>;
   readonly rapierReady: Promise<boolean>;
   stepCombat(dt: number): void;
+  /** Routes synthetic events through the live sim/weapon event pipeline (emulator captures only). */
+  injectSimEvents(events: readonly SimEvent[]): void;
+  injectWeaponEvents(events: readonly WeaponCombatEvent[]): void;
   confirmArenaPlacement(): Promise<ArenaSurfaceSpec | null>;
   triggerXrReload(): Promise<boolean>;
   dispose(): void;
+}
+
+export interface BloodPoolDebugView {
+  activeDropletCount(): number;
+  activePoolCount(): number;
+  totalPoolsSpawned(): number;
+  totalPoolsExpired(): number;
 }
 
 declare global {
@@ -348,7 +379,36 @@ export function bootTableWarApp(
         z: scratchAudioWorldPos.z,
       };
     },
+    resolveSegmentCenter: (segmentId) => {
+      const seg = combatEngine?.defenseStore.getSegment(segmentId);
+      return seg ? { x: seg.centerX, z: seg.centerZ } : null;
+    },
   });
+  const fxCounters = createCombatFxCounters();
+  const singleSimEvent: SimEvent[] = [];
+  const singleWeaponEvent: WeaponCombatEvent[] = [];
+  let audioReady: Promise<number> | null = null;
+
+  async function preloadAudioBuffers(): Promise<number> {
+    await spatialAudio.unlock();
+    const loads: Promise<boolean>[] = [];
+    for (const cue of SFX_CUE_IDS) loads.push(spatialAudio.loadCue(cue));
+    for (const stinger of MUSIC_STINGER_IDS) loads.push(spatialAudio.loadMusicTrack(stinger));
+    const results = await Promise.all(loads);
+    const loaded = results.filter(Boolean).length;
+    perfRecorder.mark('audio-preload', `ok=${loaded}/${results.length}`);
+    return loaded;
+  }
+
+  function countAudio(category: CombatFxCategory, playbackBefore: number): void {
+    fxCounters[category].audio += spatialAudio.playbackCount() - playbackBefore;
+  }
+
+  function countVfx(category: CombatFxCategory, spawned: number | boolean): void {
+    if (spawned === true || (typeof spawned === 'number' && spawned > 0)) {
+      fxCounters[category].vfx += 1;
+    }
+  }
 
   const loadTestPlan = parseLoadTestQuery(search);
   const loadTestRunner: LoadTestRunner | null = loadTestPlan
@@ -381,12 +441,19 @@ export function bootTableWarApp(
   if (realRenderer) {
     lighting.applyEnvironment(scene, renderer);
   }
-  const bloodPool = createBloodPoolSystem({
+  const goreVfx = createGoreVfxSystem({
     goreIntensity: initialSettings.goreIntensity,
     rng: rngStreams.gore,
     applyMaterial: arenaOcclusion.applyMaterial,
+    keyLightDirection: lighting.keyLight.position.clone().sub(lighting.keyLight.target.position),
   });
-  arenaManager.arenaRoot.add(bloodPool.group);
+  arenaManager.arenaRoot.add(goreVfx.group);
+  const bloodPool: BloodPoolDebugView = {
+    activeDropletCount: () => goreVfx.getActiveCounts().droplets,
+    activePoolCount: () => goreVfx.getActiveCounts().pools,
+    totalPoolsSpawned: () => goreVfx.totalPoolsSpawned(),
+    totalPoolsExpired: () => goreVfx.totalPoolsExpired(),
+  };
   arenaOcclusion.maskRoot(arenaManager.arenaRoot);
 
   const mrLightGroup = createMrLightRig();
@@ -394,6 +461,8 @@ export function bootTableWarApp(
 
   let assetLoader: StreamingAssetLoader | null = null;
   let promotedWarTable: PromotedWarTableHandle | null = null;
+  let warChestIconTexture: THREE.Texture | null = null;
+  let outlineVariant: THREE.LineLoop<THREE.BufferGeometry, THREE.LineBasicMaterial> | null = null;
   const promotedAssetsReady: Promise<boolean> = realRenderer
     ? loadPromotedRuntimeAssets().catch((error: unknown) => {
         console.warn('Promoted assets unavailable; keeping blockout visuals.', error);
@@ -432,16 +501,47 @@ export function bootTableWarApp(
     }
     if (disposed) return false;
 
+    if (warChestMenu) {
+      try {
+        const icons = await loadWarChestIconAtlas();
+        if (disposed) {
+          icons.texture.dispose();
+          return false;
+        }
+        warChestIconTexture = icons.texture;
+        warChestMenu.radialSkin.setIconAtlas(icons.atlas, icons.texture);
+      } catch (error: unknown) {
+        console.warn('War-Chest icon atlas unavailable; keeping text-only radial wedges.', error);
+      }
+    }
+    if (disposed) return false;
+
     const veil = createLoadingVeil();
     camera.add(veil.group);
     veil.group.position.set(0, 0, -0.6);
     const orphanCamera = camera.parent === null;
     if (orphanCamera) scene.add(camera);
+    const radialVariant = warChestMenu?.radialSkin.createPrecompileVariant() ?? null;
+    // MR placement draws its candidate outline as a LineLoop, a program no entity variant covers.
+    // The variant stays allocated for the app lifetime so three.js keeps the linked program.
+    outlineVariant ??= new THREE.LineLoop(
+      new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(0, 0, 0),
+        new THREE.Vector3(0.1, 0, 0),
+        new THREE.Vector3(0, 0, 0.1),
+      ]),
+      new THREE.LineBasicMaterial({ transparent: true }),
+    );
     try {
-      await precompileEntityShaders(renderer, scene, camera, blockouts, warRoomKit, { veil });
+      await precompileEntityShaders(renderer, scene, camera, blockouts, warRoomKit, {
+        veil,
+        extraVariants: radialVariant ? [radialVariant.object, outlineVariant] : [outlineVariant],
+      });
     } finally {
       veil.group.removeFromParent();
       veil.dispose();
+      radialVariant?.detach();
+      outlineVariant.removeFromParent();
       if (orphanCamera) scene.remove(camera);
     }
     return report.loaded.length > 0;
@@ -699,7 +799,7 @@ export function bootTableWarApp(
 
     lastSyncedEnemies = activeEnemies.length;
     lastSyncedRagdolls = ragdolls.length;
-    lastSyncedDecals = bloodPool.activePoolCount();
+    lastSyncedDecals = goreVfx.getActiveCounts().pools;
   }
 
   function startNewCombatRun(
@@ -723,8 +823,8 @@ export function bootTableWarApp(
     });
 
     weaponManager.reset();
-    bloodPool.clear();
-    bloodPool.setArenaSurface(
+    goreVfx.clear();
+    goreVfx.setArenaSurface(
       resolved.navArena.width,
       resolved.navArena.depth,
       resolved.floorOffsetY,
@@ -757,7 +857,7 @@ export function bootTableWarApp(
     activeNavArena = resolved.navArena;
     activeFloorOffsetY = resolved.floorOffsetY;
     pendingPhysicsArena = resolved;
-    bloodPool.setArenaSurface(
+    goreVfx.setArenaSurface(
       resolved.navArena.width,
       resolved.navArena.depth,
       resolved.floorOffsetY,
@@ -778,7 +878,7 @@ export function bootTableWarApp(
     activeFloorOffsetY = 0;
     pendingPhysicsArena = null;
     weaponManager.reset();
-    bloodPool.clear();
+    goreVfx.clear();
     equippedWeapon = 'bare_hands';
     activeDefense = null;
     runRewardsAwarded = false;
@@ -850,16 +950,32 @@ export function bootTableWarApp(
     overrideHitPosition?: readonly [number, number, number],
   ): void {
     if (!combatEngine || events.length === 0) return;
-    audioBridge.handleSimEvents(events);
 
     for (let i = 0; i < events.length; i += 1) {
       const ev = events[i];
+      const category = simEventFxCategory(ev);
+      const playbackBefore = spatialAudio.playbackCount();
+      singleSimEvent[0] = ev;
+      audioBridge.handleSimEvents(singleSimEvent);
+      if (category) countAudio(category, playbackBefore);
       switch (ev.type) {
         case 'wave_started': {
           if (fsm.canTransition('wave')) {
             fsm.transition('wave');
           }
           perfRecorder.mark('wave-start', String(ev.waveNumber));
+          const portals = combatEngine.getSnapshot().portals;
+          let surged = 0;
+          for (let p = 0; p < portals.length; p += 1) {
+            const portal = portals[p];
+            surged += goreVfx.spawnWeaponEffect({
+              kind: 'rift_surge',
+              origin: [portal.x, portal.y + 0.17, portal.z],
+              strength: ev.isBossWave ? 1.6 : 1,
+            });
+          }
+          if (portals.length > 0) blockouts.triggerPortalSurge(ev.isBossWave ? 1 : 0.6);
+          countVfx('wave_start', surged);
           break;
         }
         case 'wave_completed': {
@@ -875,57 +991,83 @@ export function bootTableWarApp(
             ev.y + 0.07,
             ev.z,
           ];
-          bloodPool.spawnBurst(origin, normalFromImpulse(ev.impulse), 6, 0.9);
           const enemy = combatEngine.getEnemy(ev.enemyId);
+          countVfx(
+            'blood_splat',
+            goreVfx.spawnBloodJet(
+              origin,
+              normalFromImpulse(ev.impulse),
+              6,
+              0.9,
+              enemy?.archetype ?? null,
+            ),
+          );
           if (enemy && enemy.state === 'ragdoll_stunned') {
             ensureEnemyRagdoll(ev.enemyId, ev.impulse, false);
           }
           break;
         }
         case 'enemy_dismembered': {
+          const archetype = combatEngine.getEnemy(ev.enemyId)?.archetype ?? null;
           const slotId = ensureEnemyRagdoll(ev.enemyId, ev.impulse, false);
+          let spawned = 0;
           if (slotId !== null && ragdollPool) {
             const sevRes = ragdollPool.severLimb(slotId, ev.zone, ev.impulse);
-            if (sevRes.severed) {
-              bloodPool.spawnBurst(sevRes.seamPosition, sevRes.seamNormal, 18, 1.35);
-            } else {
-              bloodPool.spawnBurst(
-                [ev.x, ev.y + 0.08, ev.z],
-                normalFromImpulse(ev.impulse),
-                14,
-                1.2,
-              );
-            }
+            spawned = sevRes.severed
+              ? goreVfx.spawnDismembermentBurst(sevRes.seamPosition, sevRes.seamNormal, {
+                  archetype,
+                  intensity: 1.35,
+                })
+              : goreVfx.spawnDismembermentBurst(
+                  [ev.x, ev.y + 0.08, ev.z],
+                  normalFromImpulse(ev.impulse),
+                  { archetype, intensity: 1.2, droplets: 24 },
+                );
           } else {
-            bloodPool.spawnBurst([ev.x, ev.y + 0.08, ev.z], normalFromImpulse(ev.impulse), 16, 1.3);
+            spawned = goreVfx.spawnDismembermentBurst(
+              [ev.x, ev.y + 0.08, ev.z],
+              normalFromImpulse(ev.impulse),
+              { archetype, intensity: 1.3 },
+            );
           }
+          countVfx('limb_severed', spawned);
           break;
         }
         case 'enemy_killed': {
           if (ev.weaponId !== 'edge_throw') {
             ensureEnemyRagdoll(ev.enemyId, ev.impulse, false);
           }
-          bloodPool.spawnBurst(
+          const jet = goreVfx.spawnBloodJet(
             [ev.x, Math.max(activeFloorOffsetY + 0.02, ev.y + 0.06), ev.z],
             normalFromImpulse(ev.impulse),
             14,
             1.2,
+            ev.archetype,
           );
           const poolY = ev.y <= -0.1 ? activeFloorOffsetY : 0;
-          bloodPool.spawnPool(ev.x, poolY, ev.z, ev.archetype === 'troll_brute' ? 0.095 : 0.055);
+          const pooled = goreVfx.spawnBloodPool(
+            ev.x,
+            poolY,
+            ev.z,
+            ev.archetype === 'troll_brute' ? 0.095 : 0.055,
+            ev.archetype,
+          );
+          countVfx('blood_splat', jet > 0 || pooled);
           break;
         }
         case 'sapper_exploded': {
           lighting.flash('keg_explosion', ev.x, ev.y + 0.08, ev.z);
-          bloodPool.spawnBurst([ev.x, ev.y + 0.06, ev.z], [0, 1, 0], 26, 1.65);
-          const poolY = ev.y <= -0.1 ? activeFloorOffsetY : 0;
-          bloodPool.spawnPool(ev.x, poolY, ev.z, 0.09);
+          countVfx(
+            'sapper_explode',
+            goreVfx.spawnSapperExplosion([ev.x, ev.y + 0.06, ev.z], ev.playerThrown ? 1.3 : 1),
+          );
           if (physicsWorld) {
             physicsWorld.syncDefenseSegments(combatEngine.defenseStore.getAllSegments());
           }
           break;
         }
         case 'defense_event': {
+          spawnDefenseEventVfx(ev.event);
           if (
             physicsWorld &&
             (ev.event.type === 'segment_placed' ||
@@ -939,12 +1081,30 @@ export function bootTableWarApp(
         }
         case 'keep_damaged': {
           keepHitFlashSec = 0.2;
+          const source = combatEngine.getEnemy(ev.sourceEnemyId);
+          const towardX = source ? source.x * 0.5 : 0;
+          const towardZ = source ? source.z * 0.5 : 0;
+          countVfx(
+            'keep_hit',
+            goreVfx.spawnDustPuff(
+              towardX,
+              0.09,
+              towardZ,
+              Math.min(2, 0.6 + ev.damage / 20),
+              'stone',
+            ),
+          );
           break;
         }
         case 'enemy_spawned': {
           if (ev.channel === 'portal') {
             blockouts.triggerPortalSurge(1);
             lighting.flash('portal_surge', ev.x, ev.y + 0.17, ev.z, 0.8);
+            goreVfx.spawnWeaponEffect({
+              kind: 'rift_surge',
+              origin: [ev.x, ev.y + 0.17, ev.z],
+              strength: 0.7,
+            });
           }
           break;
         }
@@ -953,6 +1113,10 @@ export function bootTableWarApp(
           break;
         }
         case 'game_over': {
+          let spawned = goreVfx.spawnSapperExplosion([0, 0.12, 0], 1.6);
+          spawned += goreVfx.spawnDustPuff(0, 0.05, 0, 2, 'stone');
+          lighting.flash('keg_explosion', 0, 0.2, 0, 1);
+          countVfx('game_over', spawned);
           handleGameOver(ev.waveReached, ev.score, ev.kills, ev.dismemberments, ev.metaSoulsEarned);
           break;
         }
@@ -960,17 +1124,69 @@ export function bootTableWarApp(
     }
   }
 
+  function spawnDefenseEventVfx(def: DefenseEvent): void {
+    switch (def.type) {
+      case 'segment_damaged': {
+        const seg = combatEngine?.defenseStore.getSegment(def.segmentId);
+        if (!seg) return;
+        scratchNormalVec.set(Math.sin(seg.yawRadians), 0.6, Math.cos(seg.yawRadians));
+        countVfx(
+          'wall_damaged',
+          goreVfx.spawnWoodSplinters(
+            [seg.centerX, seg.heightMeters * 0.6, seg.centerZ],
+            scratchNormalVec,
+            {
+              count: Math.max(6, Math.min(18, Math.round(def.damage * 0.8))),
+            },
+          ),
+        );
+        return;
+      }
+      case 'segment_breached': {
+        const seg = combatEngine?.defenseStore.getSegment(def.segmentId);
+        const height = seg ? seg.heightMeters : 0.12;
+        scratchNormalVec.set(0, 1, 0);
+        let spawned = goreVfx.spawnWoodSplinters([def.x, height * 0.5, def.z], scratchNormalVec, {
+          breach: true,
+        });
+        spawned += goreVfx.spawnDustPuff(def.x, 0.02, def.z, 1.6, 'wood');
+        countVfx('wall_breached', spawned);
+        return;
+      }
+      case 'segment_repaired':
+      case 'segment_rebuilt': {
+        const seg = combatEngine?.defenseStore.getSegment(def.segmentId);
+        if (!seg) return;
+        countVfx(
+          'wall_repaired',
+          goreVfx.spawnDustPuff(seg.centerX, seg.heightMeters, seg.centerZ, 0.8, 'wood'),
+        );
+        return;
+      }
+      default:
+        return;
+    }
+  }
+
   function processWeaponEvents(events: readonly WeaponCombatEvent[]): void {
     if (!combatEngine || events.length === 0) return;
-    audioBridge.handleWeaponEvents(events);
 
     for (let i = 0; i < events.length; i += 1) {
       const ev = events[i];
+      const category = weaponEventFxCategory(ev);
+      const playbackBefore = spatialAudio.playbackCount();
+      singleWeaponEvent[0] = ev;
+      audioBridge.handleWeaponEvents(singleWeaponEvent);
+      if (category) countAudio(category, playbackBefore);
       switch (ev.type) {
         case 'grab_start': {
           const res = combatEngine.setEnemyGrabbed(ev.enemyId, true);
           if (res.ok) {
             ensureEnemyRagdoll(ev.enemyId, [0, 0, 0], true);
+          }
+          const grabbed = combatEngine.getEnemy(ev.enemyId);
+          if (grabbed) {
+            countVfx('enemy_grabbed', goreVfx.spawnDustPuff(grabbed.x, grabbed.y, grabbed.z, 0.5));
           }
           break;
         }
@@ -1009,9 +1225,83 @@ export function bootTableWarApp(
               ragdollPool.releaseGrab(slotId, ev.throwVelocity, ev.angularVelocity);
             }
           }
+          const thrown = combatEngine.getEnemy(ev.enemyId);
+          if (thrown) {
+            const speed = Math.hypot(ev.throwVelocity[0], ev.throwVelocity[1], ev.throwVelocity[2]);
+            countVfx(
+              'enemy_thrown',
+              goreVfx.spawnDustPuff(thrown.x, thrown.y, thrown.z, Math.min(1.6, 0.5 + speed * 0.2)),
+            );
+          }
+          break;
+        }
+        case 'fist_smash_impact': {
+          countVfx(
+            'fist_smash',
+            goreVfx.spawnFistSmashRing(
+              ev.position[0],
+              Math.max(0, ev.position[1] - 0.06),
+              ev.position[2],
+              Math.min(2, 0.6 + ev.speed * 0.25),
+            ),
+          );
+          break;
+        }
+        case 'spear_throw': {
+          const len = Math.hypot(ev.velocity[0], ev.velocity[1], ev.velocity[2]) || 1;
+          countVfx(
+            'weapon_fire',
+            goreVfx.spawnWeaponEffect({
+              kind: 'arrow_trail',
+              from: ev.position,
+              to: [
+                ev.position[0] + (ev.velocity[0] / len) * 0.12,
+                ev.position[1] + (ev.velocity[1] / len) * 0.12,
+                ev.position[2] + (ev.velocity[2] / len) * 0.12,
+              ],
+            }),
+          );
+          break;
+        }
+        case 'spear_recall': {
+          goreVfx.spawnWeaponEffect({ kind: 'spear_recall', origin: ev.fromPosition });
+          break;
+        }
+        case 'arrow_release': {
+          const len = Math.hypot(ev.velocity[0], ev.velocity[1], ev.velocity[2]) || 1;
+          countVfx(
+            'weapon_fire',
+            goreVfx.spawnWeaponEffect({
+              kind: 'arrow_trail',
+              from: ev.origin,
+              to: [
+                ev.origin[0] + (ev.velocity[0] / len) * 0.16,
+                ev.origin[1] + (ev.velocity[1] / len) * 0.16,
+                ev.origin[2] + (ev.velocity[2] / len) * 0.16,
+              ],
+            }),
+          );
+          break;
+        }
+        case 'arrow_stick': {
+          if (ev.targetKind === 'enemy') {
+            const target = ev.targetId ? combatEngine.getEnemy(ev.targetId) : undefined;
+            goreVfx.spawnWeaponEffect({
+              kind: 'arrow_impact',
+              origin: ev.position,
+              normal: [-ev.direction[0], -ev.direction[1], -ev.direction[2]],
+              archetype: target?.archetype ?? null,
+            });
+          }
           break;
         }
         case 'impale_start': {
+          goreVfx.spawnWeaponEffect({
+            kind: 'spear_impale',
+            origin: ev.position,
+            normal: [0, 1, 0],
+            archetype: combatEngine.getEnemy(ev.enemyId)?.archetype ?? null,
+          });
           combatEngine.setEnemyGrabbed(ev.enemyId, true);
           const slotId = ensureEnemyRagdoll(ev.enemyId, [0, 0, 0], true);
           if (slotId !== null && ragdollPool) {
@@ -1082,6 +1372,18 @@ export function bootTableWarApp(
             ev.origin[1] + ev.direction[1] * 0.03,
             ev.origin[2] + ev.direction[2] * 0.03,
           );
+          countVfx(
+            'weapon_fire',
+            goreVfx.spawnWeaponEffect({
+              kind: 'muzzle_flash',
+              origin: [
+                ev.origin[0] + ev.direction[0] * 0.03,
+                ev.origin[1] + ev.direction[1] * 0.03,
+                ev.origin[2] + ev.direction[2] * 0.03,
+              ],
+              direction: ev.direction,
+            }),
+          );
           break;
         }
       }
@@ -1104,16 +1406,33 @@ export function bootTableWarApp(
         imp.impactSpeed,
       );
       processSimEvents(throwRes.events);
+      const playbackBefore = spatialAudio.playbackCount();
       audioBridge.handleRagdollImpact([imp.x, imp.y, imp.z], imp.impactSpeed);
+      countAudio('blood_splat', playbackBefore);
 
+      const archetype = combatEngine.getEnemy(imp.enemyId)?.archetype ?? null;
       if (imp.kind === 'floor_impact') {
         scratchNormalVec.set(0, 1, 0);
-        bloodPool.spawnBurst([imp.x, activeFloorOffsetY + 0.02, imp.z], scratchNormalVec, 12, 1.15);
-        bloodPool.spawnPool(imp.x, activeFloorOffsetY, imp.z, 0.07);
+        const jet = goreVfx.spawnBloodJet(
+          [imp.x, activeFloorOffsetY + 0.02, imp.z],
+          scratchNormalVec,
+          12,
+          1.15,
+          archetype,
+        );
+        const pooled = goreVfx.spawnBloodPool(imp.x, activeFloorOffsetY, imp.z, 0.07, archetype);
+        countVfx('blood_splat', jet > 0 || pooled);
       } else if (imp.kind === 'table_impact' && imp.impactSpeed >= 1.5) {
         scratchNormalVec.set(0, 1, 0);
-        bloodPool.spawnBurst([imp.x, 0.02, imp.z], scratchNormalVec, 8, 1.0);
-        bloodPool.spawnPool(imp.x, 0, imp.z, 0.055);
+        const jet = goreVfx.spawnBloodJet(
+          [imp.x, 0.02, imp.z],
+          scratchNormalVec,
+          8,
+          1.0,
+          archetype,
+        );
+        const pooled = goreVfx.spawnBloodPool(imp.x, 0, imp.z, 0.055, archetype);
+        countVfx('blood_splat', jet > 0 || pooled);
       }
     }
   }
@@ -1218,7 +1537,7 @@ export function bootTableWarApp(
       processRagdollImpacts(impactEvents);
     }
 
-    bloodPool.update(safeDt);
+    goreVfx.update(safeDt);
     lighting.update(safeDt);
     blockouts.update(safeDt);
 
@@ -1324,7 +1643,11 @@ export function bootTableWarApp(
     onStart(mode, xrSession) {
       perfRecorder.endSegment(`enter-${mode}`);
       perfRecorder.mark('xr-enter', mode);
-      void spatialAudio.unlock();
+      if (realRenderer) {
+        audioReady ??= preloadAudioBuffers();
+      } else {
+        void spatialAudio.unlock();
+      }
       audioBridge.handlePhaseChange('place_base');
       if (fsm.canTransition('place_base')) {
         fsm.transition('place_base');
@@ -1527,7 +1850,7 @@ export function bootTableWarApp(
       tableHeightOffsetCm: next.tableHeightOffsetCm,
     });
     arenaOcclusion.setMode(next.roomOcclusion);
-    bloodPool.setGoreIntensity(next.goreIntensity);
+    goreVfx.setGoreIntensity(next.goreIntensity);
     spatialAudio.applyVolumeSettings({
       masterVolume: next.masterVolume,
       musicVolume: next.musicVolume,
@@ -1852,6 +2175,12 @@ export function bootTableWarApp(
     lighting,
     promotedAssetsReady,
     bloodPool,
+    goreVfx,
+    spatialAudio,
+    get audioReady() {
+      return audioReady;
+    },
+    fxCounters,
     rapierReady,
     fsm,
     actionBus,
@@ -1874,6 +2203,12 @@ export function bootTableWarApp(
     db,
     stepCombat(dt: number) {
       tickCombatFrame(dt, inputRig.state);
+    },
+    injectSimEvents(events: readonly SimEvent[]) {
+      processSimEvents(events);
+    },
+    injectWeaponEvents(events: readonly WeaponCombatEvent[]) {
+      processWeaponEvents(events);
     },
     confirmArenaPlacement,
     triggerXrReload() {
@@ -1917,7 +2252,12 @@ export function bootTableWarApp(
       sessionManager.dispose();
       arenaOcclusion.dispose();
       arenaManager.dispose();
-      bloodPool.dispose();
+      goreVfx.dispose();
+      warChestIconTexture?.dispose();
+      warChestIconTexture = null;
+      outlineVariant?.geometry.dispose();
+      outlineVariant?.material.dispose();
+      outlineVariant = null;
       promotedWarTable?.dispose();
       promotedWarTable = null;
       blockouts.dispose();

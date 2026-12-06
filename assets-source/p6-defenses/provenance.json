@@ -1,0 +1,357 @@
+{
+  "schemaVersion": 1,
+  "card": "P6-T4",
+  "generator": {
+    "file": "blender/gen_p6_defenses.py",
+    "sha256": "c2ca22802d6c05c8750812f8bef97c12826ae356ae3bdde4cc6e3937f30cdf5d"
+  },
+  "materialLibrary": {
+    "file": "blender/materials.py",
+    "sha256": "3a4478c50b010fc1cf4c85adaabb398dcbb4aec671ca14a6e671afccc2eb8a49"
+  },
+  "blenderVersion": "5.2.2 LTS",
+  "ktxVersion": "ktx version: v4.4.2",
+  "coordinateFrame": "glTF +Y up, X = 0.22 m segment run axis, +Z = outward front",
+  "chainLinkAlphaPolicy": {
+    "alphaMode": "MASK",
+    "alphaCutoff": 0.5,
+    "doubleSided": false,
+    "geometry": "Two single-sided wire cards offset 2.8 mm along Z \u2014 zero transparent blend or DoubleSide overdraw on Quest 3"
+  },
+  "atlases": {
+    "opaque": {
+      "size": 1024,
+      "bands": {
+        "stone": {
+          "material": "mat_mossy_stone",
+          "rows": [0, 255],
+          "measured_orm": {
+            "ao": [0.3922, 0.9412],
+            "roughness": [0.8157, 0.8863],
+            "metallic": [0.0, 0.0392]
+          }
+        },
+        "oak": {
+          "material": "mat_oak_timber",
+          "rows": [256, 511],
+          "measured_orm": {
+            "ao": [0.4235, 0.9608],
+            "roughness": [0.7451, 0.851],
+            "metallic": [0.0, 0.0314]
+          }
+        },
+        "iron": {
+          "material": "mat_forged_iron",
+          "rows": [512, 767],
+          "measured_orm": {
+            "ao": [0.6039, 0.9098],
+            "roughness": [0.3608, 0.451],
+            "metallic": [0.8275, 0.9255]
+          }
+        },
+        "brass": {
+          "material": "mat_burnished_brass",
+          "rows": [768, 895],
+          "measured_orm": {
+            "ao": [0.6941, 0.902],
+            "roughness": [0.2902, 0.3451],
+            "metallic": [0.9098, 0.9647]
+          }
+        },
+        "arcane": {
+          "material": "mat_arcane_bronze_runes",
+          "rows": [896, 1023],
+          "measured_orm": {
+            "ao": [0.4784, 0.9804],
+            "roughness": [0.3176, 0.4353],
+            "metallic": [0.7412, 0.9216]
+          }
+        }
+      },
+      "ktx2": {
+        "basecolor": {
+          "file": "textures/p6_defense_trim_baseColor.ktx2",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 148557,
+          "sha256": "765b2a9c4cf375dea5af82872918af7d5ef3962554bef4f4942e648b5ae4747d",
+          "color_space": "srgb"
+        },
+        "normal": {
+          "file": "textures/p6_defense_trim_normal.ktx2",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 149278,
+          "sha256": "e99e06e2c76e22f1dbcfd2b0add43da09654e6ab6da025ce1039af23a11af181",
+          "color_space": "linear"
+        },
+        "orm": {
+          "file": "textures/p6_defense_trim_orm.ktx2",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 137291,
+          "sha256": "e9951ddf8b0d9af78deaeb0e7e034da650a2d4e9691d479e3af5df0fc3a057d5",
+          "color_space": "linear"
+        },
+        "emissive": {
+          "file": "textures/p6_defense_trim_emissive.ktx2",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 6493,
+          "sha256": "9eb0671aba24511bf459a1b05f53ba256c04db0b2c0bd562aa551431765a4d93",
+          "color_space": "srgb"
+        }
+      }
+    },
+    "chain_link": {
+      "size": 1024,
+      "bands": {
+        "wire": {
+          "material": "mat_forged_iron (alpha-cutout diamond lattice)",
+          "rows": [0, 511],
+          "alpha_mode": "MASK",
+          "alpha_cutoff": 0.5,
+          "double_sided": false
+        },
+        "iron": {
+          "material": "mat_forged_iron",
+          "rows": [512, 767],
+          "measured_orm": {
+            "ao": [0.6039, 0.9098],
+            "roughness": [0.3608, 0.451],
+            "metallic": [0.8275, 0.9255]
+          }
+        },
+        "stone": {
+          "material": "mat_mossy_stone",
+          "rows": [768, 895],
+          "measured_orm": {
+            "ao": [0.3961, 0.9451],
+            "roughness": [0.8157, 0.8863],
+            "metallic": [0.0, 0.0392]
+          }
+        },
+        "brass": {
+          "material": "mat_burnished_brass",
+          "rows": [896, 1023],
+          "measured_orm": {
+            "ao": [0.6941, 0.902],
+            "roughness": [0.2902, 0.3451],
+            "metallic": [0.9098, 0.9647]
+          }
+        }
+      },
+      "ktx2": {
+        "basecolor": {
+          "file": "textures/chain_link_trim_baseColor.ktx2",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 93495,
+          "sha256": "0d0f83c69b6a47bd75b9cd19fd6667cffbd649da769d36a31641cdffa5b34d14",
+          "color_space": "srgb"
+        },
+        "normal": {
+          "file": "textures/chain_link_trim_normal.ktx2",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 77876,
+          "sha256": "6ed53f91897eba4500f42a3f2508b8198292cf19765cb4679872f053b3bfb7be",
+          "color_space": "linear"
+        },
+        "orm": {
+          "file": "textures/chain_link_trim_orm.ktx2",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 70563,
+          "sha256": "f94dc3b4770c9486e377d93c53410220cd1038af9bf2280180f8ea1ba272d31e",
+          "color_space": "linear"
+        }
+      }
+    }
+  },
+  "pieces": {
+    "chain_link_intact": {
+      "low_triangles": 472,
+      "low_vertices": 832,
+      "high_triangles": 2596,
+      "pitch_x_m": 0.22,
+      "base_y_m": 0.0,
+      "bounds_min_m": [-0.11, 0.0, -0.011],
+      "bounds_max_m": [0.11, 0.154, 0.01612],
+      "material_name": "TW_P6DEF_ChainLinkMaskAtlas",
+      "roles": ["basecolor", "normal", "orm"],
+      "glb": {
+        "file": "glb/chain_link_intact.glb",
+        "bytes": 44880,
+        "sha256": "2b31db7537a43ad2fcf13cc37fcefcb1b3dae1ea4d221359180cd4e38872c94e"
+      }
+    },
+    "chain_link_torn_mesh": {
+      "low_triangles": 250,
+      "low_vertices": 468,
+      "high_triangles": 1642,
+      "pitch_x_m": 0.22,
+      "base_y_m": 0.0,
+      "bounds_min_m": [-0.11, 0.0, -0.01736],
+      "bounds_max_m": [0.11, 0.146, 0.02662],
+      "material_name": "TW_P6DEF_ChainLinkMaskAtlas",
+      "roles": ["basecolor", "normal", "orm"],
+      "glb": {
+        "file": "glb/chain_link_torn_mesh.glb",
+        "bytes": 26080,
+        "sha256": "fa7aa3e29df8bb54d6745782b7f6c648cda720e3eea26d3ff9463972a3196604"
+      }
+    },
+    "chain_link_collapsed_breach": {
+      "low_triangles": 200,
+      "low_vertices": 428,
+      "high_triangles": 1476,
+      "pitch_x_m": 0.22,
+      "base_y_m": 0.0,
+      "bounds_min_m": [-0.11, 0.0, -0.03003],
+      "bounds_max_m": [0.11, 0.03158, 0.02605],
+      "material_name": "TW_P6DEF_ChainLinkMaskAtlas",
+      "roles": ["basecolor", "normal", "orm"],
+      "glb": {
+        "file": "glb/chain_link_collapsed_breach.glb",
+        "bytes": 23884,
+        "sha256": "64968e28b5ba037c22971873c65bb21a0ff2523177a7293deaa008dfab0d26f9"
+      }
+    },
+    "stone_wall_intact": {
+      "low_triangles": 640,
+      "low_vertices": 1164,
+      "high_triangles": 4540,
+      "pitch_x_m": 0.22,
+      "base_y_m": 0.0,
+      "bounds_min_m": [-0.11, 0.0, -0.0285],
+      "bounds_max_m": [0.11, 0.1788, 0.0314],
+      "material_name": "TW_P6DEF_OpaqueAtlas",
+      "roles": ["basecolor", "normal", "orm"],
+      "glb": {
+        "file": "glb/stone_wall_intact.glb",
+        "bytes": 61784,
+        "sha256": "b7c46f898048d3486f1659b4fbb33d214a8c32168b6602dd21b53b976da7571f"
+      }
+    },
+    "stone_wall_cracked_masonry": {
+      "low_triangles": 512,
+      "low_vertices": 880,
+      "high_triangles": 3872,
+      "pitch_x_m": 0.22,
+      "base_y_m": 0.0,
+      "bounds_min_m": [-0.11, 0.0, -0.02771],
+      "bounds_max_m": [0.11, 0.1754, 0.06105],
+      "material_name": "TW_P6DEF_OpaqueAtlas",
+      "roles": ["basecolor", "normal", "orm"],
+      "glb": {
+        "file": "glb/stone_wall_cracked_masonry.glb",
+        "bytes": 47408,
+        "sha256": "b1ff6dd0a3bf26796e12b1414beee3c13b7dee73b0dea4266273f6a836d08614"
+      }
+    },
+    "stone_wall_rubble_breach": {
+      "low_triangles": 540,
+      "low_vertices": 900,
+      "high_triangles": 3756,
+      "pitch_x_m": 0.22,
+      "base_y_m": 0.0,
+      "bounds_min_m": [-0.11, 0.0, -0.04158],
+      "bounds_max_m": [0.11, 0.1054, 0.04131],
+      "material_name": "TW_P6DEF_OpaqueAtlas",
+      "roles": ["basecolor", "normal", "orm"],
+      "glb": {
+        "file": "glb/stone_wall_rubble_breach.glb",
+        "bytes": 48528,
+        "sha256": "fd1b595df2a0735b9a7b1bd52ebcb54f2c62e77055ab0a6290643b03084b609c"
+      }
+    },
+    "spike_trap": {
+      "low_triangles": 360,
+      "low_vertices": 724,
+      "high_triangles": 1982,
+      "pitch_x_m": 0.22,
+      "base_y_m": 0.0,
+      "bounds_min_m": [-0.11, 0.0, -0.045],
+      "bounds_max_m": [0.11, 0.03, 0.045],
+      "material_name": "TW_P6DEF_OpaqueAtlas",
+      "roles": ["basecolor", "normal", "orm"],
+      "glb": {
+        "file": "glb/spike_trap.glb",
+        "bytes": 38956,
+        "sha256": "5cb700c6f2c9c9625b0283d77fbeb9b98b5f5405a86e559139763532273cf607"
+      }
+    },
+    "barbed_wire": {
+      "low_triangles": 948,
+      "low_vertices": 1988,
+      "high_triangles": 8884,
+      "pitch_x_m": 0.22,
+      "base_y_m": 0.0,
+      "bounds_min_m": [-0.11, 0.0, -0.03903],
+      "bounds_max_m": [0.11, 0.05975, 0.03903],
+      "material_name": "TW_P6DEF_OpaqueAtlas",
+      "roles": ["basecolor", "normal", "orm"],
+      "glb": {
+        "file": "glb/barbed_wire.glb",
+        "bytes": 103168,
+        "sha256": "b02c272e59ec3f144502f7cbcf62995f1f6c2c805a9ac79ea75a50ac4dd5a26a"
+      }
+    },
+    "ballista_turret": {
+      "low_triangles": 662,
+      "low_vertices": 1196,
+      "high_triangles": 4986,
+      "pitch_x_m": 0.21448,
+      "base_y_m": 0.0,
+      "bounds_min_m": [-0.10724, 0.0, -0.078],
+      "bounds_max_m": [0.10724, 0.144, 0.108],
+      "material_name": "TW_P6DEF_ArcaneTurretAtlas",
+      "roles": ["basecolor", "normal", "orm", "emissive"],
+      "glb": {
+        "file": "glb/ballista_turret.glb",
+        "bytes": 64820,
+        "sha256": "9a63afb1700d5b8b572ae50043d877b58440661141488f12f1590ca38381d43a"
+      }
+    }
+  },
+  "blendSources": {
+    "p6_defenses_high.blend": {
+      "file": "blend/p6_defenses_high.blend",
+      "bytes": 1285866,
+      "sha256": "0eb61a41d10b2201931247982d655e8352e7b07e565896b978972bd78f1837f7"
+    },
+    "p6_defenses_low.blend": {
+      "file": "blend/p6_defenses_low.blend",
+      "bytes": 300274,
+      "sha256": "d91eb56fd8b1aa8a53e79ff0c0e742ca047a625083d520e978519e375d138923"
+    }
+  },
+  "renders": {
+    "p6_defense_atlases.png": {
+      "file": "renders/p6_defense_atlases.png",
+      "bytes": 646465,
+      "sha256": "6be66702a691f1e3a4a6e810d72cd621a227f92ba30ebe71c2f45b40556fc32d"
+    },
+    "chain_link_high_vs_low.png": {
+      "file": "renders/chain_link_high_vs_low.png",
+      "bytes": 1509911,
+      "sha256": "f34e3eabf2db86cb5b8e58398b22f71c20624e379c391b279fff8b23a52c05fb"
+    },
+    "stone_wall_high_vs_low.png": {
+      "file": "renders/stone_wall_high_vs_low.png",
+      "bytes": 1562462,
+      "sha256": "d8b16c247d2072af0b730ea9e959820f1d4121269325a644fbcc055e53ff5f35"
+    },
+    "traps_and_turret_high_vs_low.png": {
+      "file": "renders/traps_and_turret_high_vs_low.png",
+      "bytes": 1219772,
+      "sha256": "81f713be78577d10c4b73d682932b2112e6db6adfb9db74bbf2bcc68124ef5fe"
+    },
+    "p6_three_state_progression.png": {
+      "file": "renders/p6_three_state_progression.png",
+      "bytes": 1466473,
+      "sha256": "ac2441ebe7d4d065f954e0d60a813489940b7b6d7f278795a2067757c56ffd21"
+    }
+  }
+}

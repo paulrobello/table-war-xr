@@ -1,0 +1,495 @@
+{
+  "version": 1,
+  "models": [
+    {
+      "id": "chain_link_intact",
+      "lod": 0,
+      "fortification_family": "chain_link",
+      "damage_state": "intact",
+      "file": "glb/chain_link_intact.glb",
+      "sha256": "2b31db7537a43ad2fcf13cc37fcefcb1b3dae1ea4d221359180cd4e38872c94e",
+      "limits": {
+        "triangles": 1200,
+        "materials": 1,
+        "bones": 0,
+        "sockets": 0,
+        "texture_size": 1024
+      },
+      "material_textures": {
+        "TW_P6DEF_ChainLinkMaskAtlas": {
+          "basecolor": "textures/chain_link_trim_baseColor.ktx2",
+          "normal": "textures/chain_link_trim_normal.ktx2",
+          "orm": "textures/chain_link_trim_orm.ktx2"
+        }
+      }
+    },
+    {
+      "id": "chain_link_torn_mesh",
+      "lod": 0,
+      "fortification_family": "chain_link",
+      "damage_state": "splintered",
+      "file": "glb/chain_link_torn_mesh.glb",
+      "sha256": "fa7aa3e29df8bb54d6745782b7f6c648cda720e3eea26d3ff9463972a3196604",
+      "limits": {
+        "triangles": 1200,
+        "materials": 1,
+        "bones": 0,
+        "sockets": 0,
+        "texture_size": 1024
+      },
+      "material_textures": {
+        "TW_P6DEF_ChainLinkMaskAtlas": {
+          "basecolor": "textures/chain_link_trim_baseColor.ktx2",
+          "normal": "textures/chain_link_trim_normal.ktx2",
+          "orm": "textures/chain_link_trim_orm.ktx2"
+        }
+      }
+    },
+    {
+      "id": "chain_link_collapsed_breach",
+      "lod": 0,
+      "fortification_family": "chain_link",
+      "damage_state": "breached",
+      "file": "glb/chain_link_collapsed_breach.glb",
+      "sha256": "64968e28b5ba037c22971873c65bb21a0ff2523177a7293deaa008dfab0d26f9",
+      "limits": {
+        "triangles": 1200,
+        "materials": 1,
+        "bones": 0,
+        "sockets": 0,
+        "texture_size": 1024
+      },
+      "material_textures": {
+        "TW_P6DEF_ChainLinkMaskAtlas": {
+          "basecolor": "textures/chain_link_trim_baseColor.ktx2",
+          "normal": "textures/chain_link_trim_normal.ktx2",
+          "orm": "textures/chain_link_trim_orm.ktx2"
+        }
+      }
+    },
+    {
+      "id": "stone_wall_intact",
+      "lod": 0,
+      "fortification_family": "stone_wall",
+      "damage_state": "intact",
+      "file": "glb/stone_wall_intact.glb",
+      "sha256": "b7c46f898048d3486f1659b4fbb33d214a8c32168b6602dd21b53b976da7571f",
+      "limits": {
+        "triangles": 1200,
+        "materials": 1,
+        "bones": 0,
+        "sockets": 0,
+        "texture_size": 1024
+      },
+      "material_textures": {
+        "TW_P6DEF_OpaqueAtlas": {
+          "basecolor": "textures/p6_defense_trim_baseColor.ktx2",
+          "normal": "textures/p6_defense_trim_normal.ktx2",
+          "orm": "textures/p6_defense_trim_orm.ktx2"
+        }
+      }
+    },
+    {
+      "id": "stone_wall_cracked_masonry",
+      "lod": 0,
+      "fortification_family": "stone_wall",
+      "damage_state": "splintered",
+      "file": "glb/stone_wall_cracked_masonry.glb",
+      "sha256": "b1ff6dd0a3bf26796e12b1414beee3c13b7dee73b0dea4266273f6a836d08614",
+      "limits": {
+        "triangles": 1200,
+        "materials": 1,
+        "bones": 0,
+        "sockets": 0,
+        "texture_size": 1024
+      },
+      "material_textures": {
+        "TW_P6DEF_OpaqueAtlas": {
+          "basecolor": "textures/p6_defense_trim_baseColor.ktx2",
+          "normal": "textures/p6_defense_trim_normal.ktx2",
+          "orm": "textures/p6_defense_trim_orm.ktx2"
+        }
+      }
+    },
+    {
+      "id": "stone_wall_rubble_breach",
+      "lod": 0,
+      "fortification_family": "stone_wall",
+      "damage_state": "breached",
+      "file": "glb/stone_wall_rubble_breach.glb",
+      "sha256": "fd1b595df2a0735b9a7b1bd52ebcb54f2c62e77055ab0a6290643b03084b609c",
+      "limits": {
+        "triangles": 1200,
+        "materials": 1,
+        "bones": 0,
+        "sockets": 0,
+        "texture_size": 1024
+      },
+      "material_textures": {
+        "TW_P6DEF_OpaqueAtlas": {
+          "basecolor": "textures/p6_defense_trim_baseColor.ktx2",
+          "normal": "textures/p6_defense_trim_normal.ktx2",
+          "orm": "textures/p6_defense_trim_orm.ktx2"
+        }
+      }
+    },
+    {
+      "id": "spike_trap",
+      "lod": 0,
+      "file": "glb/spike_trap.glb",
+      "sha256": "5cb700c6f2c9c9625b0283d77fbeb9b98b5f5405a86e559139763532273cf607",
+      "limits": {
+        "triangles": 1200,
+        "materials": 1,
+        "bones": 0,
+        "sockets": 0,
+        "texture_size": 1024
+      },
+      "material_textures": {
+        "TW_P6DEF_OpaqueAtlas": {
+          "basecolor": "textures/p6_defense_trim_baseColor.ktx2",
+          "normal": "textures/p6_defense_trim_normal.ktx2",
+          "orm": "textures/p6_defense_trim_orm.ktx2"
+        }
+      }
+    },
+    {
+      "id": "barbed_wire",
+      "lod": 0,
+      "file": "glb/barbed_wire.glb",
+      "sha256": "b02c272e59ec3f144502f7cbcf62995f1f6c2c805a9ac79ea75a50ac4dd5a26a",
+      "limits": {
+        "triangles": 1200,
+        "materials": 1,
+        "bones": 0,
+        "sockets": 0,
+        "texture_size": 1024
+      },
+      "material_textures": {
+        "TW_P6DEF_OpaqueAtlas": {
+          "basecolor": "textures/p6_defense_trim_baseColor.ktx2",
+          "normal": "textures/p6_defense_trim_normal.ktx2",
+          "orm": "textures/p6_defense_trim_orm.ktx2"
+        }
+      }
+    },
+    {
+      "id": "ballista_turret",
+      "lod": 0,
+      "file": "glb/ballista_turret.glb",
+      "sha256": "9a63afb1700d5b8b572ae50043d877b58440661141488f12f1590ca38381d43a",
+      "limits": {
+        "triangles": 2500,
+        "materials": 1,
+        "bones": 0,
+        "sockets": 2,
+        "texture_size": 1024
+      },
+      "material_textures": {
+        "TW_P6DEF_ArcaneTurretAtlas": {
+          "basecolor": "textures/p6_defense_trim_baseColor.ktx2",
+          "normal": "textures/p6_defense_trim_normal.ktx2",
+          "orm": "textures/p6_defense_trim_orm.ktx2",
+          "emissive": "textures/p6_defense_trim_emissive.ktx2"
+        }
+      },
+      "sockets": {
+        "turretYaw": {
+          "parent": "ballista_turret",
+          "position": [0.0, 0.046, 0.0],
+          "tolerance": 0.0005
+        },
+        "muzzleSocket": {
+          "parent": "turretYaw",
+          "position": [0.0, 0.1, 0.092],
+          "tolerance": 0.0005
+        }
+      }
+    }
+  ],
+  "textures": [
+    {
+      "file": "textures/p6_defense_trim_baseColor.ktx2",
+      "role": "basecolor",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "765b2a9c4cf375dea5af82872918af7d5ef3962554bef4f4942e648b5ae4747d",
+      "samples": [
+        {
+          "x": 256,
+          "y": 634,
+          "rgb": [78, 86, 100],
+          "tolerance": 16
+        },
+        {
+          "x": 512,
+          "y": 634,
+          "rgb": [78, 86, 100],
+          "tolerance": 16
+        },
+        {
+          "x": 768,
+          "y": 634,
+          "rgb": [78, 86, 100],
+          "tolerance": 16
+        },
+        {
+          "x": 358,
+          "y": 829,
+          "rgb": [188, 144, 71],
+          "tolerance": 16
+        },
+        {
+          "x": 665,
+          "y": 952,
+          "rgb": [165, 122, 60],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "textures/p6_defense_trim_normal.ktx2",
+      "role": "normal",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "e99e06e2c76e22f1dbcfd2b0add43da09654e6ab6da025ce1039af23a11af181",
+      "samples": [
+        {
+          "x": 256,
+          "y": 634,
+          "rgb": [128, 125, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 512,
+          "y": 634,
+          "rgb": [128, 125, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 768,
+          "y": 634,
+          "rgb": [128, 125, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 358,
+          "y": 829,
+          "rgb": [123, 129, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 665,
+          "y": 952,
+          "rgb": [129, 127, 255],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "textures/p6_defense_trim_orm.ktx2",
+      "role": "orm",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "e9951ddf8b0d9af78deaeb0e7e034da650a2d4e9691d479e3af5df0fc3a057d5",
+      "samples": [
+        {
+          "x": 256,
+          "y": 634,
+          "rgb": [217, 92, 236],
+          "tolerance": 14
+        },
+        {
+          "x": 512,
+          "y": 634,
+          "rgb": [217, 92, 236],
+          "tolerance": 14
+        },
+        {
+          "x": 768,
+          "y": 634,
+          "rgb": [217, 92, 236],
+          "tolerance": 14
+        },
+        {
+          "x": 358,
+          "y": 829,
+          "rgb": [207, 78, 246],
+          "tolerance": 14
+        },
+        {
+          "x": 665,
+          "y": 952,
+          "rgb": [250, 85, 235],
+          "tolerance": 14
+        }
+      ],
+      "orm_ranges": {
+        "ao": [0.3, 1.0],
+        "roughness": [0.26, 0.92],
+        "metallic": [0.0, 0.98]
+      }
+    },
+    {
+      "file": "textures/p6_defense_trim_emissive.ktx2",
+      "role": "emissive",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "9eb0671aba24511bf459a1b05f53ba256c04db0b2c0bd562aa551431765a4d93",
+      "samples": [
+        {
+          "x": 256,
+          "y": 634,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 512,
+          "y": 634,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 768,
+          "y": 634,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 358,
+          "y": 829,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 665,
+          "y": 952,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "textures/chain_link_trim_baseColor.ktx2",
+      "role": "basecolor",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "0d0f83c69b6a47bd75b9cd19fd6667cffbd649da769d36a31641cdffa5b34d14",
+      "samples": [
+        {
+          "x": 256,
+          "y": 634,
+          "rgb": [78, 86, 100],
+          "tolerance": 16
+        },
+        {
+          "x": 512,
+          "y": 634,
+          "rgb": [78, 86, 100],
+          "tolerance": 16
+        },
+        {
+          "x": 768,
+          "y": 634,
+          "rgb": [78, 86, 100],
+          "tolerance": 16
+        },
+        {
+          "x": 358,
+          "y": 829,
+          "rgb": [124, 131, 132],
+          "tolerance": 16
+        },
+        {
+          "x": 665,
+          "y": 952,
+          "rgb": [192, 148, 73],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "textures/chain_link_trim_normal.ktx2",
+      "role": "normal",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "6ed53f91897eba4500f42a3f2508b8198292cf19765cb4679872f053b3bfb7be",
+      "samples": [
+        {
+          "x": 256,
+          "y": 634,
+          "rgb": [128, 125, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 512,
+          "y": 634,
+          "rgb": [128, 125, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 768,
+          "y": 634,
+          "rgb": [128, 125, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 358,
+          "y": 829,
+          "rgb": [128, 128, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 665,
+          "y": 952,
+          "rgb": [123, 129, 255],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "textures/chain_link_trim_orm.ktx2",
+      "role": "orm",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "f94dc3b4770c9486e377d93c53410220cd1038af9bf2280180f8ea1ba272d31e",
+      "samples": [
+        {
+          "x": 256,
+          "y": 634,
+          "rgb": [217, 92, 236],
+          "tolerance": 14
+        },
+        {
+          "x": 512,
+          "y": 634,
+          "rgb": [217, 92, 236],
+          "tolerance": 14
+        },
+        {
+          "x": 768,
+          "y": 634,
+          "rgb": [217, 92, 236],
+          "tolerance": 14
+        },
+        {
+          "x": 358,
+          "y": 829,
+          "rgb": [228, 211, 7],
+          "tolerance": 14
+        },
+        {
+          "x": 665,
+          "y": 952,
+          "rgb": [212, 77, 246],
+          "tolerance": 14
+        }
+      ],
+      "orm_ranges": {
+        "ao": [0.3, 1.0],
+        "roughness": [0.26, 0.92],
+        "metallic": [0.0, 0.98]
+      }
+    }
+  ]
+}

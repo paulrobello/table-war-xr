@@ -1,0 +1,987 @@
+{
+  "version": 1,
+  "models": [
+    {
+      "id": "machine_gun",
+      "lod": 0,
+      "file": "machine_gun.glb",
+      "sha256": "e11b0e8ae92003e2ce1bbc4845d7060f4069af9094bed795a713ece990a0d8f1",
+      "limits": {
+        "triangles": 3500,
+        "materials": 1,
+        "bones": 0,
+        "sockets": 4,
+        "texture_size": 1024
+      },
+      "sockets": {
+        "gripSocket": {
+          "parent": "machine_gun",
+          "position": [0.0, 0.0, 0.0],
+          "tolerance": 0.0005
+        },
+        "muzzleSocket": {
+          "parent": "machine_gun",
+          "position": [0.0, 0.04, 0.214],
+          "tolerance": 0.0005
+        },
+        "ejectSocket": {
+          "parent": "machine_gun",
+          "position": [0.022, 0.044, 0.04],
+          "tolerance": 0.0005
+        },
+        "drumSocket": {
+          "parent": "machine_gun",
+          "position": [0.0, -0.008, 0.048],
+          "tolerance": 0.0005
+        }
+      },
+      "material_textures": {
+        "machine_gun_mat": {
+          "basecolor": "textures/machine_gun_baseColor.ktx2",
+          "normal": "textures/machine_gun_normal.ktx2",
+          "orm": "textures/machine_gun_orm.ktx2",
+          "emissive": "textures/machine_gun_emissive.ktx2"
+        }
+      }
+    },
+    {
+      "id": "sword",
+      "lod": 0,
+      "file": "sword.glb",
+      "sha256": "82d725859b0d4022915554fae703f33d6ffd491f9da30ace79762dfe59d5f71f",
+      "limits": {
+        "triangles": 3500,
+        "materials": 1,
+        "bones": 0,
+        "sockets": 3,
+        "texture_size": 1024
+      },
+      "sockets": {
+        "gripSocket": {
+          "parent": "sword",
+          "position": [0.0, 0.0, 0.0],
+          "tolerance": 0.0005
+        },
+        "bladeStartSocket": {
+          "parent": "sword",
+          "position": [0.0, 0.0, 0.04],
+          "tolerance": 0.0005
+        },
+        "bladeTipSocket": {
+          "parent": "sword",
+          "position": [0.0, 0.0, 0.34],
+          "tolerance": 0.0005
+        }
+      },
+      "material_textures": {
+        "sword_mat": {
+          "basecolor": "textures/sword_baseColor.ktx2",
+          "normal": "textures/sword_normal.ktx2",
+          "orm": "textures/sword_orm.ktx2",
+          "emissive": "textures/sword_emissive.ktx2"
+        }
+      }
+    },
+    {
+      "id": "battle_axe",
+      "lod": 0,
+      "file": "battle_axe.glb",
+      "sha256": "80b050e3a6dabbf0d76f9038cb58dbbfa87c2825981adc5f5dcfc8a8ce3fa20c",
+      "limits": {
+        "triangles": 3500,
+        "materials": 1,
+        "bones": 0,
+        "sockets": 3,
+        "texture_size": 1024
+      },
+      "sockets": {
+        "gripSocket": {
+          "parent": "battle_axe",
+          "position": [0.0, 0.0, 0.0],
+          "tolerance": 0.0005
+        },
+        "bladeStartSocket": {
+          "parent": "battle_axe",
+          "position": [0.0, 0.078, 0.2],
+          "tolerance": 0.0005
+        },
+        "bladeTipSocket": {
+          "parent": "battle_axe",
+          "position": [0.0, 0.092, 0.34],
+          "tolerance": 0.0005
+        }
+      },
+      "material_textures": {
+        "battle_axe_mat": {
+          "basecolor": "textures/battle_axe_baseColor.ktx2",
+          "normal": "textures/battle_axe_normal.ktx2",
+          "orm": "textures/battle_axe_orm.ktx2",
+          "emissive": "textures/battle_axe_emissive.ktx2"
+        }
+      }
+    },
+    {
+      "id": "shotgun",
+      "lod": 0,
+      "file": "shotgun.glb",
+      "sha256": "1a35305a0d74e0fd9e6d332271a28fec6a94c7789378c3ed91a51a700eab9c40",
+      "limits": {
+        "triangles": 3500,
+        "materials": 1,
+        "bones": 0,
+        "sockets": 4,
+        "texture_size": 1024
+      },
+      "sockets": {
+        "gripSocket": {
+          "parent": "shotgun",
+          "position": [0.0, 0.0, 0.0],
+          "tolerance": 0.0005
+        },
+        "muzzleSocket": {
+          "parent": "shotgun",
+          "position": [0.0, 0.042, 0.234],
+          "tolerance": 0.0005
+        },
+        "pumpSocket": {
+          "parent": "shotgun",
+          "position": [0.0, 0.014, 0.15],
+          "tolerance": 0.0005
+        },
+        "ejectSocket": {
+          "parent": "shotgun",
+          "position": [0.018, 0.044, 0.036],
+          "tolerance": 0.0005
+        }
+      },
+      "material_textures": {
+        "shotgun_mat": {
+          "basecolor": "textures/shotgun_baseColor.ktx2",
+          "normal": "textures/shotgun_normal.ktx2",
+          "orm": "textures/shotgun_orm.ktx2",
+          "emissive": "textures/shotgun_emissive.ktx2"
+        }
+      }
+    },
+    {
+      "id": "grenade",
+      "lod": 0,
+      "file": "grenade.glb",
+      "sha256": "6094b25393b04000c0b31d77c470cc70f8903bebedf06ef9a2cdfc3120906936",
+      "limits": {
+        "triangles": 2000,
+        "materials": 1,
+        "bones": 0,
+        "sockets": 3,
+        "texture_size": 1024
+      },
+      "sockets": {
+        "gripSocket": {
+          "parent": "grenade",
+          "position": [0.0, 0.0, 0.0],
+          "tolerance": 0.0005
+        },
+        "fuseSocket": {
+          "parent": "grenade",
+          "position": [0.0, 0.052, 0.012],
+          "tolerance": 0.0005
+        },
+        "pinSocket": {
+          "parent": "grenade",
+          "position": [0.022, 0.031, 0.0],
+          "tolerance": 0.0005
+        }
+      },
+      "material_textures": {
+        "grenade_mat": {
+          "basecolor": "textures/grenade_baseColor.ktx2",
+          "normal": "textures/grenade_normal.ktx2",
+          "orm": "textures/grenade_orm.ktx2",
+          "emissive": "textures/grenade_emissive.ktx2"
+        }
+      }
+    }
+  ],
+  "textures": [
+    {
+      "file": "textures/machine_gun_baseColor.ktx2",
+      "role": "basecolor",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "a5f27a13114774778da6092d81843604fb0519c61a2f0e5fdcbbfbab2be88d8a",
+      "samples": [
+        {
+          "x": 888,
+          "y": 52,
+          "rgb": [136, 91, 54],
+          "tolerance": 16
+        },
+        {
+          "x": 566,
+          "y": 95,
+          "rgb": [188, 144, 71],
+          "tolerance": 16
+        },
+        {
+          "x": 672,
+          "y": 108,
+          "rgb": [119, 92, 88],
+          "tolerance": 16
+        },
+        {
+          "x": 384,
+          "y": 125,
+          "rgb": [183, 139, 68],
+          "tolerance": 16
+        },
+        {
+          "x": 827,
+          "y": 161,
+          "rgb": [123, 76, 46],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "textures/machine_gun_emissive.ktx2",
+      "role": "emissive",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "de81f3c63af0562d67c99dc80f7d75f96303ff2300ca7c779bb921324ae081d3",
+      "samples": [
+        {
+          "x": 888,
+          "y": 52,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 566,
+          "y": 95,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 672,
+          "y": 108,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 384,
+          "y": 125,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 827,
+          "y": 161,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "textures/machine_gun_normal.ktx2",
+      "role": "normal",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "6a07f1637ff3d57ffc98cbaf910a4fba3c9c4fa0237a69778fe77facf2a6b727",
+      "samples": [
+        {
+          "x": 888,
+          "y": 52,
+          "rgb": [136, 115, 254],
+          "tolerance": 16
+        },
+        {
+          "x": 566,
+          "y": 95,
+          "rgb": [125, 131, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 672,
+          "y": 108,
+          "rgb": [130, 113, 254],
+          "tolerance": 16
+        },
+        {
+          "x": 384,
+          "y": 125,
+          "rgb": [129, 113, 254],
+          "tolerance": 16
+        },
+        {
+          "x": 827,
+          "y": 161,
+          "rgb": [115, 131, 254],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "textures/machine_gun_orm.ktx2",
+      "role": "orm",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "cca7143a7dde06b363b711cbadb6a3e855f12a6ecd9f15ceb2483f9380845745",
+      "samples": [
+        {
+          "x": 888,
+          "y": 52,
+          "rgb": [234, 209, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 566,
+          "y": 95,
+          "rgb": [207, 78, 244],
+          "tolerance": 16
+        },
+        {
+          "x": 672,
+          "y": 108,
+          "rgb": [204, 103, 223],
+          "tolerance": 16
+        },
+        {
+          "x": 384,
+          "y": 125,
+          "rgb": [128, 79, 244],
+          "tolerance": 16
+        },
+        {
+          "x": 827,
+          "y": 161,
+          "rgb": [232, 168, 6],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "textures/sword_baseColor.ktx2",
+      "role": "basecolor",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "7d5cf4ade493c901fa76e61659abcb712948703423aa60a1b7d269696b2931e9",
+      "samples": [
+        {
+          "x": 945,
+          "y": 15,
+          "rgb": [191, 146, 72],
+          "tolerance": 16
+        },
+        {
+          "x": 348,
+          "y": 112,
+          "rgb": [122, 75, 46],
+          "tolerance": 16
+        },
+        {
+          "x": 190,
+          "y": 131,
+          "rgb": [126, 78, 48],
+          "tolerance": 16
+        },
+        {
+          "x": 584,
+          "y": 142,
+          "rgb": [163, 121, 60],
+          "tolerance": 16
+        },
+        {
+          "x": 313,
+          "y": 161,
+          "rgb": [121, 75, 45],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "textures/sword_emissive.ktx2",
+      "role": "emissive",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "6aa68d4ee7858e168ce6de9611e6bd9190e76c90d6d62120b2eeca5d116ea1c3",
+      "samples": [
+        {
+          "x": 945,
+          "y": 15,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 348,
+          "y": 112,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 190,
+          "y": 131,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 584,
+          "y": 142,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 313,
+          "y": 161,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "textures/sword_normal.ktx2",
+      "role": "normal",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "34525223f066f2960edd8cb6381a8a41a7cafb58171aec809fedea32c722b3d8",
+      "samples": [
+        {
+          "x": 945,
+          "y": 15,
+          "rgb": [128, 130, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 348,
+          "y": 112,
+          "rgb": [99, 142, 251],
+          "tolerance": 16
+        },
+        {
+          "x": 190,
+          "y": 131,
+          "rgb": [141, 139, 254],
+          "tolerance": 16
+        },
+        {
+          "x": 584,
+          "y": 142,
+          "rgb": [128, 127, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 313,
+          "y": 161,
+          "rgb": [122, 126, 255],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "textures/sword_orm.ktx2",
+      "role": "orm",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "5492049dd0f16342e9eb466e67ba6f045a2db5cb54830450608b5030f1d6dc62",
+      "samples": [
+        {
+          "x": 945,
+          "y": 15,
+          "rgb": [210, 77, 244],
+          "tolerance": 16
+        },
+        {
+          "x": 348,
+          "y": 112,
+          "rgb": [224, 169, 6],
+          "tolerance": 16
+        },
+        {
+          "x": 190,
+          "y": 131,
+          "rgb": [231, 164, 7],
+          "tolerance": 16
+        },
+        {
+          "x": 584,
+          "y": 142,
+          "rgb": [152, 85, 234],
+          "tolerance": 16
+        },
+        {
+          "x": 313,
+          "y": 161,
+          "rgb": [234, 174, 5],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "textures/battle_axe_baseColor.ktx2",
+      "role": "basecolor",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "66c5a1f41a522f59b4e27bf3e5f5b3fabb7e146bf8d68595969ed1d359a45f16",
+      "samples": [
+        {
+          "x": 608,
+          "y": 33,
+          "rgb": [188, 144, 71],
+          "tolerance": 16
+        },
+        {
+          "x": 219,
+          "y": 79,
+          "rgb": [181, 137, 66],
+          "tolerance": 16
+        },
+        {
+          "x": 570,
+          "y": 97,
+          "rgb": [187, 143, 70],
+          "tolerance": 16
+        },
+        {
+          "x": 664,
+          "y": 117,
+          "rgb": [177, 134, 65],
+          "tolerance": 16
+        },
+        {
+          "x": 588,
+          "y": 133,
+          "rgb": [188, 144, 71],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "textures/battle_axe_emissive.ktx2",
+      "role": "emissive",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "92ba33be3651d52e3ecca4d7a70dfad9961905a0d0446dc4af651670fc330852",
+      "samples": [
+        {
+          "x": 608,
+          "y": 33,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 219,
+          "y": 79,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 570,
+          "y": 97,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 664,
+          "y": 117,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 588,
+          "y": 133,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "textures/battle_axe_normal.ktx2",
+      "role": "normal",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "36a171ff4753e29d51d6ec7d2af8532ba8a3a7833c450ff09c2f19775269e293",
+      "samples": [
+        {
+          "x": 608,
+          "y": 33,
+          "rgb": [130, 128, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 219,
+          "y": 79,
+          "rgb": [116, 124, 254],
+          "tolerance": 16
+        },
+        {
+          "x": 570,
+          "y": 97,
+          "rgb": [135, 127, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 664,
+          "y": 117,
+          "rgb": [145, 124, 254],
+          "tolerance": 16
+        },
+        {
+          "x": 588,
+          "y": 133,
+          "rgb": [155, 126, 252],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "textures/battle_axe_orm.ktx2",
+      "role": "orm",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "6a7201bbe11218e07d1b8f766c35ec4e7f8954fc852cbb013ceb3dd4cb18a82d",
+      "samples": [
+        {
+          "x": 608,
+          "y": 33,
+          "rgb": [165, 78, 244],
+          "tolerance": 16
+        },
+        {
+          "x": 219,
+          "y": 79,
+          "rgb": [199, 79, 244],
+          "tolerance": 16
+        },
+        {
+          "x": 570,
+          "y": 97,
+          "rgb": [206, 78, 244],
+          "tolerance": 16
+        },
+        {
+          "x": 664,
+          "y": 117,
+          "rgb": [190, 84, 238],
+          "tolerance": 16
+        },
+        {
+          "x": 588,
+          "y": 133,
+          "rgb": [208, 78, 244],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "textures/shotgun_baseColor.ktx2",
+      "role": "basecolor",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "9ac4e3c04b7506c4e2069c84024d38f4926fc84d586b31250bd156038490ed06",
+      "samples": [
+        {
+          "x": 393,
+          "y": 68,
+          "rgb": [82, 87, 100],
+          "tolerance": 16
+        },
+        {
+          "x": 59,
+          "y": 105,
+          "rgb": [71, 77, 90],
+          "tolerance": 16
+        },
+        {
+          "x": 28,
+          "y": 122,
+          "rgb": [77, 84, 98],
+          "tolerance": 16
+        },
+        {
+          "x": 447,
+          "y": 146,
+          "rgb": [73, 80, 92],
+          "tolerance": 16
+        },
+        {
+          "x": 528,
+          "y": 163,
+          "rgb": [79, 87, 101],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "textures/shotgun_emissive.ktx2",
+      "role": "emissive",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "b36937ca8aa0cf9decb9388465f5bc86bcf088fe037f8ee2b646f10136d29ad3",
+      "samples": [
+        {
+          "x": 393,
+          "y": 68,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 59,
+          "y": 105,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 28,
+          "y": 122,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 447,
+          "y": 146,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 528,
+          "y": 163,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "textures/shotgun_normal.ktx2",
+      "role": "normal",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "8dafcca7d67bc4be0867e4b21d2229a5c938ebafa61ebdfabf55b7937bb8ba82",
+      "samples": [
+        {
+          "x": 393,
+          "y": 68,
+          "rgb": [131, 159, 251],
+          "tolerance": 16
+        },
+        {
+          "x": 59,
+          "y": 105,
+          "rgb": [125, 122, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 28,
+          "y": 122,
+          "rgb": [151, 141, 252],
+          "tolerance": 16
+        },
+        {
+          "x": 447,
+          "y": 146,
+          "rgb": [129, 133, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 528,
+          "y": 163,
+          "rgb": [127, 127, 255],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "textures/shotgun_orm.ktx2",
+      "role": "orm",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "92e68f89db3e8c6df6b44a813f27ed535165b95d6311fc4daae703a8aa8f3a72",
+      "samples": [
+        {
+          "x": 393,
+          "y": 68,
+          "rgb": [133, 93, 234],
+          "tolerance": 16
+        },
+        {
+          "x": 59,
+          "y": 105,
+          "rgb": [99, 100, 234],
+          "tolerance": 16
+        },
+        {
+          "x": 28,
+          "y": 122,
+          "rgb": [212, 94, 234],
+          "tolerance": 16
+        },
+        {
+          "x": 447,
+          "y": 146,
+          "rgb": [160, 96, 234],
+          "tolerance": 16
+        },
+        {
+          "x": 528,
+          "y": 163,
+          "rgb": [201, 93, 234],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "textures/grenade_baseColor.ktx2",
+      "role": "basecolor",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "76d411bd0a2219dc1baaaa8a1ca9abc583f298a05c43270699c12bdd06703759",
+      "samples": [
+        {
+          "x": 741,
+          "y": 32,
+          "rgb": [196, 152, 76],
+          "tolerance": 16
+        },
+        {
+          "x": 731,
+          "y": 78,
+          "rgb": [187, 143, 70],
+          "tolerance": 16
+        },
+        {
+          "x": 709,
+          "y": 96,
+          "rgb": [171, 128, 61],
+          "tolerance": 16
+        },
+        {
+          "x": 718,
+          "y": 113,
+          "rgb": [184, 140, 68],
+          "tolerance": 16
+        },
+        {
+          "x": 737,
+          "y": 130,
+          "rgb": [192, 147, 73],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "textures/grenade_emissive.ktx2",
+      "role": "emissive",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "dc306607453c9151fef73bbd6bf510fedec0c7b2ee290ff5f1ea31dc39a011de",
+      "samples": [
+        {
+          "x": 741,
+          "y": 32,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 731,
+          "y": 78,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 709,
+          "y": 96,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 718,
+          "y": 113,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        },
+        {
+          "x": 737,
+          "y": 130,
+          "rgb": [0, 0, 0],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "textures/grenade_normal.ktx2",
+      "role": "normal",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "1aabac565e112bcf245f6b4549da1826487d8acaa9837438171222d3b43efa95",
+      "samples": [
+        {
+          "x": 741,
+          "y": 32,
+          "rgb": [130, 126, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 731,
+          "y": 78,
+          "rgb": [123, 127, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 709,
+          "y": 96,
+          "rgb": [131, 130, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 718,
+          "y": 113,
+          "rgb": [125, 128, 255],
+          "tolerance": 16
+        },
+        {
+          "x": 737,
+          "y": 130,
+          "rgb": [127, 123, 255],
+          "tolerance": 16
+        }
+      ]
+    },
+    {
+      "file": "textures/grenade_orm.ktx2",
+      "role": "orm",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "76e4c955afe823e53d79095ca79a8e1ca7ade158a7edb9b7fc6347ab9634f19e",
+      "samples": [
+        {
+          "x": 741,
+          "y": 32,
+          "rgb": [218, 76, 244],
+          "tolerance": 16
+        },
+        {
+          "x": 731,
+          "y": 78,
+          "rgb": [161, 78, 244],
+          "tolerance": 16
+        },
+        {
+          "x": 709,
+          "y": 96,
+          "rgb": [174, 81, 244],
+          "tolerance": 16
+        },
+        {
+          "x": 718,
+          "y": 113,
+          "rgb": [200, 78, 244],
+          "tolerance": 16
+        },
+        {
+          "x": 737,
+          "y": 130,
+          "rgb": [212, 77, 244],
+          "tolerance": 16
+        }
+      ]
+    }
+  ]
+}

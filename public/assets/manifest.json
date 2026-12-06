@@ -1,0 +1,1396 @@
+{
+  "audio": {
+    "music": {
+      "breach-at-the-palisade": {
+        "formats": {
+          "mp3": "./assets/audio/music/breach-at-the-palisade.mp3",
+          "ogg": "./assets/audio/music/breach-at-the-palisade.ogg"
+        },
+        "loop": true
+      },
+      "goblin-skirmish": {
+        "formats": {
+          "mp3": "./assets/audio/music/goblin-skirmish.mp3",
+          "ogg": "./assets/audio/music/goblin-skirmish.ogg"
+        },
+        "loop": true
+      },
+      "keep-holds": {
+        "formats": {
+          "mp3": "./assets/audio/music/keep-holds.mp3",
+          "ogg": "./assets/audio/music/keep-holds.ogg"
+        },
+        "loop": false
+      },
+      "tavern-war-room": {
+        "formats": {
+          "mp3": "./assets/audio/music/tavern-war-room.mp3",
+          "ogg": "./assets/audio/music/tavern-war-room.ogg"
+        },
+        "loop": true
+      },
+      "the-keep-has-fallen": {
+        "formats": {
+          "mp3": "./assets/audio/music/the-keep-has-fallen.mp3",
+          "ogg": "./assets/audio/music/the-keep-has-fallen.ogg"
+        },
+        "loop": false
+      },
+      "troll-onslaught": {
+        "formats": {
+          "mp3": "./assets/audio/music/troll-onslaught.mp3",
+          "ogg": "./assets/audio/music/troll-onslaught.ogg"
+        },
+        "loop": true
+      }
+    },
+    "sfx": {
+      "arrow-impact": {
+        "mp3": "./assets/audio/sfx/arrow-impact.mp3",
+        "ogg": "./assets/audio/sfx/arrow-impact.ogg"
+      },
+      "blood-splat-01": {
+        "mp3": "./assets/audio/sfx/blood-splat-01.mp3",
+        "ogg": "./assets/audio/sfx/blood-splat-01.ogg"
+      },
+      "blood-splat-02": {
+        "mp3": "./assets/audio/sfx/blood-splat-02.mp3",
+        "ogg": "./assets/audio/sfx/blood-splat-02.ogg"
+      },
+      "bow-draw-creak": {
+        "mp3": "./assets/audio/sfx/bow-draw-creak.mp3",
+        "ogg": "./assets/audio/sfx/bow-draw-creak.ogg"
+      },
+      "bow-twang-release": {
+        "mp3": "./assets/audio/sfx/bow-twang-release.mp3",
+        "ogg": "./assets/audio/sfx/bow-twang-release.ogg"
+      },
+      "enemy-splat": {
+        "mp3": "./assets/audio/sfx/enemy-splat.mp3",
+        "ogg": "./assets/audio/sfx/enemy-splat.ogg"
+      },
+      "fist-smash-crunch": {
+        "mp3": "./assets/audio/sfx/fist-smash-crunch.mp3",
+        "ogg": "./assets/audio/sfx/fist-smash-crunch.ogg"
+      },
+      "goblin-vocal": {
+        "mp3": "./assets/audio/sfx/goblin-vocal.mp3",
+        "ogg": "./assets/audio/sfx/goblin-vocal.ogg"
+      },
+      "gold-coin-clink": {
+        "mp3": "./assets/audio/sfx/gold-coin-clink.mp3",
+        "ogg": "./assets/audio/sfx/gold-coin-clink.ogg"
+      },
+      "hand-grab": {
+        "mp3": "./assets/audio/sfx/hand-grab.mp3",
+        "ogg": "./assets/audio/sfx/hand-grab.ogg"
+      },
+      "hand-throw-whoosh": {
+        "mp3": "./assets/audio/sfx/hand-throw-whoosh.mp3",
+        "ogg": "./assets/audio/sfx/hand-throw-whoosh.ogg"
+      },
+      "handgun-reload": {
+        "mp3": "./assets/audio/sfx/handgun-reload.mp3",
+        "ogg": "./assets/audio/sfx/handgun-reload.ogg"
+      },
+      "handgun-shot": {
+        "mp3": "./assets/audio/sfx/handgun-shot.mp3",
+        "ogg": "./assets/audio/sfx/handgun-shot.ogg"
+      },
+      "keep-alarm-horn": {
+        "mp3": "./assets/audio/sfx/keep-alarm-horn.mp3",
+        "ogg": "./assets/audio/sfx/keep-alarm-horn.ogg"
+      },
+      "keep-stone-impact": {
+        "mp3": "./assets/audio/sfx/keep-stone-impact.mp3",
+        "ogg": "./assets/audio/sfx/keep-stone-impact.ogg"
+      },
+      "limb-sever-01": {
+        "mp3": "./assets/audio/sfx/limb-sever-01.mp3",
+        "ogg": "./assets/audio/sfx/limb-sever-01.ogg"
+      },
+      "limb-sever-02": {
+        "mp3": "./assets/audio/sfx/limb-sever-02.mp3",
+        "ogg": "./assets/audio/sfx/limb-sever-02.ogg"
+      },
+      "orc-roar": {
+        "mp3": "./assets/audio/sfx/orc-roar.mp3",
+        "ogg": "./assets/audio/sfx/orc-roar.ogg"
+      },
+      "rift-portal-ambient": {
+        "mp3": "./assets/audio/sfx/rift-portal-ambient.mp3",
+        "ogg": "./assets/audio/sfx/rift-portal-ambient.ogg"
+      },
+      "rift-portal-tear": {
+        "mp3": "./assets/audio/sfx/rift-portal-tear.mp3",
+        "ogg": "./assets/audio/sfx/rift-portal-tear.ogg"
+      },
+      "sapper-explosion": {
+        "mp3": "./assets/audio/sfx/sapper-explosion.mp3",
+        "ogg": "./assets/audio/sfx/sapper-explosion.ogg"
+      },
+      "skeleton-rattle-fuse": {
+        "mp3": "./assets/audio/sfx/skeleton-rattle-fuse.mp3",
+        "ogg": "./assets/audio/sfx/skeleton-rattle-fuse.ogg"
+      },
+      "spear-recall-chime": {
+        "mp3": "./assets/audio/sfx/spear-recall-chime.mp3",
+        "ogg": "./assets/audio/sfx/spear-recall-chime.ogg"
+      },
+      "spear-throw-whoosh": {
+        "mp3": "./assets/audio/sfx/spear-throw-whoosh.mp3",
+        "ogg": "./assets/audio/sfx/spear-throw-whoosh.ogg"
+      },
+      "spear-thrust-impale": {
+        "mp3": "./assets/audio/sfx/spear-thrust-impale.mp3",
+        "ogg": "./assets/audio/sfx/spear-thrust-impale.ogg"
+      },
+      "troll-bellow-stomp": {
+        "mp3": "./assets/audio/sfx/troll-bellow-stomp.mp3",
+        "ogg": "./assets/audio/sfx/troll-bellow-stomp.ogg"
+      },
+      "ui-radial-confirm": {
+        "mp3": "./assets/audio/sfx/ui-radial-confirm.mp3",
+        "ogg": "./assets/audio/sfx/ui-radial-confirm.ogg"
+      },
+      "wall-repair-hammer": {
+        "mp3": "./assets/audio/sfx/wall-repair-hammer.mp3",
+        "ogg": "./assets/audio/sfx/wall-repair-hammer.ogg"
+      },
+      "war-chest-open": {
+        "mp3": "./assets/audio/sfx/war-chest-open.mp3",
+        "ogg": "./assets/audio/sfx/war-chest-open.ogg"
+      },
+      "wave-horn": {
+        "mp3": "./assets/audio/sfx/wave-horn.mp3",
+        "ogg": "./assets/audio/sfx/wave-horn.ogg"
+      },
+      "wood-fence-splinter": {
+        "mp3": "./assets/audio/sfx/wood-fence-splinter.mp3",
+        "ogg": "./assets/audio/sfx/wood-fence-splinter.ogg"
+      },
+      "wood-wall-breach": {
+        "mp3": "./assets/audio/sfx/wood-wall-breach.mp3",
+        "ogg": "./assets/audio/sfx/wood-wall-breach.ogg"
+      }
+    }
+  },
+  "files": {
+    "assets/audio/music/breach-at-the-palisade.mp3": {
+      "approval_status": "approved_by_owner",
+      "bytes": 1819437,
+      "category": "audio_music",
+      "path": "./assets/audio/music/breach-at-the-palisade.mp3",
+      "sha256": "7847dec94f711942d3dfb58a00982b5e5b0bb0e8bb437e393239e4cd4f908e76"
+    },
+    "assets/audio/music/breach-at-the-palisade.ogg": {
+      "approval_status": "approved_by_owner",
+      "bytes": 1908313,
+      "category": "audio_music",
+      "path": "./assets/audio/music/breach-at-the-palisade.ogg",
+      "sha256": "1d0c5c430c696e15fa7b583a96c4d9a5bf906a9672df8f41ecdb745e3a923ba0"
+    },
+    "assets/audio/music/goblin-skirmish.mp3": {
+      "approval_status": "approved_by_owner",
+      "bytes": 1776045,
+      "category": "audio_music",
+      "path": "./assets/audio/music/goblin-skirmish.mp3",
+      "sha256": "47d7c59c3e97c3c9b09ec2f3ed38c005d49cf52ab8eb5a50f49b20a484a77563"
+    },
+    "assets/audio/music/goblin-skirmish.ogg": {
+      "approval_status": "approved_by_owner",
+      "bytes": 1896340,
+      "category": "audio_music",
+      "path": "./assets/audio/music/goblin-skirmish.ogg",
+      "sha256": "d7c36dfa4b27bc7b6c3cb0985f779fdb8a9cae8bf34e2fce62935ec00d36adce"
+    },
+    "assets/audio/music/keep-holds.mp3": {
+      "approval_status": "approved_by_owner",
+      "bytes": 160941,
+      "category": "audio_music",
+      "path": "./assets/audio/music/keep-holds.mp3",
+      "sha256": "66ee6c4d9da00c026c6a03b6661acd6447f42b02a5e024a8b2d4b8eb415943f5"
+    },
+    "assets/audio/music/keep-holds.ogg": {
+      "approval_status": "approved_by_owner",
+      "bytes": 169982,
+      "category": "audio_music",
+      "path": "./assets/audio/music/keep-holds.ogg",
+      "sha256": "7d9d2573c6a877c642e724a48c3e54face413822f743873df6ce4b948f88f094"
+    },
+    "assets/audio/music/tavern-war-room.mp3": {
+      "approval_status": "approved_by_owner",
+      "bytes": 1823277,
+      "category": "audio_music",
+      "path": "./assets/audio/music/tavern-war-room.mp3",
+      "sha256": "16f085b5243db054329fb7434022ebda79cbdb5e249e1e9164294460f91dcca2"
+    },
+    "assets/audio/music/tavern-war-room.ogg": {
+      "approval_status": "approved_by_owner",
+      "bytes": 2027109,
+      "category": "audio_music",
+      "path": "./assets/audio/music/tavern-war-room.ogg",
+      "sha256": "28f0b9df68162d1bc584f53cf5b122f40441b546d250fb8a4b996a4dd0da47e8"
+    },
+    "assets/audio/music/the-keep-has-fallen.mp3": {
+      "approval_status": "approved_by_owner",
+      "bytes": 157101,
+      "category": "audio_music",
+      "path": "./assets/audio/music/the-keep-has-fallen.mp3",
+      "sha256": "dcaedec322b724293a205c27e03d7125f19bfaab364dc053a56b5ae37ae38d11"
+    },
+    "assets/audio/music/the-keep-has-fallen.ogg": {
+      "approval_status": "approved_by_owner",
+      "bytes": 159471,
+      "category": "audio_music",
+      "path": "./assets/audio/music/the-keep-has-fallen.ogg",
+      "sha256": "83b8e13a36d8590b3f839af30ddce3cda21a91fc414247d1378b7ecc63dde223"
+    },
+    "assets/audio/music/troll-onslaught.mp3": {
+      "approval_status": "approved_by_owner",
+      "bytes": 1795245,
+      "category": "audio_music",
+      "path": "./assets/audio/music/troll-onslaught.mp3",
+      "sha256": "059ca8803ab9bce0d7dabe91ccc3a3f0601202e59e470d446413b2e7a0909aea"
+    },
+    "assets/audio/music/troll-onslaught.ogg": {
+      "approval_status": "approved_by_owner",
+      "bytes": 1806861,
+      "category": "audio_music",
+      "path": "./assets/audio/music/troll-onslaught.ogg",
+      "sha256": "8f1d0c47c97cb77fd80a6feea9393847fa9e88ed003200cfd66368f7aaee309e"
+    },
+    "assets/audio/sfx/arrow-impact.mp3": {
+      "approval_status": "approved_by_owner",
+      "bytes": 4653,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/arrow-impact.mp3",
+      "sha256": "a801006c79bd3ea14cb5999291b2ba9c96d86c7c3ee536aa12aaf3b899e94781"
+    },
+    "assets/audio/sfx/arrow-impact.ogg": {
+      "approval_status": "approved_by_owner",
+      "bytes": 3310,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/arrow-impact.ogg",
+      "sha256": "202093f2a299871fc42c77ba93f299f4048724b67fdafcef1f44560fbad8effd"
+    },
+    "assets/audio/sfx/blood-splat-01.mp3": {
+      "approval_status": "approved_by_owner",
+      "bytes": 4653,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/blood-splat-01.mp3",
+      "sha256": "2c9a1f0757b6a66380825841bae1f4149af0007478137f3bd35a697fae38986c"
+    },
+    "assets/audio/sfx/blood-splat-01.ogg": {
+      "approval_status": "approved_by_owner",
+      "bytes": 2757,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/blood-splat-01.ogg",
+      "sha256": "3d6d879fa10398ded634eea70ad32c3ed86811eaa4b6025bf713eb977babc5a6"
+    },
+    "assets/audio/sfx/blood-splat-02.mp3": {
+      "approval_status": "approved_by_owner",
+      "bytes": 6573,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/blood-splat-02.mp3",
+      "sha256": "02d55a7ca35bb78e797e2e2457122b4e9372a9e10cebab3cf96e179c4ace9a11"
+    },
+    "assets/audio/sfx/blood-splat-02.ogg": {
+      "approval_status": "approved_by_owner",
+      "bytes": 5922,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/blood-splat-02.ogg",
+      "sha256": "8dfc8ebf1df586dcf5f4868a78564f65417b8cb80ec5236578f7015eb552967f"
+    },
+    "assets/audio/sfx/bow-draw-creak.mp3": {
+      "approval_status": "approved_by_owner",
+      "bytes": 15789,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/bow-draw-creak.mp3",
+      "sha256": "61a375f9c018a8e0c194bcb8744f1bc76f1d7a18c6eaafe6c0575d58e9fe4175"
+    },
+    "assets/audio/sfx/bow-draw-creak.ogg": {
+      "approval_status": "approved_by_owner",
+      "bytes": 14610,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/bow-draw-creak.ogg",
+      "sha256": "554e26f86a165a73ff494663f0ff524b079fde5185d425c8db260554e2b745fa"
+    },
+    "assets/audio/sfx/bow-twang-release.mp3": {
+      "approval_status": "approved_by_owner",
+      "bytes": 6573,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/bow-twang-release.mp3",
+      "sha256": "89ae064d00662bf39790335f7f461242406ae84904d36c0cdf600777217b74c4"
+    },
+    "assets/audio/sfx/bow-twang-release.ogg": {
+      "approval_status": "approved_by_owner",
+      "bytes": 5000,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/bow-twang-release.ogg",
+      "sha256": "bd707444f2fde5898f4c13a16acd519d5e0ba085f86f44a8d5ec8507e6f5f1d7"
+    },
+    "assets/audio/sfx/enemy-splat.mp3": {
+      "approval_status": "approved_by_owner",
+      "bytes": 3501,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/enemy-splat.mp3",
+      "sha256": "8e621722fc5e9c17b25c3630a495a7c5ad15bd8e974b43d5e32e348090e295e5"
+    },
+    "assets/audio/sfx/enemy-splat.ogg": {
+      "approval_status": "approved_by_owner",
+      "bytes": 2556,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/enemy-splat.ogg",
+      "sha256": "85531a13a08890dbe0d9051fd8e46212bcfcbf023f78ca13f4216ca9d1370751"
+    },
+    "assets/audio/sfx/fist-smash-crunch.mp3": {
+      "approval_status": "approved_by_owner",
+      "bytes": 9261,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/fist-smash-crunch.mp3",
+      "sha256": "ae8a43f389c940ca9b192f418adec2be20307453b3388dfba6756c5ab76e8743"
+    },
+    "assets/audio/sfx/fist-smash-crunch.ogg": {
+      "approval_status": "approved_by_owner",
+      "bytes": 4845,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/fist-smash-crunch.ogg",
+      "sha256": "73b64c642eb8402289a53ebf48de5504b25b039cd2c05022149a9c8f13c941c1"
+    },
+    "assets/audio/sfx/goblin-vocal.mp3": {
+      "approval_status": "approved_by_owner",
+      "bytes": 15021,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/goblin-vocal.mp3",
+      "sha256": "dd0fb9182828a25f264510caadc2fa0dc21abcbc73ba068cdb23ce551ec6f7c0"
+    },
+    "assets/audio/sfx/goblin-vocal.ogg": {
+      "approval_status": "approved_by_owner",
+      "bytes": 8894,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/goblin-vocal.ogg",
+      "sha256": "ad8557eb16e148e3b4b3113f9efdd667f030946e91a4cee51c72199f2f1f7017"
+    },
+    "assets/audio/sfx/gold-coin-clink.mp3": {
+      "approval_status": "approved_by_owner",
+      "bytes": 8877,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/gold-coin-clink.mp3",
+      "sha256": "91e9b9d380643402a8d5d3b932496ba1c08089570d607c53bcd46d643e5c3bc8"
+    },
+    "assets/audio/sfx/gold-coin-clink.ogg": {
+      "approval_status": "approved_by_owner",
+      "bytes": 5903,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/gold-coin-clink.ogg",
+      "sha256": "2633594252c0357e82d27f3f68d8c84094d9bcf81d2b2744ec5313e8210ae823"
+    },
+    "assets/audio/sfx/hand-grab.mp3": {
+      "approval_status": "approved_by_owner",
+      "bytes": 3501,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/hand-grab.mp3",
+      "sha256": "bb2388601a03f9d898a5740d4ea01dace0fa23a58a8dc0fe3ac9223adbddb06d"
+    },
+    "assets/audio/sfx/hand-grab.ogg": {
+      "approval_status": "approved_by_owner",
+      "bytes": 2175,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/hand-grab.ogg",
+      "sha256": "cb3108e69af187adcb32fe129512968a1126ae34627e82e9056d1d0be9823f81"
+    },
+    "assets/audio/sfx/hand-throw-whoosh.mp3": {
+      "approval_status": "approved_by_owner",
+      "bytes": 3885,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/hand-throw-whoosh.mp3",
+      "sha256": "a23d22134586097c5b35f72e698093a6b547f08de4a35262b56612e702a5f2d2"
+    },
+    "assets/audio/sfx/hand-throw-whoosh.ogg": {
+      "approval_status": "approved_by_owner",
+      "bytes": 2502,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/hand-throw-whoosh.ogg",
+      "sha256": "b84384cfd5a90db6ccd102f565ce111c44509756f9640dcd54978f0600d34eb7"
+    },
+    "assets/audio/sfx/handgun-reload.mp3": {
+      "approval_status": "approved_by_owner",
+      "bytes": 5037,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/handgun-reload.mp3",
+      "sha256": "8e9c9ea8938988c4561feec5ca09d532fb94156b0218a54bea83f08b5c363ef5"
+    },
+    "assets/audio/sfx/handgun-reload.ogg": {
+      "approval_status": "approved_by_owner",
+      "bytes": 5084,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/handgun-reload.ogg",
+      "sha256": "4a20f9ec685b8a3cb7439c54eb6ef6941096713c3d4c742a173ff1cc94ebdb60"
+    },
+    "assets/audio/sfx/handgun-shot.mp3": {
+      "approval_status": "approved_by_owner",
+      "bytes": 10029,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/handgun-shot.mp3",
+      "sha256": "08b7f886e00bd8ba7e6c103dd9e268c96e8597e95939b6ccb9d63b6142191a82"
+    },
+    "assets/audio/sfx/handgun-shot.ogg": {
+      "approval_status": "approved_by_owner",
+      "bytes": 6309,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/handgun-shot.ogg",
+      "sha256": "614b102b0235d2fd722e26b8c6345b60b1d8762fc8e822db1edfb9c3559b8eb5"
+    },
+    "assets/audio/sfx/keep-alarm-horn.mp3": {
+      "approval_status": "approved_by_owner",
+      "bytes": 25389,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/keep-alarm-horn.mp3",
+      "sha256": "f21d9b92587b6e3668934960ccee0011bce4e8a1235462c6f862a826d2f93129"
+    },
+    "assets/audio/sfx/keep-alarm-horn.ogg": {
+      "approval_status": "approved_by_owner",
+      "bytes": 22099,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/keep-alarm-horn.ogg",
+      "sha256": "0b6fa3783774036eb7970b77e482ea83ec85aafde39606ecdfcac33021e2b33f"
+    },
+    "assets/audio/sfx/keep-stone-impact.mp3": {
+      "approval_status": "approved_by_owner",
+      "bytes": 6957,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/keep-stone-impact.mp3",
+      "sha256": "2b94c195ddb914a3efc46733db421785bc6a028034af497709a69b66951809fc"
+    },
+    "assets/audio/sfx/keep-stone-impact.ogg": {
+      "approval_status": "approved_by_owner",
+      "bytes": 3625,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/keep-stone-impact.ogg",
+      "sha256": "82c167fbec4e7d3c2ceba7e2ce72837d67216072fd969c423f474d15f2e681ad"
+    },
+    "assets/audio/sfx/limb-sever-01.mp3": {
+      "approval_status": "approved_by_owner",
+      "bytes": 5421,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/limb-sever-01.mp3",
+      "sha256": "27d0da11f928b36c013561391811e10990753acb895345fcb9c6a6c6eeee7e72"
+    },
+    "assets/audio/sfx/limb-sever-01.ogg": {
+      "approval_status": "approved_by_owner",
+      "bytes": 3864,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/limb-sever-01.ogg",
+      "sha256": "2f7682e0bff8191835b7014ac65ae2772035635c63c8d15ccb88f5b8d8c14a14"
+    },
+    "assets/audio/sfx/limb-sever-02.mp3": {
+      "approval_status": "approved_by_owner",
+      "bytes": 8493,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/limb-sever-02.mp3",
+      "sha256": "a6b5448a066eff7bc64234e5b60c53c26ffa451bd46f8a6cba797092cecfd716"
+    },
+    "assets/audio/sfx/limb-sever-02.ogg": {
+      "approval_status": "approved_by_owner",
+      "bytes": 5097,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/limb-sever-02.ogg",
+      "sha256": "6c6b1c6b2f3b00f36474463cbc6c8009ed9b72d90b74db90f62c1c3c61242bff"
+    },
+    "assets/audio/sfx/orc-roar.mp3": {
+      "approval_status": "approved_by_owner",
+      "bytes": 13869,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/orc-roar.mp3",
+      "sha256": "ae7bb1a53ac054e5aec13012996ea6150b059d0d67cdcc217c07e86e7c5b70e3"
+    },
+    "assets/audio/sfx/orc-roar.ogg": {
+      "approval_status": "approved_by_owner",
+      "bytes": 8486,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/orc-roar.ogg",
+      "sha256": "088780043a3cc4cd3ba20612ee3b94640b8d4cd35cebfd505a6eb8905cb57983"
+    },
+    "assets/audio/sfx/rift-portal-ambient.mp3": {
+      "approval_status": "approved_by_owner",
+      "bytes": 121005,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/rift-portal-ambient.mp3",
+      "sha256": "e483b76ebf911df5f060c0e1446a19816fac0ce6328f2f5b46ab1307b3bd5ddf"
+    },
+    "assets/audio/sfx/rift-portal-ambient.ogg": {
+      "approval_status": "approved_by_owner",
+      "bytes": 61629,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/rift-portal-ambient.ogg",
+      "sha256": "554fb2e13c530f3313d5cb17417051a84c243c34b1229317c083ec58aeff159a"
+    },
+    "assets/audio/sfx/rift-portal-tear.mp3": {
+      "approval_status": "approved_by_owner",
+      "bytes": 15789,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/rift-portal-tear.mp3",
+      "sha256": "f56eaeede719742689e8c37933448db001590b77055410b0cb8efb23e4a2cfa1"
+    },
+    "assets/audio/sfx/rift-portal-tear.ogg": {
+      "approval_status": "approved_by_owner",
+      "bytes": 10376,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/rift-portal-tear.ogg",
+      "sha256": "cbd5b9f7bbd88d5c078579c8d82151a830cfd27bd08aa9db46c85d87ac21c683"
+    },
+    "assets/audio/sfx/sapper-explosion.mp3": {
+      "approval_status": "approved_by_owner",
+      "bytes": 22701,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/sapper-explosion.mp3",
+      "sha256": "90a72ca15a40caea396dc306776141e775bba3205ca4bc8c648c30d2be4c7f03"
+    },
+    "assets/audio/sfx/sapper-explosion.ogg": {
+      "approval_status": "approved_by_owner",
+      "bytes": 14612,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/sapper-explosion.ogg",
+      "sha256": "5da6c4df44343da658f2825479906762da89cb5c1804e0364f7d29efd0d2e6a2"
+    },
+    "assets/audio/sfx/skeleton-rattle-fuse.mp3": {
+      "approval_status": "approved_by_owner",
+      "bytes": 11181,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/skeleton-rattle-fuse.mp3",
+      "sha256": "bcab62ac63229c402800c22a3738e6ce7cb151a907a15fa70815266dfeef257e"
+    },
+    "assets/audio/sfx/skeleton-rattle-fuse.ogg": {
+      "approval_status": "approved_by_owner",
+      "bytes": 7941,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/skeleton-rattle-fuse.ogg",
+      "sha256": "dd64ed3cd3ff28d2defe6a861a7ea431594f2e87bd64d8c3e7d7c55542c97cb9"
+    },
+    "assets/audio/sfx/spear-recall-chime.mp3": {
+      "approval_status": "approved_by_owner",
+      "bytes": 13485,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/spear-recall-chime.mp3",
+      "sha256": "5123d661ab3a2865d833feb952d4ca1e19f6536d3f82039496d136e0a392334e"
+    },
+    "assets/audio/sfx/spear-recall-chime.ogg": {
+      "approval_status": "approved_by_owner",
+      "bytes": 9109,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/spear-recall-chime.ogg",
+      "sha256": "22534c6279400efbb35b19dff9dcd3137a8e49ad3a99dae5cbe9ca628a2616c1"
+    },
+    "assets/audio/sfx/spear-throw-whoosh.mp3": {
+      "approval_status": "approved_by_owner",
+      "bytes": 8493,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/spear-throw-whoosh.mp3",
+      "sha256": "ac370806473fdf2be8b6355668af83cccffbb43a18744dd92ad01df69d846456"
+    },
+    "assets/audio/sfx/spear-throw-whoosh.ogg": {
+      "approval_status": "approved_by_owner",
+      "bytes": 4245,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/spear-throw-whoosh.ogg",
+      "sha256": "283745644e4cfc04973c5882d3b02b26ca9bb1af48eb220383edbeae75697504"
+    },
+    "assets/audio/sfx/spear-thrust-impale.mp3": {
+      "approval_status": "approved_by_owner",
+      "bytes": 4653,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/spear-thrust-impale.mp3",
+      "sha256": "88308c75b56a27309a830cc3fe2004182743770f5ffec4469a6f8b5dce2cd80f"
+    },
+    "assets/audio/sfx/spear-thrust-impale.ogg": {
+      "approval_status": "approved_by_owner",
+      "bytes": 2693,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/spear-thrust-impale.ogg",
+      "sha256": "bd11066879d8fba3ae2782a9902db209d71da84d0d0710e2ab4ebc16c9f9da24"
+    },
+    "assets/audio/sfx/troll-bellow-stomp.mp3": {
+      "approval_status": "approved_by_owner",
+      "bytes": 24621,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/troll-bellow-stomp.mp3",
+      "sha256": "464ab3f44f53179aca65a6ea0d7bc2d95da57e41e5e0f8fd0c38eefd2c556caf"
+    },
+    "assets/audio/sfx/troll-bellow-stomp.ogg": {
+      "approval_status": "approved_by_owner",
+      "bytes": 14427,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/troll-bellow-stomp.ogg",
+      "sha256": "ecfce4ce0062807a5ab8647c77f3bb4f98e11f6179394811a4f4ab7d47b9593d"
+    },
+    "assets/audio/sfx/ui-radial-confirm.mp3": {
+      "approval_status": "approved_by_owner",
+      "bytes": 4269,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/ui-radial-confirm.mp3",
+      "sha256": "9ddcd11074d9c57fd5b4093b62ce47372b2b912716f09837258ccb738e7fd36a"
+    },
+    "assets/audio/sfx/ui-radial-confirm.ogg": {
+      "approval_status": "approved_by_owner",
+      "bytes": 4231,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/ui-radial-confirm.ogg",
+      "sha256": "43dc8f46143af30ba9e2828ca03e3cff075a9d6c03926a76c33f406ffdc52007"
+    },
+    "assets/audio/sfx/wall-repair-hammer.mp3": {
+      "approval_status": "approved_by_owner",
+      "bytes": 4653,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/wall-repair-hammer.mp3",
+      "sha256": "acc4cd5a4907c802cbd5c81dd981e130bec07e61d9be714f3a9a7cb1534ba5ff"
+    },
+    "assets/audio/sfx/wall-repair-hammer.ogg": {
+      "approval_status": "approved_by_owner",
+      "bytes": 3342,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/wall-repair-hammer.ogg",
+      "sha256": "92a4078ff0f17f5d7d1c74a9af78499508565a2921e3de67b839b2997a3e6979"
+    },
+    "assets/audio/sfx/war-chest-open.mp3": {
+      "approval_status": "approved_by_owner",
+      "bytes": 8109,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/war-chest-open.mp3",
+      "sha256": "02349e617aa6e9203bb2f67e0f9419b119207bac185709f82c6d571f05456c47"
+    },
+    "assets/audio/sfx/war-chest-open.ogg": {
+      "approval_status": "approved_by_owner",
+      "bytes": 6830,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/war-chest-open.ogg",
+      "sha256": "1f2e06a7dc0d17a4472a790be43a1b68fb9350e9875adad05fe4b069c4e88b98"
+    },
+    "assets/audio/sfx/wave-horn.mp3": {
+      "approval_status": "approved_by_owner",
+      "bytes": 25389,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/wave-horn.mp3",
+      "sha256": "6774c234524541242ca9d1d65f7d4fdadd886ffa29d72147945cf44e5c0a91fc"
+    },
+    "assets/audio/sfx/wave-horn.ogg": {
+      "approval_status": "approved_by_owner",
+      "bytes": 22759,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/wave-horn.ogg",
+      "sha256": "afe61a3e083ce3d69c00e0ab8d4732a4937423551be8e57f2ca7e2c661ded1c1"
+    },
+    "assets/audio/sfx/wood-fence-splinter.mp3": {
+      "approval_status": "approved_by_owner",
+      "bytes": 5805,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/wood-fence-splinter.mp3",
+      "sha256": "cdc980fb451e6f5085cae8ff57091aa6ddc2bccc786c50f778997f86f6960de3"
+    },
+    "assets/audio/sfx/wood-fence-splinter.ogg": {
+      "approval_status": "approved_by_owner",
+      "bytes": 3831,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/wood-fence-splinter.ogg",
+      "sha256": "3c96c76d47362bca935cd77803ad41fd998af492933956dd8fc6d071790dbd41"
+    },
+    "assets/audio/sfx/wood-wall-breach.mp3": {
+      "approval_status": "approved_by_owner",
+      "bytes": 14637,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/wood-wall-breach.mp3",
+      "sha256": "8b36948a08f19e6a519a85d12b42faefa70e74a5b2926a955a60fbb941c101ba"
+    },
+    "assets/audio/sfx/wood-wall-breach.ogg": {
+      "approval_status": "approved_by_owner",
+      "bytes": 10692,
+      "category": "audio_sfx",
+      "path": "./assets/audio/sfx/wood-wall-breach.ogg",
+      "sha256": "12af6b30e832733bf4c464330f1e3f9edb146c378ee0ea0aedc487f74c889127"
+    },
+    "assets/models/defenses/defense_corner_post.glb": {
+      "approval_status": "approved_by_owner",
+      "bytes": 12732,
+      "category": "model_glb",
+      "path": "./assets/models/defenses/defense_corner_post.glb",
+      "sha256": "08f690004158cf037de35922e84e5a4abecdc0f74579d1897130acd181d262e3"
+    },
+    "assets/models/defenses/defense_splinter_chip_a.glb": {
+      "approval_status": "approved_by_owner",
+      "bytes": 4564,
+      "category": "model_glb",
+      "path": "./assets/models/defenses/defense_splinter_chip_a.glb",
+      "sha256": "25a8db76f4091c6b943f69c2403ca53ffb5690438fd87479edc861fdc220b520"
+    },
+    "assets/models/defenses/defense_splinter_chip_b.glb": {
+      "approval_status": "approved_by_owner",
+      "bytes": 6072,
+      "category": "model_glb",
+      "path": "./assets/models/defenses/defense_splinter_chip_b.glb",
+      "sha256": "42c7635803ca28b977eb10eb259bdfd54d16208e2ff97d616bd65f7d0b536f70"
+    },
+    "assets/models/defenses/defense_splinter_chip_c.glb": {
+      "approval_status": "approved_by_owner",
+      "bytes": 6076,
+      "category": "model_glb",
+      "path": "./assets/models/defenses/defense_splinter_chip_c.glb",
+      "sha256": "5b96c558a30487059e8fbbdf4de7edfe0cb98c85c5f863ebcda7cf61f5f23324"
+    },
+    "assets/models/defenses/wooden_fence_breached.glb": {
+      "approval_status": "approved_by_owner",
+      "bytes": 64324,
+      "category": "model_glb",
+      "path": "./assets/models/defenses/wooden_fence_breached.glb",
+      "sha256": "33841a6f2a710370808bf849d692e490efcb2eb473acdb3363cc2a0870debf1e"
+    },
+    "assets/models/defenses/wooden_fence_intact.glb": {
+      "approval_status": "approved_by_owner",
+      "bytes": 57828,
+      "category": "model_glb",
+      "path": "./assets/models/defenses/wooden_fence_intact.glb",
+      "sha256": "8c6af457a9ebfcf30a03792ca67dd4c86a603ee49db6cd3d2395fc2e695707ca"
+    },
+    "assets/models/defenses/wooden_fence_splintered.glb": {
+      "approval_status": "approved_by_owner",
+      "bytes": 57480,
+      "category": "model_glb",
+      "path": "./assets/models/defenses/wooden_fence_splintered.glb",
+      "sha256": "ca1341430170fccefb93ebab18689aa5c16c1c9790dce10f54ea8de4871f9915"
+    },
+    "assets/models/defenses/wooden_wall_breached.glb": {
+      "approval_status": "approved_by_owner",
+      "bytes": 110764,
+      "category": "model_glb",
+      "path": "./assets/models/defenses/wooden_wall_breached.glb",
+      "sha256": "7ed6b309ffd657978d0ffc571f7d194fd168f079395e05a9cf7a5f51e2b57a84"
+    },
+    "assets/models/defenses/wooden_wall_intact.glb": {
+      "approval_status": "approved_by_owner",
+      "bytes": 99568,
+      "category": "model_glb",
+      "path": "./assets/models/defenses/wooden_wall_intact.glb",
+      "sha256": "3bc608800dd2af785205ad5d8cfbc6510e1fcf7648a58dab1ea832bff8178039"
+    },
+    "assets/models/defenses/wooden_wall_splintered.glb": {
+      "approval_status": "approved_by_owner",
+      "bytes": 116384,
+      "category": "model_glb",
+      "path": "./assets/models/defenses/wooden_wall_splintered.glb",
+      "sha256": "25606c602cb460cb83fb926048310a33c4679c17f7ee1a36f97b817136411940"
+    },
+    "assets/models/enemies/goblin_raider.glb": {
+      "approval_status": "approved_by_owner",
+      "bytes": 365520,
+      "category": "model_glb",
+      "path": "./assets/models/enemies/goblin_raider.glb",
+      "sha256": "d12f03cf20f40f4b1ffaf673ac080bbd5a2224d3ca5edc8f2ba3fc6de506f9d6"
+    },
+    "assets/models/enemies/orc_marauder.glb": {
+      "approval_status": "approved_by_owner",
+      "bytes": 480164,
+      "category": "model_glb",
+      "path": "./assets/models/enemies/orc_marauder.glb",
+      "sha256": "830cba4a240e82dcd0f00cbb7449008785558bfc5f976d1c698b27728192bd6a"
+    },
+    "assets/models/enemies/skeleton_sapper.glb": {
+      "approval_status": "approved_by_owner",
+      "bytes": 444756,
+      "category": "model_glb",
+      "path": "./assets/models/enemies/skeleton_sapper.glb",
+      "sha256": "a72e2a139212f845921bc1af528a3d35696547d8d13e648a2101c8f6bb919f39"
+    },
+    "assets/models/enemies/troll_brute.glb": {
+      "approval_status": "approved_by_owner",
+      "bytes": 609772,
+      "category": "model_glb",
+      "path": "./assets/models/enemies/troll_brute.glb",
+      "sha256": "09c424591f237762ddf9626e4c99c1f1a2466d4b0032d78ce7d67c8e433394ba"
+    },
+    "assets/models/structures/keep.glb": {
+      "approval_status": "approved_by_owner",
+      "bytes": 341392,
+      "category": "model_glb",
+      "path": "./assets/models/structures/keep.glb",
+      "sha256": "3c746ef24bcb125679651341c35d70f342e155845be44cd8d604dc7e48a9cadc"
+    },
+    "assets/models/structures/rift_portal.glb": {
+      "approval_status": "approved_by_owner",
+      "bytes": 48200,
+      "category": "model_glb",
+      "path": "./assets/models/structures/rift_portal.glb",
+      "sha256": "7e2e67dd87796a309e1521af2b093d829a1c4ecfcd2444fb3f604f46a3ece0db"
+    },
+    "assets/models/structures/vr_table.glb": {
+      "approval_status": "approved_by_owner",
+      "bytes": 135052,
+      "category": "model_glb",
+      "path": "./assets/models/structures/vr_table.glb",
+      "sha256": "5c98654fd58f39d7a738b56e8eed7701c1d5604d55de865aaa95964c37b92358"
+    },
+    "assets/models/structures/war_chest.glb": {
+      "approval_status": "approved_by_owner",
+      "bytes": 52860,
+      "category": "model_glb",
+      "path": "./assets/models/structures/war_chest.glb",
+      "sha256": "2257602a22c5f62e4dd9618b0e944d005305eec6da539c7eaaaba73eff15b74e"
+    },
+    "assets/models/weapons/arrow.glb": {
+      "approval_status": "approved_by_owner",
+      "bytes": 38004,
+      "category": "model_glb",
+      "path": "./assets/models/weapons/arrow.glb",
+      "sha256": "a5fd5fe8d8a2ba6ca163f665cd93946085b8c215b8310cc7fc5ca86c75fe8696"
+    },
+    "assets/models/weapons/bow.glb": {
+      "approval_status": "approved_by_owner",
+      "bytes": 59660,
+      "category": "model_glb",
+      "path": "./assets/models/weapons/bow.glb",
+      "sha256": "eb8d0111733d4a1a1ca6a1dbe26a397d9798e0497ec62bc98d79565b1ffe3871"
+    },
+    "assets/models/weapons/handgun.glb": {
+      "approval_status": "approved_by_owner",
+      "bytes": 80480,
+      "category": "model_glb",
+      "path": "./assets/models/weapons/handgun.glb",
+      "sha256": "ab9ceb1c0e5db12cec85e362b986128c20068263ad8f2aaf536b1fd6505df2a8"
+    },
+    "assets/models/weapons/shell.glb": {
+      "approval_status": "approved_by_owner",
+      "bytes": 10740,
+      "category": "model_glb",
+      "path": "./assets/models/weapons/shell.glb",
+      "sha256": "f38559d64295824ef1456ddc8480d5300a78cd3c8997f0f68c661bb7c6378daa"
+    },
+    "assets/models/weapons/spear.glb": {
+      "approval_status": "approved_by_owner",
+      "bytes": 91392,
+      "category": "model_glb",
+      "path": "./assets/models/weapons/spear.glb",
+      "sha256": "57ec3e5def3b3d8d369c03fd315c6b83e01499dfeb34ca854cae6011e6e7d565"
+    },
+    "assets/textures/defenses/defense_trim_baseColor.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 183766,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/defenses/defense_trim_baseColor.ktx2",
+      "sha256": "e8e9bc6faea7b8434371f199fc1ef16e598ca103f7ae42240bcfb7cc7a0e474d"
+    },
+    "assets/textures/defenses/defense_trim_normal.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 203673,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/defenses/defense_trim_normal.ktx2",
+      "sha256": "4726e236eb8eccd177ae919de207f551ddf6de31a3abd0459395cc202dfd6e27"
+    },
+    "assets/textures/defenses/defense_trim_orm.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 170665,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/defenses/defense_trim_orm.ktx2",
+      "sha256": "102e62d6491dd74a6854867f99d47d6086dc2cff1b7750c699c750a6b65e63a7"
+    },
+    "assets/textures/enemies/goblin_raider_baseColor.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 517409,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/enemies/goblin_raider_baseColor.ktx2",
+      "sha256": "7bb35ec296558c40f6bbcc836a1f4c4b3bf34cbc5d1007c576a793b7fc30a510"
+    },
+    "assets/textures/enemies/goblin_raider_emissive.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 58087,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/enemies/goblin_raider_emissive.ktx2",
+      "sha256": "91daa965324b864bb273542f58ffa15335a7e7b2ef387adc8dcec887bc7708c9"
+    },
+    "assets/textures/enemies/goblin_raider_normal.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 752448,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/enemies/goblin_raider_normal.ktx2",
+      "sha256": "502992968afa0385e6ca431ba161b31b2fcf97f1ef21aa28f50e6c6437264017"
+    },
+    "assets/textures/enemies/goblin_raider_orm.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 579436,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/enemies/goblin_raider_orm.ktx2",
+      "sha256": "21c6be2f75dfda4c21db2f5d650d3c5c91366e42113bdec9f090b6b81a238bd3"
+    },
+    "assets/textures/enemies/orc_marauder_baseColor.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 625930,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/enemies/orc_marauder_baseColor.ktx2",
+      "sha256": "1a8b684f553fe430f67fea158223cdafde839bd6f4648b339f4042a9892d252a"
+    },
+    "assets/textures/enemies/orc_marauder_emissive.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 50728,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/enemies/orc_marauder_emissive.ktx2",
+      "sha256": "6232cb86bbc991c634ed56613ade4ab271eee670e798d1579fb1369282623f3c"
+    },
+    "assets/textures/enemies/orc_marauder_normal.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 791501,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/enemies/orc_marauder_normal.ktx2",
+      "sha256": "552bd76a1a51ae32caf27196654f878171d15c2b5985cdb58bde568cfe4bf8ad"
+    },
+    "assets/textures/enemies/orc_marauder_orm.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 650186,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/enemies/orc_marauder_orm.ktx2",
+      "sha256": "cbaf939c14907970961c15d90a4f5a93536535165b45327fa9c39025a97b389d"
+    },
+    "assets/textures/enemies/skeleton_sapper_baseColor.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 538155,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/enemies/skeleton_sapper_baseColor.ktx2",
+      "sha256": "3a3706894249c22dc81dc2e5d5bef180bf914f6d7873388051c534fb3fe29ce6"
+    },
+    "assets/textures/enemies/skeleton_sapper_emissive.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 56143,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/enemies/skeleton_sapper_emissive.ktx2",
+      "sha256": "d2b2fea5a30c6649474684b056f47f026f0f943e126345f546cff901ebd53268"
+    },
+    "assets/textures/enemies/skeleton_sapper_normal.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 862075,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/enemies/skeleton_sapper_normal.ktx2",
+      "sha256": "5601e6427c84a217eed21dfb85b2858fe8a0f2606faed87d800ac897079cea2b"
+    },
+    "assets/textures/enemies/skeleton_sapper_orm.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 605087,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/enemies/skeleton_sapper_orm.ktx2",
+      "sha256": "5a984392f40d99f05154ce0a6d455b82a9b3878ee307bca0899955375100818b"
+    },
+    "assets/textures/enemies/troll_brute_baseColor.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 654765,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/enemies/troll_brute_baseColor.ktx2",
+      "sha256": "29defa1986deddc6b979474b78b4092d86aca001fd0c542c7d27eb08f90c1b93"
+    },
+    "assets/textures/enemies/troll_brute_emissive.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 62882,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/enemies/troll_brute_emissive.ktx2",
+      "sha256": "d1e2ad5e356c33697c1f89a9571f8f939528824ac935428ff99f5193988c849a"
+    },
+    "assets/textures/enemies/troll_brute_normal.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 710880,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/enemies/troll_brute_normal.ktx2",
+      "sha256": "9de1e8f1f4ac17f1bceddfa4143039785a7b7432248cd0d0cce0d51048c367af"
+    },
+    "assets/textures/enemies/troll_brute_orm.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 613448,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/enemies/troll_brute_orm.ktx2",
+      "sha256": "0e1f83445ed78312e938e74bb2c293a64070b666ccb72acea47c1d64b940203d"
+    },
+    "assets/textures/structures/keep_atlas_baseColor.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 2229449,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/structures/keep_atlas_baseColor.ktx2",
+      "sha256": "2ba01729ed3fdc42e909e256ddc5561a7a10fc73c50d57395f8038f4d26f9cde"
+    },
+    "assets/textures/structures/keep_atlas_emissive.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 50021,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/structures/keep_atlas_emissive.ktx2",
+      "sha256": "b3d73e0cde2178727c1e4abf44292087e673c098ed0e494dcb62d757614d891e"
+    },
+    "assets/textures/structures/keep_atlas_normal.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 2996471,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/structures/keep_atlas_normal.ktx2",
+      "sha256": "353b5c345666b4bf0d6c3f37a49ab6a9219c76319ec38c38da1bdecce1c693cf"
+    },
+    "assets/textures/structures/keep_atlas_orm.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 2182368,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/structures/keep_atlas_orm.ktx2",
+      "sha256": "a7b3dce0748e04dadafc6e9ad72e5a27b4f9ca5c9d7d3702741c035513396191"
+    },
+    "assets/textures/structures/rift_portal_stone_baseColor.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 593376,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/structures/rift_portal_stone_baseColor.ktx2",
+      "sha256": "e79f8a5a90daa66abaa68d10c56f7ff837b6a64e605137d254ea27410235b724"
+    },
+    "assets/textures/structures/rift_portal_stone_emissive.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 186225,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/structures/rift_portal_stone_emissive.ktx2",
+      "sha256": "0ecb86f342ff858c135f8b14eb164f4f0f6726853cb543759eb8bb6df2ad2e8c"
+    },
+    "assets/textures/structures/rift_portal_stone_normal.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 776449,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/structures/rift_portal_stone_normal.ktx2",
+      "sha256": "e94b3d2d8fa17c1e11ef302f9a69f96f9ca1e29953a8e46ee27aa12ef038dcec"
+    },
+    "assets/textures/structures/rift_portal_stone_orm.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 644001,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/structures/rift_portal_stone_orm.ktx2",
+      "sha256": "16b1c6e184ab7ae395594742e9801322158fcf988d14a376e4e3dd67dd0a634e"
+    },
+    "assets/textures/structures/rift_portal_vortex_baseColor.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 92747,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/structures/rift_portal_vortex_baseColor.ktx2",
+      "sha256": "2734b4ebdf39bae1fd5286935df8d1def042c3ef2ca4a56967eb34e0473dca12"
+    },
+    "assets/textures/structures/rift_portal_vortex_emissive.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 119187,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/structures/rift_portal_vortex_emissive.ktx2",
+      "sha256": "b116725364c35dcfe227ecffcdaa56b629dcc4150e9d267a3d07b4082e02c14a"
+    },
+    "assets/textures/structures/vr_table_deck_baseColor.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 1324222,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/structures/vr_table_deck_baseColor.ktx2",
+      "sha256": "e1783ef66ee7ff1be36913a0b09f590b06d9bf3b90ed5762dac09a0c2b8979a5"
+    },
+    "assets/textures/structures/vr_table_deck_normal.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 1866770,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/structures/vr_table_deck_normal.ktx2",
+      "sha256": "38325f21a4b77c06221d4d1baf16361d82a8d1a049ce23c94f785429cabb048b"
+    },
+    "assets/textures/structures/vr_table_deck_orm.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 1307594,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/structures/vr_table_deck_orm.ktx2",
+      "sha256": "9a8de861157a5c763c25c7d52cd20e0596505787b383976eb0cde4edbfadf0a3"
+    },
+    "assets/textures/structures/vr_table_frame_baseColor.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 2047811,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/structures/vr_table_frame_baseColor.ktx2",
+      "sha256": "b169a279ec0c44e453330e3f5fc0e4222278f4006312034e556c9d77b3f45b8d"
+    },
+    "assets/textures/structures/vr_table_frame_emissive.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 124116,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/structures/vr_table_frame_emissive.ktx2",
+      "sha256": "2035ca508a0453ed2a70ecc9bc09d0beb7397fc72cfef285018ed4fadf207474"
+    },
+    "assets/textures/structures/vr_table_frame_normal.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 2419258,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/structures/vr_table_frame_normal.ktx2",
+      "sha256": "03801528d35221d98fe2b5b106c480950b8a1eae003b5d6cb4cec8daa6ac3e0a"
+    },
+    "assets/textures/structures/vr_table_frame_orm.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 2021599,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/structures/vr_table_frame_orm.ktx2",
+      "sha256": "3ff4f8b8cf1c4867a606c045c0949803d72e279e7cd1fb8ac5ea924b5633a24b"
+    },
+    "assets/textures/structures/war_chest_atlas_baseColor.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 538711,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/structures/war_chest_atlas_baseColor.ktx2",
+      "sha256": "20ed328ec6378d100213d16f180cdf631c752e2bf5b25aabdea29a868455d24d"
+    },
+    "assets/textures/structures/war_chest_atlas_normal.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 662931,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/structures/war_chest_atlas_normal.ktx2",
+      "sha256": "548c154a4443b35c1266ac032f92e84d7b7e305becea952044abc783916849f4"
+    },
+    "assets/textures/structures/war_chest_atlas_orm.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 558825,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/structures/war_chest_atlas_orm.ktx2",
+      "sha256": "429a06bf0acb8f8b2063a1c91986858efa6f073e214bed38649704140e3f8e5a"
+    },
+    "assets/textures/weapons/arrow_baseColor.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 190993,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/weapons/arrow_baseColor.ktx2",
+      "sha256": "4b9852c1916a31039458ff95022050659622eadb973698315d72f40f1fbc8f12"
+    },
+    "assets/textures/weapons/arrow_normal.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 331490,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/weapons/arrow_normal.ktx2",
+      "sha256": "cd562d717c9decd8e18153729669c30c71cba7e339a8119b50502a883dde4298"
+    },
+    "assets/textures/weapons/arrow_orm.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 206822,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/weapons/arrow_orm.ktx2",
+      "sha256": "a32a7833b4cb1f9b667dff646c9e47ba967e58690c98281b9304f55825e08b67"
+    },
+    "assets/textures/weapons/bow_baseColor.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 547103,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/weapons/bow_baseColor.ktx2",
+      "sha256": "1bd4eefc501ec618e7d935deb0977e3cd4991a655ff9d9d2d1e38d50db24b358"
+    },
+    "assets/textures/weapons/bow_emissive.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 122548,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/weapons/bow_emissive.ktx2",
+      "sha256": "a5bdef276fce6c61ba6b352b516a1d212aa75a2726343eb8300f98eb289d4209"
+    },
+    "assets/textures/weapons/bow_normal.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 859517,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/weapons/bow_normal.ktx2",
+      "sha256": "22196cd6f6b91bc126b5ad9ce18d80d2264f5f9965ac3bccb2765aa442c76cc4"
+    },
+    "assets/textures/weapons/bow_orm.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 554891,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/weapons/bow_orm.ktx2",
+      "sha256": "ce62f9c7050ab66380974b5d699254f5f78d4d3254f596309bf35b44f111ff18"
+    },
+    "assets/textures/weapons/handgun_baseColor.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 451021,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/weapons/handgun_baseColor.ktx2",
+      "sha256": "aaa008c8c02c198d07c7c8139c5de2d51a289f0c87b78b8780531ebdf0273159"
+    },
+    "assets/textures/weapons/handgun_emissive.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 16128,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/weapons/handgun_emissive.ktx2",
+      "sha256": "78f224433c9da5b0abfa19f0e93ad345817d869e49c10691d5f5c49168f9cff3"
+    },
+    "assets/textures/weapons/handgun_normal.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 700934,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/weapons/handgun_normal.ktx2",
+      "sha256": "6c40eaf39c657e343e1389c82ae0ba845ede4ffe180a0cdccf5b436e3f6c8871"
+    },
+    "assets/textures/weapons/handgun_orm.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 451121,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/weapons/handgun_orm.ktx2",
+      "sha256": "d2d39fb4ae4178e49187ad8c8414263251f368eaeacab92da2e17bb2d9d14c2b"
+    },
+    "assets/textures/weapons/shell_baseColor.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 288237,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/weapons/shell_baseColor.ktx2",
+      "sha256": "e85a161e90b3045fd7be92df420fe311d94e9352d3a5ce8a747f24c22ba9a5a0"
+    },
+    "assets/textures/weapons/shell_normal.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 588814,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/weapons/shell_normal.ktx2",
+      "sha256": "310317b55e50fa364cdbb89fc3b719e8bcb93605e9826d9b0df273888c49a54f"
+    },
+    "assets/textures/weapons/shell_orm.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 249763,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/weapons/shell_orm.ktx2",
+      "sha256": "a1fb668f958be92c654da9ed6e4c530227d212248c8a5fe932fdd2662b0e1b07"
+    },
+    "assets/textures/weapons/spear_baseColor.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 506983,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/weapons/spear_baseColor.ktx2",
+      "sha256": "c17b6539ab1dccc15961945fbb317998d52062cfdb31ff47a1369a774ef07ee5"
+    },
+    "assets/textures/weapons/spear_emissive.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 6244,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/weapons/spear_emissive.ktx2",
+      "sha256": "dffe4774d63c90442761640a710eceae988d47d863ab38f49a6a9a294e6e6eea"
+    },
+    "assets/textures/weapons/spear_normal.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 750643,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/weapons/spear_normal.ktx2",
+      "sha256": "3ef5307007d3c765ecac01fac34fc40bc08aba3ff94e105da461ea3697c6ce7f"
+    },
+    "assets/textures/weapons/spear_orm.ktx2": {
+      "approval_status": "approved_by_owner",
+      "bytes": 450038,
+      "category": "texture_ktx2",
+      "path": "./assets/textures/weapons/spear_orm.ktx2",
+      "sha256": "854f47c1d3c98772206f9715eea9a7f013f9b55e9b8566b7dcd25af51bfbd26d"
+    },
+    "assets/ui/war-chest-icons.json": {
+      "approval_status": "approved_by_owner",
+      "bytes": 7961,
+      "category": "ui_atlas",
+      "path": "./assets/ui/war-chest-icons.json",
+      "sha256": "1f99cac44487fcb05ddc99afb61f25313b3c5fdd5f684da5296290b11bb1666d"
+    },
+    "assets/ui/war-chest-icons.png": {
+      "approval_status": "approved_by_owner",
+      "bytes": 1039958,
+      "category": "ui_atlas",
+      "path": "./assets/ui/war-chest-icons.png",
+      "sha256": "30b20f3314084e05b9595ed98d588c0a1bde8fd3a8a7ca578ca75748a2f37577"
+    },
+    "icons/icon-192.png": {
+      "approval_status": "approved_by_owner",
+      "bytes": 71072,
+      "category": "pwa_icon",
+      "path": "./icons/icon-192.png",
+      "sha256": "1b841b02f38ac6fd9b254f5b14133be280cf88d0f373a8da6b4dba30e8a8c643"
+    },
+    "icons/icon-512.png": {
+      "approval_status": "approved_by_owner",
+      "bytes": 505017,
+      "category": "pwa_icon",
+      "path": "./icons/icon-512.png",
+      "sha256": "425dc509a06c5288d10bc76d712c130dce83bc2e211ae0021a8be3380577eaa8"
+    },
+    "icons/icon-maskable-512.png": {
+      "approval_status": "approved_by_owner",
+      "bytes": 445675,
+      "category": "pwa_icon",
+      "path": "./icons/icon-maskable-512.png",
+      "sha256": "a4e39e80c3e480810ede1c3f0808d11728640adea3ff0424957bae8be21195c7"
+    }
+  },
+  "models": {
+    "arrow": "./assets/models/weapons/arrow.glb",
+    "bow": "./assets/models/weapons/bow.glb",
+    "defense_corner_post": "./assets/models/defenses/defense_corner_post.glb",
+    "defense_splinter_chip_a": "./assets/models/defenses/defense_splinter_chip_a.glb",
+    "defense_splinter_chip_b": "./assets/models/defenses/defense_splinter_chip_b.glb",
+    "defense_splinter_chip_c": "./assets/models/defenses/defense_splinter_chip_c.glb",
+    "goblin_raider": "./assets/models/enemies/goblin_raider.glb",
+    "handgun": "./assets/models/weapons/handgun.glb",
+    "keep": "./assets/models/structures/keep.glb",
+    "orc_marauder": "./assets/models/enemies/orc_marauder.glb",
+    "rift_portal": "./assets/models/structures/rift_portal.glb",
+    "shell": "./assets/models/weapons/shell.glb",
+    "skeleton_sapper": "./assets/models/enemies/skeleton_sapper.glb",
+    "spear": "./assets/models/weapons/spear.glb",
+    "troll_brute": "./assets/models/enemies/troll_brute.glb",
+    "vr_table": "./assets/models/structures/vr_table.glb",
+    "war_chest": "./assets/models/structures/war_chest.glb",
+    "wooden_fence_breached": "./assets/models/defenses/wooden_fence_breached.glb",
+    "wooden_fence_intact": "./assets/models/defenses/wooden_fence_intact.glb",
+    "wooden_fence_splintered": "./assets/models/defenses/wooden_fence_splintered.glb",
+    "wooden_wall_breached": "./assets/models/defenses/wooden_wall_breached.glb",
+    "wooden_wall_intact": "./assets/models/defenses/wooden_wall_intact.glb",
+    "wooden_wall_splintered": "./assets/models/defenses/wooden_wall_splintered.glb"
+  },
+  "schema_version": 1,
+  "textures": {
+    "defenses/defense_trim_baseColor.ktx2": "./assets/textures/defenses/defense_trim_baseColor.ktx2",
+    "defenses/defense_trim_normal.ktx2": "./assets/textures/defenses/defense_trim_normal.ktx2",
+    "defenses/defense_trim_orm.ktx2": "./assets/textures/defenses/defense_trim_orm.ktx2",
+    "enemies/goblin_raider_baseColor.ktx2": "./assets/textures/enemies/goblin_raider_baseColor.ktx2",
+    "enemies/goblin_raider_emissive.ktx2": "./assets/textures/enemies/goblin_raider_emissive.ktx2",
+    "enemies/goblin_raider_normal.ktx2": "./assets/textures/enemies/goblin_raider_normal.ktx2",
+    "enemies/goblin_raider_orm.ktx2": "./assets/textures/enemies/goblin_raider_orm.ktx2",
+    "enemies/orc_marauder_baseColor.ktx2": "./assets/textures/enemies/orc_marauder_baseColor.ktx2",
+    "enemies/orc_marauder_emissive.ktx2": "./assets/textures/enemies/orc_marauder_emissive.ktx2",
+    "enemies/orc_marauder_normal.ktx2": "./assets/textures/enemies/orc_marauder_normal.ktx2",
+    "enemies/orc_marauder_orm.ktx2": "./assets/textures/enemies/orc_marauder_orm.ktx2",
+    "enemies/skeleton_sapper_baseColor.ktx2": "./assets/textures/enemies/skeleton_sapper_baseColor.ktx2",
+    "enemies/skeleton_sapper_emissive.ktx2": "./assets/textures/enemies/skeleton_sapper_emissive.ktx2",
+    "enemies/skeleton_sapper_normal.ktx2": "./assets/textures/enemies/skeleton_sapper_normal.ktx2",
+    "enemies/skeleton_sapper_orm.ktx2": "./assets/textures/enemies/skeleton_sapper_orm.ktx2",
+    "enemies/troll_brute_baseColor.ktx2": "./assets/textures/enemies/troll_brute_baseColor.ktx2",
+    "enemies/troll_brute_emissive.ktx2": "./assets/textures/enemies/troll_brute_emissive.ktx2",
+    "enemies/troll_brute_normal.ktx2": "./assets/textures/enemies/troll_brute_normal.ktx2",
+    "enemies/troll_brute_orm.ktx2": "./assets/textures/enemies/troll_brute_orm.ktx2",
+    "structures/keep_atlas_baseColor.ktx2": "./assets/textures/structures/keep_atlas_baseColor.ktx2",
+    "structures/keep_atlas_emissive.ktx2": "./assets/textures/structures/keep_atlas_emissive.ktx2",
+    "structures/keep_atlas_normal.ktx2": "./assets/textures/structures/keep_atlas_normal.ktx2",
+    "structures/keep_atlas_orm.ktx2": "./assets/textures/structures/keep_atlas_orm.ktx2",
+    "structures/rift_portal_stone_baseColor.ktx2": "./assets/textures/structures/rift_portal_stone_baseColor.ktx2",
+    "structures/rift_portal_stone_emissive.ktx2": "./assets/textures/structures/rift_portal_stone_emissive.ktx2",
+    "structures/rift_portal_stone_normal.ktx2": "./assets/textures/structures/rift_portal_stone_normal.ktx2",
+    "structures/rift_portal_stone_orm.ktx2": "./assets/textures/structures/rift_portal_stone_orm.ktx2",
+    "structures/rift_portal_vortex_baseColor.ktx2": "./assets/textures/structures/rift_portal_vortex_baseColor.ktx2",
+    "structures/rift_portal_vortex_emissive.ktx2": "./assets/textures/structures/rift_portal_vortex_emissive.ktx2",
+    "structures/vr_table_deck_baseColor.ktx2": "./assets/textures/structures/vr_table_deck_baseColor.ktx2",
+    "structures/vr_table_deck_normal.ktx2": "./assets/textures/structures/vr_table_deck_normal.ktx2",
+    "structures/vr_table_deck_orm.ktx2": "./assets/textures/structures/vr_table_deck_orm.ktx2",
+    "structures/vr_table_frame_baseColor.ktx2": "./assets/textures/structures/vr_table_frame_baseColor.ktx2",
+    "structures/vr_table_frame_emissive.ktx2": "./assets/textures/structures/vr_table_frame_emissive.ktx2",
+    "structures/vr_table_frame_normal.ktx2": "./assets/textures/structures/vr_table_frame_normal.ktx2",
+    "structures/vr_table_frame_orm.ktx2": "./assets/textures/structures/vr_table_frame_orm.ktx2",
+    "structures/war_chest_atlas_baseColor.ktx2": "./assets/textures/structures/war_chest_atlas_baseColor.ktx2",
+    "structures/war_chest_atlas_normal.ktx2": "./assets/textures/structures/war_chest_atlas_normal.ktx2",
+    "structures/war_chest_atlas_orm.ktx2": "./assets/textures/structures/war_chest_atlas_orm.ktx2",
+    "weapons/arrow_baseColor.ktx2": "./assets/textures/weapons/arrow_baseColor.ktx2",
+    "weapons/arrow_normal.ktx2": "./assets/textures/weapons/arrow_normal.ktx2",
+    "weapons/arrow_orm.ktx2": "./assets/textures/weapons/arrow_orm.ktx2",
+    "weapons/bow_baseColor.ktx2": "./assets/textures/weapons/bow_baseColor.ktx2",
+    "weapons/bow_emissive.ktx2": "./assets/textures/weapons/bow_emissive.ktx2",
+    "weapons/bow_normal.ktx2": "./assets/textures/weapons/bow_normal.ktx2",
+    "weapons/bow_orm.ktx2": "./assets/textures/weapons/bow_orm.ktx2",
+    "weapons/handgun_baseColor.ktx2": "./assets/textures/weapons/handgun_baseColor.ktx2",
+    "weapons/handgun_emissive.ktx2": "./assets/textures/weapons/handgun_emissive.ktx2",
+    "weapons/handgun_normal.ktx2": "./assets/textures/weapons/handgun_normal.ktx2",
+    "weapons/handgun_orm.ktx2": "./assets/textures/weapons/handgun_orm.ktx2",
+    "weapons/shell_baseColor.ktx2": "./assets/textures/weapons/shell_baseColor.ktx2",
+    "weapons/shell_normal.ktx2": "./assets/textures/weapons/shell_normal.ktx2",
+    "weapons/shell_orm.ktx2": "./assets/textures/weapons/shell_orm.ktx2",
+    "weapons/spear_baseColor.ktx2": "./assets/textures/weapons/spear_baseColor.ktx2",
+    "weapons/spear_emissive.ktx2": "./assets/textures/weapons/spear_emissive.ktx2",
+    "weapons/spear_normal.ktx2": "./assets/textures/weapons/spear_normal.ktx2",
+    "weapons/spear_orm.ktx2": "./assets/textures/weapons/spear_orm.ktx2"
+  },
+  "ui": {
+    "atlasImage": "./assets/ui/war-chest-icons.png",
+    "atlasMeta": "./assets/ui/war-chest-icons.json"
+  }
+}

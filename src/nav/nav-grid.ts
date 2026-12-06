@@ -330,6 +330,7 @@ export function createArenaNavGrid(config: NavGridConfig): ArenaNavGrid {
       const rowOffset = row * cols;
       const hasSouth = row < lastRow;
       const hasNorth = row > 0;
+      const interiorRow = hasNorth && hasSouth;
       for (let col = 0; col < cols; col += 1) {
         const idx = rowOffset + col;
         if ((isGoalGrid[idx] as number) === 1) {
@@ -344,13 +345,95 @@ export function createArenaNavGrid(config: NavGridConfig): ArenaNavGrid {
         let bestDirX = 0;
         let bestDirZ = 0;
 
-        const hasEast = col < lastCol;
-        const hasWest = col > 0;
-
         const eastIdx = idx + 1;
         const westIdx = idx - 1;
         const southIdx = idx + cols;
         const northIdx = idx - cols;
+
+        if (interiorRow && col > 0 && col < lastCol) {
+          let d = distField[eastIdx] as number;
+          if (d < bestDist) {
+            bestDist = d - DIST_TIE_EPSILON;
+            bestNeighbor = eastIdx;
+            bestDirX = 1;
+            bestDirZ = 0;
+          }
+          d = distField[westIdx] as number;
+          if (d < bestDist) {
+            bestDist = d - DIST_TIE_EPSILON;
+            bestNeighbor = westIdx;
+            bestDirX = -1;
+            bestDirZ = 0;
+          }
+          d = distField[southIdx] as number;
+          if (d < bestDist) {
+            bestDist = d - DIST_TIE_EPSILON;
+            bestNeighbor = southIdx;
+            bestDirX = 0;
+            bestDirZ = 1;
+          }
+          d = distField[northIdx] as number;
+          if (d < bestDist) {
+            bestDist = d - DIST_TIE_EPSILON;
+            bestNeighbor = northIdx;
+            bestDirX = 0;
+            bestDirZ = -1;
+          }
+
+          const eastWall = (isWallGrid[eastIdx] as number) !== 0;
+          const westWall = (isWallGrid[westIdx] as number) !== 0;
+          const southWall = (isWallGrid[southIdx] as number) !== 0;
+          const northWall = (isWallGrid[northIdx] as number) !== 0;
+
+          if (!(eastWall && southWall)) {
+            const nIdx = southIdx + 1;
+            d = distField[nIdx] as number;
+            if (d < bestDist) {
+              bestDist = d - DIST_TIE_EPSILON;
+              bestNeighbor = nIdx;
+              bestDirX = diagDirX;
+              bestDirZ = diagDirZ;
+            }
+          }
+          if (!(eastWall && northWall)) {
+            const nIdx = northIdx + 1;
+            d = distField[nIdx] as number;
+            if (d < bestDist) {
+              bestDist = d - DIST_TIE_EPSILON;
+              bestNeighbor = nIdx;
+              bestDirX = diagDirX;
+              bestDirZ = -diagDirZ;
+            }
+          }
+          if (!(westWall && southWall)) {
+            const nIdx = southIdx - 1;
+            d = distField[nIdx] as number;
+            if (d < bestDist) {
+              bestDist = d - DIST_TIE_EPSILON;
+              bestNeighbor = nIdx;
+              bestDirX = -diagDirX;
+              bestDirZ = diagDirZ;
+            }
+          }
+          if (!(westWall && northWall)) {
+            const nIdx = northIdx - 1;
+            d = distField[nIdx] as number;
+            if (d < bestDist) {
+              bestDist = d - DIST_TIE_EPSILON;
+              bestNeighbor = nIdx;
+              bestDirX = -diagDirX;
+              bestDirZ = -diagDirZ;
+            }
+          }
+
+          dirX[idx] = bestDirX;
+          dirZ[idx] = bestDirZ;
+          nextCellGrid[idx] = bestNeighbor;
+          continue;
+        }
+
+        const hasEast = col < lastCol;
+        const hasWest = col > 0;
 
         const eastWall = hasEast && (isWallGrid[eastIdx] as number) !== 0;
         const westWall = hasWest && (isWallGrid[westIdx] as number) !== 0;

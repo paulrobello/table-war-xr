@@ -1,0 +1,39 @@
+{
+  "cue": "ballista-crank-fire",
+  "started_at_utc": "2026-12-06T05:48:08+00:00",
+  "provider": "ElevenLabs",
+  "url": "https://api.elevenlabs.io/v1/sound-generation?output_format=mp3_44100_128",
+  "request": {
+    "text": "Giant heavy siege crossbow and ballista firing a massive iron bolt: loud explosive bowstring twang, heavy wooden catapult release thwack and fast deep bolt launch whoosh fired immediately, isolated dark-fantasy game sound effect with no music or speech",
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.6,
+    "loop": false,
+    "model_id": "eleven_text_to_sound_v2"
+  },
+  "retry_reason": "Owner review: take-02 had only crank sound with no bowstring snap; re-prompted to lead directly with loud siege crossbow twang, release thwack, and bolt launch.",
+  "billing_preflight": {
+    "observed_at_utc": "2026-12-06T05:48:08+00:00",
+    "tier": "starter",
+    "status": "active",
+    "character_count": 59,
+    "character_limit": 85686,
+    "next_character_count_reset_unix": 1799205910,
+    "max_credit_limit_extension": 0,
+    "can_extend_character_limit": false,
+    "overage": {
+      "amount": "0",
+      "currency": "usd"
+    }
+  },
+  "rights": {
+    "plan": "starter",
+    "account_status": "active",
+    "use": "Paid plan permits commercial incorporation into a game, subject to terms and prohibited-use policy. Private project review only for isolated clips. Standalone distribution and public sample libraries are outside this review package.",
+    "terms": [
+      "https://elevenlabs.io/terms-of-use",
+      "https://elevenlabs.io/elevenapi-terms",
+      "https://elevenlabs.io/creative-terms",
+      "https://elevenlabs.io/docs/overview/administration/billing"
+    ]
+  }
+}

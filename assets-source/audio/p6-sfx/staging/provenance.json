@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project": "table-war-xr",
   "phase": "P6-T5",
-  "generated_at_utc": "2026-12-06T05:44:35+00:00",
+  "generated_at_utc": "2026-12-06T05:48:15+00:00",
   "approval_status": "pending_owner_review",
   "approved_by": null,
   "approved_at_utc": null,
@@ -34,9 +34,9 @@
     "included_credit_limit": 85686,
     "opening_character_count": 12759,
     "opening_observed_at_utc": "2026-12-06T02:01:22+00:00",
-    "final_character_count": 45,
-    "final_observed_at_utc": "2026-12-06T05:41:38+00:00",
-    "remaining_credits": 85641,
+    "final_character_count": 59,
+    "final_observed_at_utc": "2026-12-06T05:48:11+00:00",
+    "remaining_credits": 85627,
     "max_credit_limit_extension": 0,
     "can_extend_character_limit": false,
     "overage": {
@@ -45,20 +45,20 @@
     },
     "initial_takes": 20,
     "initial_character_cost_sum": 277,
-    "retry_takes": 6,
-    "retry_character_cost_sum": 73,
-    "total_character_cost_sum": 350,
-    "meter_delta": -12714,
+    "retry_takes": 9,
+    "retry_character_cost_sum": 100,
+    "total_character_cost_sum": 377,
+    "meter_delta": -12700,
     "reconciliation": "Tracks opening/final subscription meter against sum of HTTP character-cost headers across archived takes."
   },
   "toolchain": {
     "ffmpeg": "ffmpeg version 9.1 Copyright (c) 2000-2026 the FFmpeg developers",
-    "contract_sha256": "879e323baa5e10a2b010efc146cd3867a5d6014233f22cfba96358e893113c56",
+    "contract_sha256": "85b394e01443fa5d04556179df83a646887509747ffe5f202cc6c14b31198417",
     "mastering_script": "scripts/assets/master-p6-sfx.py",
     "master_p6_sfx_sha256": "f4af450c248f389b9c21cf743266654a025b186442fe60bae96ae195d4c651cf",
     "master_sfx_sha256": "2f50c17d4e57fe8f824a525d8c02e056e124492eb4a6968c9a96940f0d0fd2fb",
     "generate_sfx_sha256": "2d3be4735fa6fa861a9d110ad05a548a48731b0ed2f4f9d763907ea990aa7b08",
-    "catalog_sha256": "15fa31c0f8c1953861e44104a261bfa8b898e9efeb6146568b1908fa93995e10"
+    "catalog_sha256": "ac09425e247f01626733af15e9398456e042ceedd847d77f9dd33082f2155761"
   },
   "delivery": {
     "sample_rate_hz": 48000,
@@ -230,47 +230,47 @@
       "id": "blade-heavy-whoosh",
       "family": "melee-blades",
       "label": "Heavy blade whoosh",
-      "take": "take-02",
+      "take": "take-03",
       "model_id": "eleven_text_to_sound_v2",
-      "text": "Heavy battle axe and broadsword swung powerfully through the air, deep low-pitched wind rush and weighty air-cutting whoosh with subtle dark steel resonance, no whistle or high-pitched tone, single crisp swing, isolated dark-fantasy game sound effect with no music or speech",
+      "text": "Single heavy melee weapon swung fast through empty air, deep low-pitched air-cutting wind whoosh fading cleanly into silence, misses target completely, no impact, no hit, no metal sound, isolated game sound effect with no music or speech",
       "duration_seconds": 0.7,
       "prompt_influence": 0.65,
       "loop": false,
-      "peak_limited": false,
+      "peak_limited": true,
       "approval_status": "pending_owner_review",
       "raw": {
-        "audio_file": "raw/blade-heavy-whoosh/take-02/response.mp3",
-        "audio_sha256": "da4837746daf2d15ac0faa4a10abeb52f196250c762873ce6353d095ea84581f",
+        "audio_file": "raw/blade-heavy-whoosh/take-03/response.mp3",
+        "audio_sha256": "d8fadd7e9c1feb784abcaaab51f0d7c7dafb4c8d2941e8a33bb1167fcaf73e3c",
         "bytes": 12163,
-        "request_sha256": "d31d2ed5a48b95a50ab85a10e0090f768e996a32f386de29cda0e7ed56fdee15",
-        "receipt_sha256": "524687387493f2b1e2fc0afe0d9957aadc26232bd4c81fa920272f0ca47a9161",
+        "request_sha256": "3ade593689898f6407c37d31e86c794639b6608fc99093fe716a49ba39dc8569",
+        "receipt_sha256": "55e66ff44bfff0c79dc20e6cf0b7ad92e9bbbd7c096e7e19bfd0a8784fa90d71",
         "character_cost": 7,
-        "integrated_lufs": -9.1,
-        "true_peak_dbtp": 1.9
+        "integrated_lufs": -15.9,
+        "true_peak_dbtp": -0.3
       },
       "master": {
         "file": "masters/blade-heavy-whoosh.flac",
-        "sha256": "855bf083f4683b3a9ed53b9bccdc169703ddcef9129f600144227e48782abfe1",
-        "bytes": 109509
+        "sha256": "8ab3c9671b024dea3f33d6c334a8d0f6b90856583e424d63e7598571f8ae205d",
+        "bytes": 54537
       },
       "derivatives": {
         "ogg": {
           "file": "blade-heavy-whoosh.ogg",
-          "sha256": "cf9e78fb85baf4a8b3477481b8eff430f6c400703105d4d03965af6297ebf42e",
-          "bytes": 6485,
-          "duration_seconds": 0.542,
-          "integrated_lufs": -16.0,
-          "true_peak_dbtp": -3.7,
-          "mono_loss_db": 0.09
+          "sha256": "d52d6f07319ac7f5d334b3f04f3efc87ea3205ce69a60ff719c1516480ee5e0e",
+          "bytes": 3318,
+          "duration_seconds": 0.302,
+          "integrated_lufs": -17.5,
+          "true_peak_dbtp": -1.1,
+          "mono_loss_db": 0.01
         },
         "mp3": {
           "file": "blade-heavy-whoosh.mp3",
-          "sha256": "6abf4b688bb493323802f62525bee863b68274b94044f1ba9f28433359bdc860",
-          "bytes": 9645,
-          "duration_seconds": 0.542,
-          "integrated_lufs": -16.3,
-          "true_peak_dbtp": -4.3,
-          "mono_loss_db": 0.16
+          "sha256": "a09bda0fb676d829a597c7e59eee4bd3131b3be34fadba028b943a76b4896dac",
+          "bytes": 5805,
+          "duration_seconds": 0.302,
+          "integrated_lufs": -18.1,
+          "true_peak_dbtp": -1.6,
+          "mono_loss_db": 0.01
         }
       }
     },
@@ -470,47 +470,47 @@
       "id": "grenade-ignite-hiss",
       "family": "alchemical-grenade",
       "label": "Pin-pull / ignite hiss",
-      "take": "take-02",
+      "take": "take-03",
       "model_id": "eleven_text_to_sound_v2",
-      "text": "Loud crisp metallic pin pulled from an iron grenade with a sharp clink, immediately followed by a bright roaring flint spark flare and loud sizzling fuse ignition hiss, full presence, isolated dark-fantasy game sound effect with no music or speech",
+      "text": "Strike a heavy match and light a gunpowder fuse: crisp match scratch followed immediately by a smooth steady white-noise flame flare and loud continuous burning fuse hiss, no chirping or clicking, isolated game sound effect with no music or speech",
       "duration_seconds": 0.8,
       "prompt_influence": 0.65,
       "loop": false,
-      "peak_limited": false,
+      "peak_limited": true,
       "approval_status": "pending_owner_review",
       "raw": {
-        "audio_file": "raw/grenade-ignite-hiss/take-02/response.mp3",
-        "audio_sha256": "83eb306facd5c9a7c41655bb7a0333b14a4b01e2d8dfa5a805a243006a569c7a",
+        "audio_file": "raw/grenade-ignite-hiss/take-03/response.mp3",
+        "audio_sha256": "fc41b69163d95bf012133a84a8fcb562c3e51fffa646decfef450634fff9af2c",
         "bytes": 13835,
-        "request_sha256": "eb35f21312f47bb6e10226e60132ff001b0e5d498f05bdcc4801e101dc9e8de6",
-        "receipt_sha256": "a06c7c33726f79070b552e4b0b25541676163f0d84af6b40cc06b3939286857a",
+        "request_sha256": "11f44a636cd6351022861e59692114aaf27f68bbb0c76892cb7cc91a501b617e",
+        "receipt_sha256": "bbc5e47b5d67a3efef02af391e4c8d2737bd38cb12dbf0fced1b355193482219",
         "character_cost": 8,
-        "integrated_lufs": -14.7,
-        "true_peak_dbtp": -1.1
+        "integrated_lufs": -15.7,
+        "true_peak_dbtp": 0.7
       },
       "master": {
         "file": "masters/grenade-ignite-hiss.flac",
-        "sha256": "32b9ddab262494429b67813e05fe9d5ee2e4ad0a3c957756bdad5bce8e9e146e",
-        "bytes": 91115
+        "sha256": "66a952258614f1b26b50a949835801836211530f97407e291262ec27ac4532bc",
+        "bytes": 118554
       },
       "derivatives": {
         "ogg": {
           "file": "grenade-ignite-hiss.ogg",
-          "sha256": "8cda42d62ceac9df9ea3b9b3a84fce986cc4db2d75de233df0492258ec966666",
-          "bytes": 5519,
-          "duration_seconds": 0.381,
-          "integrated_lufs": -16.0,
-          "true_peak_dbtp": -2.3,
-          "mono_loss_db": 3.47
+          "sha256": "f0ef0dfab4b1cb7e310499ce6f9211dba53660027abfe5e28d62c240aa925a24",
+          "bytes": 5263,
+          "duration_seconds": 0.502,
+          "integrated_lufs": -16.7,
+          "true_peak_dbtp": -1.1,
+          "mono_loss_db": 0.23
         },
         "mp3": {
           "file": "grenade-ignite-hiss.mp3",
-          "sha256": "0f14dd0a2926db2e55e695c367267f452afcbab9db4aac6a68797861f9f0529b",
-          "bytes": 6957,
-          "duration_seconds": 0.381,
-          "integrated_lufs": -16.1,
-          "true_peak_dbtp": -3.2,
-          "mono_loss_db": 3.41
+          "sha256": "7d8c3f6353f65aa8098df4cbe0233fa9f878dfc18ca2dd2aba0e07f181387c0e",
+          "bytes": 8877,
+          "duration_seconds": 0.502,
+          "integrated_lufs": -17.0,
+          "true_peak_dbtp": -1.3,
+          "mono_loss_db": 0.31
         }
       }
     },
@@ -854,47 +854,47 @@
       "id": "ballista-crank-fire",
       "family": "ballista",
       "label": "Ballista crank & bolt fire",
-      "take": "take-02",
+      "take": "take-03",
       "model_id": "eleven_text_to_sound_v2",
-      "text": "Siege ballista firing: two quick wooden ratchet clicks immediately releasing into a loud heavy bowstring snap, powerful wooden rail thwack, and fast heavy crossbow bolt launch whoosh firing forward, isolated dark-fantasy game sound effect with no music or speech",
-      "duration_seconds": 2.0,
+      "text": "Giant heavy siege crossbow and ballista firing a massive iron bolt: loud explosive bowstring twang, heavy wooden catapult release thwack and fast deep bolt launch whoosh fired immediately, isolated dark-fantasy game sound effect with no music or speech",
+      "duration_seconds": 1.2,
       "prompt_influence": 0.6,
       "loop": false,
       "peak_limited": false,
       "approval_status": "pending_owner_review",
       "raw": {
-        "audio_file": "raw/ballista-crank-fire/take-02/response.mp3",
-        "audio_sha256": "2cfa956b59045d3aa3907a3dc10daf5c26e61ade16bd1ba1593ecf47fd75797c",
-        "bytes": 33061,
-        "request_sha256": "a945cd11de07fa76f6178995e2ac67f6d6494357bfc1d1fc25a0fc24e0f3ee42",
-        "receipt_sha256": "c00ca311dd8dfae7e7028336865212e75f9b3dc49d8496c3dfaa5e53ca527fdb",
-        "character_cost": 20,
-        "integrated_lufs": -11.2,
-        "true_peak_dbtp": 1.6
+        "audio_file": "raw/ballista-crank-fire/take-03/response.mp3",
+        "audio_sha256": "42e43bde2d1e58591405de1c0ff5a6e6a2995164f15154f9dfbc17ec1acdffc9",
+        "bytes": 20105,
+        "request_sha256": "3983b3c6a443d8eb26319bb200be40ac3bec7683729a51337dad9f3b77cd0b3c",
+        "receipt_sha256": "b7528c8e38bfa2a84db6ddfd47244dceed649c01f7f401aa9e18b0a53aa92a5e",
+        "character_cost": 12,
+        "integrated_lufs": -9.9,
+        "true_peak_dbtp": 1.1
       },
       "master": {
         "file": "masters/ballista-crank-fire.flac",
-        "sha256": "fa5e33a0291440770866c18701acabcb6624e6684fb036834fddc4b4c200611c",
-        "bytes": 192811
+        "sha256": "726a31198dab24b7e132c2b3adb99dcc5167fa6cb1f86ce50008eeeadaea54ec",
+        "bytes": 135658
       },
       "derivatives": {
         "ogg": {
           "file": "ballista-crank-fire.ogg",
-          "sha256": "92e77df27a6c663f3eb12442a5ab4ee18f9b30e043fe50ea845a00c6d5e35ea5",
-          "bytes": 12028,
-          "duration_seconds": 1.007,
-          "integrated_lufs": -15.9,
-          "true_peak_dbtp": -4.8,
-          "mono_loss_db": 0.1
+          "sha256": "43d087ca124c147f685bc7de628d9fd450d958d24e2ecba8f0ad202d094cdd4d",
+          "bytes": 6517,
+          "duration_seconds": 0.727,
+          "integrated_lufs": -16.0,
+          "true_peak_dbtp": -2.0,
+          "mono_loss_db": 0.04
         },
         "mp3": {
           "file": "ballista-crank-fire.mp3",
-          "sha256": "2f7b439e0a11999fe554f1f641d3bef804f4c8d809b93d8794c88ac088f5ca4a",
-          "bytes": 16941,
-          "duration_seconds": 1.007,
-          "integrated_lufs": -17.8,
-          "true_peak_dbtp": -5.3,
-          "mono_loss_db": 0.13
+          "sha256": "5ac9f2f5158b7c9170a41a761984079831ef0acfbd1bbfc2c89b6d5296baea69",
+          "bytes": 12717,
+          "duration_seconds": 0.727,
+          "integrated_lufs": -16.4,
+          "true_peak_dbtp": -3.0,
+          "mono_loss_db": 0.06
         }
       }
     },

@@ -6,7 +6,7 @@
   "model_id": "eleven_text_to_sound_v2",
   "endpoint": "https://api.elevenlabs.io/v1/sound-generation",
   "output_format": "mp3_44100_128",
-  "max_attempts_per_cue": 2,
+  "max_attempts_per_cue": 3,
   "spend_authorization": {
     "authorized_by": "Paul Robello",
     "authorized_on": "2026-12-05",
@@ -300,9 +300,12 @@
       "retry_parameters": {
         "take-02": {
           "text": "Heavy battle axe and broadsword swung powerfully through the air, deep low-pitched wind rush and weighty air-cutting whoosh with subtle dark steel resonance, no whistle or high-pitched tone, single crisp swing, isolated dark-fantasy game sound effect with no music or speech"
+        },
+        "take-03": {
+          "text": "Single heavy melee weapon swung fast through empty air, deep low-pitched air-cutting wind whoosh fading cleanly into silence, misses target completely, no impact, no hit, no metal sound, isolated game sound effect with no music or speech"
         }
       },
-      "selected_take": "take-02"
+      "selected_take": "take-03"
     },
     {
       "id": "blade-cleave-sever",
@@ -361,9 +364,12 @@
       "retry_parameters": {
         "take-02": {
           "text": "Loud crisp metallic pin pulled from an iron grenade with a sharp clink, immediately followed by a bright roaring flint spark flare and loud sizzling fuse ignition hiss, full presence, isolated dark-fantasy game sound effect with no music or speech"
+        },
+        "take-03": {
+          "text": "Strike a heavy match and light a gunpowder fuse: crisp match scratch followed immediately by a smooth steady white-noise flame flare and loud continuous burning fuse hiss, no chirping or clicking, isolated game sound effect with no music or speech"
         }
       },
-      "selected_take": "take-02"
+      "selected_take": "take-03"
     },
     {
       "id": "grenade-fuse-sizzle",
@@ -461,9 +467,13 @@
       "retry_parameters": {
         "take-02": {
           "text": "Siege ballista firing: two quick wooden ratchet clicks immediately releasing into a loud heavy bowstring snap, powerful wooden rail thwack, and fast heavy crossbow bolt launch whoosh firing forward, isolated dark-fantasy game sound effect with no music or speech"
+        },
+        "take-03": {
+          "text": "Giant heavy siege crossbow and ballista firing a massive iron bolt: loud explosive bowstring twang, heavy wooden catapult release thwack and fast deep bolt launch whoosh fired immediately, isolated dark-fantasy game sound effect with no music or speech",
+          "duration_seconds": 1.2
         }
       },
-      "selected_take": "take-02"
+      "selected_take": "take-03"
     },
     {
       "id": "fireball-conjure-explode",

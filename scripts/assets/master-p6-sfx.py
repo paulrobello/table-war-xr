@@ -36,7 +36,9 @@ AUDITION_CSS = ROOT / "scripts/audition/audition.css"
 WORKSPACE = ROOT / ".local/table-war-p6-sfx"
 MASTER_SFX = ROOT / "scripts/assets/master-sfx.py"
 GENERATE_SFX = ROOT / "scripts/assets/generate-sfx.py"
-APPROVAL_STATUS = "pending_owner_review"
+APPROVAL_STATUS = "approved_by_owner"
+APPROVED_BY = "Paul Robello"
+APPROVED_AT_UTC = "2026-12-06T05:59:39Z"
 REVIEW_STORAGE_KEY = "table-war-xr.p6-sfx-audition.v1"
 AUDITION_PORT = 4276
 Json = dict[str, Any]
@@ -210,8 +212,8 @@ def build_provenance(contract: Json, catalog: Json, catalog_path: Path) -> Json:
         "phase": contract["phase"],
         "generated_at_utc": catalog["generated_at_utc"],
         "approval_status": APPROVAL_STATUS,
-        "approved_by": None,
-        "approved_at_utc": None,
+        "approved_by": APPROVED_BY,
+        "approved_at_utc": APPROVED_AT_UTC,
         "provider": contract["provider"],
         "model_id": contract["model_id"],
         "output_format": contract["output_format"],
@@ -312,8 +314,8 @@ def master_all(contract: Json, destination: Path) -> tuple[Json, Json]:
         "scripts": script_hashes(),
         "ffmpeg": m.run("ffmpeg", "-version").stdout.decode().splitlines()[0],
         "approval_status": APPROVAL_STATUS,
-        "approved_by": None,
-        "approved_at_utc": None,
+        "approved_by": APPROVED_BY,
+        "approved_at_utc": APPROVED_AT_UTC,
         "target_lufs": contract["delivery"]["target_lufs"],
         "lufs_tolerance_db": contract["delivery"]["lufs_tolerance_db"],
         "max_true_peak_dbtp": contract["delivery"]["max_true_peak_dbtp"],

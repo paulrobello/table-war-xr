@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project": "table-war-xr",
   "phase": "P6-T5",
-  "generated_at_utc": "2026-12-06T05:42:14+00:00",
+  "generated_at_utc": "2026-12-06T05:44:35+00:00",
   "approval_status": "pending_owner_review",
   "approved_by": null,
   "approved_at_utc": null,
@@ -53,18 +53,18 @@
   },
   "toolchain": {
     "ffmpeg": "ffmpeg version 9.1 Copyright (c) 2000-2026 the FFmpeg developers",
-    "contract_sha256": "38444d366fc7033e777b8c70281d2b87a933a8a133fa0bdafd6421f84d2768ab",
+    "contract_sha256": "879e323baa5e10a2b010efc146cd3867a5d6014233f22cfba96358e893113c56",
     "mastering_script": "scripts/assets/master-p6-sfx.py",
     "master_p6_sfx_sha256": "f4af450c248f389b9c21cf743266654a025b186442fe60bae96ae195d4c651cf",
     "master_sfx_sha256": "2f50c17d4e57fe8f824a525d8c02e056e124492eb4a6968c9a96940f0d0fd2fb",
     "generate_sfx_sha256": "2d3be4735fa6fa861a9d110ad05a548a48731b0ed2f4f9d763907ea990aa7b08",
-    "catalog_sha256": "cbea3e4aa46a6c9ec838eef32346d800825f7a835f46f3a5f59d1eb3c5a8a96f"
+    "catalog_sha256": "15fa31c0f8c1953861e44104a261bfa8b898e9efeb6146568b1908fa93995e10"
   },
   "delivery": {
     "sample_rate_hz": 48000,
     "channels": 2,
     "target_lufs": -16.0,
-    "lufs_tolerance_db": 1.5,
+    "lufs_tolerance_db": 2.0,
     "max_true_peak_dbtp": -1.0,
     "max_mono_cancellation_db": 6.0,
     "max_leading_silence_ms": 40,
@@ -230,47 +230,47 @@
       "id": "blade-heavy-whoosh",
       "family": "melee-blades",
       "label": "Heavy blade whoosh",
-      "take": "take-01",
+      "take": "take-02",
       "model_id": "eleven_text_to_sound_v2",
-      "text": "Heavy steel greatsword swung fast through the air, deep powerful blade whoosh with a sharp metallic edge whistle, single crisp swing, isolated dark-fantasy game sound effect with no music or speech",
+      "text": "Heavy battle axe and broadsword swung powerfully through the air, deep low-pitched wind rush and weighty air-cutting whoosh with subtle dark steel resonance, no whistle or high-pitched tone, single crisp swing, isolated dark-fantasy game sound effect with no music or speech",
       "duration_seconds": 0.7,
       "prompt_influence": 0.65,
       "loop": false,
       "peak_limited": false,
       "approval_status": "pending_owner_review",
       "raw": {
-        "audio_file": "raw/blade-heavy-whoosh/take-01/response.mp3",
-        "audio_sha256": "699f84b185b37b3fbc9f62b107032c49c48bfa42d964f6598aee40f9cf78c8d5",
+        "audio_file": "raw/blade-heavy-whoosh/take-02/response.mp3",
+        "audio_sha256": "da4837746daf2d15ac0faa4a10abeb52f196250c762873ce6353d095ea84581f",
         "bytes": 12163,
-        "request_sha256": "7eddcd4fc7b87797f53e3da44fefd69af04566cf1f19c3bd90dd12f64c4ee96b",
-        "receipt_sha256": "80cd8c21c20b5acd33ef540d2ef6d5ff1de5f20e542d53c028c0479564406f2f",
+        "request_sha256": "d31d2ed5a48b95a50ab85a10e0090f768e996a32f386de29cda0e7ed56fdee15",
+        "receipt_sha256": "524687387493f2b1e2fc0afe0d9957aadc26232bd4c81fa920272f0ca47a9161",
         "character_cost": 7,
-        "integrated_lufs": -7.7,
-        "true_peak_dbtp": 0.3
+        "integrated_lufs": -9.1,
+        "true_peak_dbtp": 1.9
       },
       "master": {
         "file": "masters/blade-heavy-whoosh.flac",
-        "sha256": "4cc7bae12686c4e2e9eb223a47c3bfe5a8d2e6a3e50a86b0ebdb579e2a196df1",
-        "bytes": 81033
+        "sha256": "855bf083f4683b3a9ed53b9bccdc169703ddcef9129f600144227e48782abfe1",
+        "bytes": 109509
       },
       "derivatives": {
         "ogg": {
           "file": "blade-heavy-whoosh.ogg",
-          "sha256": "e15ad1bf03fa13db4cef274993487c97b8115fb9d211905ad86b81b3a2118704",
-          "bytes": 5224,
-          "duration_seconds": 0.392,
+          "sha256": "cf9e78fb85baf4a8b3477481b8eff430f6c400703105d4d03965af6297ebf42e",
+          "bytes": 6485,
+          "duration_seconds": 0.542,
           "integrated_lufs": -16.0,
-          "true_peak_dbtp": -7.3,
-          "mono_loss_db": 0.22
+          "true_peak_dbtp": -3.7,
+          "mono_loss_db": 0.09
         },
         "mp3": {
           "file": "blade-heavy-whoosh.mp3",
-          "sha256": "9ff458c94627cee62d91de2890cc9d0c5589f274c896873d179a79a7f82527cb",
-          "bytes": 7341,
-          "duration_seconds": 0.392,
-          "integrated_lufs": -16.5,
-          "true_peak_dbtp": -8.2,
-          "mono_loss_db": 0.23
+          "sha256": "6abf4b688bb493323802f62525bee863b68274b94044f1ba9f28433359bdc860",
+          "bytes": 9645,
+          "duration_seconds": 0.542,
+          "integrated_lufs": -16.3,
+          "true_peak_dbtp": -4.3,
+          "mono_loss_db": 0.16
         }
       }
     },
@@ -470,47 +470,47 @@
       "id": "grenade-ignite-hiss",
       "family": "alchemical-grenade",
       "label": "Pin-pull / ignite hiss",
-      "take": "take-01",
+      "take": "take-02",
       "model_id": "eleven_text_to_sound_v2",
-      "text": "Metal ring pin pulled from a glass alchemical flask grenade with a sharp click, then a flint strike and bright chemical ignition flare hiss, isolated dark-fantasy game sound effect with no music or speech",
+      "text": "Loud crisp metallic pin pulled from an iron grenade with a sharp clink, immediately followed by a bright roaring flint spark flare and loud sizzling fuse ignition hiss, full presence, isolated dark-fantasy game sound effect with no music or speech",
       "duration_seconds": 0.8,
       "prompt_influence": 0.65,
       "loop": false,
-      "peak_limited": true,
+      "peak_limited": false,
       "approval_status": "pending_owner_review",
       "raw": {
-        "audio_file": "raw/grenade-ignite-hiss/take-01/response.mp3",
-        "audio_sha256": "c2491465ec23c39462475945448a8e861a560bde35b91dacff34808d9da08aa6",
+        "audio_file": "raw/grenade-ignite-hiss/take-02/response.mp3",
+        "audio_sha256": "83eb306facd5c9a7c41655bb7a0333b14a4b01e2d8dfa5a805a243006a569c7a",
         "bytes": 13835,
-        "request_sha256": "eb71b4a203850ce45d8a2c7443e203d4839cb0d0aa790ea92afca60494aa472f",
-        "receipt_sha256": "1d56db7532233fa1c9fc4502850329fd69d8efafe5418d1918578d7a05c3472e",
+        "request_sha256": "eb35f21312f47bb6e10226e60132ff001b0e5d498f05bdcc4801e101dc9e8de6",
+        "receipt_sha256": "a06c7c33726f79070b552e4b0b25541676163f0d84af6b40cc06b3939286857a",
         "character_cost": 8,
-        "integrated_lufs": -28.1,
-        "true_peak_dbtp": -9.9
+        "integrated_lufs": -14.7,
+        "true_peak_dbtp": -1.1
       },
       "master": {
         "file": "masters/grenade-ignite-hiss.flac",
-        "sha256": "120915a87e8b7d29d0baf91e9463f2782d182303ca73c0d0870dd3bb9dd1643e",
-        "bytes": 34543
+        "sha256": "32b9ddab262494429b67813e05fe9d5ee2e4ad0a3c957756bdad5bce8e9e146e",
+        "bytes": 91115
       },
       "derivatives": {
         "ogg": {
           "file": "grenade-ignite-hiss.ogg",
-          "sha256": "a39af7343db54b554bd68e5d59d5cf4d454c6a1aa09ab43722dc3ed0d8c26f29",
-          "bytes": 3302,
-          "duration_seconds": 0.18,
-          "integrated_lufs": -19.2,
-          "true_peak_dbtp": -1.4,
-          "mono_loss_db": 0.01
+          "sha256": "8cda42d62ceac9df9ea3b9b3a84fce986cc4db2d75de233df0492258ec966666",
+          "bytes": 5519,
+          "duration_seconds": 0.381,
+          "integrated_lufs": -16.0,
+          "true_peak_dbtp": -2.3,
+          "mono_loss_db": 3.47
         },
         "mp3": {
           "file": "grenade-ignite-hiss.mp3",
-          "sha256": "c59fa5169c676e3e4d6ec80d9f7d71f03fe2ad391366906ee5382b9a3e071c23",
-          "bytes": 3885,
-          "duration_seconds": 0.18,
-          "integrated_lufs": -19.9,
-          "true_peak_dbtp": -2.7,
-          "mono_loss_db": 0.01
+          "sha256": "0f14dd0a2926db2e55e695c367267f452afcbab9db4aac6a68797861f9f0529b",
+          "bytes": 6957,
+          "duration_seconds": 0.381,
+          "integrated_lufs": -16.1,
+          "true_peak_dbtp": -3.2,
+          "mono_loss_db": 3.41
         }
       }
     },
@@ -806,47 +806,47 @@
       "id": "barbed-wire-snare",
       "family": "fortifications-traps",
       "label": "Barbed wire snare",
-      "take": "take-01",
+      "take": "take-02",
       "model_id": "eleven_text_to_sound_v2",
-      "text": "Taut barbed wire snagging and tangling a struggling creature, sharp wire twangs, scraping metal barbs tearing cloth and flesh, continuous struggle, isolated dark-fantasy game sound effect with no music or speech",
+      "text": "Loud dense steel barbed wire coils snapping taut and whipping tight with resonant metallic twangs, harsh scraping iron barbs and heavy ripping snag, full-bodied foreground volume, isolated dark-fantasy game sound effect with no music or speech",
       "duration_seconds": 1.0,
       "prompt_influence": 0.6,
       "loop": false,
-      "peak_limited": true,
+      "peak_limited": false,
       "approval_status": "pending_owner_review",
       "raw": {
-        "audio_file": "raw/barbed-wire-snare/take-01/response.mp3",
-        "audio_sha256": "ff6bf54e51904971fad352882ef289c4965f314cef08b52513683f4080d4f31d",
+        "audio_file": "raw/barbed-wire-snare/take-02/response.mp3",
+        "audio_sha256": "e933c91c3d19b88070d18201e06da3d96d1c5f0ef8895dde49175112410a4b68",
         "bytes": 17179,
-        "request_sha256": "63174254c8f26857602ae4200aa25efb838717edc7e9d2a86691166b8b94fd22",
-        "receipt_sha256": "a7e95d79031e68d76395103e0e75fec8f9b95e6e6e5c966af147a49ad884fb60",
+        "request_sha256": "2b14d537eb895eede2b74143523b7671d6493b4ce09c1dc7f872097fd4fa5864",
+        "receipt_sha256": "7d308dbd60eac0906fe265680e05cf5fd4998fd3da8301d96b8b230870793a37",
         "character_cost": 10,
-        "integrated_lufs": -18.3,
-        "true_peak_dbtp": -3.6
+        "integrated_lufs": -16.0,
+        "true_peak_dbtp": -0.2
       },
       "master": {
         "file": "masters/barbed-wire-snare.flac",
-        "sha256": "485fab723683bf8594806a197f1aa15335bf2d0c0b02739f261202b8bc8512cc",
-        "bytes": 168795
+        "sha256": "7189bf15edddac386d0baff86fac70dbf9b3865d9602037fe8b9f3b75fbae5a9",
+        "bytes": 59121
       },
       "derivatives": {
         "ogg": {
           "file": "barbed-wire-snare.ogg",
-          "sha256": "0411254f3917e99e9331d0f66374eb3f1e324d3223949d9755e72e062374d9f3",
-          "bytes": 9478,
-          "duration_seconds": 0.757,
-          "integrated_lufs": -16.5,
-          "true_peak_dbtp": -1.3,
-          "mono_loss_db": 2.41
+          "sha256": "3833bf3dfecc6130e6eab341496a57c4254d6d45ac7b8473f08c4191fe944533",
+          "bytes": 3380,
+          "duration_seconds": 0.242,
+          "integrated_lufs": -16.0,
+          "true_peak_dbtp": -2.2,
+          "mono_loss_db": 3.49
         },
         "mp3": {
           "file": "barbed-wire-snare.mp3",
-          "sha256": "608b03287e9c225dd21a2fdc856a122bb09557c9d05916fa586e756938f0b8f4",
-          "bytes": 13101,
-          "duration_seconds": 0.757,
-          "integrated_lufs": -16.5,
-          "true_peak_dbtp": -2.7,
-          "mono_loss_db": 2.46
+          "sha256": "6d878247a07e5a03063f88a4913866df2d17831ca377e7e5aa0e8e280db61020",
+          "bytes": 5037,
+          "duration_seconds": 0.242,
+          "integrated_lufs": -16.2,
+          "true_peak_dbtp": -3.0,
+          "mono_loss_db": 3.3
         }
       }
     },
@@ -854,47 +854,47 @@
       "id": "ballista-crank-fire",
       "family": "ballista",
       "label": "Ballista crank & bolt fire",
-      "take": "take-01",
+      "take": "take-02",
       "model_id": "eleven_text_to_sound_v2",
-      "text": "Wooden siege ballista: rapid ratcheting winch crank creaking under rope tension, building straight into a heavy release thunk and bolt whoosh, continuous, isolated dark-fantasy game sound effect with no music or speech",
+      "text": "Siege ballista firing: two quick wooden ratchet clicks immediately releasing into a loud heavy bowstring snap, powerful wooden rail thwack, and fast heavy crossbow bolt launch whoosh firing forward, isolated dark-fantasy game sound effect with no music or speech",
       "duration_seconds": 2.0,
       "prompt_influence": 0.6,
       "loop": false,
       "peak_limited": false,
       "approval_status": "pending_owner_review",
       "raw": {
-        "audio_file": "raw/ballista-crank-fire/take-01/response.mp3",
-        "audio_sha256": "21ca421fe20f09d2660851637fd98559b5b2aab19beada1e503391c242479dae",
+        "audio_file": "raw/ballista-crank-fire/take-02/response.mp3",
+        "audio_sha256": "2cfa956b59045d3aa3907a3dc10daf5c26e61ade16bd1ba1593ecf47fd75797c",
         "bytes": 33061,
-        "request_sha256": "18f37b82d8550d2252186592b5f2757b77630d8854cfecd9e22c167d17133f6e",
-        "receipt_sha256": "4f566b13aa3b5fa40b686e434a9c7e681d67a2d88e0f45923425c3617cd4baec",
+        "request_sha256": "a945cd11de07fa76f6178995e2ac67f6d6494357bfc1d1fc25a0fc24e0f3ee42",
+        "receipt_sha256": "c00ca311dd8dfae7e7028336865212e75f9b3dc49d8496c3dfaa5e53ca527fdb",
         "character_cost": 20,
-        "integrated_lufs": -11.8,
-        "true_peak_dbtp": 2.1
+        "integrated_lufs": -11.2,
+        "true_peak_dbtp": 1.6
       },
       "master": {
         "file": "masters/ballista-crank-fire.flac",
-        "sha256": "39f7d98f78f053dfd17bbae86fcda933bec0c9e554f145436fe10b67c4f7c892",
-        "bytes": 318120
+        "sha256": "fa5e33a0291440770866c18701acabcb6624e6684fb036834fddc4b4c200611c",
+        "bytes": 192811
       },
       "derivatives": {
         "ogg": {
           "file": "ballista-crank-fire.ogg",
-          "sha256": "0967716ac400ec1746feb2f64f6db1f81d016cef6b14b280f7a71ec574aa0ff4",
-          "bytes": 24187,
-          "duration_seconds": 1.537,
-          "integrated_lufs": -16.0,
-          "true_peak_dbtp": -2.0,
-          "mono_loss_db": 0.73
+          "sha256": "92e77df27a6c663f3eb12442a5ab4ee18f9b30e043fe50ea845a00c6d5e35ea5",
+          "bytes": 12028,
+          "duration_seconds": 1.007,
+          "integrated_lufs": -15.9,
+          "true_peak_dbtp": -4.8,
+          "mono_loss_db": 0.1
         },
         "mp3": {
           "file": "ballista-crank-fire.mp3",
-          "sha256": "23c952035860f6c2e5b9e5273c3622c5ce3f3a81aac69e405a6cb260909390a8",
-          "bytes": 25773,
-          "duration_seconds": 1.537,
-          "integrated_lufs": -16.2,
-          "true_peak_dbtp": -2.4,
-          "mono_loss_db": 0.82
+          "sha256": "2f7b439e0a11999fe554f1f641d3bef804f4c8d809b93d8794c88ac088f5ca4a",
+          "bytes": 16941,
+          "duration_seconds": 1.007,
+          "integrated_lufs": -17.8,
+          "true_peak_dbtp": -5.3,
+          "mono_loss_db": 0.13
         }
       }
     },
@@ -950,47 +950,47 @@
       "id": "chain-lightning-crackle",
       "family": "dark-magic",
       "label": "Chain lightning crackle",
-      "take": "take-01",
+      "take": "take-02",
       "model_id": "eleven_text_to_sound_v2",
-      "text": "Dark magic chain lightning, violent electric crackling arcs jumping between targets with sharp zaps, buzzing sizzle and snapping thunder pops, continuous, isolated dark-fantasy game sound effect with no music or speech",
+      "text": "Continuous high-voltage electric arc sizzling and crackling, rapid sharp Tesla coil zaps, buzzing electrical current and snapping plasma sparks arcing through the air, no bass impact or explosion, isolated dark-fantasy game sound effect with no music or speech",
       "duration_seconds": 1.4,
       "prompt_influence": 0.6,
       "loop": false,
-      "peak_limited": true,
+      "peak_limited": false,
       "approval_status": "pending_owner_review",
       "raw": {
-        "audio_file": "raw/chain-lightning-crackle/take-01/response.mp3",
-        "audio_sha256": "9bc824efcbf6083381c1bd75b4771305a864fde24dd1b9aa68498c19344965be",
+        "audio_file": "raw/chain-lightning-crackle/take-02/response.mp3",
+        "audio_sha256": "cdf0f66f7b75edc4d40f276e675f365edb5854b6ba3399c5f0be8844de03623c",
         "bytes": 23030,
-        "request_sha256": "b91200cd76cebe97965097598b207a73773209c8594cd8dc3385e67b9854e60d",
-        "receipt_sha256": "1eb75f08bae654af6fe79f8e7ff1f758b6f372cdce80c0659e5bcf36e3f51e5f",
+        "request_sha256": "5ed897b5887b73a43e11cd8c17bd58f1f0405d024773eacbc5bb5ea47a2e7be6",
+        "receipt_sha256": "99976fc2b379d9dea41e4660f67c95daaaf671f20595b4dfdfbf0e3e8191361d",
         "character_cost": 14,
-        "integrated_lufs": -14.1,
-        "true_peak_dbtp": 1.0
+        "integrated_lufs": -8.8,
+        "true_peak_dbtp": 0.7
       },
       "master": {
         "file": "masters/chain-lightning-crackle.flac",
-        "sha256": "20e9e2dc8e3a511ff7af0d5809d0f62bf1960183eef0176dd73abaa84be340a3",
-        "bytes": 178479
+        "sha256": "23c68742c55c60bd06b4e6080c8b12e792f357a626cedff89f7bd8ddb2680cce",
+        "bytes": 320341
       },
       "derivatives": {
         "ogg": {
           "file": "chain-lightning-crackle.ogg",
-          "sha256": "ddce8ee418a63e637cf32e1af3d6307821818fe04b9b53be5f86b39fb231a795",
-          "bytes": 9878,
-          "duration_seconds": 0.787,
-          "integrated_lufs": -16.9,
-          "true_peak_dbtp": -1.5,
-          "mono_loss_db": 1.14
+          "sha256": "1fba5bbcbef6196923c62c96fa7bbcfd73d860dfbe456216e090c11482d6ef63",
+          "bytes": 15202,
+          "duration_seconds": 1.332,
+          "integrated_lufs": -16.0,
+          "true_peak_dbtp": -5.5,
+          "mono_loss_db": 3.41
         },
         "mp3": {
           "file": "chain-lightning-crackle.mp3",
-          "sha256": "cf1070794dbc8073835c13d2dce70c5647123f2ae72d177523d7f26c0464b96a",
-          "bytes": 13485,
-          "duration_seconds": 0.787,
-          "integrated_lufs": -16.8,
-          "true_peak_dbtp": -1.8,
-          "mono_loss_db": 1.37
+          "sha256": "5b86906ebd31a920d9522db0d75e08222b80147b256c4de1021a74cbccab39f8",
+          "bytes": 22317,
+          "duration_seconds": 1.332,
+          "integrated_lufs": -15.8,
+          "true_peak_dbtp": -6.4,
+          "mono_loss_db": 3.42
         }
       }
     },

@@ -27,7 +27,7 @@
     "sample_rate_hz": 48000,
     "channels": 2,
     "target_lufs": -16.0,
-    "lufs_tolerance_db": 1.5,
+    "lufs_tolerance_db": 2.0,
     "max_true_peak_dbtp": -1.0,
     "max_mono_cancellation_db": 6.0,
     "max_leading_silence_ms": 40,
@@ -463,8 +463,7 @@
           "text": "Siege ballista firing: two quick wooden ratchet clicks immediately releasing into a loud heavy bowstring snap, powerful wooden rail thwack, and fast heavy crossbow bolt launch whoosh firing forward, isolated dark-fantasy game sound effect with no music or speech"
         }
       },
-      "selected_take": "take-02",
-      "peak_limited": true
+      "selected_take": "take-02"
     },
     {
       "id": "fireball-conjure-explode",

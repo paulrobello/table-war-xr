@@ -6,7 +6,7 @@
   "model_id": "eleven_text_to_sound_v2",
   "endpoint": "https://api.elevenlabs.io/v1/sound-generation",
   "output_format": "mp3_44100_128",
-  "max_attempts_per_cue": 3,
+  "max_attempts_per_cue": 4,
   "spend_authorization": {
     "authorized_by": "Paul Robello",
     "authorized_on": "2026-12-05",
@@ -367,9 +367,14 @@
         },
         "take-03": {
           "text": "Strike a heavy match and light a gunpowder fuse: crisp match scratch followed immediately by a smooth steady white-noise flame flare and loud continuous burning fuse hiss, no chirping or clicking, isolated game sound effect with no music or speech"
+        },
+        "take-04": {
+          "text": "Hand grenade safety pin pulled out with a crisp metallic ring clink, followed immediately by a steady bright sparkler fuse hiss, no impact or boom, isolated sound effect",
+          "duration_seconds": 1.0,
+          "prompt_influence": 0.75
         }
       },
-      "selected_take": "take-03"
+      "selected_take": "take-04"
     },
     {
       "id": "grenade-fuse-sizzle",
@@ -471,9 +476,14 @@
         "take-03": {
           "text": "Giant heavy siege crossbow and ballista firing a massive iron bolt: loud explosive bowstring twang, heavy wooden catapult release thwack and fast deep bolt launch whoosh fired immediately, isolated dark-fantasy game sound effect with no music or speech",
           "duration_seconds": 1.2
+        },
+        "take-04": {
+          "text": "Crossbow ratchet winch cranking click-click-click then a taut bowstring snapping with a loud elastic twang and arrow zipping fast through the air, isolated sound effect",
+          "duration_seconds": 1.8,
+          "prompt_influence": 0.75
         }
       },
-      "selected_take": "take-03"
+      "selected_take": "take-04"
     },
     {
       "id": "fireball-conjure-explode",

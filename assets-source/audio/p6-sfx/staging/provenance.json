@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project": "table-war-xr",
   "phase": "P6-T5",
-  "generated_at_utc": "2026-12-06T05:48:15+00:00",
+  "generated_at_utc": "2026-12-06T05:52:22+00:00",
   "approval_status": "pending_owner_review",
   "approved_by": null,
   "approved_at_utc": null,
@@ -34,9 +34,9 @@
     "included_credit_limit": 85686,
     "opening_character_count": 12759,
     "opening_observed_at_utc": "2026-12-06T02:01:22+00:00",
-    "final_character_count": 59,
-    "final_observed_at_utc": "2026-12-06T05:48:11+00:00",
-    "remaining_credits": 85627,
+    "final_character_count": 86,
+    "final_observed_at_utc": "2026-12-06T05:52:18+00:00",
+    "remaining_credits": 85600,
     "max_credit_limit_extension": 0,
     "can_extend_character_limit": false,
     "overage": {
@@ -45,20 +45,20 @@
     },
     "initial_takes": 20,
     "initial_character_cost_sum": 277,
-    "retry_takes": 9,
-    "retry_character_cost_sum": 100,
-    "total_character_cost_sum": 377,
-    "meter_delta": -12700,
+    "retry_takes": 11,
+    "retry_character_cost_sum": 128,
+    "total_character_cost_sum": 405,
+    "meter_delta": -12673,
     "reconciliation": "Tracks opening/final subscription meter against sum of HTTP character-cost headers across archived takes."
   },
   "toolchain": {
     "ffmpeg": "ffmpeg version 9.1 Copyright (c) 2000-2026 the FFmpeg developers",
-    "contract_sha256": "85b394e01443fa5d04556179df83a646887509747ffe5f202cc6c14b31198417",
+    "contract_sha256": "2057192f38031675195b2e34eec9a2aca3439440e590d3a5c5fa4c7634095ea4",
     "mastering_script": "scripts/assets/master-p6-sfx.py",
     "master_p6_sfx_sha256": "f4af450c248f389b9c21cf743266654a025b186442fe60bae96ae195d4c651cf",
     "master_sfx_sha256": "2f50c17d4e57fe8f824a525d8c02e056e124492eb4a6968c9a96940f0d0fd2fb",
     "generate_sfx_sha256": "2d3be4735fa6fa861a9d110ad05a548a48731b0ed2f4f9d763907ea990aa7b08",
-    "catalog_sha256": "ac09425e247f01626733af15e9398456e042ceedd847d77f9dd33082f2155761"
+    "catalog_sha256": "7c1c6e9046f013167e46def806a3108b8a6d5942672f5769aabc50f427e891e3"
   },
   "delivery": {
     "sample_rate_hz": 48000,
@@ -470,47 +470,47 @@
       "id": "grenade-ignite-hiss",
       "family": "alchemical-grenade",
       "label": "Pin-pull / ignite hiss",
-      "take": "take-03",
+      "take": "take-04",
       "model_id": "eleven_text_to_sound_v2",
-      "text": "Strike a heavy match and light a gunpowder fuse: crisp match scratch followed immediately by a smooth steady white-noise flame flare and loud continuous burning fuse hiss, no chirping or clicking, isolated game sound effect with no music or speech",
-      "duration_seconds": 0.8,
-      "prompt_influence": 0.65,
+      "text": "Hand grenade safety pin pulled out with a crisp metallic ring clink, followed immediately by a steady bright sparkler fuse hiss, no impact or boom, isolated sound effect",
+      "duration_seconds": 1.0,
+      "prompt_influence": 0.75,
       "loop": false,
       "peak_limited": true,
       "approval_status": "pending_owner_review",
       "raw": {
-        "audio_file": "raw/grenade-ignite-hiss/take-03/response.mp3",
-        "audio_sha256": "fc41b69163d95bf012133a84a8fcb562c3e51fffa646decfef450634fff9af2c",
-        "bytes": 13835,
-        "request_sha256": "11f44a636cd6351022861e59692114aaf27f68bbb0c76892cb7cc91a501b617e",
-        "receipt_sha256": "bbc5e47b5d67a3efef02af391e4c8d2737bd38cb12dbf0fced1b355193482219",
-        "character_cost": 8,
-        "integrated_lufs": -15.7,
-        "true_peak_dbtp": 0.7
+        "audio_file": "raw/grenade-ignite-hiss/take-04/response.mp3",
+        "audio_sha256": "de53b9b8cf864ef5af9e2727a9cc77c6a64ce81adef982e6e2b30425e6d454d9",
+        "bytes": 17179,
+        "request_sha256": "8a0019ec51d2f81af58ec9f12240dc64b37705900b195e548e09111314e83664",
+        "receipt_sha256": "bc33d4bd32fd2a7596346bc1cc461dbc217e3bc5824ca541ebb72abedbdbc62d",
+        "character_cost": 10,
+        "integrated_lufs": -24.0,
+        "true_peak_dbtp": -1.6
       },
       "master": {
         "file": "masters/grenade-ignite-hiss.flac",
-        "sha256": "66a952258614f1b26b50a949835801836211530f97407e291262ec27ac4532bc",
-        "bytes": 118554
+        "sha256": "87a55fffd04ee84cead44c6b099db9f566a9e785dc19ba0c08e42ec767b8f93c",
+        "bytes": 68853
       },
       "derivatives": {
         "ogg": {
           "file": "grenade-ignite-hiss.ogg",
-          "sha256": "f0ef0dfab4b1cb7e310499ce6f9211dba53660027abfe5e28d62c240aa925a24",
-          "bytes": 5263,
-          "duration_seconds": 0.502,
-          "integrated_lufs": -16.7,
-          "true_peak_dbtp": -1.1,
-          "mono_loss_db": 0.23
+          "sha256": "e2347dbb1e50b652c1b1550f2997ea843e347d7ecf464c54698f2f1f817385ef",
+          "bytes": 6262,
+          "duration_seconds": 0.416,
+          "integrated_lufs": -23.5,
+          "true_peak_dbtp": -1.3,
+          "mono_loss_db": 0.02
         },
         "mp3": {
           "file": "grenade-ignite-hiss.mp3",
-          "sha256": "7d8c3f6353f65aa8098df4cbe0233fa9f878dfc18ca2dd2aba0e07f181387c0e",
-          "bytes": 8877,
-          "duration_seconds": 0.502,
-          "integrated_lufs": -17.0,
-          "true_peak_dbtp": -1.3,
-          "mono_loss_db": 0.31
+          "sha256": "7781303569c474d07ba31d994324a9548b08b5713bb62473481efb44d077a827",
+          "bytes": 7725,
+          "duration_seconds": 0.416,
+          "integrated_lufs": -23.9,
+          "true_peak_dbtp": -2.2,
+          "mono_loss_db": 0.01
         }
       }
     },
@@ -854,47 +854,47 @@
       "id": "ballista-crank-fire",
       "family": "ballista",
       "label": "Ballista crank & bolt fire",
-      "take": "take-03",
+      "take": "take-04",
       "model_id": "eleven_text_to_sound_v2",
-      "text": "Giant heavy siege crossbow and ballista firing a massive iron bolt: loud explosive bowstring twang, heavy wooden catapult release thwack and fast deep bolt launch whoosh fired immediately, isolated dark-fantasy game sound effect with no music or speech",
-      "duration_seconds": 1.2,
-      "prompt_influence": 0.6,
+      "text": "Crossbow ratchet winch cranking click-click-click then a taut bowstring snapping with a loud elastic twang and arrow zipping fast through the air, isolated sound effect",
+      "duration_seconds": 1.8,
+      "prompt_influence": 0.75,
       "loop": false,
-      "peak_limited": false,
+      "peak_limited": true,
       "approval_status": "pending_owner_review",
       "raw": {
-        "audio_file": "raw/ballista-crank-fire/take-03/response.mp3",
-        "audio_sha256": "42e43bde2d1e58591405de1c0ff5a6e6a2995164f15154f9dfbc17ec1acdffc9",
-        "bytes": 20105,
-        "request_sha256": "3983b3c6a443d8eb26319bb200be40ac3bec7683729a51337dad9f3b77cd0b3c",
-        "receipt_sha256": "b7528c8e38bfa2a84db6ddfd47244dceed649c01f7f401aa9e18b0a53aa92a5e",
-        "character_cost": 12,
-        "integrated_lufs": -9.9,
-        "true_peak_dbtp": 1.1
+        "audio_file": "raw/ballista-crank-fire/take-04/response.mp3",
+        "audio_sha256": "5a1143982fa35c5aac0deca4e386c41a91a189498278b7172ea0f27d03912270",
+        "bytes": 29300,
+        "request_sha256": "253625918149be0391ee03fcdfcd199582554b384ede8b2db2c0ae80fc938952",
+        "receipt_sha256": "e2d5fe12ffb90aa597ec4409368c496ce85d90e190d00a077212abdd77d039a2",
+        "character_cost": 18,
+        "integrated_lufs": -21.2,
+        "true_peak_dbtp": 0.3
       },
       "master": {
         "file": "masters/ballista-crank-fire.flac",
-        "sha256": "726a31198dab24b7e132c2b3adb99dcc5167fa6cb1f86ce50008eeeadaea54ec",
-        "bytes": 135658
+        "sha256": "31c3ddbcb91e00928cafcbabb5344f74ae4a6d33513e780ca6ba3206055bdf0b",
+        "bytes": 174998
       },
       "derivatives": {
         "ogg": {
           "file": "ballista-crank-fire.ogg",
-          "sha256": "43d087ca124c147f685bc7de628d9fd450d958d24e2ecba8f0ad202d094cdd4d",
-          "bytes": 6517,
-          "duration_seconds": 0.727,
-          "integrated_lufs": -16.0,
-          "true_peak_dbtp": -2.0,
-          "mono_loss_db": 0.04
+          "sha256": "f3603310d556632210f8b7ad5304439fdbed8a50fe4ae0a05805ec4e93c1967c",
+          "bytes": 17702,
+          "duration_seconds": 1.236,
+          "integrated_lufs": -22.3,
+          "true_peak_dbtp": -1.2,
+          "mono_loss_db": 0.01
         },
         "mp3": {
           "file": "ballista-crank-fire.mp3",
-          "sha256": "5ac9f2f5158b7c9170a41a761984079831ef0acfbd1bbfc2c89b6d5296baea69",
-          "bytes": 12717,
-          "duration_seconds": 0.727,
-          "integrated_lufs": -16.4,
-          "true_peak_dbtp": -3.0,
-          "mono_loss_db": 0.06
+          "sha256": "1259111a28e75f54359fdf3078fd3d9c03352892f25315a083b069076cbf5a49",
+          "bytes": 20781,
+          "duration_seconds": 1.236,
+          "integrated_lufs": -22.7,
+          "true_peak_dbtp": -1.9,
+          "mono_loss_db": 0.01
         }
       }
     },

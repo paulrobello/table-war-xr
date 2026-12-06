@@ -1,0 +1,39 @@
+{
+  "cue": "grenade-ignite-hiss",
+  "started_at_utc": "2026-12-06T05:52:12+00:00",
+  "provider": "ElevenLabs",
+  "url": "https://api.elevenlabs.io/v1/sound-generation?output_format=mp3_44100_128",
+  "request": {
+    "text": "Hand grenade safety pin pulled out with a crisp metallic ring clink, followed immediately by a steady bright sparkler fuse hiss, no impact or boom, isolated sound effect",
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.75,
+    "loop": false,
+    "model_id": "eleven_text_to_sound_v2"
+  },
+  "retry_reason": "Owner review: take-03 sounded like an impact; re-prompted directly for grenade pin ring clink into steady sparkler fuse hiss.",
+  "billing_preflight": {
+    "observed_at_utc": "2026-12-06T05:52:12+00:00",
+    "tier": "starter",
+    "status": "active",
+    "character_count": 86,
+    "character_limit": 85686,
+    "next_character_count_reset_unix": 1799205910,
+    "max_credit_limit_extension": 0,
+    "can_extend_character_limit": false,
+    "overage": {
+      "amount": "0",
+      "currency": "usd"
+    }
+  },
+  "rights": {
+    "plan": "starter",
+    "account_status": "active",
+    "use": "Paid plan permits commercial incorporation into a game, subject to terms and prohibited-use policy. Private project review only for isolated clips. Standalone distribution and public sample libraries are outside this review package.",
+    "terms": [
+      "https://elevenlabs.io/terms-of-use",
+      "https://elevenlabs.io/elevenapi-terms",
+      "https://elevenlabs.io/creative-terms",
+      "https://elevenlabs.io/docs/overview/administration/billing"
+    ]
+  }
+}

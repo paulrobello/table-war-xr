@@ -759,6 +759,12 @@ export function bootTableWarApp(
   let placementDragSource: XRInputSource | null = null;
   let placementGuidePosed = false;
   let prevPlacementUndoPressed = false;
+  let vrGrabActive = false;
+  let vrGrabSourceKind: 'hand' | 'controller' | null = null;
+  let vrGrabSide: 'left' | 'right' = 'right';
+  let vrHandGrabMovedM = 0;
+  let suppressNextVrSelect = false;
+  const vrGrabPrevPos = new THREE.Vector3();
   const fingertipTapDetector = createFingertipTapDetector();
   const scratchPlacementOrigin = new THREE.Vector3();
   const scratchPlacementQuat = new THREE.Quaternion();
@@ -2430,9 +2436,10 @@ export function bootTableWarApp(
       return Promise.resolve(null);
     }
     if (arenaManager.mode === 'vr') {
-      const vrSpec = arenaManager.spec;
-      onPlacementConfirmed(vrSpec);
-      return Promise.resolve(vrSpec);
+      return arenaManager.confirmPlacement(null, null).then((vrSpec) => {
+        onPlacementConfirmed(vrSpec);
+        return vrSpec;
+      });
     }
     if (arenaManager.mode === 'mr' && arenaManager.state === 'placed' && arenaManager.spec) {
       onPlacementConfirmed(arenaManager.spec);
@@ -2447,6 +2454,11 @@ export function bootTableWarApp(
     fsm.phase === 'place_base' &&
     arenaManager.mode === 'mr' &&
     (arenaManager.state === 'scanning' || arenaManager.state === 'repositioning');
+
+  const isVrPlacingBase = (): boolean =>
+    fsm.phase === 'place_base' &&
+    arenaManager.mode === 'vr' &&
+    (arenaManager.state === 'placed' || arenaManager.state === 'repositioning');
 
   const positionPlacementGuide = (): void => {
     if (!placementGuide || disposed) return;
@@ -2550,11 +2562,11 @@ export function bootTableWarApp(
       return;
     }
 
-    if (
-      fsm.phase === 'place_base' &&
-      arenaManager.mode === 'vr' &&
-      arenaManager.state === 'placed'
-    ) {
+    if (isVrPlacingBase()) {
+      if (suppressNextVrSelect) {
+        suppressNextVrSelect = false;
+        return;
+      }
       void confirmArenaPlacement();
     }
   };
@@ -2579,6 +2591,10 @@ export function bootTableWarApp(
     pendingCustomConfirmSpec = null;
     pendingVirtualFallbackConfirm = false;
     placementGuidePosed = false;
+    vrGrabActive = false;
+    vrGrabSourceKind = null;
+    vrHandGrabMovedM = 0;
+    suppressNextVrSelect = false;
     fingertipTapDetector.reset();
     arenaOcclusion.setArenaFootprint(null);
     syncBlockouts(null);
@@ -2643,7 +2659,11 @@ export function bootTableWarApp(
           if (disposed || activeXrSession !== xrSession) return;
           arenaOcclusion.setArenaFootprint(arenaManager.spec);
           arenaOcclusion.maskRoot(arenaManager.arenaRoot);
-          if (mode === 'mr' && arenaManager.state === 'placed' && fsm.canTransition('prep')) {
+          if (
+            ((mode === 'mr' && arenaManager.state === 'placed') ||
+              (mode === 'vr' && practiceModeActive && arenaManager.state === 'placed')) &&
+            fsm.canTransition('prep')
+          ) {
             fsm.transition('prep');
             startNewCombatRun(arenaManager.spec, arenaManager.spec?.surfaceKind);
           } else {
@@ -2683,6 +2703,10 @@ export function bootTableWarApp(
       pendingVirtualFallbackConfirm = false;
       placementDragSource = null;
       placementGuidePosed = false;
+      vrGrabActive = false;
+      vrGrabSourceKind = null;
+      vrHandGrabMovedM = 0;
+      suppressNextVrSelect = false;
       fingertipTapDetector.reset();
       lighting.setMode(null);
       hudPanel?.setVisible(false);
@@ -2808,6 +2832,13 @@ export function bootTableWarApp(
       },
       onQuickConfirm: () => {
         placementDragSource = null;
+        vrGrabActive = false;
+        suppressNextVrSelect = false;
+        if (arenaManager.mode === 'vr') {
+          inputRig.pulse(inputRig.state.dominantHand, 'confirm');
+          void confirmArenaPlacement();
+          return;
+        }
         arenaManager.resetCalibration();
         arenaManager.setPlacementMode('auto');
         if (arenaManager.hasHighlightedCandidate) {
@@ -2819,6 +2850,20 @@ export function bootTableWarApp(
         }
         inputRig.pulse(inputRig.state.dominantHand, 'confirm');
         void confirmArenaPlacement();
+      },
+      onAdjustHeight: (deltaMeters) => {
+        if (arenaManager.mode === 'vr') {
+          arenaManager.nudgeTablePose(0, deltaMeters, 0);
+        } else {
+          arenaManager.adjustManualPlaneHeight(deltaMeters);
+        }
+        inputRig.pulse(inputRig.state.dominantHand, 'tick');
+      },
+      onAdjustDistance: (deltaMeters) => {
+        if (arenaManager.mode === 'vr') {
+          arenaManager.nudgeTablePose(deltaMeters, 0, 0);
+          inputRig.pulse(inputRig.state.dominantHand, 'tick');
+        }
       },
     });
     placementGuide.setVisible(false);
@@ -3187,9 +3232,11 @@ export function bootTableWarApp(
           }
           placementGuide.setVisible(true);
           placementGuide.setState({
+            mode: 'mr',
             preview: arenaManager.calibrationPreview,
             inputKind: inputState.activeInputKind,
             hasScannedSurface: arenaManager.hasHighlightedCandidate,
+            tableHeightMeters: arenaManager.manualPlaneY,
           });
         }
 
@@ -3229,10 +3276,121 @@ export function bootTableWarApp(
             }
           }
         }
+      } else if (isVrPlacingBase()) {
+        arenaManager.setPlacementPointer(null, null);
+        arenaManager.setDirectCursor(null);
+        prevPlacementUndoPressed = false;
+        arenaManager.update(frame, referenceSpace, dt);
+
+        const domSide = inputState.dominantHand;
+        const nonDomSide = domSide === 'right' ? 'left' : 'right';
+        const domFrame = inputState[domSide];
+        const leftSource = inputRig.getInputSource('left');
+        const rightSource = inputRig.getInputSource('right');
+        const pointingAtUi = warChestMenu?.isPointingAtUi() ?? false;
+
+        // Direct VR table height, distance, and yaw adjustment via controller sticks.
+        if (!pointingAtUi && !(warChestMenu?.isOpen ?? false)) {
+          const rAxes = rightSource?.gamepad?.axes;
+          const lAxes = leftSource?.gamepad?.axes;
+          const rStickX = rAxes && rAxes.length >= 4 ? (rAxes[2] ?? 0) : (rAxes?.[0] ?? 0);
+          const rStickY = rAxes && rAxes.length >= 4 ? (rAxes[3] ?? 0) : (rAxes?.[1] ?? 0);
+          const lStickY = lAxes && lAxes.length >= 4 ? (lAxes[3] ?? 0) : (lAxes?.[1] ?? 0);
+          const deltaDist = Math.abs(rStickY) > 0.18 ? -rStickY * 0.85 * dt : 0;
+          const deltaHeight = Math.abs(lStickY) > 0.18 ? -lStickY * 0.55 * dt : 0;
+          const deltaYaw = Math.abs(rStickX) > 0.18 ? -rStickX * 1.4 * dt : 0;
+          if (deltaDist !== 0 || deltaHeight !== 0 || deltaYaw !== 0) {
+            arenaManager.nudgeTablePose(deltaDist, deltaHeight, deltaYaw);
+          }
+
+          // Direct 1:1 Grab-and-Move of the VR table (controller Grip OR optical hand pinch-drag).
+          const rightGrip = Boolean(rightSource?.gamepad?.buttons?.[1]?.pressed);
+          const leftGrip = Boolean(leftSource?.gamepad?.buttons?.[1]?.pressed);
+          if (rightGrip || leftGrip) {
+            const grabSide: 'left' | 'right' = rightGrip ? 'right' : 'left';
+            const grabFrame = inputState[grabSide];
+            if (grabFrame.tracked && grabFrame.gesture.tracked) {
+              const currPos = grabFrame.gesture.wristPosition;
+              if (!vrGrabActive || vrGrabSourceKind !== 'controller' || vrGrabSide !== grabSide) {
+                vrGrabActive = true;
+                vrGrabSourceKind = 'controller';
+                vrGrabSide = grabSide;
+                vrGrabPrevPos.copy(currPos);
+              } else {
+                arenaManager.translateTableWorld(
+                  currPos.x - vrGrabPrevPos.x,
+                  currPos.y - vrGrabPrevPos.y,
+                  currPos.z - vrGrabPrevPos.z,
+                );
+                vrGrabPrevPos.copy(currPos);
+              }
+            }
+          } else if (
+            domFrame.sourceKind === 'hand' &&
+            domFrame.tracked &&
+            domFrame.gesture.tracked &&
+            domFrame.gesture.pinchActive
+          ) {
+            const currPos = domFrame.gesture.pinchMidpoint;
+            if (!vrGrabActive || vrGrabSourceKind !== 'hand') {
+              vrGrabActive = true;
+              vrGrabSourceKind = 'hand';
+              vrGrabSide = domSide;
+              vrHandGrabMovedM = 0;
+              vrGrabPrevPos.copy(currPos);
+            } else {
+              const dx = currPos.x - vrGrabPrevPos.x;
+              const dy = currPos.y - vrGrabPrevPos.y;
+              const dz = currPos.z - vrGrabPrevPos.z;
+              vrHandGrabMovedM += Math.hypot(dx, dy, dz);
+              if (vrHandGrabMovedM >= 0.05) {
+                suppressNextVrSelect = true;
+                arenaManager.translateTableWorld(dx, dy, dz);
+              }
+              vrGrabPrevPos.copy(currPos);
+            }
+          } else {
+            vrGrabActive = false;
+            vrGrabSourceKind = null;
+          }
+        } else {
+          vrGrabActive = false;
+          vrGrabSourceKind = null;
+        }
+
+        if (placementGuide) {
+          if (!placementGuidePosed) {
+            positionPlacementGuide();
+          }
+          placementGuide.setVisible(true);
+          placementGuide.setState({
+            mode: 'vr',
+            preview: arenaManager.calibrationPreview,
+            inputKind: inputState.activeInputKind,
+            hasScannedSurface: false,
+            tableHeightMeters: arenaManager.tableHeightMeters,
+            tableDistanceMeters: arenaManager.tableDistanceMeters,
+          });
+        }
+
+        if (
+          domFrame.sourceKind === 'hand' &&
+          domFrame.tracked &&
+          domFrame.gesture.tracked &&
+          !(warChestMenu?.isOpen ?? false)
+        ) {
+          if (placementGuide?.checkFingertipPoke(domFrame.gesture.indexTip, timeSeconds)) {
+            inputRig.pulse(domSide, 'tick');
+          }
+        }
+        // Keep nonDomSide referenced cleanly if needed in future.
+        void nonDomSide;
       } else {
         arenaManager.setPlacementPointer(null, null);
         arenaManager.setDirectCursor(null);
         prevPlacementUndoPressed = false;
+        vrGrabActive = false;
+        vrGrabSourceKind = null;
         placementGuide?.setVisible(false);
         placementGuidePosed = false;
         arenaManager.update(frame, referenceSpace, dt);

@@ -653,8 +653,13 @@ export function mountLaunchShell(
   }
 
   const syncShowFps = addCheckboxSetting('showFps', 'Show FPS HUD');
-  const syncFixedFoveation = addRangeSetting('fixedFoveation', 'Fixed Foveation', 0, 1, 0.05, (v) =>
-    v.toFixed(2),
+  const syncFixedFoveation = addRangeSetting(
+    'fixedFoveation',
+    'Fixed Foveation',
+    0,
+    1,
+    0.05,
+    (v) => (v <= 0.001 ? 'Off (0%)' : `${Math.round(v * 100)}%`),
   );
   const syncFramebufferScale = addSelectSetting(
     'framebufferScale',

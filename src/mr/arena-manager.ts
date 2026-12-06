@@ -93,6 +93,9 @@ export interface ArenaManager {
   readonly hasHighlightedCandidate: boolean;
   readonly resolvedPlacementCursor: THREE.Vector3 | null;
   readonly nearestScannedSurfaceY: number | null;
+  readonly manualPlaneY: number;
+  readonly tableHeightMeters: number;
+  readonly tableDistanceMeters: number;
   readonly viewerPosition: THREE.Vector3;
   readonly viewerYaw: number;
   enterMode(
@@ -122,6 +125,12 @@ export interface ArenaManager {
   setDirectCursor(point: THREE.Vector3 | null): void;
   setPlacementMode(mode: ArenaPlacementMode): void;
   adjustManualPlaneHeight(deltaMeters: number): void;
+  nudgeTablePose(
+    deltaDistanceMeters: number,
+    deltaHeightMeters: number,
+    deltaYawRadians?: number,
+  ): boolean;
+  translateTableWorld(deltaX: number, deltaY: number, deltaZ: number): boolean;
   resetCalibration(): void;
   undoCalibrationCorner(): boolean;
   addCalibrationCorner(point?: THREE.Vector3): AddCornerOutcome;
@@ -867,6 +876,7 @@ export function createArenaManager(
   let candidatesDirty = true;
   let highlightedCandidate: CachedCandidate | null = null;
   let pendingRestoreSpecRefresh = false;
+  let userAdjustedPose = false;
 
   const unsubscribeRoomChange = roomScan.onChange(() => {
     candidatesDirty = true;
@@ -879,7 +889,11 @@ export function createArenaManager(
     }
     const w = Math.max(0.4, spec.width);
     const d = Math.max(0.4, spec.depth);
-    const legH = Math.max(0.1, spec.elevationAboveFloor - 0.04);
+    const floorY = mode === 'mr' ? (resolveEffectiveFloorY() ?? 0) : 0;
+    const effectiveHeight = userAdjustedPose
+      ? Math.max(0.14, basePosition.y - floorY)
+      : spec.elevationAboveFloor;
+    const legH = Math.max(0.1, effectiveHeight - 0.04);
     tableTopMesh.scale.set(Math.max(0.36, w - 0.02), 1, Math.max(0.36, d - 0.02));
     tableRimMesh.scale.set(w, 1, d);
     const legOffsetX = w * 0.5 - 0.08;
@@ -948,7 +962,7 @@ export function createArenaManager(
     }
 
     const applySeatedTranslation =
-      seatedSettings.seatedMode || currentSpec.surfaceKind === 'virtual';
+      !userAdjustedPose && (seatedSettings.seatedMode || currentSpec.surfaceKind === 'virtual');
 
     if (!applySeatedTranslation) {
       arenaRoot.position.copy(basePosition);
@@ -1367,9 +1381,10 @@ export function createArenaManager(
     return createVirtualArenaSurface(virtualWidth, virtualDepth, virtualElevation, origin, poseYaw);
   }
 
-  function lockArenaSpec(spec: ArenaSurfaceSpec): void {
+  function lockArenaSpec(spec: ArenaSurfaceSpec, preserveUserPose = false): void {
     currentSpec = spec;
     state = 'placed';
+    userAdjustedPose = preserveUserPose;
     calibrator.reset();
     manualPlaneHeightOffset = 0;
     hasDirectCursor = false;
@@ -1584,6 +1599,7 @@ export function createArenaManager(
     hasCapturedXrViewerPose = false;
     highlightedCandidate = null;
     pendingRestoreSpecRefresh = false;
+    userAdjustedPose = false;
 
     if (viewerPose) {
       anchorViewerPosition.copy(viewerPose.position);
@@ -1653,6 +1669,7 @@ export function createArenaManager(
     highlightedCandidate = null;
     pendingRestoreSpecRefresh = false;
     hasCapturedXrViewerPose = false;
+    userAdjustedPose = false;
     hitTest.stop();
     calibrator.reset();
     calibrator.setMode('auto');
@@ -1680,9 +1697,26 @@ export function createArenaManager(
       }
     }
 
+    if (mode === 'vr') {
+      const vrChosen =
+        candidate !== undefined
+          ? 'spec' in candidate
+            ? candidate.spec
+            : candidate
+          : (currentSpec ?? buildVirtualSurfaceAtViewer());
+      lockArenaSpec(vrChosen, userAdjustedPose);
+      return vrChosen;
+    }
+
     let chosenSpec: ArenaSurfaceSpec | null = null;
+    let isExplicitCustomSpec = false;
     if (candidate) {
-      chosenSpec = 'spec' in candidate ? candidate.spec : candidate;
+      if ('spec' in candidate) {
+        chosenSpec = candidate.spec;
+      } else {
+        chosenSpec = candidate;
+        isExplicitCustomSpec = true;
+      }
     } else {
       if (candidatesDirty) rebuildCandidates();
       const picked = highlightedCandidate ?? pickHighlightedCandidate();
@@ -1702,7 +1736,7 @@ export function createArenaManager(
 
     const myGeneration = sessionGeneration;
     pendingRestoreSpecRefresh = false;
-    lockArenaSpec(chosenSpec);
+    lockArenaSpec(chosenSpec, isExplicitCustomSpec);
 
     if (frame && referenceSpace) {
       const attachMatrix = chosenSpec.worldMatrix.clone();
@@ -1756,10 +1790,31 @@ export function createArenaManager(
 
   async function repositionBase(): Promise<void> {
     if (disposed) return;
+    if (mode === 'vr') {
+      calibrator.reset();
+      manualPlaneHeightOffset = 0;
+      hideCustomCalibrationVisuals();
+      if (!currentSpec) {
+        currentSpec = buildVirtualSurfaceAtViewer();
+        currentSpec.worldMatrix.decompose(basePosition, baseQuaternion, _scratchScale);
+      } else {
+        // Keep the existing VR war table visible at its current pose while adjusting height/distance.
+        basePosition.copy(arenaRoot.position);
+        baseQuaternion.copy(arenaRoot.quaternion);
+        currentSpec.worldMatrix.compose(basePosition, baseQuaternion, _scratchScale.set(1, 1, 1));
+      }
+      userAdjustedPose = true;
+      state = 'repositioning';
+      syncVirtualTableGeometry(currentSpec);
+      applyRootTransformWithSeatedOffset();
+      return;
+    }
+
     const previousUuid = anchorUuid;
     anchorUuid = null;
     currentSpec = null;
     pendingRestoreSpecRefresh = false;
+    userAdjustedPose = false;
     calibrator.reset();
     manualPlaneHeightOffset = 0;
     hideCustomCalibrationVisuals();
@@ -1781,12 +1836,109 @@ export function createArenaManager(
     }
   }
 
+  function nudgeTablePose(
+    deltaDistanceMeters: number,
+    deltaHeightMeters: number,
+    deltaYawRadians = 0,
+  ): boolean {
+    if (disposed || !currentSpec) return false;
+    if (
+      !Number.isFinite(deltaDistanceMeters) ||
+      !Number.isFinite(deltaHeightMeters) ||
+      !Number.isFinite(deltaYawRadians)
+    ) {
+      return false;
+    }
+    if (!userAdjustedPose) {
+      basePosition.copy(arenaRoot.position);
+      baseQuaternion.copy(arenaRoot.quaternion);
+    }
+    const floorY = mode === 'mr' ? (resolveEffectiveFloorY() ?? 0) : 0;
+    let dirX = basePosition.x - anchorViewerPosition.x;
+    let dirZ = basePosition.z - anchorViewerPosition.z;
+    const horizLen = Math.hypot(dirX, dirZ);
+    if (horizLen > 1e-4) {
+      dirX /= horizLen;
+      dirZ /= horizLen;
+    } else {
+      dirX = -Math.sin(anchorViewerYaw);
+      dirZ = -Math.cos(anchorViewerYaw);
+    }
+
+    const minCenterDist = currentSpec.depth * 0.5 + 0.15;
+    const maxCenterDist = currentSpec.depth * 0.5 + 2.2;
+    const nextDist = clampFinite(
+      horizLen + deltaDistanceMeters,
+      minCenterDist,
+      maxCenterDist,
+      horizLen,
+    );
+    basePosition.x = anchorViewerPosition.x + dirX * nextDist;
+    basePosition.z = anchorViewerPosition.z + dirZ * nextDist;
+    basePosition.y = clampFinite(
+      basePosition.y + deltaHeightMeters,
+      floorY + 0.15,
+      floorY + 1.65,
+      basePosition.y,
+    );
+    if (Math.abs(deltaYawRadians) > 1e-6) {
+      _scratchQuat.setFromAxisAngle(_scratchVecB.set(0, 1, 0), deltaYawRadians);
+      baseQuaternion.premultiply(_scratchQuat).normalize();
+    }
+    userAdjustedPose = true;
+    currentSpec.worldMatrix.compose(basePosition, baseQuaternion, _scratchScale.set(1, 1, 1));
+    syncVirtualTableGeometry(currentSpec);
+    applyRootTransformWithSeatedOffset();
+    return true;
+  }
+
+  function translateTableWorld(deltaX: number, deltaY: number, deltaZ: number): boolean {
+    if (disposed || !currentSpec) return false;
+    if (!Number.isFinite(deltaX) || !Number.isFinite(deltaY) || !Number.isFinite(deltaZ)) {
+      return false;
+    }
+    if (!userAdjustedPose) {
+      basePosition.copy(arenaRoot.position);
+      baseQuaternion.copy(arenaRoot.quaternion);
+    }
+    const floorY = mode === 'mr' ? (resolveEffectiveFloorY() ?? 0) : 0;
+    let nextX = basePosition.x + deltaX;
+    let nextZ = basePosition.z + deltaZ;
+    const dx = nextX - anchorViewerPosition.x;
+    const dz = nextZ - anchorViewerPosition.z;
+    const horizDist = Math.hypot(dx, dz);
+    const maxHorizDist = 2.6;
+    if (horizDist > maxHorizDist) {
+      const scale = maxHorizDist / horizDist;
+      nextX = anchorViewerPosition.x + dx * scale;
+      nextZ = anchorViewerPosition.z + dz * scale;
+    }
+    basePosition.set(
+      nextX,
+      clampFinite(basePosition.y + deltaY, floorY + 0.15, floorY + 1.65, basePosition.y),
+      nextZ,
+    );
+    userAdjustedPose = true;
+    currentSpec.worldMatrix.compose(basePosition, baseQuaternion, _scratchScale.set(1, 1, 1));
+    syncVirtualTableGeometry(currentSpec);
+    applyRootTransformWithSeatedOffset();
+    return true;
+  }
+
   function applySeatedSettings(
     settings: ArenaSeatedSettings,
     viewerPosition?: THREE.Vector3,
     viewerYaw?: number,
   ): void {
-    seatedSettings = normalizeSeatedSettings(settings, seatedSettings);
+    const prev = seatedSettings;
+    const next = normalizeSeatedSettings(settings, seatedSettings);
+    const settingsChanged =
+      prev.seatedMode !== next.seatedMode ||
+      prev.tableDistanceCm !== next.tableDistanceCm ||
+      prev.tableHeightOffsetCm !== next.tableHeightOffsetCm;
+    seatedSettings = next;
+    const explicitPosePassed =
+      viewerPosition !== undefined || (viewerYaw !== undefined && Number.isFinite(viewerYaw));
     if (viewerPosition) {
       anchorViewerPosition.copy(viewerPosition);
       hasExplicitViewerPose = true;
@@ -1794,6 +1946,9 @@ export function createArenaManager(
     if (viewerYaw !== undefined && Number.isFinite(viewerYaw)) {
       anchorViewerYaw = viewerYaw;
       hasExplicitViewerPose = true;
+    }
+    if (settingsChanged || explicitPosePassed) {
+      userAdjustedPose = false;
     }
     applyRootTransformWithSeatedOffset();
   }
@@ -1806,26 +1961,29 @@ export function createArenaManager(
     if (disposed) return;
 
     if (mode === 'vr') {
-      if (!hasExplicitViewerPose && !hasCapturedXrViewerPose && frame && referenceSpace) {
-        if (captureViewerPose(frame, referenceSpace)) {
-          hasCapturedXrViewerPose = true;
-          if (currentSpec?.surfaceKind === 'virtual') {
-            const clearanceM = seatedSettings.tableDistanceCm * 0.01;
-            const dirX = -Math.sin(anchorViewerYaw);
-            const dirZ = -Math.cos(anchorViewerYaw);
-            const centerDistance = clearanceM + currentSpec.depth * 0.5;
-            basePosition.set(
-              anchorViewerPosition.x + dirX * centerDistance,
-              currentSpec.elevationAboveFloor,
-              anchorViewerPosition.z + dirZ * centerDistance,
-            );
-            baseQuaternion.setFromAxisAngle(_scratchVecB.set(0, 1, 0), anchorViewerYaw);
-            currentSpec.worldMatrix.compose(
-              basePosition,
-              baseQuaternion,
-              _scratchScale.set(1, 1, 1),
-            );
-            applyRootTransformWithSeatedOffset();
+      if (!hasExplicitViewerPose && frame && referenceSpace) {
+        const firstCapture = !hasCapturedXrViewerPose;
+        if (firstCapture || state === 'repositioning') {
+          if (captureViewerPose(frame, referenceSpace)) {
+            hasCapturedXrViewerPose = true;
+            if (firstCapture && !userAdjustedPose && currentSpec?.surfaceKind === 'virtual') {
+              const clearanceM = seatedSettings.tableDistanceCm * 0.01;
+              const dirX = -Math.sin(anchorViewerYaw);
+              const dirZ = -Math.cos(anchorViewerYaw);
+              const centerDistance = clearanceM + currentSpec.depth * 0.5;
+              basePosition.set(
+                anchorViewerPosition.x + dirX * centerDistance,
+                currentSpec.elevationAboveFloor,
+                anchorViewerPosition.z + dirZ * centerDistance,
+              );
+              baseQuaternion.setFromAxisAngle(_scratchVecB.set(0, 1, 0), anchorViewerYaw);
+              currentSpec.worldMatrix.compose(
+                basePosition,
+                baseQuaternion,
+                _scratchScale.set(1, 1, 1),
+              );
+              applyRootTransformWithSeatedOffset();
+            }
           }
         }
       }
@@ -1904,12 +2062,7 @@ export function createArenaManager(
       if (suppressAutoPreview) {
         candidatePreviewRoot.visible = false;
       } else {
-        const previewSpec =
-          highlightedCandidate?.spec ??
-          (hasHandPointer && hasHandHit
-            ? buildHitFallbackSpec(handHitPoint, handHitNormal, handHitMatrix)
-            : null);
-        updatePreviewVisual(previewSpec);
+        updatePreviewVisual(highlightedCandidate?.spec ?? null);
       }
     } else {
       previewGroup.visible = false;
@@ -2032,6 +2185,30 @@ export function createArenaManager(
     get nearestScannedSurfaceY() {
       return nearestScannedSurfaceY;
     },
+    get manualPlaneY() {
+      const floorY = mode === 'mr' ? (resolveEffectiveFloorY() ?? 0) : 0;
+      return clampFinite(
+        floorY + virtualElevation + manualPlaneHeightOffset,
+        floorY + 0.02,
+        floorY + 1.65,
+        floorY + virtualElevation,
+      );
+    },
+    get tableHeightMeters() {
+      const floorY = mode === 'mr' ? (resolveEffectiveFloorY() ?? 0) : 0;
+      if (currentSpec) {
+        return Math.max(0, arenaRoot.position.y - floorY);
+      }
+      return clampFinite(virtualElevation + manualPlaneHeightOffset, 0.02, 1.65, virtualElevation);
+    },
+    get tableDistanceMeters() {
+      if (!currentSpec) return seatedSettings.tableDistanceCm * 0.01;
+      return computeNearestArenaEdgeDistanceXZ(
+        currentSpec,
+        arenaRoot.matrixWorld,
+        anchorViewerPosition,
+      );
+    },
     get viewerPosition() {
       return anchorViewerPosition;
     },
@@ -2071,8 +2248,10 @@ export function createArenaManager(
     },
     adjustManualPlaneHeight(deltaMeters) {
       if (!Number.isFinite(deltaMeters)) return;
-      manualPlaneHeightOffset = clampFinite(manualPlaneHeightOffset + deltaMeters, -0.75, 0.65, 0);
+      manualPlaneHeightOffset = clampFinite(manualPlaneHeightOffset + deltaMeters, -0.75, 0.8, 0);
     },
+    nudgeTablePose,
+    translateTableWorld,
     resetCalibration() {
       calibrator.reset();
       syncCustomCalibrationVisuals(calibrator.getPreview());

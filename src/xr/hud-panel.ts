@@ -409,9 +409,17 @@ export function createHudPanel(options: HudPanelOptions = {}): HudPanel {
     }
   };
 
+  const updateDefineTableVisibility = (): void => {
+    const defineCell = panel.root.getObjectByName(`${panelName}-define_table`);
+    if (defineCell) {
+      defineCell.visible = stats.phase !== 'place_base' && stats.phase !== 'wave';
+    }
+  };
+
   registerTextMembers();
   updateHpBar();
   updateReloadVisibility();
+  updateDefineTableVisibility();
   const stopKeepAbove = keepAbove(root, renderOrder);
   root.traverse((node) => {
     if ((node as THREE.Mesh).isMesh) {
@@ -464,6 +472,7 @@ export function createHudPanel(options: HudPanelOptions = {}): HudPanel {
         stats.phase === 'game_over' ? 'Play Again (Restart)' : 'Restart Match',
       );
       updateHpBar();
+      updateDefineTableVisibility();
       watchLabelSyncPromises();
       syncTextBatchMatrices();
     },
@@ -487,6 +496,9 @@ export function createHudPanel(options: HudPanelOptions = {}): HudPanel {
       const prefix = `${panelName}-`;
       const cellId = controlId.startsWith(prefix) ? controlId.slice(prefix.length) : controlId;
       if (cellId === 'update_reload' && pendingBuildId === null) {
+        return false;
+      }
+      if (cellId === 'define_table' && (stats.phase === 'place_base' || stats.phase === 'wave')) {
         return false;
       }
       return panel.activate(cellId);

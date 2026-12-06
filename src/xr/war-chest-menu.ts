@@ -28,6 +28,7 @@ import { getWeaponSpec } from '../content/weapons.ts';
 import type { ActionBus } from '../core/actions.ts';
 import {
   DEFAULT_SETTINGS,
+  FIXED_FOVEATION_RANGE,
   GORE_INTENSITY_OPTIONS,
   ROOM_OCCLUSION_OPTIONS,
   type SettingsV1,
@@ -671,6 +672,50 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
       label: `FPS HUD: ${settings.showFps ? 'On' : 'Off'}`,
       onSelect: () => dispatchSetting('showFps', !settings.showFps),
     },
+    [
+      {
+        id: 'fixedFoveation-dec',
+        label: 'Fov -',
+        weight: 1,
+        onSelect: () =>
+          dispatchSetting(
+            'fixedFoveation',
+            Math.min(
+              FIXED_FOVEATION_RANGE.max,
+              Math.max(
+                FIXED_FOVEATION_RANGE.min,
+                Math.round((settings.fixedFoveation - 0.25) * 100) / 100,
+              ),
+            ),
+          ),
+      },
+      {
+        id: 'fixedFoveation-val',
+        label:
+          settings.fixedFoveation <= 0.001
+            ? 'Foveation: Off'
+            : `Foveation: ${Math.round(settings.fixedFoveation * 100)}%`,
+        weight: 2.2,
+        onSelect: () =>
+          dispatchSetting('fixedFoveation', settings.fixedFoveation <= 0.001 ? 0.5 : 0),
+      },
+      {
+        id: 'fixedFoveation-inc',
+        label: 'Fov +',
+        weight: 1,
+        onSelect: () =>
+          dispatchSetting(
+            'fixedFoveation',
+            Math.min(
+              FIXED_FOVEATION_RANGE.max,
+              Math.max(
+                FIXED_FOVEATION_RANGE.min,
+                Math.round((settings.fixedFoveation + 0.25) * 100) / 100,
+              ),
+            ),
+          ),
+      },
+    ],
     {
       id: 'settings-close',
       label: 'Close Settings',

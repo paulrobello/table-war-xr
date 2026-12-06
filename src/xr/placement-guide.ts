@@ -12,15 +12,20 @@ import type { ArenaPlacementMode, CalibrationPreviewState } from '../mr/table-ca
 import type { InputSourceKind } from './input-rig.ts';
 
 export interface PlacementGuideState {
+  readonly mode?: 'mr' | 'vr';
   readonly preview: CalibrationPreviewState;
   readonly inputKind: InputSourceKind;
   readonly hasScannedSurface: boolean;
+  readonly tableHeightMeters?: number;
+  readonly tableDistanceMeters?: number;
 }
 
 export interface PlacementGuideOptions {
   readonly onToggleCornersMode?: () => void;
   readonly onResetCorners?: () => void;
   readonly onQuickConfirm?: () => void;
+  readonly onAdjustHeight?: (deltaMeters: number) => void;
+  readonly onAdjustDistance?: (deltaMeters: number) => void;
   readonly renderOrder?: number;
   readonly name?: string;
 }
@@ -77,6 +82,18 @@ class PlacementTextBatch extends CachedTextBatch {
 
 export function formatPlacementStatusText(state: PlacementGuideState): string {
   const { preview, inputKind, hasScannedSurface } = state;
+  const mode = state.mode ?? 'mr';
+  if (mode === 'vr') {
+    const hStr =
+      state.tableHeightMeters !== undefined ? `H ${state.tableHeightMeters.toFixed(2)} m` : '';
+    const dStr =
+      state.tableDistanceMeters !== undefined ? `D ${state.tableDistanceMeters.toFixed(2)} m` : '';
+    const metrics = [hStr, dStr].filter(Boolean).join(' · ');
+    const prefix = metrics ? `VR Table (${metrics})` : 'VR Table';
+    return inputKind === 'hand'
+      ? `${prefix} · Pinch-drag to move, or tap Confirm`
+      : `${prefix} · Grab/Sticks to move, Trigger to confirm`;
+  }
   if (preview.statusMessage) {
     return preview.statusMessage;
   }
@@ -109,9 +126,11 @@ export function formatPlacementStatusText(state: PlacementGuideState): string {
       : 'Tap 3 table corners with hand, or pinch & drag square';
   }
   if (inputKind === 'controller') {
+    const hHint =
+      state.tableHeightMeters !== undefined ? ` (H ${state.tableHeightMeters.toFixed(2)} m)` : '';
     return hasScannedSurface
       ? 'Hold Trigger & drag square, or click scanned table'
-      : 'Hold Trigger & drag square on table (stick adjusts height)';
+      : `Hold Trigger & drag square on table · Stick adjusts height${hHint}`;
   }
   return 'Define table: tap 3 corners with hands or drag with controller';
 }
@@ -120,7 +139,8 @@ function formatCornersButtonLabel(mode: ArenaPlacementMode): string {
   return mode === 'corners' ? '3-Corner Mode ✓' : 'Tap 3 Corners';
 }
 
-function formatQuickButtonLabel(hasScannedSurface: boolean): string {
+function formatQuickButtonLabel(hasScannedSurface: boolean, mode: 'mr' | 'vr'): string {
+  if (mode === 'vr') return 'Confirm Table';
   return hasScannedSurface ? 'Auto-Fit Table' : 'Default Table';
 }
 
@@ -145,7 +165,9 @@ export function createPlacementGuide(options: PlacementGuideOptions = {}): Place
   let lastStatusLabel = 'Define table: tap 3 corners with hands or drag with controller';
   let lastCornersLabel = 'Tap 3 Corners';
   let lastQuickLabel = 'Default Table';
+  let lastCornersVisible = true;
   let lastResetVisible = false;
+  let lastDistVisible = false;
   let lastPokeTime = -Infinity;
 
   const rows: MenuRow[] = [
@@ -176,6 +198,44 @@ export function createPlacementGuide(options: PlacementGuideOptions = {}): Place
         backplate: true,
         onSelect: () => {
           if (!disposed) options.onQuickConfirm?.();
+        },
+      },
+    ],
+    [
+      {
+        id: 'height_down',
+        label: 'Height -',
+        weight: 1,
+        backplate: true,
+        onSelect: () => {
+          if (!disposed) options.onAdjustHeight?.(-0.05);
+        },
+      },
+      {
+        id: 'height_up',
+        label: 'Height +',
+        weight: 1,
+        backplate: true,
+        onSelect: () => {
+          if (!disposed) options.onAdjustHeight?.(0.05);
+        },
+      },
+      {
+        id: 'dist_closer',
+        label: 'Closer',
+        weight: 1,
+        backplate: true,
+        onSelect: () => {
+          if (!disposed) options.onAdjustDistance?.(-0.08);
+        },
+      },
+      {
+        id: 'dist_further',
+        label: 'Further',
+        weight: 1,
+        backplate: true,
+        onSelect: () => {
+          if (!disposed) options.onAdjustDistance?.(0.08);
         },
       },
     ],
@@ -302,15 +362,17 @@ export function createPlacementGuide(options: PlacementGuideOptions = {}): Place
     watchLabelSyncPromises();
   };
 
-  const updateResetVisibility = (visible: boolean): void => {
-    const resetCell = panel.root.getObjectByName(`${panelName}-reset_corners`);
-    if (resetCell) {
-      resetCell.visible = visible;
+  const setCellVisible = (cellId: string, visible: boolean): void => {
+    const cell = panel.root.getObjectByName(`${panelName}-${cellId}`);
+    if (cell) {
+      cell.visible = visible;
     }
   };
 
   registerTextMembers();
-  updateResetVisibility(false);
+  setCellVisible('reset_corners', false);
+  setCellVisible('dist_closer', false);
+  setCellVisible('dist_further', false);
   const stopKeepAbove = keepAbove(root, renderOrder);
   root.traverse((node) => {
     if ((node as THREE.Mesh).isMesh) {
@@ -327,7 +389,15 @@ export function createPlacementGuide(options: PlacementGuideOptions = {}): Place
   });
   syncTextBatchMatrices();
 
-  const POKE_CELL_IDS = ['toggle_corners', 'reset_corners', 'quick_confirm'] as const;
+  const POKE_CELL_IDS = [
+    'toggle_corners',
+    'reset_corners',
+    'quick_confirm',
+    'height_down',
+    'height_up',
+    'dist_closer',
+    'dist_further',
+  ] as const;
 
   return {
     root,
@@ -335,10 +405,14 @@ export function createPlacementGuide(options: PlacementGuideOptions = {}): Place
 
     setState(next) {
       if (disposed) return;
+      const mode = next.mode ?? 'mr';
       const nextStatus = formatPlacementStatusText(next);
       const nextCorners = formatCornersButtonLabel(next.preview.mode);
-      const nextQuick = formatQuickButtonLabel(next.hasScannedSurface);
-      const nextResetVisible = next.preview.corners.length > 0 || next.preview.dragActive;
+      const nextQuick = formatQuickButtonLabel(next.hasScannedSurface, mode);
+      const nextCornersVisible = mode === 'mr';
+      const nextResetVisible =
+        mode === 'mr' && (next.preview.corners.length > 0 || next.preview.dragActive);
+      const nextDistVisible = mode === 'vr';
 
       let changed = false;
       if (nextStatus !== lastStatusLabel) {
@@ -356,9 +430,20 @@ export function createPlacementGuide(options: PlacementGuideOptions = {}): Place
         panel.setLabel('quick_confirm', nextQuick);
         changed = true;
       }
+      if (nextCornersVisible !== lastCornersVisible) {
+        lastCornersVisible = nextCornersVisible;
+        setCellVisible('toggle_corners', nextCornersVisible);
+        changed = true;
+      }
       if (nextResetVisible !== lastResetVisible) {
         lastResetVisible = nextResetVisible;
-        updateResetVisibility(nextResetVisible);
+        setCellVisible('reset_corners', nextResetVisible);
+        changed = true;
+      }
+      if (nextDistVisible !== lastDistVisible) {
+        lastDistVisible = nextDistVisible;
+        setCellVisible('dist_closer', nextDistVisible);
+        setCellVisible('dist_further', nextDistVisible);
         changed = true;
       }
       if (changed) {
@@ -416,6 +501,8 @@ export function createPlacementGuide(options: PlacementGuideOptions = {}): Place
       const prefix = `${panelName}-`;
       const cellId = controlId.startsWith(prefix) ? controlId.slice(prefix.length) : controlId;
       if (cellId === 'reset_corners' && !lastResetVisible) return false;
+      if (cellId === 'toggle_corners' && !lastCornersVisible) return false;
+      if ((cellId === 'dist_closer' || cellId === 'dist_further') && !lastDistVisible) return false;
       return panel.activate(cellId);
     },
 

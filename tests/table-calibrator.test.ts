@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { describe, expect, it, vi } from 'vitest';
+import { createActionBus } from '../src/core/actions.ts';
 import { createArenaManager } from '../src/mr/arena-manager.ts';
 import {
   buildArenaSpecFromDragCorners,
@@ -10,7 +11,9 @@ import {
   MAX_CUSTOM_TABLE_WIDTH,
 } from '../src/mr/table-calibrator.ts';
 import { createHudPanel } from '../src/xr/hud-panel.ts';
+import { createInputRig } from '../src/xr/input-rig.ts';
 import { createPlacementGuide, formatPlacementStatusText } from '../src/xr/placement-guide.ts';
+import { createWarChestMenu } from '../src/xr/war-chest-menu.ts';
 
 describe('MR Table Calibrator: 3-corner hand tap & controller drag square', () => {
   it('builds an exact elevated rectangular ArenaSurfaceSpec from 3 axis-aligned corners', () => {
@@ -371,8 +374,160 @@ describe('MR Table Calibrator: 3-corner hand tap & controller drag square', () =
 
     const onDefineTable = vi.fn();
     const hud = createHudPanel({ onDefineTableRequested: onDefineTable });
+    // Hidden during place_base so user is not prompted redundantly while already defining table
+    hud.setStats({
+      wave: 1,
+      phase: 'place_base',
+      gold: 150,
+      keepHp: 100,
+      keepMaxHp: 100,
+      metaSouls: 0,
+    });
+    expect(hud.pressControl('hud-define_table')).toBe(false);
+    // Visible during practice / prep
+    hud.setStats({
+      wave: 1,
+      phase: 'practice',
+      gold: 9999,
+      keepHp: 100,
+      keepMaxHp: 100,
+      metaSouls: 0,
+    });
     expect(hud.pressControl('hud-define_table')).toBe(true);
     expect(onDefineTable).toHaveBeenCalledTimes(1);
     hud.dispose();
+  });
+
+  it('keeps VR table visible on repositionBase, respects direct height/distance moves, and preserves custom MR pose', async () => {
+    const scene = new THREE.Scene();
+    const manager = createArenaManager(scene);
+    const viewerPos = new THREE.Vector3(0, 1.5, 0);
+
+    await manager.enterMode('vr', null, { position: viewerPos, yaw: 0 });
+    expect(manager.state).toBe('placed');
+    const virtualTable = manager.arenaRoot.getObjectByName('virtual-war-table');
+    expect(virtualTable?.visible).toBe(true);
+
+    // Repositioning in VR must keep the table visible instead of hiding/destroying it
+    await manager.repositionBase();
+    expect(manager.state).toBe('repositioning');
+    expect(manager.spec).not.toBeNull();
+    expect(virtualTable?.visible).toBe(true);
+
+    const startY = manager.root.position.y;
+    const startDist = manager.tableDistanceMeters;
+    expect(manager.nudgeTablePose(0.18, 0.14, 0)).toBe(true);
+    expect(manager.root.position.y).toBeCloseTo(startY + 0.14, 3);
+    expect(manager.tableDistanceMeters).toBeCloseTo(startDist + 0.18, 3);
+
+    // Direct 3D grab translation shifts position 1:1
+    const preGrabPos = manager.root.position.clone();
+    expect(manager.translateTableWorld(0.12, -0.06, -0.08)).toBe(true);
+    expect(manager.root.position.x).toBeCloseTo(preGrabPos.x + 0.12, 3);
+    expect(manager.root.position.y).toBeCloseTo(preGrabPos.y - 0.06, 3);
+    expect(manager.root.position.z).toBeCloseTo(preGrabPos.z - 0.08, 3);
+
+    // Confirming VR placement locks state back to placed at the exact adjusted pose
+    const lockedVr = await manager.confirmPlacement(null, null);
+    expect(lockedVr).not.toBeNull();
+    expect(manager.state).toBe('placed');
+    expect(manager.root.position.y).toBeCloseTo(preGrabPos.y - 0.06, 3);
+
+    // Unrelated settings sync (same seated values) must NOT yank the table back to settings defaults
+    manager.applySeatedSettings({
+      seatedMode: manager.seatedSettings.seatedMode,
+      tableDistanceCm: manager.seatedSettings.tableDistanceCm,
+      tableHeightOffsetCm: manager.seatedSettings.tableHeightOffsetCm,
+    });
+    expect(manager.root.position.y).toBeCloseTo(preGrabPos.y - 0.06, 3);
+
+    // Custom MR 3-corner placement stays pinned where defined even when seatedMode is enabled
+    await manager.enterMode('mr', null, { position: viewerPos, yaw: 0 });
+    manager.applySeatedSettings({
+      seatedMode: true,
+      tableDistanceCm: 55,
+      tableHeightOffsetCm: 0,
+    });
+    const customSpec = buildArenaSpecFromThreeCorners(
+      { x: -0.5, y: 0.92, z: -0.8 },
+      { x: 0.5, y: 0.92, z: -0.8 },
+      { x: 0.5, y: 0.92, z: -1.6 },
+      0,
+      viewerPos,
+    ).spec;
+    await manager.confirmPlacement(null, null, customSpec);
+    expect(manager.root.position.y).toBeCloseTo(0.92, 3);
+    expect(manager.root.position.z).toBeCloseTo(-1.2, 3);
+
+    manager.dispose();
+  });
+
+  it('exposes VR height/distance buttons on PlacementGuide and Foveation adjust/disable in XR Settings', () => {
+    const onHeight = vi.fn();
+    const onDist = vi.fn();
+    const onConfirm = vi.fn();
+    const guide = createPlacementGuide({
+      onAdjustHeight: onHeight,
+      onAdjustDistance: onDist,
+      onQuickConfirm: onConfirm,
+    });
+    const cal = createTableCalibrator();
+    guide.setVisible(true);
+    guide.setState({
+      mode: 'vr',
+      preview: cal.getPreview(),
+      inputKind: 'controller',
+      hasScannedSurface: false,
+      tableHeightMeters: 0.84,
+      tableDistanceMeters: 0.62,
+    });
+
+    expect(
+      formatPlacementStatusText({
+        mode: 'vr',
+        preview: cal.getPreview(),
+        inputKind: 'controller',
+        hasScannedSurface: false,
+        tableHeightMeters: 0.84,
+        tableDistanceMeters: 0.62,
+      }),
+    ).toContain('H 0.84 m · D 0.62 m');
+
+    expect(guide.pressControl('placement-guide-toggle_corners')).toBe(false);
+    expect(guide.pressControl('placement-guide-height_up')).toBe(true);
+    expect(guide.pressControl('placement-guide-height_down')).toBe(true);
+    expect(guide.pressControl('placement-guide-dist_closer')).toBe(true);
+    expect(guide.pressControl('placement-guide-dist_further')).toBe(true);
+    expect(guide.pressControl('placement-guide-quick_confirm')).toBe(true);
+    expect(onHeight).toHaveBeenNthCalledWith(1, 0.05);
+    expect(onHeight).toHaveBeenNthCalledWith(2, -0.05);
+    expect(onDist).toHaveBeenNthCalledWith(1, -0.08);
+    expect(onDist).toHaveBeenNthCalledWith(2, 0.08);
+    expect(onConfirm).toHaveBeenCalledTimes(1);
+    guide.dispose();
+
+    // In-XR War-Chest Settings Foveation adjust & disable (Off = 0)
+    const bus = createActionBus();
+    const updates: Array<{ key: string; value: unknown }> = [];
+    bus.subscribeType('update_setting', (ev) => {
+      updates.push({ key: ev.key, value: ev.value });
+    });
+    const rig = createInputRig({ mountVisuals: false });
+    const chest = createWarChestMenu({ actionBus: bus, inputRig: rig });
+    chest.open();
+    chest.selectBranch('match');
+    expect(chest.pressControl('war-chest-settings')).toBe(true);
+
+    // Clicking value cell disables foveation directly (0.5 -> 0)
+    expect(chest.pressControl('war-chest-settings-fixedFoveation-val')).toBe(true);
+    expect(updates.at(-1)).toEqual({ key: 'fixedFoveation', value: 0 });
+    // Stepping up (+0.25) and down (-0.25) works cleanly
+    expect(chest.pressControl('war-chest-settings-fixedFoveation-inc')).toBe(true);
+    expect(updates.at(-1)).toEqual({ key: 'fixedFoveation', value: 0.25 });
+    expect(chest.pressControl('war-chest-settings-fixedFoveation-dec')).toBe(true);
+    expect(updates.at(-1)).toEqual({ key: 'fixedFoveation', value: 0 });
+
+    chest.dispose();
+    rig.dispose();
   });
 });

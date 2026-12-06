@@ -528,6 +528,10 @@ describe('src/content/meta-tree.ts', () => {
       'unlock_machine_gun',
       'unlock_dark_magic',
       'unlock_stone_wall',
+      'unlock_sword',
+      'unlock_battle_axe',
+      'unlock_shotgun',
+      'unlock_grenade',
     ]);
 
     expect(BASE_KEEP_MAX_HP).toBe(500);

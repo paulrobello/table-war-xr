@@ -7,7 +7,7 @@ import type {
 import * as THREE from 'three';
 import type { MvpDefenseId } from '../content/defenses.ts';
 import { type EnemyArchetypeId, getEnemySpec, type HitZone } from '../content/enemies.ts';
-import type { MvpWeaponId } from '../content/weapons.ts';
+import type { P6WeaponId, WeaponId } from '../content/weapons.ts';
 import type { Vec2XZ } from '../nav/nav-grid.ts';
 import type { EnemyPoseInput } from '../physics/hand-colliders.ts';
 import type { DefenseSegment } from '../sim/defense-store.ts';
@@ -36,7 +36,7 @@ export interface WeaponStepContext {
 export interface WeaponHitEvent {
   readonly type: 'hit';
   readonly hand: Handedness;
-  readonly weaponId: MvpWeaponId;
+  readonly weaponId: WeaponId;
   readonly enemyId: string;
   readonly zone: HitZone;
   readonly damage: number;
@@ -191,6 +191,85 @@ export interface WeaponHapticEvent {
   readonly preset: HapticPreset;
 }
 
+export type P6ReloadableWeaponId = Extract<P6WeaponId, 'machine_gun' | 'shotgun'>;
+export type MeleeBladeWeaponId = Extract<P6WeaponId, 'sword' | 'battle_axe'>;
+export type GrenadeDetonationMode = 'fuse' | 'impact';
+
+export interface MachineGunFireEvent {
+  readonly type: 'machine_gun_fire';
+  readonly hand: Handedness;
+  readonly origin: readonly [number, number, number];
+  readonly direction: readonly [number, number, number];
+  readonly tracerSlot: number;
+  readonly remainingAmmo: number;
+  readonly magazineSize: number;
+  readonly heat: number;
+}
+
+export interface MachineGunOverheatEvent {
+  readonly type: 'machine_gun_overheat';
+  readonly hand: Handedness;
+  readonly vented: boolean;
+}
+
+export interface P6WeaponReloadStartEvent {
+  readonly type: 'p6_reload_start';
+  readonly hand: Handedness;
+  readonly weaponId: P6ReloadableWeaponId;
+  readonly method: 'auto' | 'pump' | 'wrist_snap';
+  readonly durationSec: number;
+}
+
+export interface P6WeaponReloadCompleteEvent {
+  readonly type: 'p6_reload_complete';
+  readonly hand: Handedness;
+  readonly weaponId: P6ReloadableWeaponId;
+  readonly ammo: number;
+}
+
+export interface BladeSwingEvent {
+  readonly type: 'blade_swing';
+  readonly hand: Handedness;
+  readonly weaponId: MeleeBladeWeaponId;
+  readonly tipPosition: readonly [number, number, number];
+  readonly speed: number;
+  readonly edgeAligned: boolean;
+}
+
+export interface ShotgunBlastEvent {
+  readonly type: 'shotgun_blast';
+  readonly hand: Handedness;
+  readonly origin: readonly [number, number, number];
+  readonly direction: readonly [number, number, number];
+  readonly pelletCount: number;
+  readonly remainingAmmo: number;
+  readonly magazineSize: number;
+}
+
+export interface GrenadeIgniteEvent {
+  readonly type: 'grenade_ignite';
+  readonly hand: Handedness;
+  readonly position: readonly [number, number, number];
+  readonly fuseSec: number;
+  readonly mode: GrenadeDetonationMode;
+}
+
+export interface GrenadeThrowEvent {
+  readonly type: 'grenade_throw';
+  readonly hand: Handedness;
+  readonly position: readonly [number, number, number];
+  readonly velocity: readonly [number, number, number];
+}
+
+export interface GrenadeDetonateEvent {
+  readonly type: 'grenade_detonate';
+  readonly hand: Handedness;
+  readonly position: readonly [number, number, number];
+  readonly radiusMeters: number;
+  readonly trigger: 'fuse' | 'impact';
+  readonly enemiesCaught: number;
+}
+
 export type WeaponCombatEvent =
   | WeaponHitEvent
   | GrabStartEvent
@@ -212,7 +291,16 @@ export type WeaponCombatEvent =
   | CommitDefensePolylineEvent
   | RepairSegmentEvent
   | RebuildSegmentEvent
-  | WeaponHapticEvent;
+  | WeaponHapticEvent
+  | MachineGunFireEvent
+  | MachineGunOverheatEvent
+  | P6WeaponReloadStartEvent
+  | P6WeaponReloadCompleteEvent
+  | BladeSwingEvent
+  | ShotgunBlastEvent
+  | GrenadeIgniteEvent
+  | GrenadeThrowEvent
+  | GrenadeDetonateEvent;
 
 export const EMPTY_WEAPON_EVENTS: readonly WeaponCombatEvent[] = Object.freeze([]);
 

@@ -4,7 +4,11 @@ export type MetaUpgradeId =
   | 'wall_durability'
   | 'unlock_machine_gun'
   | 'unlock_dark_magic'
-  | 'unlock_stone_wall';
+  | 'unlock_stone_wall'
+  | 'unlock_sword'
+  | 'unlock_battle_axe'
+  | 'unlock_shotgun'
+  | 'unlock_grenade';
 
 export type MetaUpgradeKind = 'stat_upgrade' | 'content_unlock';
 export type MetaUpgradePhase = 'mvp' | 'p6';
@@ -106,6 +110,58 @@ const UNLOCK_STONE_WALL_SPEC: MetaUpgradeSpec = Object.freeze({
   unlocksContentId: 'stone_wall',
 });
 
+const UNLOCK_SWORD_SPEC: MetaUpgradeSpec = Object.freeze({
+  id: 'unlock_sword',
+  name: 'Unlock: Sword',
+  description: 'Unlocks the edge-aligned cleaving Sword in the War-Chest.',
+  kind: 'content_unlock',
+  maxLevel: 1,
+  baseCostSouls: 120,
+  costStepSouls: 0,
+  bonusPerLevel: 1,
+  phase: 'p6',
+  unlocksContentId: 'sword',
+});
+
+const UNLOCK_BATTLE_AXE_SPEC: MetaUpgradeSpec = Object.freeze({
+  id: 'unlock_battle_axe',
+  name: 'Unlock: Battle Axe',
+  description: 'Unlocks the heavy cleaving Battle Axe in the War-Chest.',
+  kind: 'content_unlock',
+  maxLevel: 1,
+  baseCostSouls: 160,
+  costStepSouls: 0,
+  bonusPerLevel: 1,
+  phase: 'p6',
+  unlocksContentId: 'battle_axe',
+});
+
+const UNLOCK_SHOTGUN_SPEC: MetaUpgradeSpec = Object.freeze({
+  id: 'unlock_shotgun',
+  name: 'Unlock: Blunderbuss',
+  description: 'Unlocks the 7-pellet Blunderbuss shotgun in the War-Chest.',
+  kind: 'content_unlock',
+  maxLevel: 1,
+  baseCostSouls: 170,
+  costStepSouls: 0,
+  bonusPerLevel: 1,
+  phase: 'p6',
+  unlocksContentId: 'shotgun',
+});
+
+const UNLOCK_GRENADE_SPEC: MetaUpgradeSpec = Object.freeze({
+  id: 'unlock_grenade',
+  name: 'Unlock: Alchemical Grenade',
+  description: 'Unlocks pin-pull Alchemical Fire/Shrapnel Grenades in the War-Chest.',
+  kind: 'content_unlock',
+  maxLevel: 1,
+  baseCostSouls: 130,
+  costStepSouls: 0,
+  bonusPerLevel: 1,
+  phase: 'p6',
+  unlocksContentId: 'grenade',
+});
+
 export const META_UPGRADES: readonly MetaUpgradeSpec[] = Object.freeze([
   KEEP_MAX_HP_SPEC,
   STARTING_GOLD_SPEC,
@@ -113,6 +169,10 @@ export const META_UPGRADES: readonly MetaUpgradeSpec[] = Object.freeze([
   UNLOCK_MACHINE_GUN_SPEC,
   UNLOCK_DARK_MAGIC_SPEC,
   UNLOCK_STONE_WALL_SPEC,
+  UNLOCK_SWORD_SPEC,
+  UNLOCK_BATTLE_AXE_SPEC,
+  UNLOCK_SHOTGUN_SPEC,
+  UNLOCK_GRENADE_SPEC,
 ]);
 
 export const META_UPGRADE_BY_ID = Object.freeze({
@@ -122,6 +182,10 @@ export const META_UPGRADE_BY_ID = Object.freeze({
   unlock_machine_gun: UNLOCK_MACHINE_GUN_SPEC,
   unlock_dark_magic: UNLOCK_DARK_MAGIC_SPEC,
   unlock_stone_wall: UNLOCK_STONE_WALL_SPEC,
+  unlock_sword: UNLOCK_SWORD_SPEC,
+  unlock_battle_axe: UNLOCK_BATTLE_AXE_SPEC,
+  unlock_shotgun: UNLOCK_SHOTGUN_SPEC,
+  unlock_grenade: UNLOCK_GRENADE_SPEC,
 } as const satisfies Record<MetaUpgradeId, MetaUpgradeSpec>);
 
 const META_UPGRADE_LOOKUP = new Map<string, MetaUpgradeSpec>(

@@ -12,7 +12,13 @@ export type WeaponCategory =
 export type ContentPhase = 'mvp' | 'p6';
 
 export type MvpWeaponId = 'bare_hands' | 'spear' | 'bow_arrow' | 'handgun';
-export type P6WeaponId = 'machine_gun' | 'dark_magic';
+export type P6WeaponId =
+  | 'machine_gun'
+  | 'sword'
+  | 'battle_axe'
+  | 'shotgun'
+  | 'grenade'
+  | 'dark_magic';
 export type WeaponId = MvpWeaponId | P6WeaponId;
 
 export interface WeaponBaseSpec {
@@ -214,6 +220,75 @@ const MACHINE_GUN_SPEC: FirearmAutoWeaponSpec = Object.freeze({
   reloadDurationSec: 1.4,
 });
 
+const SWORD_SPEC: MeleeBladeWeaponSpec = Object.freeze({
+  id: 'sword',
+  name: 'Sword',
+  category: 'melee_blade',
+  phase: 'p6',
+  goldCost: 0,
+  metaUnlockCost: 120,
+  metaUnlockedByDefault: false,
+  damage: 70,
+  severMultiplier: 2.2,
+  impulse: 7.0,
+  cooldownSec: 0.3,
+  cleaveSpeedThreshold: 1.8,
+  bladeLengthMeters: 0.3,
+  maxCleavedTargets: 2,
+});
+
+const BATTLE_AXE_SPEC: MeleeBladeWeaponSpec = Object.freeze({
+  id: 'battle_axe',
+  name: 'Battle Axe',
+  category: 'melee_blade',
+  phase: 'p6',
+  goldCost: 0,
+  metaUnlockCost: 160,
+  metaUnlockedByDefault: false,
+  damage: 95,
+  severMultiplier: 2.6,
+  impulse: 9.0,
+  cooldownSec: 0.45,
+  cleaveSpeedThreshold: 1.8,
+  bladeLengthMeters: 0.14,
+  maxCleavedTargets: 3,
+});
+
+const SHOTGUN_SPEC: ShotgunWeaponSpec = Object.freeze({
+  id: 'shotgun',
+  name: 'Blunderbuss',
+  category: 'shotgun',
+  phase: 'p6',
+  goldCost: 0,
+  metaUnlockCost: 170,
+  metaUnlockedByDefault: false,
+  damage: 32,
+  severMultiplier: 2.2,
+  impulse: 9.0,
+  cooldownSec: 0.65,
+  magazineSize: 4,
+  pelletCount: 7,
+  spreadConeRadians: 0.28,
+  reloadDurationSec: 1.2,
+});
+
+const GRENADE_SPEC: ThrowableExplosiveWeaponSpec = Object.freeze({
+  id: 'grenade',
+  name: 'Alchemical Grenade',
+  category: 'throwable_explosive',
+  phase: 'p6',
+  goldCost: 0,
+  metaUnlockCost: 130,
+  metaUnlockedByDefault: false,
+  damage: 130,
+  severMultiplier: 2.0,
+  impulse: 10.0,
+  cooldownSec: 0.8,
+  fuseSec: 2.2,
+  blastRadiusMeters: 0.28,
+  throwAssistMultiplier: 1.25,
+});
+
 const DARK_MAGIC_SPEC: SpellWeaponSpec = Object.freeze({
   id: 'dark_magic',
   name: 'Dark Magic',
@@ -239,6 +314,10 @@ export const WEAPONS: readonly WeaponSpec[] = Object.freeze([
   BOW_ARROW_SPEC,
   HANDGUN_SPEC,
   MACHINE_GUN_SPEC,
+  SWORD_SPEC,
+  BATTLE_AXE_SPEC,
+  SHOTGUN_SPEC,
+  GRENADE_SPEC,
   DARK_MAGIC_SPEC,
 ]);
 
@@ -248,6 +327,10 @@ export const WEAPON_BY_ID = Object.freeze({
   bow_arrow: BOW_ARROW_SPEC,
   handgun: HANDGUN_SPEC,
   machine_gun: MACHINE_GUN_SPEC,
+  sword: SWORD_SPEC,
+  battle_axe: BATTLE_AXE_SPEC,
+  shotgun: SHOTGUN_SPEC,
+  grenade: GRENADE_SPEC,
   dark_magic: DARK_MAGIC_SPEC,
 } as const satisfies Record<WeaponId, WeaponSpec>);
 

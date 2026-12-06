@@ -217,6 +217,7 @@ export interface CombatEngineConfig {
   readonly initialStartingGold?: number;
   readonly prepDurationSec?: number;
   readonly intermissionDurationSec?: number;
+  readonly practiceMode?: boolean;
 }
 
 export interface ThrowImpactOptions {
@@ -306,6 +307,7 @@ export interface SimSnapshot {
   readonly navRevision: number;
   readonly climbSplines: readonly ClimbSpline[];
   readonly portals: readonly PortalAnchor[];
+  readonly practiceMode: boolean;
 }
 
 export interface CombatEngine {
@@ -496,11 +498,34 @@ export function createCombatEngine(config: CombatEngineConfig = {}): CombatEngin
     climbSamplesPerEdge: config.climbSamplesPerEdge,
   });
 
+  const practiceMode = Boolean(config.practiceMode);
+  const PRACTICE_ARCHETYPES: readonly EnemyArchetypeId[] = [
+    'goblin_raider',
+    'orc_marauder',
+    'skeleton_sapper',
+    'goblin_raider',
+    'orc_marauder',
+    'troll_brute',
+  ];
+  const ALL_PRACTICE_WEAPONS: readonly string[] = [
+    'bare_hands',
+    'spear',
+    'bow_arrow',
+    'handgun',
+    'machine_gun',
+    'sword',
+    'battle_axe',
+    'shotgun',
+    'grenade',
+    'dark_magic',
+  ];
+
   const keepMaxHp = BASE_KEEP_MAX_HP + metaBonuses.extraKeepHp;
   let keepHp = keepMaxHp;
 
-  let gold =
-    config.initialStartingGold !== undefined && Number.isFinite(config.initialStartingGold)
+  let gold = practiceMode
+    ? 9999
+    : config.initialStartingGold !== undefined && Number.isFinite(config.initialStartingGold)
       ? Math.max(0, Math.floor(config.initialStartingGold))
       : BASE_STARTING_GOLD + metaBonuses.extraStartingGold;
 
@@ -510,10 +535,12 @@ export function createCombatEngine(config: CombatEngineConfig = {}): CombatEngin
   let metaSoulsEarned = 0;
   let completedWaves = 0;
 
-  const unlockedWeaponIds = new Set<string>(['bare_hands']);
+  const unlockedWeaponIds = new Set<string>(practiceMode ? ALL_PRACTICE_WEAPONS : ['bare_hands']);
   let equippedWeaponId = 'bare_hands';
 
-  let runState: RunState = 'prep';
+  let runState: RunState = practiceMode ? 'wave' : 'prep';
+  let practiceRespawnTimerSec = 0;
+  let practiceSpawnIdx = 0;
   let waveNumber = 1;
   let upcomingPlan: WavePlan = generateWavePlan(1, rng.waves, maxConcurrentEnemies);
   let activePlan: WavePlan | null = null;
@@ -599,7 +626,7 @@ export function createCombatEngine(config: CombatEngineConfig = {}): CombatEngin
   }
 
   function applyKeepDamage(damage: number, sourceEnemyId: string, localBatch?: SimEvent[]): void {
-    if (runState === 'game_over' || !Number.isFinite(damage) || damage <= 0) return;
+    if (practiceMode || runState === 'game_over' || !Number.isFinite(damage) || damage <= 0) return;
 
     keepHp = Math.max(0, keepHp - damage);
     pushEvent(
@@ -1409,8 +1436,82 @@ export function createCombatEngine(config: CombatEngineConfig = {}): CombatEngin
     return count;
   }
 
+  function spawnPracticeDummy(): void {
+    const archetype: EnemyArchetypeId =
+      PRACTICE_ARCHETYPES[practiceSpawnIdx % PRACTICE_ARCHETYPES.length] ?? 'goblin_raider';
+    const angle =
+      (practiceSpawnIdx % PRACTICE_ARCHETYPES.length) *
+        ((Math.PI * 2) / PRACTICE_ARCHETYPES.length) +
+      0.35;
+    practiceSpawnIdx += 1;
+    const spec = getEnemySpec(archetype);
+    const radiusX = Math.min(arena.width * 0.38, 0.46);
+    const radiusZ = Math.min(arena.depth * 0.36, 0.36);
+    const x = keepCenterX + Math.cos(angle) * radiusX;
+    const z = keepCenterZ + Math.sin(angle) * radiusZ;
+    const yawRadians = Math.atan2(keepCenterX - x, keepCenterZ - z);
+    const id = `practice-${nextEnemySeq}`;
+    nextEnemySeq += 1;
+    const enemy: SimEnemy = {
+      id,
+      archetype,
+      state: 'marching',
+      x,
+      y: 0,
+      z,
+      yawRadians,
+      hp: spec.maxHp,
+      maxHp: spec.maxHp,
+      climbSplineIndex: null,
+      climbProgress: 1,
+      targetSegmentId: null,
+      attackCooldownSec: 0,
+      stunnedRemainingSec: 0,
+      severedZones: [],
+      thrownByPlayer: false,
+      hitFlashSec: 0,
+    };
+    enemies.push(enemy);
+    enemyById.set(id, enemy);
+    pushEvent({
+      type: 'enemy_spawned',
+      enemyId: id,
+      archetype,
+      channel: 'portal',
+      x,
+      y: 0,
+      z,
+    });
+  }
+
   function fixedTick(dt: number): void {
     if (isGameOver()) return;
+
+    if (practiceMode) {
+      if (gold < 9999) gold = 9999;
+      waveElapsedSec += dt;
+      const liveCount = countLiveEnemies();
+      if (liveCount < PRACTICE_ARCHETYPES.length) {
+        practiceRespawnTimerSec -= dt;
+        if (practiceRespawnTimerSec <= 0) {
+          spawnPracticeDummy();
+          practiceRespawnTimerSec = liveCount + 1 < PRACTICE_ARCHETYPES.length ? 0.15 : 1.2;
+        }
+      }
+      stepExpansionDefenses(dt);
+      for (let i = 0; i < enemies.length; i += 1) {
+        const enemy = enemies[i];
+        if (!enemy || enemy.state === 'dead') continue;
+        stepEnemy(enemy, dt);
+      }
+      for (let i = enemies.length - 1; i >= 0; i -= 1) {
+        const e = enemies[i];
+        if (e && e.state === 'dead') {
+          enemies.splice(i, 1);
+        }
+      }
+      return;
+    }
 
     if (runState === 'prep' || runState === 'intermission') {
       phaseTimeRemainingSec = Math.max(0, phaseTimeRemainingSec - dt);
@@ -1517,6 +1618,7 @@ export function createCombatEngine(config: CombatEngineConfig = {}): CombatEngin
       navRevision: navGrid.revision,
       climbSplines: spawnPoints.climbSplines,
       portals: spawnPoints.portals,
+      practiceMode,
     };
   }
 

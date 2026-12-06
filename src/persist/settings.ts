@@ -29,6 +29,7 @@ export interface SettingsV1 {
   tableDistanceCm: number;
   tableHeightOffsetCm: number;
   roomOcclusion: RoomOcclusionMode;
+  roomMeshOverlay: boolean;
   goreIntensity: GoreIntensity;
   qualityTier: QualityTier;
   masterVolume: number;
@@ -48,6 +49,7 @@ export const DEFAULT_SETTINGS: Readonly<SettingsV1> = Object.freeze({
   tableDistanceCm: 55,
   tableHeightOffsetCm: 0,
   roomOcclusion: 'auto',
+  roomMeshOverlay: false,
   goreIntensity: 'full',
   qualityTier: 'balanced',
   masterVolume: 0.8,
@@ -140,6 +142,7 @@ function normalizeWithFallback(raw: unknown, fallback: SettingsV1): SettingsV1 {
       ROOM_OCCLUSION_OPTIONS,
       fallback.roomOcclusion,
     ),
+    roomMeshOverlay: pickBoolean(raw.roomMeshOverlay, fallback.roomMeshOverlay),
     goreIntensity: pickStringOption(
       raw.goreIntensity,
       GORE_INTENSITY_OPTIONS,

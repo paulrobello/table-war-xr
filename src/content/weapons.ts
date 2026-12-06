@@ -139,10 +139,10 @@ const BARE_HANDS_SPEC: BareHandsWeaponSpec = Object.freeze({
   severMultiplier: 1.25,
   impulse: 4.5,
   cooldownSec: 0.25,
-  grabRadiusMeters: 0.075,
+  grabRadiusMeters: 0.14,
   throwAssistMultiplier: 1.25,
-  fistSmashSpeedThreshold: 1.6,
-  fistSmashShockwaveRadius: 0.14,
+  fistSmashSpeedThreshold: 0.95,
+  fistSmashShockwaveRadius: 0.18,
   fistSmashDamage: 45,
 });
 

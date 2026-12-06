@@ -582,6 +582,7 @@ export function bootTableWarApp(
   });
   const arenaOcclusion = createArenaOcclusion(renderer, {
     mode: initialSettings.roomOcclusion,
+    roomMeshOverlay: initialSettings.roomMeshOverlay,
     arenaRoot: arenaManager.root,
     occluderParent: scene,
   });
@@ -724,6 +725,8 @@ export function bootTableWarApp(
   let activeXrSession: XRSession | null = null;
   let equippedWeapon = 'bare_hands';
   let activeDefense: string | null = null;
+  let practiceModeActive = false;
+  let prevNonDomCancelPinch = false;
   let profileMetaSouls = 0;
   let profileUnlockedNodes: string[] = [];
   let profileUpgradeLevels: Record<string, number> = {};
@@ -747,6 +750,44 @@ export function bootTableWarApp(
   let lastSyncedDecals = 0;
 
   const pendingConfirmResolvers: Array<(spec: ArenaSurfaceSpec | null) => void> = [];
+  const scratchPlacementOrigin = new THREE.Vector3();
+  const scratchPlacementQuat = new THREE.Quaternion();
+  const scratchPlacementDir = new THREE.Vector3();
+  const scratchWallWorldCursor = new THREE.Vector3();
+
+  // Visible laser ray from the dominant hand/controller to the tabletop cursor while placing walls.
+  const wallRayPositions = new Float32Array(6);
+  const wallRayGeo = new THREE.BufferGeometry();
+  wallRayGeo.setAttribute('position', new THREE.BufferAttribute(wallRayPositions, 3));
+  const wallRayMat = new THREE.LineBasicMaterial({
+    color: 0x4cd38a,
+    transparent: true,
+    opacity: 0.85,
+  });
+  const wallRayLine = new THREE.Line(wallRayGeo, wallRayMat);
+  wallRayLine.name = 'wall-placer-aim-ray';
+  wallRayLine.visible = false;
+  wallRayLine.frustumCulled = false;
+  scene.add(wallRayLine);
+
+  const ALL_PRACTICE_UNLOCK_IDS: readonly string[] = [
+    'bare_hands',
+    'spear',
+    'bow_arrow',
+    'handgun',
+    'machine_gun',
+    'sword',
+    'battle_axe',
+    'shotgun',
+    'grenade',
+    'dark_magic',
+    'chain_link',
+    'stone_wall',
+    'spike_trap',
+    'barbed_wire',
+    'ballista_turret',
+  ];
+
   const scratchPos = new THREE.Vector3();
   const scratchQuat = new THREE.Quaternion();
   const scratchScale = new THREE.Vector3();
@@ -862,7 +903,7 @@ export function bootTableWarApp(
     if (snap) {
       hudPanel.setStats({
         wave: snap.waveNumber,
-        phase: fsm.phase,
+        phase: snap.practiceMode ? 'practice' : fsm.phase,
         gold: snap.gold,
         keepHp: snap.keepHp,
         keepMaxHp: snap.keepMaxHp,
@@ -888,10 +929,18 @@ export function bootTableWarApp(
     const snap = snapshot ?? combatEngine?.getSnapshot() ?? null;
     if (snap) {
       warChestMenu.setGold(snap.gold);
-      warChestMenu.setUnlockedWeapons([...snap.unlockedWeapons, ...profileUnlockedNodes]);
+      warChestMenu.setUnlockedWeapons(
+        snap.practiceMode
+          ? ALL_PRACTICE_UNLOCK_IDS
+          : [...snap.unlockedWeapons, ...profileUnlockedNodes],
+      );
+      warChestMenu.setPracticeMode(snap.practiceMode);
     } else {
-      warChestMenu.setGold(INITIAL_PREP_GOLD);
-      warChestMenu.setUnlockedWeapons(['bare_hands', ...profileUnlockedNodes]);
+      warChestMenu.setGold(practiceModeActive ? 9999 : INITIAL_PREP_GOLD);
+      warChestMenu.setUnlockedWeapons(
+        practiceModeActive ? ALL_PRACTICE_UNLOCK_IDS : ['bare_hands', ...profileUnlockedNodes],
+      );
+      warChestMenu.setPracticeMode(practiceModeActive);
     }
   }
 
@@ -1030,6 +1079,7 @@ export function bootTableWarApp(
       metaUpgradeLevels: profileUpgradeLevels,
       unlockedMetaContentIds: profileUnlockedNodes,
       initialStartingGold: options.initialStartingGold,
+      practiceMode: practiceModeActive,
     });
 
     weaponManager.reset();
@@ -2160,9 +2210,11 @@ export function bootTableWarApp(
       xrSession.addEventListener('select', onXrSelect as EventListener);
 
       mrLightGroup.visible = mode === 'mr';
+      inputRig.setMode(mode);
       lighting.setMode(mode);
       if (mode === 'mr') {
         arenaOcclusion.setMode(settingsStore.getCurrent().roomOcclusion);
+        arenaOcclusion.setRoomMeshOverlay(settingsStore.getCurrent().roomMeshOverlay);
       } else {
         arenaOcclusion.resetSession();
       }
@@ -2206,6 +2258,9 @@ export function bootTableWarApp(
       detachXrSessionListeners();
       resolvePendingConfirmations(null);
       mrLightGroup.visible = false;
+      inputRig.setMode(null);
+      wallRayLine.visible = false;
+      arenaManager.setPlacementPointer(null, null);
       lighting.setMode(null);
       hudPanel?.setVisible(false);
       warChestMenu?.close();
@@ -2237,7 +2292,8 @@ export function bootTableWarApp(
     statusText: formatBootstrapStatus(isIwerBuild()),
     initialSettings,
     buildVersion: currentBuildId,
-    onEnterXr(mode) {
+    onEnterXr(mode, enterOpts) {
+      practiceModeActive = Boolean(enterOpts?.practice);
       actionBus.dispatch({ type: 'enter_xr', mode });
     },
     onSettingChange(key, value) {
@@ -2287,21 +2343,6 @@ export function bootTableWarApp(
   });
 
   if (mountXrUi) {
-    warChestMenu = createWarChestMenu({
-      actionBus,
-      inputRig,
-      initialGold: INITIAL_PREP_GOLD,
-      initialSettings,
-      isCombatBusy: () => weaponManager.isCombatBusy(),
-      onRepositionBase: () => {
-        actionBus.dispatch({ type: 'reposition_base' });
-      },
-      onRecenter: () => {
-        resetHudPose();
-      },
-    });
-    scene.add(warChestMenu.root);
-
     hudPanel = createHudPanel({
       initialStats: {
         wave: 1,
@@ -2314,10 +2355,29 @@ export function bootTableWarApp(
       onReloadRequested: () => {
         void updateController.triggerXrReload();
       },
+      onRestartRequested: () => {
+        actionBus.dispatch({ type: 'restart_run' });
+      },
     });
     hudPanel.setVisible(false);
     resetHudPose();
     scene.add(hudPanel.root);
+
+    warChestMenu = createWarChestMenu({
+      actionBus,
+      inputRig,
+      initialGold: INITIAL_PREP_GOLD,
+      initialSettings,
+      isCombatBusy: () => weaponManager.isCombatBusy(),
+      extraPanels: [hudPanel.panel],
+      onRepositionBase: () => {
+        actionBus.dispatch({ type: 'reposition_base' });
+      },
+      onRecenter: () => {
+        resetHudPose();
+      },
+    });
+    scene.add(warChestMenu.root);
   }
 
   const dbReadyPromise = db
@@ -2349,6 +2409,7 @@ export function bootTableWarApp(
       tableHeightOffsetCm: next.tableHeightOffsetCm,
     });
     arenaOcclusion.setMode(next.roomOcclusion);
+    arenaOcclusion.setRoomMeshOverlay(next.roomMeshOverlay);
     goreVfx.setGoreIntensity(next.goreIntensity);
     spatialAudio.applyVolumeSettings({
       masterVolume: next.masterVolume,
@@ -2511,6 +2572,16 @@ export function bootTableWarApp(
     startNewCombatRun(arenaManager.spec, arenaManager.spec?.surfaceKind);
   });
 
+  const unsubPracticeMode = actionBus.subscribeType('start_practice_mode', (action) => {
+    practiceModeActive = action.enabled ?? !practiceModeActive;
+    warChestMenu?.setPracticeMode(practiceModeActive);
+    if (!sessionManager.presenting) return;
+    if (fsm.canTransition('prep')) {
+      fsm.transition('prep');
+    }
+    startNewCombatRun(arenaManager.spec, arenaManager.spec?.surfaceKind);
+  });
+
   const unsubRecenter = actionBus.subscribeType('recenter', () => {
     const current = settingsStore.getCurrent();
     arenaManager.applySeatedSettings({
@@ -2563,13 +2634,67 @@ export function bootTableWarApp(
       sessionManager.xrSession?.reference ?? renderer.xr.getReferenceSpace?.() ?? null;
 
     if (xrSession && frame && referenceSpace) {
+      const inputState = inputRig.update(xrSession, frame, referenceSpace, timeSeconds);
+
+      // Drive MR map placement & repositioning from the dominant hand/controller ray instead of head gaze.
+      if (
+        arenaManager.mode === 'mr' &&
+        (arenaManager.state === 'scanning' || arenaManager.state === 'repositioning')
+      ) {
+        const domSource =
+          inputRig.getInputSource(inputState.dominantHand) ??
+          inputRig.getInputSource(inputState.dominantHand === 'right' ? 'left' : 'right');
+        const rayPose =
+          domSource?.targetRaySpace && typeof frame.getPose === 'function'
+            ? frame.getPose(domSource.targetRaySpace, referenceSpace)
+            : undefined;
+        if (rayPose?.transform) {
+          const t = rayPose.transform;
+          scratchPlacementOrigin.set(t.position.x, t.position.y, t.position.z);
+          scratchPlacementQuat.set(
+            t.orientation.x,
+            t.orientation.y,
+            t.orientation.z,
+            t.orientation.w,
+          );
+          scratchPlacementDir.set(0, 0, -1).applyQuaternion(scratchPlacementQuat).normalize();
+          arenaManager.setPlacementPointer(scratchPlacementOrigin, scratchPlacementDir);
+        } else {
+          const domFrame = inputState[inputState.dominantHand];
+          if (domFrame.tracked && domFrame.gesture.tracked) {
+            arenaManager.setPlacementPointer(
+              domFrame.gesture.aimOrigin,
+              domFrame.gesture.aimDirection,
+            );
+          } else {
+            arenaManager.setPlacementPointer(null, null);
+          }
+        }
+      } else {
+        arenaManager.setPlacementPointer(null, null);
+      }
+
       arenaManager.update(frame, referenceSpace, dt);
       if (arenaManager.mode === 'mr') {
         arenaOcclusion.update(frame, referenceSpace, arenaManager.roomScan);
       }
-      const inputState = inputRig.update(xrSession, frame, referenceSpace, timeSeconds);
       warChestMenu?.update(inputState, frame, referenceSpace, dt);
       weaponManager.setMenuOpen(warChestMenu?.isOpen ?? false);
+
+      // Non-dominant pinch exits wall/defense build mode cleanly back to the equipped weapon.
+      if (weaponManager.activeBuildTool !== 'none') {
+        const nonDomSide = inputState.dominantHand === 'right' ? 'left' : 'right';
+        const nonDomPinch =
+          inputState[nonDomSide].tracked && inputState[nonDomSide].gesture.pinchActive;
+        if (nonDomPinch && !prevNonDomCancelPinch) {
+          weaponManager.setBuildTool('none');
+          activeDefense = null;
+          inputRig.pulse(nonDomSide, 'tick');
+        }
+        prevNonDomCancelPinch = nonDomPinch;
+      } else {
+        prevNonDomCancelPinch = false;
+      }
 
       if (pendingConfirmResolvers.length > 0) {
         const resolvers = pendingConfirmResolvers.splice(0);
@@ -2593,6 +2718,35 @@ export function bootTableWarApp(
       }
 
       tickCombatFrame(dt, inputState);
+
+      // Show a crisp aim ray from hand/controller to the tabletop cursor while placing walls.
+      const wpState = weaponManager.wallPlacer.state;
+      const domHandFrame = inputState[inputState.dominantHand];
+      if (
+        weaponManager.activeBuildTool !== 'none' &&
+        wpState.hasCursor &&
+        domHandFrame.tracked &&
+        domHandFrame.gesture.tracked &&
+        !(warChestMenu?.isOpen ?? false)
+      ) {
+        const origin = domHandFrame.gesture.aimOrigin;
+        scratchWallWorldCursor
+          .set(wpState.cursorX, 0.005, wpState.cursorZ)
+          .applyMatrix4(arenaManager.arenaRoot.matrixWorld);
+        wallRayPositions[0] = origin.x;
+        wallRayPositions[1] = origin.y;
+        wallRayPositions[2] = origin.z;
+        wallRayPositions[3] = scratchWallWorldCursor.x;
+        wallRayPositions[4] = scratchWallWorldCursor.y;
+        wallRayPositions[5] = scratchWallWorldCursor.z;
+        (wallRayGeo.attributes.position as THREE.BufferAttribute).needsUpdate = true;
+        wallRayMat.color.setHex(
+          wpState.previewSegments.length === 0 || wpState.allValid ? 0x4cd38a : 0xe84848,
+        );
+        wallRayLine.visible = true;
+      } else {
+        wallRayLine.visible = false;
+      }
     } else if (arenaManager.mode === 'vr') {
       arenaManager.update(null, null, dt);
       tickCombatFrame(dt, inputRig.state);
@@ -2751,8 +2905,12 @@ export function bootTableWarApp(
       unsubPlaceDefense();
       unsubRepairDefense();
       unsubRestartRun();
+      unsubPracticeMode();
       unsubRecenter();
       unsubPhase();
+      wallRayLine.removeFromParent();
+      wallRayGeo.dispose();
+      wallRayMat.dispose();
       disposePhysicsForRun();
       combatEngine = null;
       weaponManager.reset();

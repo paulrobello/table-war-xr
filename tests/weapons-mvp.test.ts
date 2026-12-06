@@ -301,8 +301,8 @@ describe('P2-T6 MVP Weapon Controllers & Wall Placer', () => {
       ];
       const canGrab = (id: string) => id !== 'troll-full';
 
-      // Attempt pinch outside 0.075 m of gob-near (0.05 + 0.08 = 0.13)
-      setHandPosition(input.right, 0.13, 0.05, 0.2);
+      // Attempt pinch outside 0.14 m of gob-near (0.05 + 0.16 = 0.21, aiming away from all enemies)
+      setHandPosition(input.right, -0.45, 0.05, 0.2);
       input.right.gesture.pinchActive = true;
       const missEvents = manager.step(input as InputRigState, 1 / 60, { enemies, canGrab });
       expect(missEvents.some((e) => e.type === 'grab_start')).toBe(false);
@@ -385,18 +385,20 @@ describe('P2-T6 MVP Weapon Controllers & Wall Placer', () => {
         manager.step(input as InputRigState, 1 / 60, { enemies }).some((e) => e.type === 'hit'),
       ).toBe(false);
 
-      // Frame 2: sweep through enemy torso slowly (1.55 m/s < 1.6 m/s) -> still ignored
+      // Frame 2: sweep through enemy torso slowly (0.85 m/s < 0.95 m/s) -> still ignored
       setHandPosition(input.right, 0, 0.05, 0.25);
-      setHandVelocity(input.right, 0, -1.55, 0);
+      setHandVelocity(input.right, 0, -0.85, 0);
       expect(
         manager.step(input as InputRigState, 1 / 60, { enemies }).some((e) => e.type === 'hit'),
       ).toBe(false);
 
-      // Frame 3: move back up, then fast fist smash (>= 1.6 m/s) sweeping across enemy
+      // Frame 3: move back up slowly (release fist first so we don't grab), then fast fist smash (>= 0.95 m/s)
+      input.right.gesture.fistActive = false;
       setHandPosition(input.right, 0, 0.22, 0.25);
-      setHandVelocity(input.right, 0, -1.0, 0);
+      setHandVelocity(input.right, 0, -0.5, 0);
       manager.step(input as InputRigState, 1 / 60, { enemies });
 
+      input.right.gesture.fistActive = true;
       setHandPosition(input.right, 0, 0.02, 0.25);
       setHandVelocity(input.right, 0, -2.4, 0);
       const smashEvents = manager.step(input as InputRigState, 1 / 60, { enemies });
@@ -421,13 +423,15 @@ describe('P2-T6 MVP Weapon Controllers & Wall Placer', () => {
       const cooldownEvents = manager.step(input as InputRigState, 1 / 60, { enemies });
       expect(cooldownEvents.some((e) => e.type === 'hit')).toBe(false);
 
-      // Tabletop smash straight down at (0.11, y, 0.34): 0.09 m from nearby-orc (> direct sphere 0.083 m, <= 0.14 m shockwave)
+      // Tabletop smash straight down at (0.11, y, 0.39): wait out cooldown with open hand, then slam down
+      input.right.gesture.fistActive = false;
       for (let i = 0; i < 18; i += 1) {
-        setHandPosition(input.right, 0.11, 0.24, 0.34);
+        setHandPosition(input.right, 0.11, 0.24, 0.39);
         setHandVelocity(input.right, 0, 0, 0);
         manager.step(input as InputRigState, 1 / 60, { enemies });
       }
-      setHandPosition(input.right, 0.11, 0.03, 0.34);
+      input.right.gesture.fistActive = true;
+      setHandPosition(input.right, 0.11, 0.03, 0.39);
       setHandVelocity(input.right, 0, -1.8, 0);
       const tableEvents = manager.step(input as InputRigState, 1 / 60, { enemies });
       expect(tableEvents.some((e) => e.type === 'fist_smash_impact')).toBe(true);

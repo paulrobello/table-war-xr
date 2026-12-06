@@ -102,6 +102,7 @@ export interface ArenaManager {
     referenceSpace?: XRReferenceSpace | null,
   ): ArenaSurfaceSpec;
   repositionBase(): Promise<void>;
+  setPlacementPointer(origin: THREE.Vector3 | null, direction: THREE.Vector3 | null): void;
   applySeatedSettings(
     settings: ArenaSeatedSettings,
     viewerPosition?: THREE.Vector3,
@@ -574,6 +575,32 @@ export function createArenaManager(
 
   previewGroup.add(hitTest.reticle);
 
+  const placementRayPositions = new Float32Array(6);
+  const placementRayGeo = new THREE.BufferGeometry();
+  placementRayGeo.setAttribute('position', new THREE.BufferAttribute(placementRayPositions, 3));
+  const placementRayMat = new THREE.LineBasicMaterial({
+    color: 0x9df7c4,
+    transparent: true,
+    opacity: 0.9,
+  });
+  const placementRayLine = new THREE.Line(placementRayGeo, placementRayMat);
+  placementRayLine.name = 'arena-placement-ray';
+  placementRayLine.visible = false;
+  placementRayLine.frustumCulled = false;
+  previewGroup.add(placementRayLine);
+
+  const handPointerOrigin = new THREE.Vector3();
+  const handPointerDirection = new THREE.Vector3(0, 0, -1);
+  let hasHandPointer = false;
+  const handHitPoint = new THREE.Vector3();
+  const handHitNormal = new THREE.Vector3(0, 1, 0);
+  const handHitMatrix = new THREE.Matrix4();
+  let hasHandHit = false;
+  const _rayLocalOrigin = new THREE.Vector3();
+  const _rayLocalDir = new THREE.Vector3();
+  const _rayLocalHit = new THREE.Vector3();
+  const _rayWorldEnd = new THREE.Vector3();
+
   const candidatePreviewRoot = new THREE.Group();
   candidatePreviewRoot.name = 'arena-candidate-preview';
   candidatePreviewRoot.matrixAutoUpdate = false;
@@ -915,7 +942,67 @@ export function createArenaManager(
     }
   }
 
+  function intersectHandPointerWithCandidates(): CachedCandidate | null {
+    hasHandHit = false;
+    if (!hasHandPointer) return null;
+
+    let bestCandidate: CachedCandidate | null = null;
+    let bestT = Number.POSITIVE_INFINITY;
+
+    for (let i = 0; i < cachedCandidates.length; i += 1) {
+      const entry = cachedCandidates[i];
+      _rayLocalOrigin.copy(handPointerOrigin).applyMatrix4(entry.inverseWorld);
+      _rayWorldEnd.copy(handPointerOrigin).add(handPointerDirection);
+      _rayLocalDir.copy(_rayWorldEnd).applyMatrix4(entry.inverseWorld).sub(_rayLocalOrigin);
+      if (Math.abs(_rayLocalDir.y) < 1e-5) continue;
+      const t = -_rayLocalOrigin.y / _rayLocalDir.y;
+      if (t <= 0.05 || t > 6.0 || t >= bestT) continue;
+      _rayLocalHit.copy(_rayLocalOrigin).addScaledVector(_rayLocalDir, t);
+      const signed = signedDistanceToLocalPolygonXZ(
+        entry.spec.polygonXZ,
+        _rayLocalHit.x,
+        _rayLocalHit.z,
+      );
+      if (signed <= 0.14) {
+        bestT = t;
+        bestCandidate = entry;
+        handHitPoint.copy(handPointerOrigin).addScaledVector(handPointerDirection, t);
+        handHitNormal.set(0, 1, 0);
+        hasHandHit = true;
+      }
+    }
+
+    if (bestCandidate) {
+      // Shift the preview center to the pointed location while keeping the candidate's surface height/orientation.
+      _scratchEuler.set(0, anchorViewerYaw, 0, 'YXZ');
+      handHitMatrix.makeRotationY(_scratchEuler.y).setPosition(handHitPoint);
+      return bestCandidate;
+    }
+
+    // No scanned room surface under the hand ray: intersect a comfortable horizontal plane at tabletop height.
+    const floorY = resolveEffectiveFloorY() ?? 0;
+    const targetPlaneY = Math.max(
+      floorY + 0.02,
+      Math.min(handPointerOrigin.y - 0.14, floorY + virtualElevation),
+    );
+    if (handPointerDirection.y < -0.05) {
+      const t = (targetPlaneY - handPointerOrigin.y) / handPointerDirection.y;
+      if (t > 0.15 && t < 4.5) {
+        handHitPoint.copy(handPointerOrigin).addScaledVector(handPointerDirection, t);
+        handHitNormal.set(0, 1, 0);
+        handHitMatrix.makeRotationY(anchorViewerYaw).setPosition(handHitPoint);
+        hasHandHit = true;
+      }
+    }
+    return null;
+  }
+
   function pickHighlightedCandidate(): CachedCandidate | null {
+    if (hasHandPointer) {
+      const handCandidate = intersectHandPointerWithCandidates();
+      if (handCandidate) return handCandidate;
+      if (hasHandHit) return null;
+    }
     if (cachedCandidates.length === 0) return null;
     const hit = hitTest.result();
     if (hit) {
@@ -1294,6 +1381,8 @@ export function createArenaManager(
       const picked = highlightedCandidate ?? pickHighlightedCandidate();
       if (picked) {
         chosenSpec = picked.spec;
+      } else if (hasHandPointer && hasHandHit) {
+        chosenSpec = buildHitFallbackSpec(handHitPoint, handHitNormal, handHitMatrix);
       } else {
         const hit = hitTest.result();
         if (hit) {
@@ -1455,10 +1544,30 @@ export function createArenaManager(
       previewGroup.visible = true;
       hitTest.update(frame, referenceSpace);
       highlightedCandidate = pickHighlightedCandidate();
-      updatePreviewVisual(highlightedCandidate?.spec ?? null);
+      if (hasHandPointer && hasHandHit) {
+        placementRayPositions[0] = handPointerOrigin.x;
+        placementRayPositions[1] = handPointerOrigin.y;
+        placementRayPositions[2] = handPointerOrigin.z;
+        placementRayPositions[3] = handHitPoint.x;
+        placementRayPositions[4] = handHitPoint.y;
+        placementRayPositions[5] = handHitPoint.z;
+        (placementRayGeo.attributes.position as THREE.BufferAttribute).needsUpdate = true;
+        placementRayLine.visible = true;
+        hitTest.reticle.position.copy(handHitPoint);
+        hitTest.reticle.visible = true;
+      } else {
+        placementRayLine.visible = false;
+      }
+      const previewSpec =
+        highlightedCandidate?.spec ??
+        (hasHandPointer && hasHandHit
+          ? buildHitFallbackSpec(handHitPoint, handHitNormal, handHitMatrix)
+          : null);
+      updatePreviewVisual(previewSpec);
     } else {
       previewGroup.visible = false;
       candidatePreviewRoot.visible = false;
+      placementRayLine.visible = false;
     }
 
     anchors.update(frame, referenceSpace);
@@ -1503,6 +1612,8 @@ export function createArenaManager(
       previewOutlineMesh = null;
     }
     keepReticleGeo.dispose();
+    placementRayGeo.dispose();
+    placementRayMat.dispose();
     previewPadMaterial.dispose();
     previewOutlineMaterial.dispose();
     keepReticleMaterial.dispose();
@@ -1550,6 +1661,17 @@ export function createArenaManager(
     confirmPlacement,
     placeVirtualFallback,
     repositionBase,
+    setPlacementPointer(origin, direction) {
+      if (origin && direction && direction.lengthSq() > 1e-8) {
+        handPointerOrigin.copy(origin);
+        handPointerDirection.copy(direction).normalize();
+        hasHandPointer = true;
+      } else {
+        hasHandPointer = false;
+        hasHandHit = false;
+        placementRayLine.visible = false;
+      }
+    },
     applySeatedSettings,
     getCandidateSurfaces,
     dispose,

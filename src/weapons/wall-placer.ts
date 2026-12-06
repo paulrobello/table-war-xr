@@ -238,6 +238,28 @@ export function createWallPlacer(): WallPlacerController {
     mutableState.hoveredGoldCost = 0;
   }
 
+  function buildSingleSegmentPoints(
+    cx: number,
+    cz: number,
+    defenseId: DefenseId,
+    context: WeaponStepContext,
+  ): [Vec2XZ, Vec2XZ] {
+    const spec = DEFENSE_BY_ID[defenseId];
+    const halfLen = spec.segmentWidthMeters * 0.5;
+    const keepX = Number.isFinite(context.keepCenterX) ? (context.keepCenterX as number) : 0;
+    const keepZ = Number.isFinite(context.keepCenterZ) ? (context.keepCenterZ as number) : 0;
+    const dx = cx - keepX;
+    const dz = cz - keepZ;
+    const dist = Math.hypot(dx, dz);
+    // Orient wall perpendicular to the vector from Keep to cursor so it naturally rings the Keep.
+    const tx = dist > 1e-4 ? -dz / dist : 1;
+    const tz = dist > 1e-4 ? dx / dist : 0;
+    return [
+      { x: cx - tx * halfLen, z: cz - tz * halfLen },
+      { x: cx + tx * halfLen, z: cz + tz * halfLen },
+    ];
+  }
+
   function rebuildPreview(defenseId: DefenseId, context: WeaponStepContext): void {
     previewSegments.length = 0;
     mutableState.totalGoldCost = 0;
@@ -532,7 +554,7 @@ export function createWallPlacer(): WallPlacerController {
         return events.length > 0 ? events : EMPTY_WEAPON_EVENTS;
       }
 
-      // Fortification polyline placement ('wooden_fence' | 'wooden_wall')
+      // Fortification placement (single-segment hover preview + tap-to-place OR pinch-and-drag line)
       clearRepairHover();
       const defenseId: DefenseId = tool;
 
@@ -562,6 +584,17 @@ export function createWallPlacer(): WallPlacerController {
         ) {
           strokePoints.push({ x: scratchCursor.x, z: scratchCursor.z });
         }
+        // Quick tap (no drag): convert into a single snapped segment centered at the cursor.
+        if (strokePoints.length < 2) {
+          const [p0, p1] = buildSingleSegmentPoints(
+            scratchCursor.x,
+            scratchCursor.z,
+            defenseId,
+            context,
+          );
+          strokePoints.length = 0;
+          strokePoints.push(p0, p1);
+        }
         rebuildPreview(defenseId, context);
 
         if (mutableState.allValid && previewSegments.length > 0) {
@@ -572,11 +605,38 @@ export function createWallPlacer(): WallPlacerController {
             points: committedPoints,
           });
           events.push({ type: 'haptic', hand: domHand, preset: 'confirm' });
-        } else if (previewSegments.length > 0) {
-          events.push({ type: 'haptic', hand: domHand, preset: 'error' });
+        } else {
+          // If some segments in a dragged line are valid and others clipped the Keep/edge,
+          // commit the first valid contiguous run instead of discarding the whole stroke.
+          const firstValid = previewSegments.find((s) => s.valid);
+          if (firstValid) {
+            events.push({
+              type: 'commit_defense_polyline',
+              defenseId,
+              points: [
+                { x: firstValid.startX, z: firstValid.startZ },
+                { x: firstValid.endX, z: firstValid.endZ },
+              ],
+            });
+            events.push({ type: 'haptic', hand: domHand, preset: 'confirm' });
+          } else if (previewSegments.length > 0) {
+            events.push({ type: 'haptic', hand: domHand, preset: 'error' });
+          }
         }
 
         clearPlacementPreview();
+      } else if (!pinchActive && !mutableState.isDragging) {
+        // Show a live single-segment ghost at the cursor BEFORE pinching so wall placement is immediately intuitive.
+        const [p0, p1] = buildSingleSegmentPoints(
+          scratchCursor.x,
+          scratchCursor.z,
+          defenseId,
+          context,
+        );
+        strokePoints.length = 0;
+        strokePoints.push(p0, p1);
+        rebuildPreview(defenseId, context);
+        strokePoints.length = 0;
       }
 
       return events.length > 0 ? events : EMPTY_WEAPON_EVENTS;

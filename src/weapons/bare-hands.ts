@@ -12,9 +12,11 @@ import {
   type WeaponStepContext,
 } from './types.ts';
 
-export const FIST_SMASH_SPHERE_RADIUS_METERS = 0.055;
-export const TABLE_SMASH_MAX_Y_METERS = 0.04;
-export const TABLE_SMASH_MIN_DOWNWARD_VY = -1.0;
+export const FIST_SMASH_SPHERE_RADIUS_METERS = 0.085;
+export const TABLE_SMASH_MAX_Y_METERS = 0.06;
+export const TABLE_SMASH_MIN_DOWNWARD_VY = -0.8;
+export const TELEKINETIC_GRAB_MAX_RANGE_METERS = 1.8;
+export const TELEKINETIC_GRAB_CONE_RADIUS_METERS = 0.14;
 
 const SIDES: readonly Handedness[] = ['left', 'right'];
 const SHOCKWAVE_MIN_UP_IMPULSE = 2.6;
@@ -140,6 +142,37 @@ export function createBareHandsController(): BareHandsController {
       const distSq = distanceSqToEnemySpine(gx, gy, gz, enemy);
       if (distSq <= bestDistSq) {
         bestDistSq = distSq;
+        best = enemy;
+      }
+    }
+    return best;
+  }
+
+  function findAimedGrabbableEnemy(
+    origin: THREE.Vector3,
+    direction: THREE.Vector3,
+    canGrab?: (enemyId: string) => boolean,
+  ): WeaponEnemyTarget | null {
+    if (direction.lengthSq() < 1e-6) return null;
+    const coneRadiusSq = TELEKINETIC_GRAB_CONE_RADIUS_METERS * TELEKINETIC_GRAB_CONE_RADIUS_METERS;
+    let best: WeaponEnemyTarget | null = null;
+    let bestPerpSq = coneRadiusSq;
+    for (let i = 0; i < aliveEnemies.length; i += 1) {
+      const enemy = aliveEnemies[i];
+      if (isHeldByAnyHand(enemy.id)) continue;
+      if (canGrab && !canGrab(enemy.id)) continue;
+      const midY = enemy.y + 0.08;
+      const dx = enemy.x - origin.x;
+      const dy = midY - origin.y;
+      const dz = enemy.z - origin.z;
+      const proj = dx * direction.x + dy * direction.y + dz * direction.z;
+      if (proj < 0.04 || proj > TELEKINETIC_GRAB_MAX_RANGE_METERS) continue;
+      const px = dx - direction.x * proj;
+      const py = dy - direction.y * proj;
+      const pz = dz - direction.z * proj;
+      const perpSq = px * px + py * py + pz * pz;
+      if (perpSq <= bestPerpSq) {
+        bestPerpSq = perpSq;
         best = enemy;
       }
     }
@@ -293,14 +326,22 @@ export function createBareHandsController(): BareHandsController {
               quaternion: [q.x, q.y, q.z, q.w],
             });
           }
-        } else if (grabRisingEdge) {
+        } else if (grabPoseActive && frame.currentVelocity.speed < spec.fistSmashSpeedThreshold) {
           resolveGrabPoint(frame, scratchGrabPos);
-          const candidate = findNearestGrabbableEnemy(
+          let candidate = findNearestGrabbableEnemy(
             scratchGrabPos.x,
             scratchGrabPos.y,
             scratchGrabPos.z,
             context.canGrab,
           );
+          // Allow ranged telekinetic grab on rising edge when pointing at an enemy (essential in Seated Mode).
+          if (!candidate && grabRisingEdge) {
+            candidate = findAimedGrabbableEnemy(
+              gesture.aimOrigin,
+              gesture.aimDirection,
+              context.canGrab,
+            );
+          }
           if (candidate) {
             slot.heldEnemyId = candidate.id;
             grabbedThisFrame = true;
@@ -317,12 +358,11 @@ export function createBareHandsController(): BareHandsController {
           }
         }
 
-        // Fist Smash: only when NOT holding an enemy, fistActive === true, speed >= threshold, off cooldown.
+        // Fist Smash & open-hand swat: when NOT holding an enemy and hand speed >= threshold, off cooldown.
         if (
           slot.heldEnemyId === null &&
           !grabbedThisFrame &&
           tracked &&
-          gesture.fistActive &&
           slot.smashCooldownSec <= 0 &&
           frame.currentVelocity.speed >= spec.fistSmashSpeedThreshold
         ) {

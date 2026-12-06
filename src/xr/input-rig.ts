@@ -64,6 +64,7 @@ export interface InputRig {
   readonly haptics: Haptics;
   setDominantHand(handedness: Handedness): void;
   setCamera(camera: THREE.Object3D | null): void;
+  setMode(mode: 'mr' | 'vr' | null): void;
   pulse(handedness: Handedness, preset: HapticPreset): boolean;
   getInputSource(handedness: Handedness): XRInputSource | null;
   getHandVisual(handedness: Handedness): StandardHand | null;
@@ -331,6 +332,7 @@ export function createInputRig(options: InputRigOptions = {}): InputRig {
   const scratchScale = new THREE.Vector3(1, 1, 1);
 
   let lastTimeSeconds: number | null = null;
+  let activeXrMode: 'mr' | 'vr' | null = null;
   let disposed = false;
 
   const batchForVisual = (hand: XRHand): VisualJointBatch => {
@@ -442,6 +444,14 @@ export function createInputRig(options: InputRigOptions = {}): InputRig {
 
     setCamera(camera) {
       cameraOverride = camera;
+    },
+
+    setMode(mode) {
+      activeXrMode = mode;
+      if (mode === 'mr') {
+        if (state.left.sourceKind === 'hand') visuals.left?.hide();
+        if (state.right.sourceKind === 'hand') visuals.right?.hide();
+      }
     },
 
     pulse(handedness, preset) {
@@ -580,11 +590,17 @@ export function createInputRig(options: InputRigOptions = {}): InputRig {
         const visual = visuals[side];
         if (visual) {
           if (nextKind === 'hand' && chosenSource.hand) {
-            syncSyntheticHand(chosenSource.hand, frame, referenceSpace, side);
-            if (syntheticHands[side].visible) {
-              visual.update(syntheticHands[side], activeCamera, side, dt);
-            } else {
+            if (activeXrMode === 'mr') {
+              // In MR passthrough, real hands are visible directly; hide the virtual StandardHand
+              // and forearm sleeve so no blocky dark silhouette covers the player's hands.
               visual.hide();
+            } else {
+              syncSyntheticHand(chosenSource.hand, frame, referenceSpace, side);
+              if (syntheticHands[side].visible) {
+                visual.update(syntheticHands[side], activeCamera, side, dt);
+              } else {
+                visual.hide();
+              }
             }
           } else {
             const poseSpace = chosenSource.gripSpace ?? chosenSource.targetRaySpace;

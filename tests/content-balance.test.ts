@@ -155,10 +155,10 @@ describe('src/content/weapons.ts', () => {
   it('matches exact MVP parameters, escalating gold costs, and P6 discriminated-union schemas', () => {
     const bareHands = getWeaponSpec('bare_hands');
     expect(bareHands.category).toBe('bare_hands');
-    expect(bareHands.grabRadiusMeters).toBe(0.075);
+    expect(bareHands.grabRadiusMeters).toBe(0.14);
     expect(bareHands.throwAssistMultiplier).toBe(1.25);
-    expect(bareHands.fistSmashSpeedThreshold).toBe(1.6);
-    expect(bareHands.fistSmashShockwaveRadius).toBe(0.14);
+    expect(bareHands.fistSmashSpeedThreshold).toBe(0.95);
+    expect(bareHands.fistSmashShockwaveRadius).toBe(0.18);
     expect(bareHands.fistSmashDamage).toBe(45);
     expect(bareHands.goldCost).toBe(0);
 

@@ -13,6 +13,7 @@ export interface LaunchShellSettings {
   tableDistanceCm: number;
   tableHeightOffsetCm: number;
   roomOcclusion: RoomOcclusionMode;
+  roomMeshOverlay: boolean;
   goreIntensity: GoreIntensity;
   qualityTier: QualityTier;
   masterVolume: number;
@@ -28,6 +29,7 @@ export const DEFAULT_LAUNCH_SETTINGS: LaunchShellSettings = {
   tableDistanceCm: 55,
   tableHeightOffsetCm: 0,
   roomOcclusion: 'auto',
+  roomMeshOverlay: false,
   goreIntensity: 'full',
   qualityTier: 'balanced',
   masterVolume: 0.8,
@@ -44,7 +46,7 @@ export interface LaunchShellOptions {
   statusText?: string;
   initialSettings?: Partial<LaunchShellSettings>;
   buildVersion?: string;
-  onEnterXr?: (mode: XrEntryMode) => unknown;
+  onEnterXr?: (mode: XrEntryMode, options?: { practice?: boolean }) => unknown;
   onSettingChange?: <K extends keyof LaunchShellSettings>(
     key: K,
     value: LaunchShellSettings[K],
@@ -493,7 +495,24 @@ export function mountLaunchShell(
   on(enterVrBtn, 'click', () => {
     void options.onEnterXr?.('vr');
   });
-  actions.append(enterMrBtn, enterVrBtn);
+
+  const practiceMrBtn = createElement(doc, 'button', 'tw-btn');
+  practiceMrBtn.type = 'button';
+  practiceMrBtn.dataset.testid = 'enter-practice-mr';
+  practiceMrBtn.textContent = 'Weapons Practice (MR)';
+  on(practiceMrBtn, 'click', () => {
+    void options.onEnterXr?.('mr', { practice: true });
+  });
+
+  const practiceVrBtn = createElement(doc, 'button', 'tw-btn');
+  practiceVrBtn.type = 'button';
+  practiceVrBtn.dataset.testid = 'enter-practice-vr';
+  practiceVrBtn.textContent = 'Weapons Practice (VR)';
+  on(practiceVrBtn, 'click', () => {
+    void options.onEnterXr?.('vr', { practice: true });
+  });
+
+  actions.append(enterMrBtn, enterVrBtn, practiceMrBtn, practiceVrBtn);
 
   // Toolbar with Settings toggle
   const toolbar = createElement(doc, 'div', 'tw-toolbar');
@@ -532,7 +551,7 @@ export function mountLaunchShell(
   }
 
   function addCheckboxSetting(
-    key: 'showFps' | 'seatedMode',
+    key: 'showFps' | 'seatedMode' | 'roomMeshOverlay',
     labelText: string,
   ): (val: boolean) => void {
     const label = createElement(doc, 'label', 'tw-control tw-control-checkbox');
@@ -674,6 +693,7 @@ export function mountLaunchShell(
     ],
     (raw) => (raw === 'mesh' || raw === 'off' ? raw : 'auto'),
   );
+  const syncRoomMeshOverlay = addCheckboxSetting('roomMeshOverlay', 'Room Mesh Overlay (MR)');
   const syncGoreIntensity = addSelectSetting(
     'goreIntensity',
     'Gore Intensity',
@@ -794,6 +814,10 @@ export function mountLaunchShell(
       if (patch.roomOcclusion !== undefined) {
         settings.roomOcclusion = patch.roomOcclusion;
         syncRoomOcclusion(settings.roomOcclusion);
+      }
+      if (patch.roomMeshOverlay !== undefined) {
+        settings.roomMeshOverlay = Boolean(patch.roomMeshOverlay);
+        syncRoomMeshOverlay(settings.roomMeshOverlay);
       }
       if (patch.goreIntensity !== undefined) {
         settings.goreIntensity = patch.goreIntensity;

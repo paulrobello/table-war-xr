@@ -945,11 +945,11 @@ describe('P1-T6 WarChestMenu: gesture suppression, 3-branch navigation & ActionB
     expect(chest.handleSelect(rightCtrl.source)).toBe(true);
     expect(chest.activeBranch).toBe('match');
 
-    // Wait for Match branch radial wheel, then select Settings (wedge 1 of 5 in Match) and verify handover to settingsPanel.
+    // Wait for Match branch radial wheel, then select Settings (wedge 3 of 7 in Match) and verify handover to settingsPanel.
     step();
     for (let i = 0; i < 48; i += 1) step();
-    (rightCtrl.source.gamepad?.axes as number[])[2] = Math.sin((2 * Math.PI) / 5);
-    (rightCtrl.source.gamepad?.axes as number[])[3] = -Math.cos((2 * Math.PI) / 5);
+    (rightCtrl.source.gamepad?.axes as number[])[2] = Math.sin((3 * 2 * Math.PI) / 7);
+    (rightCtrl.source.gamepad?.axes as number[])[3] = -Math.cos((3 * 2 * Math.PI) / 7);
     step();
     chest.handleSelectStart(rightCtrl.source);
     expect(chest.handleSelect(rightCtrl.source)).toBe(true);

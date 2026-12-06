@@ -121,7 +121,7 @@ describe('P6-T6 War-Chest Phase 6 items and overflow pages', () => {
     expect(chest.getRadialItems()).toHaveLength(4);
     chest.activateRadialAction('back:root');
     chest.activateRadialAction('branch:match');
-    expect(chest.getRadialItems()).toHaveLength(5);
+    expect(chest.getRadialItems()).toHaveLength(7);
     // A More wedge for a branch with no unlocked P6 items is inert.
     chest.selectBranch('weapons');
     chest.activateRadialAction(WAR_CHEST_OVERFLOW_PAGE_IDS.weapons);

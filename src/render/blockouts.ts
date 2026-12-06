@@ -414,7 +414,7 @@ export function createBlockoutRenderer(
     new THREE.MeshBasicMaterial({
       color: 0x34e877,
       transparent: true,
-      opacity: 0.44,
+      opacity: 0.28,
       depthWrite: false,
     }),
   );
@@ -422,7 +422,7 @@ export function createBlockoutRenderer(
     new THREE.MeshBasicMaterial({
       color: 0xe83b3b,
       transparent: true,
-      opacity: 0.5,
+      opacity: 0.32,
       depthWrite: false,
     }),
   );

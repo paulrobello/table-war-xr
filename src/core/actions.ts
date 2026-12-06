@@ -15,7 +15,8 @@ export type GameAction =
   | { type: 'open_war_chest'; open: boolean }
   | { type: 'update_setting'; key: string; value: unknown }
   | { type: 'recenter' }
-  | { type: 'restart_run' };
+  | { type: 'restart_run' }
+  | { type: 'start_practice_mode'; enabled?: boolean };
 
 export type ActionListener = (action: GameAction) => void;
 export type TypedActionListener<T extends GameAction['type']> = (

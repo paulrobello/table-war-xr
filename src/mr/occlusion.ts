@@ -19,6 +19,7 @@ export const SHADOW_CATCHER_OPACITY = 0.42;
 
 export interface ArenaOcclusionOptions {
   mode?: RoomOcclusionMode;
+  roomMeshOverlay?: boolean;
   softness?: number;
   portalCapacity?: number;
   arenaRoot?: THREE.Object3D;
@@ -31,12 +32,15 @@ export interface ArenaOcclusionOptions {
 
 export interface ArenaOcclusion {
   readonly mode: RoomOcclusionMode;
+  readonly roomMeshOverlay: boolean;
   readonly activeDepthSource: ActiveDepthSource;
   readonly shadowCatcher: THREE.Mesh<THREE.BufferGeometry, THREE.ShadowMaterial>;
   readonly meshOccluderGroup: THREE.Group;
+  readonly roomOverlayGroup: THREE.Group;
   readonly depthOcclusion: DepthOcclusion;
   readonly portalOcclusion: PortalOcclusion;
   setMode(mode: RoomOcclusionMode): void;
+  setRoomMeshOverlay(enabled: boolean): void;
   applyMaterial<T extends THREE.Material>(material: T): T;
   maskRoot(root: THREE.Object3D): void;
   setArenaFootprint(spec: ArenaSurfaceSpec | null): void;
@@ -131,6 +135,23 @@ export function createArenaOcclusion(
     options.occluderParent.add(meshOccluderGroup);
   }
 
+  const roomOverlayMaterial = new THREE.MeshBasicMaterial({
+    color: 0x58c4ff,
+    wireframe: true,
+    transparent: true,
+    opacity: 0.34,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
+  roomOverlayMaterial.name = 'room-mesh-overlay-wireframe';
+  const roomOverlayGroup = new THREE.Group();
+  roomOverlayGroup.name = 'room-mesh-overlay';
+  roomOverlayGroup.visible = false;
+  roomOverlayGroup.userData.skipArenaOcclusion = true;
+  if (options.occluderParent) {
+    options.occluderParent.add(roomOverlayGroup);
+  }
+
   const shadowCatcherMaterial = new THREE.ShadowMaterial({
     opacity: SHADOW_CATCHER_OPACITY,
   });
@@ -157,12 +178,17 @@ export function createArenaOcclusion(
 
   const activeOpenings: PortalOpening[] = [];
   const occluders = new Map<XRPlane | XRMesh, OccluderEntry>();
+  const overlayMeshes = new Map<XRPlane | XRMesh, OccluderEntry>();
   const staleSources: Array<XRPlane | XRMesh> = [];
   let occluderStamp = 0;
+  let overlayStamp = 0;
   let activeTrackedMeshCount = 0;
+  let activeOverlayCount = 0;
   let seenExistingCount = 0;
+  let seenOverlayCount = 0;
 
   let currentMode: RoomOcclusionMode = options.mode ?? 'auto';
+  let roomMeshOverlayEnabled = Boolean(options.roomMeshOverlay);
   let activeDepthSource: ActiveDepthSource = 'none';
   let suppressedThreeMesh: THREE.Mesh | null = null;
   let suppressedThreeMeshPrevVisible: boolean | null = null;
@@ -235,11 +261,28 @@ export function createArenaOcclusion(
       entry.mesh.geometry.dispose();
     });
     occluders.clear();
+    overlayMeshes.forEach((entry) => {
+      roomOverlayGroup.remove(entry.mesh);
+      entry.mesh.geometry.dispose();
+    });
+    overlayMeshes.clear();
     staleSources.length = 0;
     activeTrackedMeshCount = 0;
+    activeOverlayCount = 0;
     meshOccluderGroup.visible = false;
+    roomOverlayGroup.visible = false;
     setArenaFootprint(null);
     activeDepthSource = 'none';
+  }
+
+  function setRoomMeshOverlay(enabled: boolean): void {
+    if (disposed) return;
+    roomMeshOverlayEnabled = Boolean(enabled);
+    if (!roomMeshOverlayEnabled) {
+      roomOverlayGroup.visible = false;
+    } else {
+      roomOverlayGroup.visible = activeOverlayCount > 0;
+    }
   }
 
   function setMode(nextMode: RoomOcclusionMode): void {
@@ -379,6 +422,74 @@ export function createArenaOcclusion(
     return activeTrackedMeshCount;
   }
 
+  const visitOverlaySurface = (surface: RoomSurface): void => {
+    let entry = overlayMeshes.get(surface.source);
+    if (!entry) {
+      const geometry = buildMeshSurfaceGeometry(surface);
+      if (!geometry) return;
+      const mesh = new THREE.Mesh(geometry, roomOverlayMaterial);
+      mesh.name = `room-overlay-${surface.type}-${surface.kind}`;
+      mesh.matrixAutoUpdate = false;
+      mesh.renderOrder = 5;
+      mesh.userData.skipArenaOcclusion = true;
+      roomOverlayGroup.add(mesh);
+      entry = {
+        mesh,
+        lastChangedTime: surface.lastChangedTime,
+        seenStamp: overlayStamp,
+      };
+      overlayMeshes.set(surface.source, entry);
+    } else {
+      entry.seenStamp = overlayStamp;
+      seenOverlayCount += 1;
+      if (entry.lastChangedTime !== surface.lastChangedTime) {
+        entry.lastChangedTime = surface.lastChangedTime;
+        const nextGeo = buildMeshSurfaceGeometry(surface);
+        if (nextGeo) {
+          entry.mesh.geometry.dispose();
+          entry.mesh.geometry = nextGeo;
+        }
+      }
+    }
+
+    entry.mesh.visible = surface.tracked;
+    if (surface.tracked) {
+      activeOverlayCount += 1;
+      entry.mesh.matrix.copy(surface.matrix);
+      entry.mesh.matrixWorldNeedsUpdate = true;
+    }
+  };
+
+  function syncRoomOverlay(roomScan: RoomScan | null | undefined): void {
+    if (!roomMeshOverlayEnabled) {
+      roomOverlayGroup.visible = false;
+      return;
+    }
+    overlayStamp += 1;
+    activeOverlayCount = 0;
+    seenOverlayCount = 0;
+    const prevCount = overlayMeshes.size;
+    if (roomScan) {
+      roomScan.surfaces.forEach(visitOverlaySurface);
+    }
+    if (seenOverlayCount < prevCount) {
+      staleSources.length = 0;
+      overlayMeshes.forEach((entry, source) => {
+        if (entry.seenStamp !== overlayStamp) staleSources.push(source);
+      });
+      for (let i = 0; i < staleSources.length; i += 1) {
+        const source = staleSources[i];
+        const entry = overlayMeshes.get(source);
+        if (entry) {
+          roomOverlayGroup.remove(entry.mesh);
+          entry.mesh.geometry.dispose();
+          overlayMeshes.delete(source);
+        }
+      }
+    }
+    roomOverlayGroup.visible = activeOverlayCount > 0;
+  }
+
   function update(
     frame: XRFrame | null | undefined,
     referenceSpace: XRReferenceSpace | null | undefined,
@@ -387,6 +498,7 @@ export function createArenaOcclusion(
     if (disposed) return 'none';
 
     portalOcclusion.update(activeOpenings);
+    syncRoomOverlay(roomScan);
 
     if (currentMode === 'off') {
       clearDepthViews();
@@ -428,8 +540,15 @@ export function createArenaOcclusion(
       entry.mesh.geometry.dispose();
     });
     occluders.clear();
+    overlayMeshes.forEach((entry) => {
+      roomOverlayGroup.remove(entry.mesh);
+      entry.mesh.geometry.dispose();
+    });
+    overlayMeshes.clear();
     staleSources.length = 0;
     meshOccluderGroup.removeFromParent();
+    roomOverlayGroup.removeFromParent();
+    roomOverlayMaterial.dispose();
 
     shadowCatcher.removeFromParent();
     shadowCatcher.geometry.dispose();
@@ -450,14 +569,19 @@ export function createArenaOcclusion(
     get mode() {
       return currentMode;
     },
+    get roomMeshOverlay() {
+      return roomMeshOverlayEnabled;
+    },
     get activeDepthSource() {
       return activeDepthSource;
     },
     shadowCatcher,
     meshOccluderGroup,
+    roomOverlayGroup,
     depthOcclusion,
     portalOcclusion,
     setMode,
+    setRoomMeshOverlay,
     applyMaterial,
     maskRoot,
     setArenaFootprint,

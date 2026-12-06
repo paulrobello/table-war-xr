@@ -1,6 +1,7 @@
 import {
   createHandMenuGesture,
   createMenuPanel,
+  createPointer,
   createScalableLabel,
   createWristMenuWatch,
   createXrRadialMenu,
@@ -15,6 +16,7 @@ import {
   type MenuPanel,
   type MenuRow,
   OVERLAY_RENDER_ORDER,
+  type Pointer,
   type RadialMenuItem,
   WRIST_WATCH_PROBE_REACH,
   type WristMenuWatch,
@@ -69,7 +71,13 @@ export type WarChestOverflowBranch = 'weapons' | 'fortifications';
 /** Which radial wheel is mounted: branch picker, a branch's MVP items, or its P6 overflow page. */
 export type WarChestRadialPage = 'root' | 'branch' | 'overflow';
 
-export type WarChestMatchId = 'start_wave' | 'settings' | 'reposition_base' | 'recenter';
+export type WarChestMatchId =
+  | 'start_wave'
+  | 'restart_run'
+  | 'practice_mode'
+  | 'settings'
+  | 'reposition_base'
+  | 'recenter';
 
 export type WarChestItemId = WarChestWeaponId | WarChestFortificationId | WarChestMatchId;
 
@@ -117,6 +125,8 @@ export interface WarChestMenuOptions {
   readonly onRepositionBase?: () => void;
   readonly onRecenter?: () => void;
   readonly onHaptic?: (preset: HapticPreset, handedness: Handedness) => void;
+  /** Additional spatial MenuPanels (e.g. HUD) that share pointer raycast hover + select. */
+  readonly extraPanels?: readonly MenuPanel[];
 }
 
 export interface WarChestMenu {
@@ -137,6 +147,7 @@ export interface WarChestMenu {
   setGold(gold: number): void;
   setUnlockedWeapons(ids: readonly string[]): void;
   setSettings(settings: SettingsV1): void;
+  setPracticeMode(active: boolean): void;
   setUpdateAvailable(available: boolean): void;
   /** MVP items of a branch (or every MVP item). Phase 6 items live in `getP6Items`. */
   getItems(branch?: WarChestBranch): readonly WarChestItemView[];
@@ -239,6 +250,20 @@ export const WAR_CHEST_ITEMS: readonly WarChestItemSpec[] = [
     branch: 'match',
     label: 'Start Wave',
     radialLabel: 'Start Wave',
+    goldCost: 0,
+  },
+  {
+    id: 'restart_run',
+    branch: 'match',
+    label: 'Restart Match',
+    radialLabel: 'Restart',
+    goldCost: 0,
+  },
+  {
+    id: 'practice_mode',
+    branch: 'match',
+    label: 'Practice Mode',
+    radialLabel: 'Practice',
     goldCost: 0,
   },
   {
@@ -397,6 +422,8 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
 
   let isOpen = false;
   let isSettingsOpen = false;
+  let practiceModeActive = false;
+  let hasExplicitPanelAnchor = false;
   let activeBranch: WarChestBranch = options.initialBranch ?? 'weapons';
   let activeTool: WarChestFortificationId | null = null;
   let selectedWeapon: WarChestWeaponId = 'bare_hands';
@@ -492,11 +519,15 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
     for (const item of listed) {
       rows.push({
         id: item.id,
-        label: item.displayLabel,
+        label:
+          item.id === 'practice_mode'
+            ? `Practice Mode: ${practiceModeActive ? 'On' : 'Off'}`
+            : item.displayLabel,
         selected:
           (item.branch === 'weapons' && item.id === selectedWeapon) ||
           (item.branch === 'fortifications' && item.id === activeTool) ||
-          (item.id === 'settings' && isSettingsOpen),
+          (item.id === 'settings' && isSettingsOpen) ||
+          (item.id === 'practice_mode' && practiceModeActive),
         onSelect: () => {
           selectItem(item.id);
         },
@@ -621,6 +652,11 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
         ),
     },
     {
+      id: 'roomMeshOverlay',
+      label: `Room Mesh Overlay: ${settings.roomMeshOverlay ? 'On' : 'Off'}`,
+      onSelect: () => dispatchSetting('roomMeshOverlay', !settings.roomMeshOverlay),
+    },
+    {
       id: 'goreIntensity',
       label: `Gore: ${settings.goreIntensity}`,
       onSelect: () =>
@@ -743,6 +779,27 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
   const radialMenu = createXrRadialMenu<string>(root as unknown as THREE.Scene, handleRadialAction);
 
   const radialHost = root.getObjectByName('xr-radial-menu-host') ?? root;
+  const stopKeepRadialAbove = keepAbove(
+    radialHost,
+    (options.renderOrder ?? OVERLAY_RENDER_ORDER) + 60,
+  );
+  const ensureRadialOnTop = (): void => {
+    const order = (options.renderOrder ?? OVERLAY_RENDER_ORDER) + 60;
+    radialHost.traverse((node) => {
+      if ((node as THREE.Mesh).isMesh || (node as THREE.Line).isLine) {
+        node.renderOrder = Math.max(node.renderOrder, order);
+        const mat = (node as THREE.Mesh).material;
+        const mats = Array.isArray(mat) ? mat : mat ? [mat] : [];
+        for (let i = 0; i < mats.length; i += 1) {
+          const m = mats[i];
+          if (m && (m.depthTest !== false || m.depthWrite !== false)) {
+            m.depthTest = false;
+            m.depthWrite = false;
+          }
+        }
+      }
+    });
+  };
   const radialSkin: WarChestRadialSkin = createWarChestRadialSkin(radialHost, {
     isLocked: (itemId) => {
       const spec = ITEM_BY_ID.get(itemId as WarChestItemId);
@@ -750,7 +807,95 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
     },
   });
 
+  // XR pointer raycaster + visible laser beam and hit dot for flat spatial panels (War-Chest, Settings, HUD).
+  const uiPointer: Pointer = createPointer({ far: 6 });
+  const extraPanels: readonly MenuPanel[] = options.extraPanels ?? [];
+  const allFlatPanels: readonly MenuPanel[] = [panel, settingsPanel, ...extraPanels];
+  const rayLinePositions = new Float32Array(6);
+  const rayLineGeo = new THREE.BufferGeometry();
+  rayLineGeo.setAttribute('position', new THREE.BufferAttribute(rayLinePositions, 3));
+  const rayLineMat = new THREE.LineBasicMaterial({
+    color: 0xf5b942,
+    transparent: true,
+    opacity: 0.9,
+    depthTest: false,
+    depthWrite: false,
+  });
+  const rayLine = new THREE.Line(rayLineGeo, rayLineMat);
+  rayLine.name = 'war-chest-ui-ray';
+  rayLine.visible = false;
+  rayLine.frustumCulled = false;
+  rayLine.renderOrder = (options.renderOrder ?? OVERLAY_RENDER_ORDER) + 90;
+  root.add(rayLine);
+
+  const rayDotGeo = new THREE.SphereGeometry(0.006, 12, 10);
+  const rayDotMat = new THREE.MeshBasicMaterial({
+    color: 0xffd166,
+    depthTest: false,
+    depthWrite: false,
+  });
+  const rayDot = new THREE.Mesh(rayDotGeo, rayDotMat);
+  rayDot.name = 'war-chest-ui-dot';
+  rayDot.visible = false;
+  rayDot.renderOrder = (options.renderOrder ?? OVERLAY_RENDER_ORDER) + 91;
+  root.add(rayDot);
+
+  const hoveredBySource = new Map<XRInputSource, { panel: MenuPanel; cellId: string }>();
+  let activeHoverPanel: MenuPanel | null = null;
+  let activeHoverCellId: string | null = null;
+  const controllerMenuBtnPrev = new Map<XRInputSource, boolean>();
+  const scratchRayOrigin = new THREE.Vector3();
+  const scratchRayDir = new THREE.Vector3();
+  const scratchRayQuat = new THREE.Quaternion();
+  const scratchViewerPos = new THREE.Vector3();
+  const scratchViewerQuat = new THREE.Quaternion();
+  const scratchViewerEuler = new THREE.Euler(0, 0, 0, 'YXZ');
+  const scratchPanelForward = new THREE.Vector3();
+  const flatRootsScratch: THREE.Object3D[] = [];
+
+  const clearFlatHover = (): void => {
+    if (activeHoverPanel) {
+      activeHoverPanel.setHovered(null);
+      activeHoverPanel = null;
+      activeHoverCellId = null;
+    }
+    rayLine.visible = false;
+    rayDot.visible = false;
+    hoveredBySource.clear();
+  };
+
+  const positionPanelInFrontOfViewer = (
+    frame: XRFrame | null | undefined,
+    referenceSpace: XRReferenceSpace | null | undefined,
+  ): void => {
+    if (!frame || !referenceSpace || typeof frame.getViewerPose !== 'function') return;
+    let viewer: XRViewerPose | null | undefined;
+    try {
+      viewer = frame.getViewerPose(referenceSpace);
+    } catch {
+      return;
+    }
+    if (!viewer) return;
+    const t = viewer.transform;
+    scratchViewerPos.set(t.position.x, t.position.y, t.position.z);
+    scratchViewerQuat.set(t.orientation.x, t.orientation.y, t.orientation.z, t.orientation.w);
+    scratchViewerEuler.setFromQuaternion(scratchViewerQuat, 'YXZ');
+    const yaw = scratchViewerEuler.y;
+    scratchPanelForward.set(-Math.sin(yaw), 0, -Math.cos(yaw));
+    // Place the panel comfortably 0.72 m in front of the player, shifted slightly left when Settings is open.
+    const dist = 0.72;
+    const xOffset = isSettingsOpen ? -0.24 : 0;
+    panelGroup.position.set(
+      scratchViewerPos.x + scratchPanelForward.x * dist + Math.cos(yaw) * xOffset,
+      scratchViewerPos.y + 0.14,
+      scratchViewerPos.z + scratchPanelForward.z * dist - Math.sin(yaw) * xOffset,
+    );
+    panelGroup.quaternion.setFromAxisAngle(scratchRayDir.set(0, 1, 0), yaw);
+    panelGroup.updateMatrixWorld(true);
+  };
+
   const applyAnchorPose = (anchorPose: AnchorPoseLike): void => {
+    hasExplicitPanelAnchor = true;
     panelGroup.position.set(anchorPose.position.x, anchorPose.position.y, anchorPose.position.z);
     const quat = anchorPose.quaternion ?? anchorPose.orientation;
     if (quat) {
@@ -762,8 +907,10 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
     if (disposed) return;
     if (anchorPose) {
       applyAnchorPose(anchorPose);
+    } else {
+      hasExplicitPanelAnchor = false;
     }
-    panelGroup.visible = !radialMenu.isModal || isSettingsOpen;
+    panelGroup.visible = !radialMenu.isModal;
     if (!isOpen) {
       isOpen = true;
       options.actionBus.dispatch({ type: 'open_war_chest', open: true });
@@ -855,6 +1002,20 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
       return true;
     }
 
+    if (spec.id === 'restart_run') {
+      options.actionBus.dispatch({ type: 'restart_run' });
+      triggerHaptic('confirm');
+      return true;
+    }
+
+    if (spec.id === 'practice_mode') {
+      practiceModeActive = !practiceModeActive;
+      options.actionBus.dispatch({ type: 'start_practice_mode', enabled: practiceModeActive });
+      triggerHaptic('confirm');
+      refreshPanel();
+      return true;
+    }
+
     if (spec.id === 'settings') {
       isSettingsOpen = !isSettingsOpen;
       settingsPanel.root.visible = isSettingsOpen;
@@ -882,6 +1043,7 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
 
   const watchForward = new THREE.Vector3();
   const watchBackNormal = new THREE.Vector3();
+  const watchAnchorPos = new THREE.Vector3();
   const watchWorldPos = new THREE.Vector3();
   const syntheticProbes: readonly HandContactProbe[] = [
     { point: new THREE.Vector3(), radius: 0.008 },
@@ -899,17 +1061,24 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
       return false;
     }
 
-    watchBackNormal.copy(watchHand.gesture.palmNormal).negate();
+    // WebXR wrist joint convention: -Z points from wrist toward fingers, +Y points out the dorsal
+    // back of the wrist. Using wristQuaternion directly avoids palmNormal handedness inversions
+    // and shifting -3.2 cm along forward places the watch band on the wrist instead of the palm.
+    const wq = watchHand.gesture.wristQuaternion;
+    watchForward.set(0, 0, -1).applyQuaternion(wq);
+    watchBackNormal.set(0, 1, 0).applyQuaternion(wq);
+    if (watchForward.lengthSq() < 1e-6) {
+      watchForward.copy(watchHand.gesture.aimDirection);
+    }
     if (watchBackNormal.lengthSq() < 1e-6) {
-      watchBackNormal.set(0, 1, 0).applyQuaternion(watchHand.gesture.wristQuaternion);
+      watchBackNormal.copy(watchHand.gesture.palmNormal).negate();
     }
-    watchForward.copy(watchHand.gesture.aimDirection);
-    if (watchForward.lengthSq() < 1e-6 || Math.abs(watchForward.dot(watchBackNormal)) > 0.98) {
-      watchForward.set(0, 0, -1).applyQuaternion(watchHand.gesture.wristQuaternion);
-    }
+    watchForward.normalize();
+    watchBackNormal.normalize();
+    watchAnchorPos.copy(watchHand.gesture.wristPosition).addScaledVector(watchForward, -0.032);
 
     wristWatch.setVisible(true);
-    wristWatch.update(watchHand.gesture.wristPosition, watchForward, watchBackNormal);
+    wristWatch.update(watchAnchorPos, watchForward, watchBackNormal);
     wristWatch.updateTime(Date.now());
 
     if (combatBusy || !pointerHand.tracked) {
@@ -974,9 +1143,22 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
 
     setUnlockedWeapons(ids) {
       if (disposed) return;
-      unlockedWeapons.clear();
-      unlockedWeapons.add('bare_hands');
+      const next = new Set<string>(['bare_hands']);
       for (const id of ids) {
+        next.add(id);
+      }
+      if (next.size === unlockedWeapons.size) {
+        let identical = true;
+        for (const id of next) {
+          if (!unlockedWeapons.has(id)) {
+            identical = false;
+            break;
+          }
+        }
+        if (identical) return;
+      }
+      unlockedWeapons.clear();
+      for (const id of next) {
         unlockedWeapons.add(id);
       }
       refreshPanel();
@@ -985,8 +1167,24 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
 
     setSettings(nextSettings) {
       if (disposed) return;
+      const keys = Object.keys(nextSettings) as Array<keyof SettingsV1>;
+      let changed = false;
+      for (let i = 0; i < keys.length; i += 1) {
+        const k = keys[i];
+        if (settings[k] !== nextSettings[k]) {
+          changed = true;
+          break;
+        }
+      }
+      if (!changed) return;
       settings = { ...nextSettings };
       refreshSettingsPanel();
+    },
+
+    setPracticeMode(active) {
+      if (disposed || practiceModeActive === active) return;
+      practiceModeActive = active;
+      refreshPanel();
     },
 
     setUpdateAvailable(available) {
@@ -1039,7 +1237,18 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
     handleSelect(source) {
       if (disposed) return false;
       lastRadialSource = source;
-      return radialMenu.handleSelect(source);
+      if (radialMenu.handleSelect(source)) {
+        return true;
+      }
+      const hovered = hoveredBySource.get(source);
+      if (hovered) {
+        const activated = hovered.panel.activate(hovered.cellId);
+        if (activated) {
+          triggerHaptic('press', source.handedness === 'left' ? 'left' : 'right');
+          return true;
+        }
+      }
+      return false;
     },
 
     update(inputState, frame, referenceSpace, dt) {
@@ -1069,6 +1278,31 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
           }
           triggerHaptic('press', dominantHand);
         }
+
+        // Controller shortcut: pressing B/Y (buttons[5]) opens or closes the radial menu directly
+        // without having to touch the wrist watch.
+        const sessionSources = frame.session?.inputSources;
+        if (sessionSources) {
+          for (const source of sessionSources) {
+            if (!source || source.hand || !source.gamepad) continue;
+            const bPressed = Boolean(source.gamepad.buttons?.[5]?.pressed);
+            const wasPressed = controllerMenuBtnPrev.get(source) ?? false;
+            controllerMenuBtnPrev.set(source, bPressed);
+            if (bPressed && !wasPressed && !combatBusy) {
+              lastRadialSource = source;
+              if (isOpen || radialMenu.isModal) {
+                close();
+              } else {
+                open();
+                if (typeof frame.getViewerPose === 'function') {
+                  radialMenu.requestOpen(source);
+                }
+              }
+              triggerHaptic('press', source.handedness === 'left' ? 'left' : 'right');
+              break;
+            }
+          }
+        }
       } else if (combatBusy) {
         handMenuGesture.reset();
       }
@@ -1090,6 +1324,7 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
 
       if (frame && referenceSpace && typeof frame.getViewerPose === 'function') {
         const wasModal = radialMenu.isModal;
+        const wasPanelVisible = panelGroup.visible;
         if (pendingRadialReopenSource) {
           const reopenSource = pendingRadialReopenSource;
           pendingRadialReopenSource = null;
@@ -1107,7 +1342,121 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
         } else if (wasModal && !radialMenu.isModal && isOpen && !isSettingsOpen) {
           close();
         }
-        panelGroup.visible = isOpen && (!radialMenu.isModal || isSettingsOpen);
+        // Never show flat panels at the same time as the modal radial wheel so they cannot clip it.
+        panelGroup.visible = isOpen && !radialMenu.isModal;
+        if (panelGroup.visible && !wasPanelVisible && !hasExplicitPanelAnchor) {
+          positionPanelInFrontOfViewer(frame, referenceSpace);
+        }
+        if (radialMenu.isModal) {
+          ensureRadialOnTop();
+        }
+
+        // Raycast flat spatial panels (War-Chest, Settings, HUD) whenever the radial wheel is not modal.
+        if (!radialMenu.isModal) {
+          flatRootsScratch.length = 0;
+          if (panelGroup.visible) {
+            flatRootsScratch.push(panel.root);
+            if (settingsPanel.root.visible) flatRootsScratch.push(settingsPanel.root);
+          }
+          for (let i = 0; i < extraPanels.length; i += 1) {
+            const extra = extraPanels[i];
+            let vis = true;
+            for (let n: THREE.Object3D | null = extra.root; n; n = n.parent) {
+              if (!n.visible) {
+                vis = false;
+                break;
+              }
+            }
+            if (vis) flatRootsScratch.push(extra.root);
+          }
+
+          hoveredBySource.clear();
+          let bestHitPanel: MenuPanel | null = null;
+          let bestHitCellId: string | null = null;
+          let bestHitDist = Number.POSITIVE_INFINITY;
+          let bestOriginX = 0;
+          let bestOriginY = 0;
+          let bestOriginZ = 0;
+          let bestPointX = 0;
+          let bestPointY = 0;
+          let bestPointZ = 0;
+
+          if (flatRootsScratch.length > 0 && frame.session?.inputSources) {
+            for (let i = 0; i < flatRootsScratch.length; i += 1) {
+              flatRootsScratch[i].updateWorldMatrix(true, true);
+            }
+            for (const source of frame.session.inputSources) {
+              if (!source) continue;
+              const pose =
+                source.targetRaySpace && typeof frame.getPose === 'function'
+                  ? frame.getPose(source.targetRaySpace, referenceSpace)
+                  : undefined;
+              if (!pose?.transform) continue;
+              const t = pose.transform;
+              scratchRayOrigin.set(t.position.x, t.position.y, t.position.z);
+              scratchRayQuat.set(
+                t.orientation.x,
+                t.orientation.y,
+                t.orientation.z,
+                t.orientation.w,
+              );
+              scratchRayDir.set(0, 0, -1).applyQuaternion(scratchRayQuat).normalize();
+              const hit = uiPointer.cast(scratchRayOrigin, scratchRayDir, flatRootsScratch);
+              if (!hit) continue;
+              let matchedPanel: MenuPanel | null = null;
+              let matchedCell: string | null = null;
+              for (let p = 0; p < allFlatPanels.length; p += 1) {
+                const candidate = allFlatPanels[p];
+                if (candidate.root === hit.root) {
+                  matchedCell = candidate.cellAt(hit.object);
+                  if (matchedCell !== null) {
+                    matchedPanel = candidate;
+                  }
+                  break;
+                }
+              }
+              if (matchedPanel && matchedCell !== null) {
+                hoveredBySource.set(source, { panel: matchedPanel, cellId: matchedCell });
+                if (hit.distance < bestHitDist) {
+                  bestHitDist = hit.distance;
+                  bestHitPanel = matchedPanel;
+                  bestHitCellId = matchedCell;
+                  bestOriginX = scratchRayOrigin.x;
+                  bestOriginY = scratchRayOrigin.y;
+                  bestOriginZ = scratchRayOrigin.z;
+                  bestPointX = hit.point.x;
+                  bestPointY = hit.point.y;
+                  bestPointZ = hit.point.z;
+                }
+              }
+            }
+          }
+
+          if (bestHitPanel && bestHitCellId !== null) {
+            if (activeHoverPanel && activeHoverPanel !== bestHitPanel) {
+              activeHoverPanel.setHovered(null);
+            }
+            if (activeHoverPanel !== bestHitPanel || activeHoverCellId !== bestHitCellId) {
+              bestHitPanel.setHovered(bestHitCellId);
+              activeHoverPanel = bestHitPanel;
+              activeHoverCellId = bestHitCellId;
+            }
+            rayLinePositions[0] = bestOriginX;
+            rayLinePositions[1] = bestOriginY;
+            rayLinePositions[2] = bestOriginZ;
+            rayLinePositions[3] = bestPointX;
+            rayLinePositions[4] = bestPointY;
+            rayLinePositions[5] = bestPointZ;
+            (rayLineGeo.attributes.position as THREE.BufferAttribute).needsUpdate = true;
+            rayLine.visible = true;
+            rayDot.position.set(bestPointX, bestPointY, bestPointZ);
+            rayDot.visible = true;
+          } else {
+            clearFlatHover();
+          }
+        } else {
+          clearFlatHover();
+        }
       }
       radialSkin.update();
     },
@@ -1116,6 +1465,9 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
       if (disposed) return;
       disposed = true;
       pendingRadialReopenSource = null;
+      clearFlatHover();
+      controllerMenuBtnPrev.clear();
+      stopKeepRadialAbove();
       stopKeepAbove();
       handMenuGesture.reset();
       radialSkin.dispose();
@@ -1124,6 +1476,10 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
       disposeScalableLabel(watchButton);
       panel.dispose();
       settingsPanel.dispose();
+      rayLineGeo.dispose();
+      rayLineMat.dispose();
+      rayDotGeo.dispose();
+      rayDotMat.dispose();
       panelGroup.clear();
       root.clear();
       root.removeFromParent();

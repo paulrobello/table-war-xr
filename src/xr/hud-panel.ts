@@ -22,6 +22,7 @@ export interface HudStats {
 export interface HudPanelOptions {
   readonly initialStats?: Partial<HudStats>;
   readonly onReloadRequested?: (buildId: string) => unknown;
+  readonly onRestartRequested?: () => unknown;
   readonly renderOrder?: number;
   readonly width?: number;
   readonly name?: string;
@@ -62,6 +63,7 @@ const PHASE_LABELS: Record<string, string> = {
   prep: 'Prep',
   wave: 'Wave',
   intermission: 'Intermission',
+  practice: 'Practice',
   game_over: 'Game Over',
 };
 
@@ -187,6 +189,11 @@ export function createHudPanel(options: HudPanelOptions = {}): HudPanel {
     options.onReloadRequested?.(pendingBuildId);
   };
 
+  const triggerRestart = (): void => {
+    if (disposed) return;
+    options.onRestartRequested?.();
+  };
+
   const rows: MenuRow[] = [
     [
       { id: 'wave', label: formatWaveLabel(stats), weight: 1.45, backplate: true },
@@ -197,12 +204,20 @@ export function createHudPanel(options: HudPanelOptions = {}): HudPanel {
       { id: 'meta_souls', label: formatSoulsLabel(stats), weight: 0.95, backplate: true },
     ],
     { id: 'keep_hp_bar_slot', label: ' ', backplate: false },
-    {
-      id: 'update_reload',
-      label: 'Update: Reload',
-      backplate: true,
-      onSelect: triggerReload,
-    },
+    [
+      {
+        id: 'restart_match',
+        label: 'Restart Match',
+        backplate: true,
+        onSelect: triggerRestart,
+      },
+      {
+        id: 'update_reload',
+        label: 'Update: Reload',
+        backplate: true,
+        onSelect: triggerReload,
+      },
+    ],
   ];
 
   const panel = createMenuPanel({
@@ -396,11 +411,26 @@ export function createHudPanel(options: HudPanelOptions = {}): HudPanel {
 
     setStats(next) {
       if (disposed) return;
-      stats = sanitizeStats(next, stats);
+      const sanitized = sanitizeStats(next, stats);
+      if (
+        sanitized.wave === stats.wave &&
+        sanitized.phase === stats.phase &&
+        sanitized.gold === stats.gold &&
+        sanitized.keepHp === stats.keepHp &&
+        sanitized.keepMaxHp === stats.keepMaxHp &&
+        sanitized.metaSouls === stats.metaSouls
+      ) {
+        return;
+      }
+      stats = sanitized;
       panel.setLabel('wave', formatWaveLabel(stats));
       panel.setLabel('gold', formatGoldLabel(stats));
       panel.setLabel('keep_hp', formatKeepHpLabel(stats));
       panel.setLabel('meta_souls', formatSoulsLabel(stats));
+      panel.setLabel(
+        'restart_match',
+        stats.phase === 'game_over' ? 'Play Again (Restart)' : 'Restart Match',
+      );
       updateHpBar();
       watchLabelSyncPromises();
       syncTextBatchMatrices();

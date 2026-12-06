@@ -23,6 +23,7 @@ export interface HudPanelOptions {
   readonly initialStats?: Partial<HudStats>;
   readonly onReloadRequested?: (buildId: string) => unknown;
   readonly onRestartRequested?: () => unknown;
+  readonly onDefineTableRequested?: () => unknown;
   readonly renderOrder?: number;
   readonly width?: number;
   readonly name?: string;
@@ -194,6 +195,11 @@ export function createHudPanel(options: HudPanelOptions = {}): HudPanel {
     options.onRestartRequested?.();
   };
 
+  const triggerDefineTable = (): void => {
+    if (disposed) return;
+    options.onDefineTableRequested?.();
+  };
+
   const rows: MenuRow[] = [
     [
       { id: 'wave', label: formatWaveLabel(stats), weight: 1.45, backplate: true },
@@ -208,12 +214,21 @@ export function createHudPanel(options: HudPanelOptions = {}): HudPanel {
       {
         id: 'restart_match',
         label: 'Restart Match',
+        weight: 1.0,
         backplate: true,
         onSelect: triggerRestart,
       },
       {
+        id: 'define_table',
+        label: 'Define Table',
+        weight: 1.0,
+        backplate: true,
+        onSelect: triggerDefineTable,
+      },
+      {
         id: 'update_reload',
         label: 'Update: Reload',
+        weight: 1.0,
         backplate: true,
         onSelect: triggerReload,
       },

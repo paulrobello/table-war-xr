@@ -24,6 +24,7 @@ import { createGameStateMachine, type GamePhase, type GameStateMachine } from '.
 import { type ArenaManager, createArenaManager } from './mr/arena-manager.ts';
 import { type ArenaOcclusion, createArenaOcclusion } from './mr/occlusion.ts';
 import { createTableWarSessionManager, type TableWarSessionManager } from './mr/session.ts';
+import { createFingertipTapDetector } from './mr/table-calibrator.ts';
 import type { NavArenaInput } from './nav/spawn-points.ts';
 import { createPerfHud, isPerfQueryEnabled, type PerfHud } from './perf/hud.ts';
 import { createLoadTestRunner, type LoadTestRunner, parseLoadTestQuery } from './perf/load-test.ts';
@@ -100,6 +101,7 @@ import {
 } from './weapons/weapon-manager.ts';
 import { createHudPanel, type HudPanel } from './xr/hud-panel.ts';
 import { createInputRig, type InputRig, type InputRigState } from './xr/input-rig.ts';
+import { createPlacementGuide, type PlacementGuide } from './xr/placement-guide.ts';
 import { createWarChestMenu, type WarChestMenu } from './xr/war-chest-menu.ts';
 import { loadWarChestIconAtlas, resolveWarChestAtlasUrls } from './xr/war-chest-theme.ts';
 
@@ -136,6 +138,7 @@ export interface TableWarDebugHandle {
   readonly inputRig: InputRig;
   readonly warChestMenu: WarChestMenu | null;
   readonly hudPanel: HudPanel | null;
+  readonly placementGuide: PlacementGuide | null;
   readonly db: TableWarDb;
   readonly equippedWeapon: string;
   readonly activeDefense: string | null;
@@ -719,6 +722,7 @@ export function bootTableWarApp(
   let exitingViaAction = false;
   let launchShell: LaunchShellHandle;
   let hudPanel: HudPanel | null = null;
+  let placementGuide: PlacementGuide | null = null;
   let warChestMenu: WarChestMenu | null = null;
   let updateNoticeId: string | null = null;
   let swRegistration: ServiceWorkerRegistration | null = null;
@@ -750,9 +754,18 @@ export function bootTableWarApp(
   let lastSyncedDecals = 0;
 
   const pendingConfirmResolvers: Array<(spec: ArenaSurfaceSpec | null) => void> = [];
+  let pendingCustomConfirmSpec: ArenaSurfaceSpec | null = null;
+  let pendingVirtualFallbackConfirm = false;
+  let placementDragSource: XRInputSource | null = null;
+  let placementGuidePosed = false;
+  let prevPlacementUndoPressed = false;
+  const fingertipTapDetector = createFingertipTapDetector();
   const scratchPlacementOrigin = new THREE.Vector3();
   const scratchPlacementQuat = new THREE.Quaternion();
   const scratchPlacementDir = new THREE.Vector3();
+  const scratchGuidePos = new THREE.Vector3();
+  const scratchGuideQuat = new THREE.Quaternion();
+  const scratchGuideEuler = new THREE.Euler(0, 0, 0, 'YXZ');
   const scratchWallWorldCursor = new THREE.Vector3();
   const scratchAimStart = new THREE.Vector3();
   const scratchAimEnd = new THREE.Vector3();
@@ -2430,25 +2443,117 @@ export function bootTableWarApp(
     });
   };
 
+  const isMrPlacingBase = (): boolean =>
+    fsm.phase === 'place_base' &&
+    arenaManager.mode === 'mr' &&
+    (arenaManager.state === 'scanning' || arenaManager.state === 'repositioning');
+
+  const positionPlacementGuide = (): void => {
+    if (!placementGuide || disposed) return;
+    const viewerPos = arenaManager.viewerPosition;
+    const yaw = arenaManager.viewerYaw;
+    const fwdX = -Math.sin(yaw);
+    const fwdZ = -Math.cos(yaw);
+    const guideY = THREE.MathUtils.clamp(viewerPos.y - 0.14, 0.95, 1.55);
+    scratchGuidePos.set(viewerPos.x + fwdX * 0.88, guideY, viewerPos.z + fwdZ * 0.88);
+    scratchGuideEuler.set(-0.12, yaw, 0, 'YXZ');
+    scratchGuideQuat.setFromEuler(scratchGuideEuler);
+    placementGuide.setPose(scratchGuidePos, scratchGuideQuat);
+    placementGuidePosed = true;
+  };
+
   const onXrVisibilityChange = (event: Event): void => {
     const sess = (event as XRSessionEvent).session ?? activeXrSession;
     xrSessionBlurred = sess?.visibilityState === 'visible-blurred';
+    if (xrSessionBlurred && placementDragSource) {
+      placementDragSource = null;
+      arenaManager.endCalibrationDrag();
+    }
   };
 
   const onXrSelectStart = (event: XRInputSourceEvent): void => {
     if (disposed || xrSessionBlurred) return;
     warChestMenu?.handleSelectStart(event.inputSource);
+    if (
+      isMrPlacingBase() &&
+      !(warChestMenu?.isPointingAtUi(event.inputSource) ?? false) &&
+      arenaManager.placementMode === 'auto' &&
+      arenaManager.calibrationPreview.corners.length === 0
+    ) {
+      if (arenaManager.beginCalibrationDrag(undefined, arenaManager.viewerYaw)) {
+        placementDragSource = event.inputSource;
+      }
+    }
+  };
+
+  const onXrSelectEnd = (event: XRInputSourceEvent): void => {
+    if (placementDragSource === event.inputSource) {
+      placementDragSource = null;
+      arenaManager.endCalibrationDrag();
+    }
   };
 
   const onXrSelect = (event: XRInputSourceEvent): void => {
     if (disposed || xrSessionBlurred) return;
+    const wasDragSource = placementDragSource === event.inputSource;
+    if (wasDragSource) {
+      placementDragSource = null;
+    }
+
     const handled = warChestMenu?.handleSelect(event.inputSource) ?? false;
+    if (handled) {
+      if (wasDragSource) {
+        arenaManager.endCalibrationDrag();
+      }
+      return;
+    }
+
+    if (isMrPlacingBase()) {
+      const side = event.inputSource.handedness === 'left' ? 'left' : 'right';
+      if (wasDragSource) {
+        const dragOut = arenaManager.endCalibrationDrag();
+        if (dragOut.wasDrag) {
+          if (dragOut.completed && dragOut.spec) {
+            pendingCustomConfirmSpec = dragOut.spec;
+            inputRig.pulse(side, 'confirm');
+            void confirmArenaPlacement();
+          } else {
+            inputRig.pulse(side, 'tick');
+          }
+          return;
+        }
+      }
+
+      if (
+        arenaManager.placementMode === 'corners' ||
+        arenaManager.calibrationPreview.corners.length > 0
+      ) {
+        const sideFrame = inputRig.state[side];
+        const directPoint =
+          sideFrame.sourceKind === 'hand' && sideFrame.tracked && sideFrame.gesture.tracked
+            ? sideFrame.gesture.indexTip
+            : undefined;
+        const cornerOut = arenaManager.addCalibrationCorner(
+          arenaManager.resolvedPlacementCursor ?? directPoint,
+        );
+        if (cornerOut.completed && cornerOut.spec) {
+          pendingCustomConfirmSpec = cornerOut.spec;
+          inputRig.pulse(side, 'confirm');
+          void confirmArenaPlacement();
+        } else if (cornerOut.accepted) {
+          inputRig.pulse(side, 'tick');
+        }
+        return;
+      }
+
+      void confirmArenaPlacement();
+      return;
+    }
+
     if (
-      !handled &&
       fsm.phase === 'place_base' &&
-      ((arenaManager.mode === 'mr' &&
-        (arenaManager.state === 'scanning' || arenaManager.state === 'repositioning')) ||
-        (arenaManager.mode === 'vr' && arenaManager.state === 'placed'))
+      arenaManager.mode === 'vr' &&
+      arenaManager.state === 'placed'
     ) {
       void confirmArenaPlacement();
     }
@@ -2458,8 +2563,10 @@ export function bootTableWarApp(
     if (!activeXrSession) return;
     activeXrSession.removeEventListener('selectstart', onXrSelectStart as EventListener);
     activeXrSession.removeEventListener('select', onXrSelect as EventListener);
+    activeXrSession.removeEventListener('selectend', onXrSelectEnd as EventListener);
     activeXrSession.removeEventListener('visibilitychange', onXrVisibilityChange);
     xrSessionBlurred = false;
+    placementDragSource = null;
     activeXrSession = null;
   };
 
@@ -2468,6 +2575,11 @@ export function bootTableWarApp(
     if (fsm.canTransition('place_base')) {
       fsm.transition('place_base');
     }
+    placementDragSource = null;
+    pendingCustomConfirmSpec = null;
+    pendingVirtualFallbackConfirm = false;
+    placementGuidePosed = false;
+    fingertipTapDetector.reset();
     arenaOcclusion.setArenaFootprint(null);
     syncBlockouts(null);
     syncHudStats();
@@ -2504,7 +2616,12 @@ export function bootTableWarApp(
       xrSessionBlurred = xrSession.visibilityState === 'visible-blurred';
       xrSession.addEventListener('selectstart', onXrSelectStart as EventListener);
       xrSession.addEventListener('select', onXrSelect as EventListener);
+      xrSession.addEventListener('selectend', onXrSelectEnd as EventListener);
       xrSession.addEventListener('visibilitychange', onXrVisibilityChange);
+      placementGuidePosed = false;
+      pendingCustomConfirmSpec = null;
+      pendingVirtualFallbackConfirm = false;
+      fingertipTapDetector.reset();
 
       mrLightGroup.visible = mode === 'mr';
       inputRig.setMode(mode);
@@ -2561,8 +2678,15 @@ export function bootTableWarApp(
       weaponAimDot.visible = false;
       weaponArcLine.visible = false;
       arenaManager.setPlacementPointer(null, null);
+      arenaManager.setDirectCursor(null);
+      pendingCustomConfirmSpec = null;
+      pendingVirtualFallbackConfirm = false;
+      placementDragSource = null;
+      placementGuidePosed = false;
+      fingertipTapDetector.reset();
       lighting.setMode(null);
       hudPanel?.setVisible(false);
+      placementGuide?.setVisible(false);
       warChestMenu?.close();
       arenaOcclusion.resetSession();
       void arenaManager.exitMode();
@@ -2658,10 +2782,47 @@ export function bootTableWarApp(
       onRestartRequested: () => {
         actionBus.dispatch({ type: 'restart_run' });
       },
+      onDefineTableRequested: () => {
+        actionBus.dispatch({ type: 'reposition_base' });
+      },
     });
     hudPanel.setVisible(false);
     resetHudPose();
     scene.add(hudPanel.root);
+
+    placementGuide = createPlacementGuide({
+      onToggleCornersMode: () => {
+        const nextMode = arenaManager.placementMode === 'corners' ? 'auto' : 'corners';
+        arenaManager.setPlacementMode(nextMode);
+        if (nextMode === 'auto') {
+          arenaManager.resetCalibration();
+        }
+        fingertipTapDetector.reset();
+        inputRig.pulse(inputRig.state.dominantHand, 'tick');
+      },
+      onResetCorners: () => {
+        placementDragSource = null;
+        arenaManager.resetCalibration();
+        fingertipTapDetector.reset();
+        inputRig.pulse(inputRig.state.dominantHand, 'tick');
+      },
+      onQuickConfirm: () => {
+        placementDragSource = null;
+        arenaManager.resetCalibration();
+        arenaManager.setPlacementMode('auto');
+        if (arenaManager.hasHighlightedCandidate) {
+          pendingCustomConfirmSpec = null;
+          pendingVirtualFallbackConfirm = false;
+        } else {
+          pendingCustomConfirmSpec = null;
+          pendingVirtualFallbackConfirm = true;
+        }
+        inputRig.pulse(inputRig.state.dominantHand, 'confirm');
+        void confirmArenaPlacement();
+      },
+    });
+    placementGuide.setVisible(false);
+    scene.add(placementGuide.root);
 
     warChestMenu = createWarChestMenu({
       actionBus,
@@ -2669,7 +2830,7 @@ export function bootTableWarApp(
       initialGold: INITIAL_PREP_GOLD,
       initialSettings,
       isCombatBusy: () => weaponManager.isCombatBusy(),
-      extraPanels: [hudPanel.panel],
+      extraPanels: [hudPanel.panel, placementGuide.panel],
       onRepositionBase: () => {
         actionBus.dispatch({ type: 'reposition_base' });
       },
@@ -2936,14 +3097,13 @@ export function bootTableWarApp(
     if (xrSession && frame && referenceSpace) {
       const inputState = inputRig.update(xrSession, frame, referenceSpace, timeSeconds);
 
-      // Drive MR map placement & repositioning from the dominant hand/controller ray instead of head gaze.
-      if (
-        arenaManager.mode === 'mr' &&
-        (arenaManager.state === 'scanning' || arenaManager.state === 'repositioning')
-      ) {
-        const domSource =
-          inputRig.getInputSource(inputState.dominantHand) ??
-          inputRig.getInputSource(inputState.dominantHand === 'right' ? 'left' : 'right');
+      // Drive MR map placement, 3-corner hand calibration, and controller drag-square.
+      const mrPlacing = isMrPlacingBase();
+      if (mrPlacing) {
+        const domSide = inputState.dominantHand;
+        const nonDomSide = domSide === 'right' ? 'left' : 'right';
+        const domFrame = inputState[domSide];
+        const domSource = inputRig.getInputSource(domSide) ?? inputRig.getInputSource(nonDomSide);
         const rayPose =
           domSource?.targetRaySpace && typeof frame.getPose === 'function'
             ? frame.getPose(domSource.targetRaySpace, referenceSpace)
@@ -2959,22 +3119,124 @@ export function bootTableWarApp(
           );
           scratchPlacementDir.set(0, 0, -1).applyQuaternion(scratchPlacementQuat).normalize();
           arenaManager.setPlacementPointer(scratchPlacementOrigin, scratchPlacementDir);
+        } else if (domFrame.tracked && domFrame.gesture.tracked) {
+          arenaManager.setPlacementPointer(
+            domFrame.gesture.aimOrigin,
+            domFrame.gesture.aimDirection,
+          );
         } else {
-          const domFrame = inputState[inputState.dominantHand];
-          if (domFrame.tracked && domFrame.gesture.tracked) {
-            arenaManager.setPlacementPointer(
-              domFrame.gesture.aimOrigin,
-              domFrame.gesture.aimDirection,
-            );
-          } else {
-            arenaManager.setPlacementPointer(null, null);
+          arenaManager.setPlacementPointer(null, null);
+        }
+
+        // Optical hands: use direct fingertip cursor when in 3-Corner mode, after Corner 1 is
+        // placed, or whenever reaching palm-down toward a physical tabletop to tap corners.
+        const pointingAtUi = warChestMenu?.isPointingAtUi(domSource ?? undefined) ?? false;
+        const useDirectHandCursor =
+          domFrame.sourceKind === 'hand' &&
+          domFrame.tracked &&
+          domFrame.gesture.tracked &&
+          !pointingAtUi &&
+          placementDragSource === null &&
+          (arenaManager.placementMode === 'corners' ||
+            arenaManager.calibrationPreview.corners.length > 0 ||
+            (domFrame.gesture.palmNormal.y < -0.2 &&
+              !domFrame.gesture.pinchActive &&
+              !domFrame.gesture.fistActive));
+        arenaManager.setDirectCursor(useDirectHandCursor ? domFrame.gesture.indexTip : null);
+
+        // Controller thumbstick adjusts manual plane height (idle) or rotates dragged square.
+        let dragYawDelta = 0;
+        if (domFrame.sourceKind === 'controller' && domSource?.gamepad && !pointingAtUi) {
+          const axes = domSource.gamepad.axes;
+          const stickX = axes.length >= 4 ? (axes[2] ?? 0) : (axes[0] ?? 0);
+          const stickY = axes.length >= 4 ? (axes[3] ?? 0) : (axes[1] ?? 0);
+          if (placementDragSource !== null) {
+            if (Math.abs(stickX) > 0.18) {
+              dragYawDelta = -stickX * 1.45 * dt;
+            }
+          } else if (Math.abs(stickY) > 0.18) {
+            arenaManager.adjustManualPlaneHeight(-stickY * 0.45 * dt);
+          }
+        }
+
+        arenaManager.update(frame, referenceSpace, dt);
+
+        if (placementDragSource !== null) {
+          arenaManager.updateCalibrationDrag(undefined, dragYawDelta);
+        }
+
+        // Undo last corner or cancel active drag via non-dominant pinch or controller grip.
+        const nonDomFrame = inputState[nonDomSide];
+        const undoPressed =
+          (nonDomFrame.tracked && nonDomFrame.gesture.pinchActive) ||
+          (domFrame.sourceKind === 'controller' &&
+            Boolean(domSource?.gamepad?.buttons?.[1]?.pressed));
+        if (undoPressed && !prevPlacementUndoPressed) {
+          if (arenaManager.undoCalibrationCorner()) {
+            placementDragSource = null;
+            fingertipTapDetector.reset();
+            inputRig.pulse(domSide, 'tick');
+          }
+        }
+        prevPlacementUndoPressed = undoPressed;
+
+        // Floating MR Placement Guide bar (positioned once upon entering place_base).
+        if (placementGuide) {
+          if (!placementGuidePosed) {
+            positionPlacementGuide();
+          }
+          placementGuide.setVisible(true);
+          placementGuide.setState({
+            preview: arenaManager.calibrationPreview,
+            inputKind: inputState.activeInputKind,
+            hasScannedSurface: arenaManager.hasHighlightedCandidate,
+          });
+        }
+
+        // Direct fingertip poke on Placement Guide buttons, or physical fingertip tap on table.
+        if (
+          domFrame.sourceKind === 'hand' &&
+          domFrame.tracked &&
+          domFrame.gesture.tracked &&
+          !(warChestMenu?.isOpen ?? false)
+        ) {
+          const poked = placementGuide?.checkFingertipPoke(domFrame.gesture.indexTip, timeSeconds);
+          if (poked) {
+            fingertipTapDetector.reset();
+            inputRig.pulse(domSide, 'tick');
+          } else if (!pointingAtUi && placementDragSource === null) {
+            const existingCorners = arenaManager.calibrationPreview.corners;
+            const lastCorner =
+              existingCorners.length > 0 ? existingCorners[existingCorners.length - 1] : null;
+            const tapPoint = fingertipTapDetector.sample({
+              tipPosition: domFrame.gesture.indexTip,
+              palmNormal: domFrame.gesture.palmNormal,
+              pinchActive: domFrame.gesture.pinchActive,
+              fistActive: domFrame.gesture.fistActive,
+              timeSeconds,
+              nearestSurfaceY: arenaManager.nearestScannedSurfaceY,
+              lastCorner,
+            });
+            if (tapPoint) {
+              const tapOutcome = arenaManager.addCalibrationCorner(tapPoint);
+              if (tapOutcome.completed && tapOutcome.spec) {
+                pendingCustomConfirmSpec = tapOutcome.spec;
+                inputRig.pulse(domSide, 'confirm');
+                void confirmArenaPlacement();
+              } else if (tapOutcome.accepted) {
+                inputRig.pulse(domSide, 'tick');
+              }
+            }
           }
         }
       } else {
         arenaManager.setPlacementPointer(null, null);
+        arenaManager.setDirectCursor(null);
+        prevPlacementUndoPressed = false;
+        placementGuide?.setVisible(false);
+        placementGuidePosed = false;
+        arenaManager.update(frame, referenceSpace, dt);
       }
-
-      arenaManager.update(frame, referenceSpace, dt);
       if (arenaManager.mode === 'mr') {
         arenaOcclusion.update(frame, referenceSpace, arenaManager.roomScan);
       }
@@ -2998,16 +3260,30 @@ export function bootTableWarApp(
 
       if (pendingConfirmResolvers.length > 0) {
         const resolvers = pendingConfirmResolvers.splice(0);
+        const customSpec = pendingCustomConfirmSpec;
+        const useVirtualFallback = pendingVirtualFallbackConfirm;
+        pendingCustomConfirmSpec = null;
+        pendingVirtualFallbackConfirm = false;
         if (arenaManager.mode === 'mr') {
-          void arenaManager.confirmPlacement(frame, referenceSpace).then(
-            (spec) => {
-              onPlacementConfirmed(spec);
-              for (const resolve of resolvers) resolve(spec);
-            },
-            () => {
-              for (const resolve of resolvers) resolve(null);
-            },
-          );
+          if (useVirtualFallback) {
+            const fallbackSpec = arenaManager.placeVirtualFallback(
+              undefined,
+              frame,
+              referenceSpace,
+            );
+            onPlacementConfirmed(fallbackSpec);
+            for (const resolve of resolvers) resolve(fallbackSpec);
+          } else {
+            void arenaManager.confirmPlacement(frame, referenceSpace, customSpec ?? undefined).then(
+              (spec) => {
+                onPlacementConfirmed(spec);
+                for (const resolve of resolvers) resolve(spec);
+              },
+              () => {
+                for (const resolve of resolvers) resolve(null);
+              },
+            );
+          }
         } else if (arenaManager.mode === 'vr') {
           const vrSpec = arenaManager.spec;
           onPlacementConfirmed(vrSpec);
@@ -3162,6 +3438,7 @@ export function bootTableWarApp(
     inputRig,
     warChestMenu,
     hudPanel,
+    placementGuide,
     db,
     stepCombat(dt: number) {
       tickCombatFrame(dt, inputRig.state);
@@ -3224,6 +3501,7 @@ export function bootTableWarApp(
       combatEngine = null;
       weaponManager.reset();
       warChestMenu?.dispose();
+      placementGuide?.dispose();
       hudPanel?.dispose();
       inputRig.dispose();
       perfHud?.dispose();

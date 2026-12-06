@@ -24,6 +24,15 @@ import {
   TABLE_HEIGHT_OFFSET_CM_RANGE,
 } from '../persist/settings.ts';
 
+import {
+  type AddCornerOutcome,
+  type ArenaPlacementMode,
+  type CalibrationPreviewState,
+  createTableCalibrator,
+  type EndDragOutcome,
+} from './table-calibrator.ts';
+
+export type { AddCornerOutcome, ArenaPlacementMode, CalibrationPreviewState, EndDragOutcome };
 export type ArenaMode = 'mr' | 'vr';
 export type ArenaPlacementState = 'scanning' | 'placed' | 'repositioning';
 export type RoomScanStatus = 'available' | 'empty' | 'unavailable';
@@ -79,6 +88,13 @@ export interface ArenaManager {
   readonly roomScanStatus: RoomScanStatus;
   readonly anchorUuid: string | null;
   readonly seatedSettings: Readonly<ArenaSeatedSettings>;
+  readonly placementMode: ArenaPlacementMode;
+  readonly calibrationPreview: CalibrationPreviewState;
+  readonly hasHighlightedCandidate: boolean;
+  readonly resolvedPlacementCursor: THREE.Vector3 | null;
+  readonly nearestScannedSurfaceY: number | null;
+  readonly viewerPosition: THREE.Vector3;
+  readonly viewerYaw: number;
   enterMode(
     mode: ArenaMode,
     session?: XRSession | null,
@@ -103,6 +119,15 @@ export interface ArenaManager {
   ): ArenaSurfaceSpec;
   repositionBase(): Promise<void>;
   setPlacementPointer(origin: THREE.Vector3 | null, direction: THREE.Vector3 | null): void;
+  setDirectCursor(point: THREE.Vector3 | null): void;
+  setPlacementMode(mode: ArenaPlacementMode): void;
+  adjustManualPlaneHeight(deltaMeters: number): void;
+  resetCalibration(): void;
+  undoCalibrationCorner(): boolean;
+  addCalibrationCorner(point?: THREE.Vector3): AddCornerOutcome;
+  beginCalibrationDrag(point?: THREE.Vector3, yawRadians?: number): boolean;
+  updateCalibrationDrag(point?: THREE.Vector3, yawDeltaRadians?: number): void;
+  endCalibrationDrag(): EndDragOutcome;
   applySeatedSettings(
     settings: ArenaSeatedSettings,
     viewerPosition?: THREE.Vector3,
@@ -596,10 +621,136 @@ export function createArenaManager(
   const handHitNormal = new THREE.Vector3(0, 1, 0);
   const handHitMatrix = new THREE.Matrix4();
   let hasHandHit = false;
+  const directCursorPoint = new THREE.Vector3();
+  let hasDirectCursor = false;
+  const resolvedCursorPoint = new THREE.Vector3();
+  let hasResolvedCursor = false;
+  let nearestScannedSurfaceY: number | null = null;
+  let manualPlaneHeightOffset = 0;
+  const calibrator = createTableCalibrator();
   const _rayLocalOrigin = new THREE.Vector3();
   const _rayLocalDir = new THREE.Vector3();
   const _rayLocalHit = new THREE.Vector3();
   const _rayWorldEnd = new THREE.Vector3();
+
+  // Reusable zero-allocation custom calibration visuals (corner beacons, edge guide, live rect).
+  const customCalibrationGroup = new THREE.Group();
+  customCalibrationGroup.name = 'arena-custom-calibration';
+  customCalibrationGroup.visible = false;
+  previewGroup.add(customCalibrationGroup);
+
+  const customRectGroup = new THREE.Group();
+  customRectGroup.name = 'arena-custom-rect-preview';
+  customRectGroup.visible = false;
+  customCalibrationGroup.add(customRectGroup);
+
+  const customPadGeo = new THREE.PlaneGeometry(1, 1);
+  customPadGeo.rotateX(-Math.PI / 2);
+  const customPadMat = new THREE.MeshBasicMaterial({
+    color: 0x4cd38a,
+    transparent: true,
+    opacity: 0.28,
+    side: THREE.DoubleSide,
+    depthTest: false,
+    depthWrite: false,
+  });
+  const customPadMesh = new THREE.Mesh(customPadGeo, customPadMat);
+  customPadMesh.name = 'arena-custom-rect-pad';
+  customPadMesh.position.y = 0.003;
+  customPadMesh.renderOrder = 950;
+  customRectGroup.add(customPadMesh);
+
+  const customOutlineGeo = new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(-0.5, 0.006, -0.5),
+    new THREE.Vector3(0.5, 0.006, -0.5),
+    new THREE.Vector3(0.5, 0.006, 0.5),
+    new THREE.Vector3(-0.5, 0.006, 0.5),
+  ]);
+  const customOutlineMat = new THREE.LineBasicMaterial({
+    color: 0x9df7c4,
+    transparent: true,
+    opacity: 0.95,
+    depthTest: false,
+  });
+  const customOutlineMesh = new THREE.LineLoop(customOutlineGeo, customOutlineMat);
+  customOutlineMesh.name = 'arena-custom-rect-outline';
+  customOutlineMesh.renderOrder = 951;
+  customRectGroup.add(customOutlineMesh);
+
+  const customKeepReticleGeo = new THREE.RingGeometry(0.11, 0.145, 24);
+  customKeepReticleGeo.rotateX(-Math.PI / 2);
+  const customKeepReticleMat = new THREE.MeshBasicMaterial({
+    color: 0xf4b956,
+    transparent: true,
+    opacity: 0.85,
+    side: THREE.DoubleSide,
+    depthTest: false,
+    depthWrite: false,
+  });
+  const customKeepReticleMesh = new THREE.Mesh(customKeepReticleGeo, customKeepReticleMat);
+  customKeepReticleMesh.name = 'arena-custom-keep-preview';
+  customKeepReticleMesh.position.y = 0.007;
+  customKeepReticleMesh.renderOrder = 952;
+  customRectGroup.add(customKeepReticleMesh);
+
+  const cornerRingGeo = new THREE.RingGeometry(0.018, 0.032, 20);
+  cornerRingGeo.rotateX(-Math.PI / 2);
+  const cornerPinGeo = new THREE.CylinderGeometry(0.005, 0.009, 0.055, 10);
+  const cornerMarkerMat = new THREE.MeshBasicMaterial({
+    color: 0xf4c562,
+    transparent: true,
+    opacity: 0.95,
+    side: THREE.DoubleSide,
+    depthTest: false,
+    depthWrite: false,
+  });
+  const cornerMarkers: THREE.Group[] = [];
+  for (let i = 0; i < 3; i += 1) {
+    const marker = new THREE.Group();
+    marker.name = `arena-corner-marker-${i}`;
+    marker.visible = false;
+    const ring = new THREE.Mesh(cornerRingGeo, cornerMarkerMat);
+    ring.position.y = 0.004;
+    ring.renderOrder = 954;
+    const pin = new THREE.Mesh(cornerPinGeo, cornerMarkerMat);
+    pin.position.y = 0.03;
+    pin.renderOrder = 954;
+    marker.add(ring, pin);
+    customCalibrationGroup.add(marker);
+    cornerMarkers.push(marker);
+  }
+
+  const edgeGuidePositions = new Float32Array(6);
+  const edgeGuideGeo = new THREE.BufferGeometry();
+  edgeGuideGeo.setAttribute('position', new THREE.BufferAttribute(edgeGuidePositions, 3));
+  const edgeGuideMat = new THREE.LineBasicMaterial({
+    color: 0xf4c562,
+    transparent: true,
+    opacity: 0.95,
+    depthTest: false,
+  });
+  const edgeGuideLine = new THREE.Line(edgeGuideGeo, edgeGuideMat);
+  edgeGuideLine.name = 'arena-calibration-edge-guide';
+  edgeGuideLine.visible = false;
+  edgeGuideLine.frustumCulled = false;
+  edgeGuideLine.renderOrder = 953;
+  customCalibrationGroup.add(edgeGuideLine);
+
+  const fingertipCursorGeo = new THREE.RingGeometry(0.012, 0.022, 20);
+  fingertipCursorGeo.rotateX(-Math.PI / 2);
+  const fingertipCursorMat = new THREE.MeshBasicMaterial({
+    color: 0xffd166,
+    transparent: true,
+    opacity: 0.92,
+    side: THREE.DoubleSide,
+    depthTest: false,
+    depthWrite: false,
+  });
+  const fingertipCursorMesh = new THREE.Mesh(fingertipCursorGeo, fingertipCursorMat);
+  fingertipCursorMesh.name = 'arena-fingertip-cursor';
+  fingertipCursorMesh.visible = false;
+  fingertipCursorMesh.renderOrder = 955;
+  previewGroup.add(fingertipCursorMesh);
 
   const candidatePreviewRoot = new THREE.Group();
   candidatePreviewRoot.name = 'arena-candidate-preview';
@@ -979,11 +1130,30 @@ export function createArenaManager(
       return bestCandidate;
     }
 
+    // If custom calibration has an active anchor plane Y (dragging or corner 2/3 via ray),
+    // stay locked on that horizontal plane so dragging past a scanned edge never jumps to the floor.
+    const lockedY = calibrator.anchorPlaneY;
+    if (lockedY !== null && !hasDirectCursor) {
+      if (Math.abs(handPointerDirection.y) > 0.03) {
+        const t = (lockedY - handPointerOrigin.y) / handPointerDirection.y;
+        if (t > 0.08 && t < 5.5) {
+          handHitPoint.copy(handPointerOrigin).addScaledVector(handPointerDirection, t);
+          handHitNormal.set(0, 1, 0);
+          handHitMatrix.makeRotationY(anchorViewerYaw).setPosition(handHitPoint);
+          hasHandHit = true;
+          return null;
+        }
+      }
+      return null;
+    }
+
     // No scanned room surface under the hand ray: intersect a comfortable horizontal plane at tabletop height.
     const floorY = resolveEffectiveFloorY() ?? 0;
-    const targetPlaneY = Math.max(
+    const targetPlaneY = clampFinite(
+      floorY + virtualElevation + manualPlaneHeightOffset,
       floorY + 0.02,
-      Math.min(handPointerOrigin.y - 0.14, floorY + virtualElevation),
+      Math.max(floorY + 0.02, handPointerOrigin.y - 0.12),
+      floorY + virtualElevation,
     );
     if (handPointerDirection.y < -0.05) {
       const t = (targetPlaneY - handPointerOrigin.y) / handPointerDirection.y;
@@ -995,6 +1165,126 @@ export function createArenaManager(
       }
     }
     return null;
+  }
+
+  function findNearestScannedSurfaceYAt(point: THREE.Vector3): number | null {
+    let bestY: number | null = null;
+    let bestDy = 0.08;
+    for (let i = 0; i < cachedCandidates.length; i += 1) {
+      const entry = cachedCandidates[i];
+      _scratchVecA.copy(point).applyMatrix4(entry.inverseWorld);
+      const absDy = Math.abs(_scratchVecA.y);
+      if (absDy > bestDy) continue;
+      const signed = signedDistanceToLocalPolygonXZ(
+        entry.spec.polygonXZ,
+        _scratchVecA.x,
+        _scratchVecA.z,
+      );
+      if (signed <= 0.18) {
+        bestDy = absDy;
+        entry.spec.worldMatrix.decompose(_scratchPos, _scratchQuat, _scratchScale);
+        bestY = _scratchPos.y;
+      }
+    }
+    return bestY;
+  }
+
+  function hideCustomCalibrationVisuals(): void {
+    customCalibrationGroup.visible = false;
+    customRectGroup.visible = false;
+    edgeGuideLine.visible = false;
+    fingertipCursorMesh.visible = false;
+    for (let i = 0; i < cornerMarkers.length; i += 1) {
+      cornerMarkers[i].visible = false;
+    }
+  }
+
+  function syncCustomCalibrationVisuals(preview: CalibrationPreviewState): void {
+    const inPlacement = mode === 'mr' && (state === 'scanning' || state === 'repositioning');
+    if (!inPlacement) {
+      hideCustomCalibrationVisuals();
+      return;
+    }
+
+    if (hasDirectCursor) {
+      fingertipCursorMesh.position.set(
+        directCursorPoint.x,
+        directCursorPoint.y + 0.004,
+        directCursorPoint.z,
+      );
+      fingertipCursorMesh.visible = true;
+    } else {
+      fingertipCursorMesh.visible = false;
+    }
+
+    const activeCustom =
+      preview.phase !== 'idle' || preview.mode === 'corners' || preview.hasRectangle;
+    customCalibrationGroup.visible = activeCustom;
+    if (!activeCustom) {
+      customRectGroup.visible = false;
+      edgeGuideLine.visible = false;
+      for (let i = 0; i < cornerMarkers.length; i += 1) {
+        cornerMarkers[i].visible = false;
+      }
+      return;
+    }
+
+    for (let i = 0; i < cornerMarkers.length; i += 1) {
+      const marker = cornerMarkers[i];
+      if (preview.dragActive && preview.dragStart) {
+        if (i === 0) {
+          marker.position.copy(preview.dragStart);
+          marker.visible = true;
+        } else {
+          marker.visible = false;
+        }
+      } else if (i < preview.corners.length) {
+        marker.position.copy(preview.corners[i]);
+        marker.visible = true;
+      } else {
+        marker.visible = false;
+      }
+    }
+
+    if (preview.corners.length === 1 && hasResolvedCursor) {
+      const c0 = preview.corners[0];
+      edgeGuidePositions[0] = c0.x;
+      edgeGuidePositions[1] = c0.y + 0.008;
+      edgeGuidePositions[2] = c0.z;
+      edgeGuidePositions[3] = resolvedCursorPoint.x;
+      edgeGuidePositions[4] = resolvedCursorPoint.y + 0.008;
+      edgeGuidePositions[5] = resolvedCursorPoint.z;
+      (edgeGuideGeo.attributes.position as THREE.BufferAttribute).needsUpdate = true;
+      edgeGuideMat.color.setHex(preview.valid ? 0x9df7c4 : 0xf4c562);
+      edgeGuideLine.visible = true;
+    } else if (preview.corners.length >= 2) {
+      const c0 = preview.corners[0];
+      const c1 = preview.corners[1];
+      edgeGuidePositions[0] = c0.x;
+      edgeGuidePositions[1] = c0.y + 0.008;
+      edgeGuidePositions[2] = c0.z;
+      edgeGuidePositions[3] = c1.x;
+      edgeGuidePositions[4] = c1.y + 0.008;
+      edgeGuidePositions[5] = c1.z;
+      (edgeGuideGeo.attributes.position as THREE.BufferAttribute).needsUpdate = true;
+      edgeGuideMat.color.setHex(0x9df7c4);
+      edgeGuideLine.visible = true;
+    } else {
+      edgeGuideLine.visible = false;
+    }
+
+    if (preview.hasRectangle && preview.width > 0.02 && preview.depth > 0.02) {
+      customRectGroup.position.copy(preview.center);
+      customRectGroup.rotation.set(0, preview.yawRadians, 0);
+      customPadMesh.scale.set(preview.width, 1, preview.depth);
+      customOutlineMesh.scale.set(preview.width, 1, preview.depth);
+      customPadMat.color.setHex(preview.valid ? 0x4cd38a : 0xf4b956);
+      customOutlineMat.color.setHex(preview.valid ? 0x9df7c4 : 0xffd166);
+      customKeepReticleMesh.visible = preview.valid;
+      customRectGroup.visible = true;
+    } else {
+      customRectGroup.visible = false;
+    }
   }
 
   function pickHighlightedCandidate(): CachedCandidate | null {
@@ -1080,6 +1370,11 @@ export function createArenaManager(
   function lockArenaSpec(spec: ArenaSurfaceSpec): void {
     currentSpec = spec;
     state = 'placed';
+    calibrator.reset();
+    manualPlaneHeightOffset = 0;
+    hasDirectCursor = false;
+    hasResolvedCursor = false;
+    hideCustomCalibrationVisuals();
     previewGroup.visible = false;
     candidatePreviewRoot.visible = false;
     spec.worldMatrix.decompose(basePosition, baseQuaternion, _scratchScale);
@@ -1318,6 +1613,12 @@ export function createArenaManager(
     // MR Mode: ensure passthrough is completely unobstructed by VR geometry
     vrEnvController.select(null, { enabled: false });
     currentSpec = null;
+    calibrator.reset();
+    calibrator.setMode('auto');
+    manualPlaneHeightOffset = 0;
+    hasDirectCursor = false;
+    hasResolvedCursor = false;
+    hideCustomCalibrationVisuals();
     syncVirtualTableGeometry(null);
     state = 'scanning';
     previewGroup.visible = true;
@@ -1353,6 +1654,12 @@ export function createArenaManager(
     pendingRestoreSpecRefresh = false;
     hasCapturedXrViewerPose = false;
     hitTest.stop();
+    calibrator.reset();
+    calibrator.setMode('auto');
+    manualPlaneHeightOffset = 0;
+    hasDirectCursor = false;
+    hasResolvedCursor = false;
+    hideCustomCalibrationVisuals();
     previewGroup.visible = false;
     candidatePreviewRoot.visible = false;
     syncVirtualTableGeometry(null);
@@ -1453,6 +1760,9 @@ export function createArenaManager(
     anchorUuid = null;
     currentSpec = null;
     pendingRestoreSpecRefresh = false;
+    calibrator.reset();
+    manualPlaneHeightOffset = 0;
+    hideCustomCalibrationVisuals();
     syncVirtualTableGeometry(null);
     state = 'repositioning';
     let hitStart: Promise<boolean> | null = null;
@@ -1525,7 +1835,10 @@ export function createArenaManager(
 
     if (mode !== 'mr' || !frame || !referenceSpace) return;
 
-    if (!hasExplicitViewerPose && !hasCapturedXrViewerPose) {
+    if (
+      !hasExplicitViewerPose &&
+      (!hasCapturedXrViewerPose || state === 'scanning' || state === 'repositioning')
+    ) {
       if (captureViewerPose(frame, referenceSpace)) {
         hasCapturedXrViewerPose = true;
       }
@@ -1544,7 +1857,26 @@ export function createArenaManager(
       previewGroup.visible = true;
       hitTest.update(frame, referenceSpace);
       highlightedCandidate = pickHighlightedCandidate();
-      if (hasHandPointer && hasHandHit) {
+
+      const floorY = resolveEffectiveFloorY() ?? 0;
+      nearestScannedSurfaceY = hasDirectCursor
+        ? findNearestScannedSurfaceYAt(directCursorPoint)
+        : null;
+
+      if (hasDirectCursor) {
+        resolvedCursorPoint.copy(directCursorPoint);
+        if (
+          nearestScannedSurfaceY !== null &&
+          Math.abs(resolvedCursorPoint.y - nearestScannedSurfaceY) <= 0.035
+        ) {
+          resolvedCursorPoint.y = nearestScannedSurfaceY;
+        }
+        hasResolvedCursor = true;
+        placementRayLine.visible = false;
+        hitTest.reticle.visible = false;
+      } else if (hasHandPointer && hasHandHit) {
+        resolvedCursorPoint.copy(handHitPoint);
+        hasResolvedCursor = true;
         placementRayPositions[0] = handPointerOrigin.x;
         placementRayPositions[1] = handPointerOrigin.y;
         placementRayPositions[2] = handPointerOrigin.z;
@@ -1556,18 +1888,36 @@ export function createArenaManager(
         hitTest.reticle.position.copy(handHitPoint);
         hitTest.reticle.visible = true;
       } else {
+        hasResolvedCursor = false;
         placementRayLine.visible = false;
       }
-      const previewSpec =
-        highlightedCandidate?.spec ??
-        (hasHandPointer && hasHandHit
-          ? buildHitFallbackSpec(handHitPoint, handHitNormal, handHitMatrix)
-          : null);
-      updatePreviewVisual(previewSpec);
+
+      const calPreview = calibrator.updateHover(
+        hasResolvedCursor ? resolvedCursorPoint : null,
+        floorY,
+        anchorViewerPosition,
+      );
+      syncCustomCalibrationVisuals(calPreview);
+
+      const suppressAutoPreview =
+        calPreview.phase !== 'idle' || calPreview.mode === 'corners' || calPreview.hasRectangle;
+      if (suppressAutoPreview) {
+        candidatePreviewRoot.visible = false;
+      } else {
+        const previewSpec =
+          highlightedCandidate?.spec ??
+          (hasHandPointer && hasHandHit
+            ? buildHitFallbackSpec(handHitPoint, handHitNormal, handHitMatrix)
+            : null);
+        updatePreviewVisual(previewSpec);
+      }
     } else {
       previewGroup.visible = false;
       candidatePreviewRoot.visible = false;
       placementRayLine.visible = false;
+      hideCustomCalibrationVisuals();
+      hasResolvedCursor = false;
+      nearestScannedSurfaceY = null;
     }
 
     anchors.update(frame, referenceSpace);
@@ -1617,6 +1967,19 @@ export function createArenaManager(
     previewPadMaterial.dispose();
     previewOutlineMaterial.dispose();
     keepReticleMaterial.dispose();
+    customPadGeo.dispose();
+    customPadMat.dispose();
+    customOutlineGeo.dispose();
+    customOutlineMat.dispose();
+    customKeepReticleGeo.dispose();
+    customKeepReticleMat.dispose();
+    cornerRingGeo.dispose();
+    cornerPinGeo.dispose();
+    cornerMarkerMat.dispose();
+    edgeGuideGeo.dispose();
+    edgeGuideMat.dispose();
+    fingertipCursorGeo.dispose();
+    fingertipCursorMat.dispose();
 
     disposeObjectTree(virtualTableGroup);
     arenaRoot.removeFromParent();
@@ -1654,6 +2017,27 @@ export function createArenaManager(
     get seatedSettings() {
       return seatedSettings;
     },
+    get placementMode() {
+      return calibrator.mode;
+    },
+    get calibrationPreview() {
+      return calibrator.getPreview();
+    },
+    get hasHighlightedCandidate() {
+      return highlightedCandidate !== null;
+    },
+    get resolvedPlacementCursor() {
+      return hasResolvedCursor ? resolvedCursorPoint : null;
+    },
+    get nearestScannedSurfaceY() {
+      return nearestScannedSurfaceY;
+    },
+    get viewerPosition() {
+      return anchorViewerPosition;
+    },
+    get viewerYaw() {
+      return anchorViewerYaw;
+    },
     enterMode,
     exitMode,
     tryRestorePersistentAnchor,
@@ -1671,6 +2055,68 @@ export function createArenaManager(
         hasHandHit = false;
         placementRayLine.visible = false;
       }
+    },
+    setDirectCursor(point) {
+      if (point) {
+        directCursorPoint.copy(point);
+        hasDirectCursor = true;
+      } else {
+        hasDirectCursor = false;
+        fingertipCursorMesh.visible = false;
+      }
+    },
+    setPlacementMode(nextMode) {
+      calibrator.setMode(nextMode);
+      syncCustomCalibrationVisuals(calibrator.getPreview());
+    },
+    adjustManualPlaneHeight(deltaMeters) {
+      if (!Number.isFinite(deltaMeters)) return;
+      manualPlaneHeightOffset = clampFinite(manualPlaneHeightOffset + deltaMeters, -0.75, 0.65, 0);
+    },
+    resetCalibration() {
+      calibrator.reset();
+      syncCustomCalibrationVisuals(calibrator.getPreview());
+    },
+    undoCalibrationCorner() {
+      const undone = calibrator.undoCorner();
+      if (undone) {
+        syncCustomCalibrationVisuals(calibrator.getPreview());
+      }
+      return undone;
+    },
+    addCalibrationCorner(point) {
+      const target = point ?? (hasResolvedCursor ? resolvedCursorPoint : null);
+      if (!target) {
+        return {
+          accepted: false,
+          completed: false,
+          cornerCount: calibrator.cornerCount,
+          spec: null,
+          reason: 'too_close',
+        };
+      }
+      const floorY = resolveEffectiveFloorY() ?? 0;
+      const outcome = calibrator.addCorner(target, floorY, anchorViewerPosition);
+      syncCustomCalibrationVisuals(calibrator.getPreview());
+      return outcome;
+    },
+    beginCalibrationDrag(point, yawRadians) {
+      const target = point ?? (hasResolvedCursor ? resolvedCursorPoint : null);
+      if (!target) return false;
+      calibrator.beginDrag(target, yawRadians ?? anchorViewerYaw);
+      return true;
+    },
+    updateCalibrationDrag(point, yawDeltaRadians = 0) {
+      const target = point ?? (hasResolvedCursor ? resolvedCursorPoint : null);
+      if (!target) return;
+      calibrator.updateDrag(target, yawDeltaRadians);
+      syncCustomCalibrationVisuals(calibrator.getPreview());
+    },
+    endCalibrationDrag() {
+      const floorY = resolveEffectiveFloorY() ?? 0;
+      const outcome = calibrator.endDrag(floorY);
+      syncCustomCalibrationVisuals(calibrator.getPreview());
+      return outcome;
     },
     applySeatedSettings,
     getCandidateSurfaces,

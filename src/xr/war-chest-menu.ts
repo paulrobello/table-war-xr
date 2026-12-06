@@ -159,6 +159,7 @@ export interface WarChestMenu {
   /** Runs a radial wedge action (`branch:*`, `page:*`, `back:*`, item id) as if it were selected. */
   activateRadialAction(actionId: string): void;
   pressControl(controlId: string): boolean;
+  isPointingAtUi(source?: XRInputSource): boolean;
   handleSelectStart(source: XRInputSource): void;
   handleSelect(source: XRInputSource): boolean;
   update(
@@ -1266,6 +1267,13 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
       if (panel.activate(controlId)) return true;
       if (!isSettingsOpen) return false;
       return settingsPanel.activate(controlId);
+    },
+
+    isPointingAtUi(source) {
+      if (disposed) return false;
+      if (isOpen) return true;
+      if (source) return hoveredBySource.has(source);
+      return activeHoverPanel !== null;
     },
 
     handleSelectStart(source) {

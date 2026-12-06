@@ -6,7 +6,7 @@
   "model_id": "eleven_text_to_sound_v2",
   "endpoint": "https://api.elevenlabs.io/v1/sound-generation",
   "output_format": "mp3_44100_128",
-  "max_attempts_per_cue": 4,
+  "max_attempts_per_cue": 5,
   "spend_authorization": {
     "authorized_by": "Paul Robello",
     "authorized_on": "2026-12-05",
@@ -372,9 +372,14 @@
           "text": "Hand grenade safety pin pulled out with a crisp metallic ring clink, followed immediately by a steady bright sparkler fuse hiss, no impact or boom, isolated sound effect",
           "duration_seconds": 1.0,
           "prompt_influence": 0.75
+        },
+        "take-05": {
+          "text": "Loud metal ring pulled free with a clear clink immediately into a loud roaring fireworks fuse flare and sustained pressurized steam flame hiss, loud full-bodied sound from start to finish, isolated sound effect",
+          "duration_seconds": 1.0,
+          "prompt_influence": 0.7
         }
       },
-      "selected_take": "take-04"
+      "selected_take": "take-05"
     },
     {
       "id": "grenade-fuse-sizzle",

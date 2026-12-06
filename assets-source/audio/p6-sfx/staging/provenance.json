@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project": "table-war-xr",
   "phase": "P6-T5",
-  "generated_at_utc": "2026-12-06T05:52:22+00:00",
+  "generated_at_utc": "2026-12-06T05:57:38+00:00",
   "approval_status": "pending_owner_review",
   "approved_by": null,
   "approved_at_utc": null,
@@ -34,9 +34,9 @@
     "included_credit_limit": 85686,
     "opening_character_count": 12759,
     "opening_observed_at_utc": "2026-12-06T02:01:22+00:00",
-    "final_character_count": 86,
-    "final_observed_at_utc": "2026-12-06T05:52:18+00:00",
-    "remaining_credits": 85600,
+    "final_character_count": 114,
+    "final_observed_at_utc": "2026-12-06T05:57:35+00:00",
+    "remaining_credits": 85572,
     "max_credit_limit_extension": 0,
     "can_extend_character_limit": false,
     "overage": {
@@ -45,20 +45,20 @@
     },
     "initial_takes": 20,
     "initial_character_cost_sum": 277,
-    "retry_takes": 11,
-    "retry_character_cost_sum": 128,
-    "total_character_cost_sum": 405,
-    "meter_delta": -12673,
+    "retry_takes": 12,
+    "retry_character_cost_sum": 138,
+    "total_character_cost_sum": 415,
+    "meter_delta": -12645,
     "reconciliation": "Tracks opening/final subscription meter against sum of HTTP character-cost headers across archived takes."
   },
   "toolchain": {
     "ffmpeg": "ffmpeg version 9.1 Copyright (c) 2000-2026 the FFmpeg developers",
-    "contract_sha256": "2057192f38031675195b2e34eec9a2aca3439440e590d3a5c5fa4c7634095ea4",
+    "contract_sha256": "4c4b50dd1b4d0a910f00cb949d41780e3b5097b143b30fca6a25f7f088b1aeab",
     "mastering_script": "scripts/assets/master-p6-sfx.py",
     "master_p6_sfx_sha256": "f4af450c248f389b9c21cf743266654a025b186442fe60bae96ae195d4c651cf",
     "master_sfx_sha256": "2f50c17d4e57fe8f824a525d8c02e056e124492eb4a6968c9a96940f0d0fd2fb",
     "generate_sfx_sha256": "2d3be4735fa6fa861a9d110ad05a548a48731b0ed2f4f9d763907ea990aa7b08",
-    "catalog_sha256": "7c1c6e9046f013167e46def806a3108b8a6d5942672f5769aabc50f427e891e3"
+    "catalog_sha256": "fa443059dcee63051c6a5ecf446f5ae4f895e64abe2b2f681bdabd4584ca8f14"
   },
   "delivery": {
     "sample_rate_hz": 48000,
@@ -470,47 +470,47 @@
       "id": "grenade-ignite-hiss",
       "family": "alchemical-grenade",
       "label": "Pin-pull / ignite hiss",
-      "take": "take-04",
+      "take": "take-05",
       "model_id": "eleven_text_to_sound_v2",
-      "text": "Hand grenade safety pin pulled out with a crisp metallic ring clink, followed immediately by a steady bright sparkler fuse hiss, no impact or boom, isolated sound effect",
+      "text": "Loud metal ring pulled free with a clear clink immediately into a loud roaring fireworks fuse flare and sustained pressurized steam flame hiss, loud full-bodied sound from start to finish, isolated sound effect",
       "duration_seconds": 1.0,
-      "prompt_influence": 0.75,
+      "prompt_influence": 0.7,
       "loop": false,
-      "peak_limited": true,
+      "peak_limited": false,
       "approval_status": "pending_owner_review",
       "raw": {
-        "audio_file": "raw/grenade-ignite-hiss/take-04/response.mp3",
-        "audio_sha256": "de53b9b8cf864ef5af9e2727a9cc77c6a64ce81adef982e6e2b30425e6d454d9",
+        "audio_file": "raw/grenade-ignite-hiss/take-05/response.mp3",
+        "audio_sha256": "6e63e10f57ac252d979a169319e394d99d8aaf3afc91a71384d09c80a615b626",
         "bytes": 17179,
-        "request_sha256": "8a0019ec51d2f81af58ec9f12240dc64b37705900b195e548e09111314e83664",
-        "receipt_sha256": "bc33d4bd32fd2a7596346bc1cc461dbc217e3bc5824ca541ebb72abedbdbc62d",
+        "request_sha256": "10fe4a3521f98c7280e94d3b8d2c0e37c1312a6f0f924eaf75a1b02e9b86b5e7",
+        "receipt_sha256": "b075e47d83f86e808d54a5fded481f2617c5be4497c9c4392dcc8f8a06a18c29",
         "character_cost": 10,
-        "integrated_lufs": -24.0,
-        "true_peak_dbtp": -1.6
+        "integrated_lufs": -6.4,
+        "true_peak_dbtp": 2.9
       },
       "master": {
         "file": "masters/grenade-ignite-hiss.flac",
-        "sha256": "87a55fffd04ee84cead44c6b099db9f566a9e785dc19ba0c08e42ec767b8f93c",
-        "bytes": 68853
+        "sha256": "2d5a3be67d7764511b67d6a499c1784904abec510f93e303d54c2bc8561b9092",
+        "bytes": 135981
       },
       "derivatives": {
         "ogg": {
           "file": "grenade-ignite-hiss.ogg",
-          "sha256": "e2347dbb1e50b652c1b1550f2997ea843e347d7ecf464c54698f2f1f817385ef",
-          "bytes": 6262,
-          "duration_seconds": 0.416,
-          "integrated_lufs": -23.5,
-          "true_peak_dbtp": -1.3,
-          "mono_loss_db": 0.02
+          "sha256": "7644f7d68dd7ef491a44d447c70700cece87ed8f58450275ebc610f9c26dc0f2",
+          "bytes": 8028,
+          "duration_seconds": 0.647,
+          "integrated_lufs": -16.1,
+          "true_peak_dbtp": -6.3,
+          "mono_loss_db": 1.16
         },
         "mp3": {
           "file": "grenade-ignite-hiss.mp3",
-          "sha256": "7781303569c474d07ba31d994324a9548b08b5713bb62473481efb44d077a827",
-          "bytes": 7725,
-          "duration_seconds": 0.416,
-          "integrated_lufs": -23.9,
-          "true_peak_dbtp": -2.2,
-          "mono_loss_db": 0.01
+          "sha256": "db20e29a2efc02f9594ed4fb8a34987cb3e4def05afc42bd67897ad869c1c7d6",
+          "bytes": 11181,
+          "duration_seconds": 0.647,
+          "integrated_lufs": -16.1,
+          "true_peak_dbtp": -5.9,
+          "mono_loss_db": 1.16
         }
       }
     },

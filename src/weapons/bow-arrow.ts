@@ -512,19 +512,26 @@ export function createBowArrowController(): BowArrowController {
       const events: WeaponCombatEvent[] = [];
 
       // Choose bow hand: keep locked bowHand while nocked, else non-dominant first then dominant.
+      // When Bow & Arrow is explicitly equipped, show the bow on any tracked non-dominant hand or
+      // controller (without requiring a rigid thumb-index span) so drawing feels natural.
       const defaultBowHand = otherHandedness(input.dominantHand);
       let chosenBowHand: Handedness | null = null;
+      const canHoldBow = (f: InputRigState['left']): boolean =>
+        f.tracked &&
+        f.gesture.tracked &&
+        (f.gesture.thumbIndexSpanActive || f.sourceKind === 'controller');
+
       if (mutableBowState.arrowNocked) {
         const curFrame = input[mutableBowState.bowHand];
-        if (curFrame.tracked && curFrame.gesture.tracked && curFrame.gesture.thumbIndexSpanActive) {
+        if (canHoldBow(curFrame)) {
           chosenBowHand = mutableBowState.bowHand;
         }
       } else {
         const nonDom = input[defaultBowHand];
         const dom = input[input.dominantHand];
-        if (nonDom.tracked && nonDom.gesture.tracked && nonDom.gesture.thumbIndexSpanActive) {
+        if (canHoldBow(nonDom)) {
           chosenBowHand = defaultBowHand;
-        } else if (dom.tracked && dom.gesture.tracked && dom.gesture.thumbIndexSpanActive) {
+        } else if (canHoldBow(dom)) {
           chosenBowHand = input.dominantHand;
         }
       }
@@ -550,15 +557,20 @@ export function createBowArrowController(): BowArrowController {
       mutableBowState.active = true;
       mutableBowState.bowHand = chosenBowHand;
       mutableBowState.drawHand = drawHand;
-      mutableBowState.thumbTip.copy(bowGesture.thumbTip);
-      mutableBowState.indexTip.copy(bowGesture.indexTip);
+      if (bowGesture.thumbIndexSpanActive && bowGesture.thumbIndexSpanMeters > 0.03) {
+        mutableBowState.thumbTip.copy(bowGesture.thumbTip);
+        mutableBowState.indexTip.copy(bowGesture.indexTip);
+      } else {
+        // Synthesize vertical bow limb endpoints around the controller/hand grip.
+        mutableBowState.thumbTip
+          .copy(bowGesture.wristPosition)
+          .add(new THREE.Vector3(0, -0.065, 0));
+        mutableBowState.indexTip.copy(bowGesture.wristPosition).add(new THREE.Vector3(0, 0.065, 0));
+      }
       mutableBowState.stringMidpoint
-        .addVectors(bowGesture.thumbTip, bowGesture.indexTip)
+        .addVectors(mutableBowState.thumbTip, mutableBowState.indexTip)
         .multiplyScalar(0.5);
-      mutableBowState.stringLength =
-        bowGesture.thumbIndexSpanMeters > 0
-          ? bowGesture.thumbIndexSpanMeters
-          : bowGesture.thumbTip.distanceTo(bowGesture.indexTip);
+      mutableBowState.stringLength = mutableBowState.thumbTip.distanceTo(mutableBowState.indexTip);
 
       const drawTracked = drawFrame.tracked && drawGesture.tracked;
       if (drawTracked && !drawGesture.pinchActive) {
@@ -572,13 +584,15 @@ export function createBowArrowController(): BowArrowController {
         mutableBowState.occlusionElapsedMs = 0;
         updateFallbackBowAim(bowGesture);
 
+        const effectiveSnapSq =
+          drawFrame.sourceKind === 'controller' ? 0.35 * 0.35 : nockSnapRadiusSq;
         if (
           fireCooldownSec <= 0 &&
           !requirePinchReset &&
           drawTracked &&
           drawGesture.pinchActive &&
           drawGesture.pinchMidpoint.distanceToSquared(mutableBowState.stringMidpoint) <=
-            nockSnapRadiusSq
+            effectiveSnapSq
         ) {
           mutableBowState.arrowNocked = true;
           mutableBowState.nockPoint.copy(drawGesture.pinchMidpoint);

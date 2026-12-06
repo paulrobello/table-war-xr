@@ -14,11 +14,11 @@ import {
 
 export const SPEAR_TIP_OFFSET_METERS = 0.28;
 export const SPEAR_BUTT_OFFSET_METERS = -0.18;
-export const SPEAR_TIP_RADIUS_METERS = 0.035;
+export const SPEAR_TIP_RADIUS_METERS = 0.065;
 export const SPEAR_IMPALE_SOCKET_SPACING_METERS = 0.055;
 export const SPEAR_FLICK_SPEED_THRESHOLD = 2.2;
-export const SPEAR_THROW_SPEED_THRESHOLD = 2.0;
-export const SPEAR_GRAVITY_Y = -9.81;
+export const SPEAR_THROW_SPEED_THRESHOLD = 1.4;
+export const SPEAR_GRAVITY_Y = -4.5;
 export const SPEAR_TWO_HAND_STABILIZE_RADIUS = 0.25;
 export const SPEAR_TWO_HAND_DAMAGE_MULTIPLIER = 1.15;
 
@@ -381,7 +381,16 @@ export function createSpearController(): SpearController {
         mutableState.throwElapsedSec = 0;
         mutableState.pinned = false;
         mutableState.twoHandStabilized = false;
-        mutableState.velocity.copy(dom.releaseVelocity.linear);
+        // Blend release velocity with the spear's forward aim direction and slight upward lift
+        // so overhand throws fly cleanly toward aimed enemies instead of diving into the floor.
+        const throwSpeed = Math.max(dom.releaseVelocity.speed * 1.15, 4.2);
+        mutableState.velocity
+          .copy(dom.releaseVelocity.linear)
+          .normalize()
+          .lerp(mutableState.shaftDirection, 0.55)
+          .normalize()
+          .multiplyScalar(throwSpeed);
+        mutableState.velocity.y = Math.max(mutableState.velocity.y, -0.35 * throwSpeed);
         mutableState.shaftDirection.copy(mutableState.velocity).normalize();
         mutableState.tipPosition
           .copy(mutableState.gripPosition)

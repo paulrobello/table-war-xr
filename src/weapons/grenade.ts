@@ -87,6 +87,8 @@ export function createGrenadeController(): GrenadeController {
 
   const prevFlightPos = new THREE.Vector3();
   const blastDir = new THREE.Vector3();
+  const heldAimDir = new THREE.Vector3();
+  const heldUp = new THREE.Vector3(0, 1, 0);
   const aliveCandidates: WeaponEnemyTarget[] = [];
 
   function enterCooldown(): void {
@@ -217,6 +219,7 @@ export function createGrenadeController(): GrenadeController {
       const domTracked = dom.tracked && dom.gesture.tracked;
       const offTracked = off.tracked && off.gesture.tracked;
       const grip = domTracked && (dom.gesture.fistActive || dom.gesture.pinchActive);
+      const gripRising = grip && !prevGrip;
       const offPinch = offTracked && off.gesture.pinchActive;
       const offPinchRising = offPinch && !prevOffPinch;
       const gripReleased = prevGrip && !grip;
@@ -286,25 +289,40 @@ export function createGrenadeController(): GrenadeController {
       }
 
       if (domTracked) {
-        mutableState.position.copy(dom.gesture.wristPosition);
+        heldAimDir.copy(dom.gesture.aimDirection);
+        if (heldAimDir.lengthSq() > 1e-8) heldAimDir.normalize();
+        else heldAimDir.set(0, 0, -1);
+        // Offset the held grenade forward and slightly above the controller/palm so it is clearly visible.
+        mutableState.position
+          .copy(dom.gesture.wristPosition)
+          .addScaledVector(heldAimDir, 0.055)
+          .addScaledVector(heldUp, 0.045);
       }
 
       if (mutableState.phase === 'ready') {
-        if (grip && offPinchRising) {
-          const pinPos = off.gesture.pinchMidpoint;
-          if (pinPos.distanceToSquared(mutableState.position) <= pinRadiusSq) {
-            mutableState.phase = 'lit';
-            mutableState.fuseRemainingSec = spec.fuseSec;
-            events = [];
-            events.push({
-              type: 'grenade_ignite',
-              hand: domHand,
-              position: [mutableState.position.x, mutableState.position.y, mutableState.position.z],
-              fuseSec: spec.fuseSec,
-              mode: mutableState.mode,
-            });
-            events.push({ type: 'haptic', hand: otherHandedness(domHand), preset: 'press' });
-          }
+        const twoHandPinPull =
+          grip &&
+          offPinchRising &&
+          off.gesture.pinchMidpoint.distanceToSquared(mutableState.position) <= pinRadiusSq;
+        // Single-hand pinch/trigger press also primes the grenade immediately so controller and
+        // one-handed players can cook & throw effortlessly without needing a 2-hand pin pull.
+        const singleHandPrime = domTracked && dom.gesture.pinchActive && gripRising;
+        if (twoHandPinPull || singleHandPrime) {
+          mutableState.phase = 'lit';
+          mutableState.fuseRemainingSec = spec.fuseSec;
+          events = [];
+          events.push({
+            type: 'grenade_ignite',
+            hand: domHand,
+            position: [mutableState.position.x, mutableState.position.y, mutableState.position.z],
+            fuseSec: spec.fuseSec,
+            mode: mutableState.mode,
+          });
+          events.push({
+            type: 'haptic',
+            hand: twoHandPinPull ? otherHandedness(domHand) : domHand,
+            preset: 'press',
+          });
         }
         return events ?? EMPTY_WEAPON_EVENTS;
       }
@@ -314,6 +332,15 @@ export function createGrenadeController(): GrenadeController {
       if (gripReleased) {
         const assist = spec.throwAssistMultiplier;
         mutableState.velocity.copy(dom.releaseVelocity.linear).multiplyScalar(assist);
+        // If released gently (e.g. controller trigger release without a hard arm swing), give it
+        // a clean forward lob along the hand's aiming line so it arcs onto the arena.
+        if (mutableState.velocity.length() < 1.8) {
+          heldAimDir.copy(dom.gesture.aimDirection);
+          if (heldAimDir.lengthSq() > 1e-8) heldAimDir.normalize();
+          else heldAimDir.set(0, 0, -1);
+          mutableState.velocity.copy(heldAimDir).multiplyScalar(2.6);
+          mutableState.velocity.y = Math.max(mutableState.velocity.y + 1.4, 1.4);
+        }
         mutableState.phase = 'thrown';
         mutableState.resting = false;
         events = [];

@@ -704,9 +704,28 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
   settingsPanel.root.visible = false;
   panelGroup.add(settingsPanel.root);
 
+  const panelBaseOrder = options.renderOrder ?? OVERLAY_RENDER_ORDER;
+  const applyOverlayMaterials = (target: THREE.Object3D, order: number): void => {
+    target.traverse((node) => {
+      if ((node as THREE.Mesh).isMesh || (node as THREE.Line).isLine) {
+        node.renderOrder = Math.max(node.renderOrder, order);
+        const mat = (node as THREE.Mesh).material;
+        const mats = Array.isArray(mat) ? mat : mat ? [mat] : [];
+        for (let i = 0; i < mats.length; i += 1) {
+          const m = mats[i];
+          if (m && (m.depthTest !== false || m.depthWrite !== false)) {
+            m.depthTest = false;
+            m.depthWrite = false;
+          }
+        }
+      }
+    });
+  };
+
   const refreshPanel = (): void => {
     if (disposed) return;
     panel.setRows(buildBranchRows());
+    applyOverlayMaterials(panel.root, panelBaseOrder);
     radialItems = buildRadialItems();
   };
 
@@ -719,7 +738,9 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
   const refreshSettingsPanel = (): void => {
     if (disposed) return;
     settingsPanel.setRows(buildSettingsRows());
+    applyOverlayMaterials(settingsPanel.root, panelBaseOrder);
   };
+  applyOverlayMaterials(panelGroup, panelBaseOrder);
 
   // Page changes reset the wheel and re-open it next update via pendingRadialReopenSource,
   // which primes the toolkit clock so requestOpen() is not dropped once uptime exceeds 1s.
@@ -1045,25 +1066,32 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
   const watchBackNormal = new THREE.Vector3();
   const watchAnchorPos = new THREE.Vector3();
   const watchWorldPos = new THREE.Vector3();
+  const watchToViewer = new THREE.Vector3();
   const syntheticProbes: readonly HandContactProbe[] = [
     { point: new THREE.Vector3(), radius: 0.008 },
     { point: new THREE.Vector3(), radius: 0.008 },
   ];
 
-  const updateWatch = (inputState: InputRigState, combatBusy: boolean): boolean => {
+  const updateWatch = (
+    inputState: InputRigState,
+    combatBusy: boolean,
+    viewerPos: THREE.Vector3 | null,
+  ): boolean => {
     const nonDominant: Handedness = inputState.dominantHand === 'right' ? 'left' : 'right';
     const watchHand = inputState[nonDominant];
     const pointerHand = inputState[inputState.dominantHand];
 
-    if (!watchHand.tracked) {
+    // Touch controllers open the radial menu directly via B/Y or thumbstick click; hiding the
+    // wrist watch for controllers prevents it from clipping awkwardly into the controller grip.
+    if (!watchHand.tracked || watchHand.sourceKind === 'controller') {
       wristWatch.setVisible(false);
       wristWatch.updateTouch(null);
       return false;
     }
 
     // WebXR wrist joint convention: -Z points from wrist toward fingers, +Y points out the dorsal
-    // back of the wrist. Using wristQuaternion directly avoids palmNormal handedness inversions
-    // and shifting -3.2 cm along forward places the watch band on the wrist instead of the palm.
+    // back of the wrist. Shifting -5.5 cm along forward seats the watch band cleanly on the wrist
+    // behind the palm instead of across the knuckles.
     const wq = watchHand.gesture.wristQuaternion;
     watchForward.set(0, 0, -1).applyQuaternion(wq);
     watchBackNormal.set(0, 1, 0).applyQuaternion(wq);
@@ -1075,11 +1103,24 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
     }
     watchForward.normalize();
     watchBackNormal.normalize();
-    watchAnchorPos.copy(watchHand.gesture.wristPosition).addScaledVector(watchForward, -0.032);
+    watchAnchorPos.copy(watchHand.gesture.wristPosition).addScaledVector(watchForward, -0.055);
 
     wristWatch.setVisible(true);
     wristWatch.update(watchAnchorPos, watchForward, watchBackNormal);
     wristWatch.updateTime(Date.now());
+
+    // Only allow watch taps when the watch face is angled toward the player's eyes, so two-handed
+    // bow draws or weapon swings never trigger the menu accidentally.
+    if (viewerPos) {
+      watchToViewer.subVectors(viewerPos, watchAnchorPos);
+      if (watchToViewer.lengthSq() > 1e-6) {
+        watchToViewer.normalize();
+        if (watchBackNormal.dot(watchToViewer) < 0.35) {
+          wristWatch.updateTouch(null);
+          return false;
+        }
+      }
+    }
 
     if (combatBusy || !pointerHand.tracked) {
       wristWatch.updateTouch(null);
@@ -1307,7 +1348,23 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
         handMenuGesture.reset();
       }
 
-      const watchTapped = updateWatch(inputState, combatBusy);
+      let watchViewerPos: THREE.Vector3 | null = null;
+      if (frame && referenceSpace && typeof frame.getViewerPose === 'function') {
+        try {
+          const vp = frame.getViewerPose(referenceSpace);
+          if (vp?.transform) {
+            scratchViewerPos.set(
+              vp.transform.position.x,
+              vp.transform.position.y,
+              vp.transform.position.z,
+            );
+            watchViewerPos = scratchViewerPos;
+          }
+        } catch {
+          watchViewerPos = null;
+        }
+      }
+      const watchTapped = updateWatch(inputState, combatBusy, watchViewerPos);
       if (watchTapped && !combatBusy) {
         if (isOpen) {
           close();
@@ -1344,8 +1401,11 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
         }
         // Never show flat panels at the same time as the modal radial wheel so they cannot clip it.
         panelGroup.visible = isOpen && !radialMenu.isModal;
-        if (panelGroup.visible && !wasPanelVisible && !hasExplicitPanelAnchor) {
-          positionPanelInFrontOfViewer(frame, referenceSpace);
+        if (panelGroup.visible) {
+          applyOverlayMaterials(panelGroup, panelBaseOrder);
+          if (!wasPanelVisible && !hasExplicitPanelAnchor) {
+            positionPanelInFrontOfViewer(frame, referenceSpace);
+          }
         }
         if (radialMenu.isModal) {
           ensureRadialOnTop();

@@ -38,6 +38,7 @@ export interface ShotgunPellet {
 export interface ShotgunState {
   readonly hand: Handedness;
   readonly aimActive: boolean;
+  readonly gripOrigin: THREE.Vector3;
   readonly muzzleOrigin: THREE.Vector3;
   readonly aimDirection: THREE.Vector3;
   readonly ammo: number;
@@ -99,6 +100,7 @@ export function createShotgunController(): ShotgunController {
   const mutableState = {
     hand: 'right' as Handedness,
     aimActive: false,
+    gripOrigin: new THREE.Vector3(),
     muzzleOrigin: new THREE.Vector3(),
     aimDirection: new THREE.Vector3(0, 0, -1),
     ammo: spec.magazineSize,
@@ -117,6 +119,7 @@ export function createShotgunController(): ShotgunController {
 
   const scratchRight = new THREE.Vector3();
   const scratchUp = new THREE.Vector3();
+  const scratchSweepOrigin = new THREE.Vector3();
   const scratchEnd = new THREE.Vector3();
   const scratchForeEnd = new THREE.Vector3();
   const scratchOffPos = new THREE.Vector3();
@@ -196,9 +199,12 @@ export function createShotgunController(): ShotgunController {
         .normalize();
 
       if (aliveEnemies.length === 0) continue;
-      scratchEnd.copy(pellet.origin).addScaledVector(pellet.direction, SHOTGUN_RANGE_METERS);
+      // Start the pellet sweep at the barrel breech (grip + barrelY) so point-blank enemies
+      // standing inside the 23 cm barrel length still get blasted cleanly.
+      scratchSweepOrigin.copy(mutableState.gripOrigin).addScaledVector(scratchUp, 0.042);
+      scratchEnd.copy(scratchSweepOrigin).addScaledVector(pellet.direction, SHOTGUN_RANGE_METERS);
       const hits = sweepSphereAgainstEnemies(
-        pellet.origin,
+        scratchSweepOrigin,
         scratchEnd,
         SHOTGUN_PELLET_RADIUS_METERS,
         aliveEnemies,
@@ -308,13 +314,22 @@ export function createShotgunController(): ShotgunController {
       }
 
       const g = dom.gesture;
-      mutableState.muzzleOrigin.copy(g.aimOrigin);
+      mutableState.gripOrigin.copy(g.sourceKind === 'controller' ? g.wristPosition : g.aimOrigin);
       mutableState.aimDirection.copy(g.aimDirection);
       if (mutableState.aimDirection.lengthSq() > 1e-8) {
         mutableState.aimDirection.normalize();
       } else {
         mutableState.aimDirection.set(0, 0, -1).applyQuaternion(g.wristQuaternion).normalize();
       }
+      // Compute true barrel muzzle matching shotgun.glb muzzleSocket (0, +0.042, +0.234).
+      scratchRight.set(0, 1, 0).cross(mutableState.aimDirection);
+      if (scratchRight.lengthSq() < 1e-6) scratchRight.set(1, 0, 0);
+      else scratchRight.normalize();
+      scratchUp.crossVectors(mutableState.aimDirection, scratchRight).normalize();
+      mutableState.muzzleOrigin
+        .copy(mutableState.gripOrigin)
+        .addScaledVector(scratchUp, 0.042)
+        .addScaledVector(mutableState.aimDirection, 0.234);
       mutableState.aimActive = g.pistolPoseActive;
 
       if (g.triggerCurl < SHOTGUN_TRIGGER_RESET_THRESHOLD) mutableState.triggerArmed = true;
@@ -327,11 +342,11 @@ export function createShotgunController(): ShotgunController {
           off.gesture.pinchActive ? off.gesture.pinchMidpoint : off.gesture.wristPosition,
         );
         const axial = scratchEnd
-          .subVectors(scratchOffPos, mutableState.muzzleOrigin)
+          .subVectors(scratchOffPos, mutableState.gripOrigin)
           .dot(mutableState.aimDirection);
         if (!mutableState.pumpGripped) {
           scratchForeEnd
-            .copy(mutableState.muzzleOrigin)
+            .copy(mutableState.gripOrigin)
             .addScaledVector(mutableState.aimDirection, SHOTGUN_FORE_END_OFFSET_METERS);
           if (
             scratchOffPos.distanceToSquared(scratchForeEnd) <=

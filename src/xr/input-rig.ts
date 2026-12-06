@@ -449,8 +449,8 @@ export function createInputRig(options: InputRigOptions = {}): InputRig {
     setMode(mode) {
       activeXrMode = mode;
       if (mode === 'mr') {
-        if (state.left.sourceKind === 'hand') visuals.left?.hide();
-        if (state.right.sourceKind === 'hand') visuals.right?.hide();
+        visuals.left?.hide();
+        visuals.right?.hide();
       }
     },
 
@@ -589,18 +589,16 @@ export function createInputRig(options: InputRigOptions = {}): InputRig {
 
         const visual = visuals[side];
         if (visual) {
-          if (nextKind === 'hand' && chosenSource.hand) {
-            if (activeXrMode === 'mr') {
-              // In MR passthrough, real hands are visible directly; hide the virtual StandardHand
-              // and forearm sleeve so no blocky dark silhouette covers the player's hands.
-              visual.hide();
+          if (activeXrMode === 'mr') {
+            // In MR passthrough, real hands and Touch controllers are visible directly; hide the
+            // virtual StandardHand mesh so it never clips through controllers or real hands.
+            visual.hide();
+          } else if (nextKind === 'hand' && chosenSource.hand) {
+            syncSyntheticHand(chosenSource.hand, frame, referenceSpace, side);
+            if (syntheticHands[side].visible) {
+              visual.update(syntheticHands[side], activeCamera, side, dt);
             } else {
-              syncSyntheticHand(chosenSource.hand, frame, referenceSpace, side);
-              if (syntheticHands[side].visible) {
-                visual.update(syntheticHands[side], activeCamera, side, dt);
-              } else {
-                visual.hide();
-              }
+              visual.hide();
             }
           } else {
             const poseSpace = chosenSource.gripSpace ?? chosenSource.targetRaySpace;

@@ -1571,6 +1571,34 @@ export function createBlockoutRenderer(
     renderedEnemies = slotIdx;
   }
 
+  const scratchUp = new THREE.Vector3();
+  const scratchRight = new THREE.Vector3();
+  const weaponBasisMat = new THREE.Matrix4();
+  const lastWeaponRight = new THREE.Vector3(1, 0, 0);
+
+  function orientWeaponStable(target: THREE.Object3D, forward: THREE.Vector3): void {
+    scratchDir.copy(forward);
+    if (scratchDir.lengthSq() > 1e-8) {
+      scratchDir.normalize();
+    } else {
+      scratchDir.set(0, 0, -1);
+    }
+    scratchRight.crossVectors(plusY, scratchDir);
+    if (scratchRight.lengthSq() < 0.01) {
+      scratchRight
+        .copy(lastWeaponRight)
+        .addScaledVector(scratchDir, -lastWeaponRight.dot(scratchDir));
+      if (scratchRight.lengthSq() < 1e-8) {
+        scratchRight.set(1, 0, 0).addScaledVector(scratchDir, -scratchDir.x);
+      }
+    }
+    scratchRight.normalize();
+    lastWeaponRight.copy(scratchRight);
+    scratchUp.crossVectors(scratchDir, scratchRight);
+    weaponBasisMat.makeBasis(scratchRight, scratchUp, scratchDir);
+    target.quaternion.setFromRotationMatrix(weaponBasisMat);
+  }
+
   function syncWeapons(state: BlockoutSyncState): void {
     const buildTool = state.activeBuildTool ?? 'none';
     const weaponId = state.activeWeaponId ?? 'bare_hands';
@@ -1585,13 +1613,7 @@ export function createBlockoutRenderer(
     if (showSpear && spear) {
       spearGroup.visible = true;
       spearGroup.position.copy(spear.gripPosition);
-      scratchDir.copy(spear.shaftDirection);
-      if (scratchDir.lengthSq() > 1e-8) {
-        scratchDir.normalize();
-      } else {
-        scratchDir.set(0, 0, -1);
-      }
-      spearGroup.quaternion.setFromUnitVectors(plusZ, scratchDir);
+      orientWeaponStable(spearGroup, spear.shaftDirection);
     } else {
       spearGroup.visible = false;
     }
@@ -1606,17 +1628,18 @@ export function createBlockoutRenderer(
       handgun !== undefined;
     if (showHandgun && handgun) {
       handgunGroup.visible = true;
-      handgunGroup.position.copy(handgun.muzzleOrigin);
-      scratchDir.copy(handgun.aimDirection);
-      if (scratchDir.lengthSq() > 1e-8) {
-        scratchDir.normalize();
-      } else {
-        scratchDir.set(0, 0, -1);
-      }
-      handgunGroup.quaternion.setFromUnitVectors(plusZ, scratchDir);
+      orientWeaponStable(handgunGroup, handgun.aimDirection);
       if (handgun.recoilKick > 0) {
         scratchQuat.setFromAxisAngle(scratchPos.set(1, 0, 0), -handgun.recoilKick * 0.28);
         handgunGroup.quaternion.multiply(scratchQuat);
+      }
+      if (handgun.gripOrigin) {
+        handgunGroup.position.copy(handgun.gripOrigin);
+      } else {
+        // Synthetic callers passing only muzzleOrigin: back out the (-gripSocket) offset after
+        // recoil so muzzleSocket at local (0, 0.048, 0.141) lands exactly on handgun.muzzleOrigin.
+        scratchPos.set(0, 0.048, 0.141).applyQuaternion(handgunGroup.quaternion);
+        handgunGroup.position.copy(handgun.muzzleOrigin).sub(scratchPos);
       }
       muzzleFlashMesh.visible = handgun.recoilKick > 0.65;
     } else {

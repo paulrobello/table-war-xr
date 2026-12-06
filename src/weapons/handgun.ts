@@ -19,6 +19,7 @@ export const HANDGUN_QUICK_RELOAD_LINEAR_Y = -1.5;
 export interface HandgunState {
   readonly hand: Handedness;
   readonly aimActive: boolean;
+  readonly gripOrigin?: THREE.Vector3;
   readonly muzzleOrigin: THREE.Vector3;
   readonly aimDirection: THREE.Vector3;
   readonly ammo: number;
@@ -46,6 +47,7 @@ export function createHandgunController(): HandgunController {
   const mutableState = {
     hand: 'right' as Handedness,
     aimActive: false,
+    gripOrigin: new THREE.Vector3(),
     muzzleOrigin: new THREE.Vector3(),
     aimDirection: new THREE.Vector3(0, 0, -1),
     ammo: spec.magazineSize,
@@ -61,6 +63,7 @@ export function createHandgunController(): HandgunController {
 
   const scratchRight = new THREE.Vector3();
   const scratchUp = new THREE.Vector3(0, 1, 0);
+  const scratchBarrelUp = new THREE.Vector3(0, 1, 0);
   const scratchEject = new THREE.Vector3();
   const aliveEnemies: WeaponEnemyTarget[] = [];
 
@@ -69,6 +72,7 @@ export function createHandgunController(): HandgunController {
 
     reset() {
       mutableState.aimActive = false;
+      mutableState.gripOrigin.set(0, 0, 0);
       mutableState.muzzleOrigin.set(0, 0, 0);
       mutableState.aimDirection.set(0, 0, -1);
       mutableState.ammo = spec.magazineSize;
@@ -122,13 +126,22 @@ export function createHandgunController(): HandgunController {
       }
 
       const g = dom.gesture;
-      mutableState.muzzleOrigin.copy(g.aimOrigin);
+      mutableState.gripOrigin.copy(g.sourceKind === 'controller' ? g.wristPosition : g.aimOrigin);
       mutableState.aimDirection.copy(g.aimDirection);
       if (mutableState.aimDirection.lengthSq() > 1e-8) {
         mutableState.aimDirection.normalize();
       } else {
         mutableState.aimDirection.set(0, 0, -1).applyQuaternion(g.wristQuaternion).normalize();
       }
+      // Compute true barrel muzzle matching handgun.glb (-gripSocket = (0, +0.048, +0.141)).
+      scratchRight.crossVectors(scratchUp, mutableState.aimDirection);
+      if (scratchRight.lengthSq() < 1e-6) scratchRight.set(1, 0, 0);
+      else scratchRight.normalize();
+      scratchBarrelUp.crossVectors(mutableState.aimDirection, scratchRight).normalize();
+      mutableState.muzzleOrigin
+        .copy(mutableState.gripOrigin)
+        .addScaledVector(scratchBarrelUp, 0.048)
+        .addScaledVector(mutableState.aimDirection, 0.141);
       mutableState.aimActive = g.pistolPoseActive;
 
       // Trigger hysteresis reset

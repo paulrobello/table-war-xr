@@ -754,6 +754,58 @@ export function bootTableWarApp(
   const scratchPlacementQuat = new THREE.Quaternion();
   const scratchPlacementDir = new THREE.Vector3();
   const scratchWallWorldCursor = new THREE.Vector3();
+  const scratchAimStart = new THREE.Vector3();
+  const scratchAimEnd = new THREE.Vector3();
+  const scratchAimVel = new THREE.Vector3();
+  const scratchMagicIdlePos = new THREE.Vector3();
+  const aimLocalTransformer = createArenaInputTransformer();
+  let xrSessionBlurred = false;
+
+  // Reusable straight laser aiming line + reticle dot for ranged weapons & telekinetic grab
+  // (Handgun, Machine Gun, Shotgun, Dark Magic, Spear, Bare Hands telekinetic grab).
+  const weaponAimPositions = new Float32Array(6);
+  const weaponAimGeo = new THREE.BufferGeometry();
+  weaponAimGeo.setAttribute('position', new THREE.BufferAttribute(weaponAimPositions, 3));
+  const weaponAimMat = new THREE.LineBasicMaterial({
+    color: 0xffc857,
+    transparent: true,
+    opacity: 0.78,
+    depthWrite: false,
+  });
+  const weaponAimLine = new THREE.Line(weaponAimGeo, weaponAimMat);
+  weaponAimLine.name = 'weapon-aim-line';
+  weaponAimLine.visible = false;
+  weaponAimLine.frustumCulled = false;
+  arenaManager.arenaRoot.add(weaponAimLine);
+
+  const weaponAimDotGeo = new THREE.SphereGeometry(0.011, 10, 8);
+  const weaponAimDotMat = new THREE.MeshBasicMaterial({
+    color: 0xffd166,
+    transparent: true,
+    opacity: 0.9,
+    depthWrite: false,
+  });
+  const weaponAimDot = new THREE.Mesh(weaponAimDotGeo, weaponAimDotMat);
+  weaponAimDot.name = 'weapon-aim-dot';
+  weaponAimDot.visible = false;
+  arenaManager.arenaRoot.add(weaponAimDot);
+
+  // Reusable 16-segment parabolic trajectory arc for Bow & Arrow and Grenade.
+  const ARC_POINTS = 17;
+  const weaponArcPositions = new Float32Array(ARC_POINTS * 3);
+  const weaponArcGeo = new THREE.BufferGeometry();
+  weaponArcGeo.setAttribute('position', new THREE.BufferAttribute(weaponArcPositions, 3));
+  const weaponArcMat = new THREE.LineBasicMaterial({
+    color: 0xff8c42,
+    transparent: true,
+    opacity: 0.8,
+    depthWrite: false,
+  });
+  const weaponArcLine = new THREE.Line(weaponArcGeo, weaponArcMat);
+  weaponArcLine.name = 'weapon-aim-arc';
+  weaponArcLine.visible = false;
+  weaponArcLine.frustumCulled = false;
+  arenaManager.arenaRoot.add(weaponArcLine);
 
   // Visible laser ray from the dominant hand/controller to the tabletop cursor while placing walls.
   const wallRayPositions = new Float32Array(6);
@@ -1025,12 +1077,12 @@ export function bootTableWarApp(
       case 'machine_gun': {
         const st = weaponManager.machineGun.state;
         if (!st.aimActive) return null;
-        return writeP6Pose(id, st.muzzleOrigin, st.aimDirection);
+        return writeP6Pose(id, st.gripOrigin, st.aimDirection);
       }
       case 'shotgun': {
         const st = weaponManager.shotgun.state;
         if (!st.aimActive) return null;
-        return writeP6Pose(id, st.muzzleOrigin, st.aimDirection);
+        return writeP6Pose(id, st.gripOrigin, st.aimDirection);
       }
       case 'sword':
       case 'battle_axe': {
@@ -1905,7 +1957,7 @@ export function bootTableWarApp(
     }
   }
 
-  function syncMagicOrbs(): void {
+  function syncMagicOrbs(localInput?: InputRigState): void {
     const magic = weaponManager.darkMagic;
     const magicEquipped =
       weaponManager.activeWeaponId === 'dark_magic' && weaponManager.activeBuildTool === 'none';
@@ -1916,10 +1968,25 @@ export function bootTableWarApp(
         magicShaders.syncFireballOrb(
           handOrbId(side),
           hold.position,
-          0.012 + 0.013 * hold.chargeProgress,
+          0.016 + 0.02 * hold.chargeProgress,
           hold.chargeProgress,
           false,
         );
+      } else if (
+        magicEquipped &&
+        localInput &&
+        side === localInput.dominantHand &&
+        localInput[side].tracked &&
+        localInput[side].gesture.tracked
+      ) {
+        // Show a persistent glowing arcane orb hovering cleanly in front of the dominant hand
+        // whenever Dark Magic is equipped so the player clearly sees magic is active.
+        const g = localInput[side].gesture;
+        scratchMagicIdlePos
+          .copy(g.wristPosition)
+          .addScaledVector(g.aimDirection, 0.07)
+          .add(new THREE.Vector3(0, 0.035, 0));
+        magicShaders.syncFireballOrb(handOrbId(side), scratchMagicIdlePos, 0.022, 0.35, false);
       } else {
         magicShaders.clearFireballOrb(handOrbId(side));
       }
@@ -1928,10 +1995,220 @@ export function bootTableWarApp(
     for (let i = 0; i < projectiles.length; i += 1) {
       const p = projectiles[i];
       if (p.active) {
-        magicShaders.syncFireballOrb(p.id, p.position, 0.025, 1, true);
+        magicShaders.syncFireballOrb(p.id, p.position, 0.028, 1, true);
       } else {
         magicShaders.clearFireballOrb(p.id);
       }
+    }
+  }
+
+  function updateWeaponAimGuides(localInput: InputRigState, snap: SimSnapshot): void {
+    weaponAimLine.visible = false;
+    weaponAimDot.visible = false;
+    weaponArcLine.visible = false;
+
+    if (
+      !isArenaPlacedForRender() ||
+      weaponManager.activeBuildTool !== 'none' ||
+      (warChestMenu?.isOpen ?? false)
+    ) {
+      return;
+    }
+
+    const domFrame = localInput[localInput.dominantHand];
+    const domTracked = domFrame.tracked && domFrame.gesture.tracked;
+    const weaponId = weaponManager.activeWeaponId;
+
+    const showStraightAim = (
+      origin: THREE.Vector3,
+      dir: THREE.Vector3,
+      maxDist: number,
+      colorHex: number,
+    ): void => {
+      if (dir.lengthSq() < 1e-6) return;
+      scratchAimStart.copy(origin);
+      // Snap endpoint onto any enemy close to the aim ray so target lock is immediately obvious.
+      let bestDist = maxDist;
+      let hitEnemy = false;
+      for (let i = 0; i < snap.activeEnemies.length; i += 1) {
+        const e = snap.activeEnemies[i];
+        if (e.state === 'dead') continue;
+        const ey = e.y + getEnemySpec(e.archetype).heightMeters * 0.55;
+        const rx = e.x - origin.x;
+        const ry = ey - origin.y;
+        const rz = e.z - origin.z;
+        const t = rx * dir.x + ry * dir.y + rz * dir.z;
+        if (t < 0.05 || t > bestDist) continue;
+        const px = rx - dir.x * t;
+        const py = ry - dir.y * t;
+        const pz = rz - dir.z * t;
+        if (px * px + py * py + pz * pz <= 0.1 * 0.1) {
+          bestDist = t;
+          scratchAimEnd.set(e.x, ey, e.z);
+          hitEnemy = true;
+        }
+      }
+      if (!hitEnemy) {
+        // Clamp to tabletop plane (Y = 0) if aiming downward.
+        if (origin.y > 0 && dir.y < -0.04) {
+          const tableT = -origin.y / dir.y;
+          if (tableT > 0.05 && tableT < bestDist) bestDist = tableT;
+        }
+        scratchAimEnd.copy(origin).addScaledVector(dir, bestDist);
+      }
+      weaponAimPositions[0] = scratchAimStart.x;
+      weaponAimPositions[1] = scratchAimStart.y;
+      weaponAimPositions[2] = scratchAimStart.z;
+      weaponAimPositions[3] = scratchAimEnd.x;
+      weaponAimPositions[4] = scratchAimEnd.y;
+      weaponAimPositions[5] = scratchAimEnd.z;
+      (weaponAimGeo.attributes.position as THREE.BufferAttribute).needsUpdate = true;
+      weaponAimMat.color.setHex(hitEnemy ? 0xff4d4d : colorHex);
+      weaponAimDotMat.color.setHex(hitEnemy ? 0xff4d4d : colorHex);
+      weaponAimLine.visible = true;
+      weaponAimDot.position.copy(scratchAimEnd);
+      weaponAimDot.visible = true;
+    };
+
+    const showParabolicArc = (
+      origin: THREE.Vector3,
+      velocity: THREE.Vector3,
+      gravityY: number,
+      colorHex: number,
+    ): void => {
+      let x = origin.x;
+      let y = origin.y;
+      let z = origin.z;
+      const vx = velocity.x;
+      let vy = velocity.y;
+      const vz = velocity.z;
+      const stepDt = 0.045;
+      let landX = x;
+      let landY = y;
+      let landZ = z;
+      for (let i = 0; i < ARC_POINTS; i += 1) {
+        weaponArcPositions[i * 3] = x;
+        weaponArcPositions[i * 3 + 1] = Math.max(0.005, y);
+        weaponArcPositions[i * 3 + 2] = z;
+        landX = x;
+        landY = Math.max(0.005, y);
+        landZ = z;
+        if (y > 0.005 || i === 0) {
+          vy += gravityY * stepDt;
+          x += vx * stepDt;
+          y += vy * stepDt;
+          z += vz * stepDt;
+        }
+      }
+      (weaponArcGeo.attributes.position as THREE.BufferAttribute).needsUpdate = true;
+      weaponArcMat.color.setHex(colorHex);
+      weaponArcLine.visible = true;
+      weaponAimDotMat.color.setHex(colorHex);
+      weaponAimDot.position.set(landX, landY, landZ);
+      weaponAimDot.visible = true;
+    };
+
+    switch (weaponId) {
+      case 'handgun': {
+        const st = weaponManager.handgun.state;
+        if (domTracked) showStraightAim(st.muzzleOrigin, st.aimDirection, 3.0, 0xffc857);
+        break;
+      }
+      case 'machine_gun': {
+        const st = weaponManager.machineGun.state;
+        if (domTracked) showStraightAim(st.muzzleOrigin, st.aimDirection, 3.0, 0xff9f38);
+        break;
+      }
+      case 'shotgun': {
+        const st = weaponManager.shotgun.state;
+        if (domTracked) showStraightAim(st.muzzleOrigin, st.aimDirection, 1.8, 0xff5a5f);
+        break;
+      }
+      case 'dark_magic': {
+        if (domTracked) {
+          const g = domFrame.gesture;
+          scratchAimStart
+            .copy(g.wristPosition)
+            .addScaledVector(g.aimDirection, 0.07)
+            .add(new THREE.Vector3(0, 0.035, 0));
+          showStraightAim(scratchAimStart, g.aimDirection, 2.2, 0xb975ff);
+        }
+        break;
+      }
+      case 'spear': {
+        const st = weaponManager.spear.state;
+        if (domTracked && st.mode === 'held') {
+          showStraightAim(st.tipPosition, st.shaftDirection, 2.0, 0xc8d6e5);
+        }
+        break;
+      }
+      case 'bow_arrow': {
+        const bow = weaponManager.bowArrow.bowState;
+        if (bow.active && bow.arrowNocked) {
+          const speed = 4 + (18 - 4) * Math.max(0.25, bow.drawTension);
+          scratchAimVel.copy(bow.aimDirection).multiplyScalar(speed);
+          showParabolicArc(bow.nockPoint, scratchAimVel, -9.81, 0xf7d060);
+        }
+        break;
+      }
+      case 'grenade': {
+        const gr = weaponManager.grenade.state;
+        if (domTracked && (gr.phase === 'ready' || gr.phase === 'lit')) {
+          scratchAimVel.copy(domFrame.gesture.aimDirection).normalize().multiplyScalar(2.6);
+          scratchAimVel.y = Math.max(scratchAimVel.y + 1.4, 1.4);
+          showParabolicArc(
+            gr.position,
+            scratchAimVel,
+            -9.81,
+            gr.phase === 'lit' ? 0xff4d4d : 0xff9f38,
+          );
+        }
+        break;
+      }
+      case 'bare_hands': {
+        if (domTracked && !weaponManager.bareHands.isHoldingEnemy()) {
+          const g = domFrame.gesture;
+          // Show subtle golden-amber telekinetic grab sight when pointing at an enemy from range.
+          let targetEnemy: SimSnapshot['activeEnemies'][number] | null = null;
+          let bestPerpSq = 0.14 * 0.14;
+          for (let i = 0; i < snap.activeEnemies.length; i += 1) {
+            const e = snap.activeEnemies[i];
+            if (e.state === 'dead' || !(combatEngine?.canOneHandGrab(e.id) ?? false)) continue;
+            const ey = e.y + 0.08;
+            const rx = e.x - g.aimOrigin.x;
+            const ry = ey - g.aimOrigin.y;
+            const rz = e.z - g.aimOrigin.z;
+            const t = rx * g.aimDirection.x + ry * g.aimDirection.y + rz * g.aimDirection.z;
+            if (t < 0.05 || t > 1.8) continue;
+            const px = rx - g.aimDirection.x * t;
+            const py = ry - g.aimDirection.y * t;
+            const pz = rz - g.aimDirection.z * t;
+            const perpSq = px * px + py * py + pz * pz;
+            if (perpSq <= bestPerpSq) {
+              bestPerpSq = perpSq;
+              targetEnemy = e;
+            }
+          }
+          if (targetEnemy) {
+            const ey = targetEnemy.y + 0.08;
+            weaponAimPositions[0] = g.aimOrigin.x;
+            weaponAimPositions[1] = g.aimOrigin.y;
+            weaponAimPositions[2] = g.aimOrigin.z;
+            weaponAimPositions[3] = targetEnemy.x;
+            weaponAimPositions[4] = ey;
+            weaponAimPositions[5] = targetEnemy.z;
+            (weaponAimGeo.attributes.position as THREE.BufferAttribute).needsUpdate = true;
+            weaponAimMat.color.setHex(0xf5b942);
+            weaponAimDotMat.color.setHex(0xf5b942);
+            weaponAimLine.visible = true;
+            weaponAimDot.position.set(targetEnemy.x, ey, targetEnemy.z);
+            weaponAimDot.visible = true;
+          }
+        }
+        break;
+      }
+      default:
+        break;
     }
   }
 
@@ -2065,14 +2342,20 @@ export function bootTableWarApp(
       weaponContextScratch.arenaDepth = activeNavArena?.depth ?? FALLBACK_ARENA_DEPTH;
       weaponContextScratch.arenaWorldMatrix = arenaManager.arenaRoot.matrixWorld;
 
-      const weaponEvents = weaponManager.step(
+      if (!xrSessionBlurred) {
+        const weaponEvents = weaponManager.step(
+          inputState,
+          safeDt,
+          weaponContextScratch as WeaponStepContext,
+        );
+        processWeaponEvents(weaponEvents);
+        processDarkMagicEvents(weaponManager.takeDarkMagicEvents());
+      }
+      const localAimInput = aimLocalTransformer.transform(
         inputState,
-        safeDt,
-        weaponContextScratch as WeaponStepContext,
+        arenaManager.arenaRoot.matrixWorld,
       );
-      processWeaponEvents(weaponEvents);
-      processDarkMagicEvents(weaponManager.takeDarkMagicEvents());
-      syncMagicOrbs();
+      syncMagicOrbs(localAimInput);
 
       const simEvents = combatEngine.step(safeDt);
       processSimEvents(simEvents);
@@ -2090,6 +2373,11 @@ export function bootTableWarApp(
     blockouts.update(safeDt);
 
     const postSnap = combatEngine.getSnapshot();
+    const postLocalAim = aimLocalTransformer.transform(
+      inputState,
+      arenaManager.arenaRoot.matrixWorld,
+    );
+    updateWeaponAimGuides(postLocalAim, postSnap);
     syncStunnedWakeupsAndNav(postSnap);
     syncWarChestEconomics(postSnap);
     syncHudStats(postSnap);
@@ -2142,13 +2430,18 @@ export function bootTableWarApp(
     });
   };
 
+  const onXrVisibilityChange = (event: Event): void => {
+    const sess = (event as XRSessionEvent).session ?? activeXrSession;
+    xrSessionBlurred = sess?.visibilityState === 'visible-blurred';
+  };
+
   const onXrSelectStart = (event: XRInputSourceEvent): void => {
-    if (disposed) return;
+    if (disposed || xrSessionBlurred) return;
     warChestMenu?.handleSelectStart(event.inputSource);
   };
 
   const onXrSelect = (event: XRInputSourceEvent): void => {
-    if (disposed) return;
+    if (disposed || xrSessionBlurred) return;
     const handled = warChestMenu?.handleSelect(event.inputSource) ?? false;
     if (
       !handled &&
@@ -2165,6 +2458,8 @@ export function bootTableWarApp(
     if (!activeXrSession) return;
     activeXrSession.removeEventListener('selectstart', onXrSelectStart as EventListener);
     activeXrSession.removeEventListener('select', onXrSelect as EventListener);
+    activeXrSession.removeEventListener('visibilitychange', onXrVisibilityChange);
+    xrSessionBlurred = false;
     activeXrSession = null;
   };
 
@@ -2206,8 +2501,10 @@ export function bootTableWarApp(
 
       detachXrSessionListeners();
       activeXrSession = xrSession;
+      xrSessionBlurred = xrSession.visibilityState === 'visible-blurred';
       xrSession.addEventListener('selectstart', onXrSelectStart as EventListener);
       xrSession.addEventListener('select', onXrSelect as EventListener);
+      xrSession.addEventListener('visibilitychange', onXrVisibilityChange);
 
       mrLightGroup.visible = mode === 'mr';
       inputRig.setMode(mode);
@@ -2260,6 +2557,9 @@ export function bootTableWarApp(
       mrLightGroup.visible = false;
       inputRig.setMode(null);
       wallRayLine.visible = false;
+      weaponAimLine.visible = false;
+      weaponAimDot.visible = false;
+      weaponArcLine.visible = false;
       arenaManager.setPlacementPointer(null, null);
       lighting.setMode(null);
       hudPanel?.setVisible(false);
@@ -2911,6 +3211,15 @@ export function bootTableWarApp(
       wallRayLine.removeFromParent();
       wallRayGeo.dispose();
       wallRayMat.dispose();
+      weaponAimLine.removeFromParent();
+      weaponAimGeo.dispose();
+      weaponAimMat.dispose();
+      weaponAimDot.removeFromParent();
+      weaponAimDotGeo.dispose();
+      weaponAimDotMat.dispose();
+      weaponArcLine.removeFromParent();
+      weaponArcGeo.dispose();
+      weaponArcMat.dispose();
       disposePhysicsForRun();
       combatEngine = null;
       weaponManager.reset();

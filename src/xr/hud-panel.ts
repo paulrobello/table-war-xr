@@ -240,6 +240,7 @@ export function createHudPanel(options: HudPanelOptions = {}): HudPanel {
     color: 0x120e16,
     transparent: true,
     opacity: 0.88,
+    depthTest: false,
     depthWrite: false,
   });
   const backdrop = new THREE.Mesh(backdropGeo, backdropMat);
@@ -252,6 +253,7 @@ export function createHudPanel(options: HudPanelOptions = {}): HudPanel {
     color: 0x6e5128,
     transparent: true,
     opacity: 0.75,
+    depthTest: false,
     depthWrite: false,
   });
   const trim = new THREE.Mesh(trimGeo, trimMat);
@@ -272,6 +274,7 @@ export function createHudPanel(options: HudPanelOptions = {}): HudPanel {
   const barBgGeo = new THREE.PlaneGeometry(barWidth, barHeight);
   const barBgMat = new THREE.MeshBasicMaterial({
     color: 0x241a24,
+    depthTest: false,
     depthWrite: false,
   });
   const barBg = new THREE.Mesh(barBgGeo, barBgMat);
@@ -281,6 +284,7 @@ export function createHudPanel(options: HudPanelOptions = {}): HudPanel {
   const barFillGeo = new THREE.PlaneGeometry(barWidth, barHeight - 0.004);
   const barFillMat = new THREE.MeshBasicMaterial({
     color: hpBarColorHex(stats.keepHp / stats.keepMaxHp),
+    depthTest: false,
     depthWrite: false,
   });
   const barFill = new THREE.Mesh(barFillGeo, barFillMat);
@@ -394,6 +398,19 @@ export function createHudPanel(options: HudPanelOptions = {}): HudPanel {
   updateHpBar();
   updateReloadVisibility();
   const stopKeepAbove = keepAbove(root, renderOrder);
+  root.traverse((node) => {
+    if ((node as THREE.Mesh).isMesh) {
+      const mat = (node as THREE.Mesh).material;
+      const mats = Array.isArray(mat) ? mat : mat ? [mat] : [];
+      for (let i = 0; i < mats.length; i += 1) {
+        const m = mats[i];
+        if (m) {
+          m.depthTest = false;
+          m.depthWrite = false;
+        }
+      }
+    }
+  });
   syncTextBatchMatrices();
 
   return {

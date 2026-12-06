@@ -566,11 +566,26 @@ export function createDarkMagicController(): DarkMagicController {
 
   function updateFireball(slot: MutableHandState, frame: HandInputFrame, dt: number): void {
     const g = frame.gesture;
-    const palmUp = isTracked(frame) && g.openPalmUp && !slot.grabIntent;
+    const isController = g.sourceKind === 'controller';
+    // On optical hands: open palm up charges Fireball.
+    // On Touch controllers: holding Grip (fistActive) charges a visible Fireball in front of the
+    // controller and releasing Grip launches it straight along your aiming beam!
+    const palmUp =
+      isTracked(frame) && !slot.grabIntent && (g.openPalmUp || (isController && g.fistActive));
     if (palmUp) {
-      slot.fireballPos
-        .copy(g.wristPosition)
-        .addScaledVector(g.palmNormal, FIREBALL_PALM_OFFSET_METERS);
+      if (isController) {
+        scratchDir.copy(g.aimDirection);
+        if (scratchDir.lengthSq() > 1e-8) scratchDir.normalize();
+        else scratchDir.set(0, 0, -1);
+        slot.fireballPos
+          .copy(g.wristPosition)
+          .addScaledVector(scratchDir, 0.08)
+          .add(new THREE.Vector3(0, 0.035, 0));
+      } else {
+        slot.fireballPos
+          .copy(g.wristPosition)
+          .addScaledVector(g.palmNormal, FIREBALL_PALM_OFFSET_METERS);
+      }
     }
 
     if (slot.fireballPhase === 'idle') {
@@ -585,9 +600,47 @@ export function createDarkMagicController(): DarkMagicController {
         }
       }
     } else if (!palmUp) {
-      if (slot.fireballPhase === 'ready' && isTracked(frame) && launchFireball(slot, frame)) {
-        slot.fireballPhase = 'idle';
-        slot.chargeElapsed = 0;
+      if (slot.fireballPhase === 'ready' && isTracked(frame)) {
+        let launched = launchFireball(slot, frame);
+        // On controller grip release without a fast arm swing, launch cleanly along aimDirection!
+        if (!launched && isController) {
+          scratchDir.copy(g.aimDirection);
+          if (scratchDir.lengthSq() > 1e-8) scratchDir.normalize();
+          else scratchDir.set(0, 0, -1);
+          let p: MutableProjectile | null = null;
+          for (let i = 0; i < projectilePool.length; i += 1) {
+            if (!projectilePool[i].active) {
+              p = projectilePool[i];
+              break;
+            }
+          }
+          if (p !== null) {
+            p.active = true;
+            p.id = nextProjectileId;
+            nextProjectileId += 1;
+            p.hand = slot.hand;
+            p.age = 0;
+            p.position.copy(slot.fireballPos);
+            p.velocity.copy(scratchDir).multiplyScalar(4.2);
+            p.velocity.y += 1.2;
+            spend('fireball');
+            emit({
+              type: 'fireball_launch',
+              projectileId: p.id,
+              hand: slot.hand,
+              origin: [p.position.x, p.position.y, p.position.z],
+              velocity: [p.velocity.x, p.velocity.y, p.velocity.z],
+            });
+            emit({ type: 'haptic', hand: slot.hand, preset: 'confirm' });
+            launched = true;
+          }
+        }
+        if (launched) {
+          slot.fireballPhase = 'idle';
+          slot.chargeElapsed = 0;
+        } else {
+          cancelFireball(slot);
+        }
       } else {
         cancelFireball(slot);
       }

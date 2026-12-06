@@ -189,4 +189,47 @@ describe('Quest 3 playtest UX fixes (F1-F11)', () => {
     expect(snap1.keepHp).toBe(snap1.keepMaxHp);
     expect(snap1.runState).not.toBe('game_over');
   });
+
+  it('Round 2: menus disable depthTest, machine gun muzzle aligns with barrel, and grenade throws single-handed', () => {
+    const bus = createActionBus();
+    const chest = createWarChestMenu({ actionBus: bus });
+    let foundMesh = false;
+    chest.panel.root.traverse((obj) => {
+      if ((obj as THREE.Mesh).isMesh) {
+        foundMesh = true;
+        const mat = (obj as THREE.Mesh).material as THREE.Material;
+        expect(mat.depthTest).toBe(false);
+      }
+    });
+    expect(foundMesh).toBe(true);
+    chest.dispose();
+
+    const manager = createWeaponManager({ initialWeaponId: 'machine_gun' });
+    const aimInput = makeMinimalInput({
+      pos: new THREE.Vector3(0, 0.2, 0.3),
+      aimDir: new THREE.Vector3(0, 0, -1),
+    });
+    manager.step(aimInput, 1 / 60, { enemies: [] });
+    // Muzzle must be offset (+0.04 Y, +0.214 along aim) from gripOrigin to match machine_gun.glb barrel tip.
+    expect(
+      manager.machineGun.state.muzzleOrigin.y - manager.machineGun.state.gripOrigin.y,
+    ).toBeCloseTo(0.04, 3);
+    expect(
+      manager.machineGun.state.gripOrigin.z - manager.machineGun.state.muzzleOrigin.z,
+    ).toBeCloseTo(0.214, 3);
+
+    // Single-handed grenade prime on pinch + throw on release
+    manager.equipWeapon('grenade');
+    const primeIn = makeMinimalInput({ pinchActive: true, pos: new THREE.Vector3(0, 0.25, 0.3) });
+    const igniteEvents = manager.step(primeIn, 1 / 60, { enemies: [] });
+    expect(igniteEvents.some((e) => e.type === 'grenade_ignite')).toBe(true);
+    expect(manager.grenade.state.phase).toBe('lit');
+    const releaseIn = makeMinimalInput({
+      pinchActive: false,
+      pos: new THREE.Vector3(0, 0.25, 0.3),
+    });
+    const throwEvents = manager.step(releaseIn, 1 / 60, { enemies: [] });
+    expect(throwEvents.some((e) => e.type === 'grenade_throw')).toBe(true);
+    expect(manager.grenade.state.phase).toBe('thrown');
+  });
 });

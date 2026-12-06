@@ -1007,6 +1007,13 @@ export function createEntityRenderer(
     holder.visible = false;
     const visual = asset.scene.clone(true);
     visual.name = `promoted-${id}`;
+    // Seat each GLB grip cleanly in the hand/controller and orient blades downward for chopping.
+    if (id === 'battle_axe') {
+      visual.rotation.z = Math.PI;
+      visual.position.set(0, 0, 0.04);
+    } else if (id === 'sword') {
+      visual.position.set(0, 0, 0.05);
+    }
     setShadowFlags(visual, false, false);
     wrapObjectMaterials(visual, wrap);
     holder.add(visual);
@@ -1142,6 +1149,9 @@ export function createEntityRenderer(
       const group = blockouts.root.getObjectByName('weapon-blockout-handgun');
       if (!group) return false;
       const visual = prepareWeaponClone(asset, 'promoted-handgun');
+      // handgun.glb has muzzleSocket at origin and gripSocket at (0, -0.048, -0.141);
+      // offset by -gripSocket so the gun's grip seats cleanly in the player's hand.
+      visual.position.set(0, 0.048, 0.141);
       group.add(visual);
       weaponVisuals.push(visual);
       collectSockets('handgun', visual);

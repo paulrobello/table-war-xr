@@ -58,6 +58,7 @@ export interface MachineGunState {
   readonly hand: Handedness;
   readonly aimActive: boolean;
   readonly firing: boolean;
+  readonly gripOrigin: THREE.Vector3;
   readonly muzzleOrigin: THREE.Vector3;
   readonly aimDirection: THREE.Vector3;
   readonly ammo: number;
@@ -112,6 +113,7 @@ export function createMachineGunController(): MachineGunController {
     hand: 'right' as Handedness,
     aimActive: false,
     firing: false,
+    gripOrigin: new THREE.Vector3(),
     muzzleOrigin: new THREE.Vector3(),
     aimDirection: new THREE.Vector3(0, 0, -1),
     ammo: spec.magazineSize,
@@ -356,13 +358,22 @@ export function createMachineGunController(): MachineGunController {
         return events ?? EMPTY_WEAPON_EVENTS;
       }
 
-      mutableState.muzzleOrigin.copy(g.aimOrigin);
+      mutableState.gripOrigin.copy(g.sourceKind === 'controller' ? g.wristPosition : g.aimOrigin);
       mutableState.aimDirection.copy(g.aimDirection);
       if (mutableState.aimDirection.lengthSq() > 1e-8) {
         mutableState.aimDirection.normalize();
       } else {
         mutableState.aimDirection.set(0, 0, -1).applyQuaternion(g.wristQuaternion).normalize();
       }
+      // Compute true barrel muzzle matching machine_gun.glb muzzleSocket (0, +0.040, +0.214).
+      scratchRight.set(0, 1, 0).cross(mutableState.aimDirection);
+      if (scratchRight.lengthSq() < 1e-6) scratchRight.set(1, 0, 0);
+      else scratchRight.normalize();
+      scratchUp.crossVectors(mutableState.aimDirection, scratchRight).normalize();
+      mutableState.muzzleOrigin
+        .copy(mutableState.gripOrigin)
+        .addScaledVector(scratchUp, 0.04)
+        .addScaledVector(mutableState.aimDirection, 0.214);
       mutableState.aimActive = g.pistolPoseActive;
 
       // Wrist-snap quick reload while trigger is released and magazine is not full.

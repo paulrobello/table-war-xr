@@ -48,7 +48,11 @@ describe('P2-T4 Authoritative Pure-TS Combat Simulation Engine', () => {
     const simFiles = listTsFiles(simDir);
     const relativeNames = simFiles.map((f) => f.slice(simDir.length + 1)).sort();
 
-    expect(relativeNames).toEqual(['combat-engine.ts', 'defense-store.ts']);
+    expect(relativeNames).toEqual([
+      'combat-engine.ts',
+      'defense-store.ts',
+      'expansion-defenses.ts',
+    ]);
 
     for (const filePath of simFiles) {
       const source = readFileSync(filePath, 'utf8');

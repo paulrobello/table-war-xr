@@ -906,6 +906,21 @@ export function createDefenseStore(options: DefenseStoreOptions): DefenseStore {
       };
     }
 
+    if (spec.category === 'turret') {
+      const activeTurretCount = segments.filter(
+        (s) => s.defenseId === spec.id && s.state !== 'breached',
+      ).length;
+      if (activeTurretCount >= spec.maxActiveCount) {
+        return {
+          ok: false,
+          goldCost: spec.goldCost,
+          navDirty: false,
+          events: [],
+          reason: `Active ${spec.id} cap (${spec.maxActiveCount}) exceeded`,
+        };
+      }
+    }
+
     for (const existing of segments) {
       if (existing.id === seg.id || existing.state === 'breached') continue;
       if (

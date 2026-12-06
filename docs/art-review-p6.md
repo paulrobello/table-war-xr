@@ -1,6 +1,6 @@
 # Table War XR — Phase 6 Art & Shader Review Index (`P6-T4`)
 
-> **Status: OWNER_SIGN_OFF: PENDING REVIEW.** Nothing in this batch has been promoted into `public/assets/`. Runtime promotion into `public/assets/` (`P6-T6`) remains gated on Paul Robello's sign-off in [§6 Owner Sign-Off](#6-owner-sign-off).
+> **Status: GLBs, Textures & Shaders APPROVED BY OWNER (2026-12-05, 10:06 PM PST); 11 Higgsfield P6 icons staged and ready for owner review.** Nothing in this batch has been promoted into `public/assets/` yet. Runtime promotion into `public/assets/` (`P6-T6`) remains gated on final batch sign-off in [§6 Owner Sign-Off](#6-owner-sign-off).
 >
 > **Higgsfield P6 War-Chest Icons:** Deferred pending separate paid-credit confirmation (`0` Higgsfield credits spent in this pass; see [§5 Phase 6 War-Chest Icons](#5-phase-6-war-chest-icons-pending-paid-credit-confirmation)).
 >
@@ -103,12 +103,25 @@ All 7 instanced pools start at `count = 0`, use `frustumCulled = false`, pre-all
 
 ---
 
-## 5. Phase 6 War-Chest Icons (Pending Paid-Credit Confirmation)
+## 5. Phase 6 War-Chest Icons (11 New + 3 P3-T2 Teasers)
 
-No paid Higgsfield API credits were spent in `P6-T4`. Three Phase 6 teaser icons were already generated and approved in `P3-T2` ([`docs/art-review-index.md`](art-review-index.md) §4):
+Generated via `scripts/assets/generate_p6_icons.py` (`nano_banana_pro` styled by `moss-bastion` job `119f7ac3-a7eb-44f5-baf4-7ac7c0e070ec` + `image_background_remover`, `33.00` credits, Higgsfield balance `321.25 -> 288.25`, manifest [`assets-source/p6-ui/manifest.json`](../assets-source/p6-ui/manifest.json)).
 
-- Already staged in `assets-source/ui/originals/cutouts/`: `machine-gun.png`, `chain-link.png`, `dark-magic.png`.
-- **Pending separate paid-credit confirmation:** `sword`, `battle-axe`, `shotgun`, `grenade`, `stone-wall`, `spike-trap`, `barbed-wire`, `ballista-turret`, `fireball`, `chain-lightning`, `frost-nova` (11 RGBA War-Chest icons).
+- Already approved in `P3-T2` ([`docs/art-review-index.md`](art-review-index.md) §4): `machine-gun.png`, `chain-link.png`, `dark-magic.png`.
+
+| Icon | Branch | Cutout | Cutout SHA-256 | Credits |
+| --- | --- | --- | --- | ---: |
+| `sword` | weapons | [`sword.png`](../assets-source/p6-ui/originals/cutouts/sword.png) | `ebcfcdaa3e76ec2b30f96f011f3ac16d69f36b36ea905d0accda1f633fbd9f82` | 3.00 |
+| `battle-axe` | weapons | [`battle-axe.png`](../assets-source/p6-ui/originals/cutouts/battle-axe.png) | `a28a88a1c1e944056ea17fdebba04cb3d02f4e6b3cd972946a476042347a5b29` | 3.00 |
+| `shotgun` | weapons | [`shotgun.png`](../assets-source/p6-ui/originals/cutouts/shotgun.png) | `262016aa83bff23923a2f9c27baaefa95511a484e3d00fc2cef062089019f547` | 3.00 |
+| `grenade` | weapons | [`grenade.png`](../assets-source/p6-ui/originals/cutouts/grenade.png) | `f0abae83151d45f467af72401fecff62fb73ddc2c91903fe47ccab0a33626b5c` | 3.00 |
+| `stone-wall` | fortifications | [`stone-wall.png`](../assets-source/p6-ui/originals/cutouts/stone-wall.png) | `9164717b3e9cab0662094feea0534dd000e8acc24b47dd2a51710a5e30ae421f` | 3.00 |
+| `spike-trap` | fortifications | [`spike-trap.png`](../assets-source/p6-ui/originals/cutouts/spike-trap.png) | `e8df98ec654727c9a5a04185bf85f1866548425ab8c895c30c426dd771e1484d` | 3.00 |
+| `barbed-wire` | fortifications | [`barbed-wire.png`](../assets-source/p6-ui/originals/cutouts/barbed-wire.png) | `55fc6d46bd65fa763ff598c2469018c7b0b847c49ae5d060cb55636e9892c4a4` | 3.00 |
+| `ballista-turret` | fortifications | [`ballista-turret.png`](../assets-source/p6-ui/originals/cutouts/ballista-turret.png) | `d71423de00d1e03ef3fea1d9075242f91fbf19ea714257666b22bfc335971471` | 3.00 |
+| `fireball` | magic | [`fireball.png`](../assets-source/p6-ui/originals/cutouts/fireball.png) | `5d8114f4f99629ff7bc3e3340bb2f25322bd5da4e920d0bdd8fe6a763b62c08e` | 3.00 |
+| `chain-lightning` | magic | [`chain-lightning.png`](../assets-source/p6-ui/originals/cutouts/chain-lightning.png) | `95b5020cf6edb50b868d8178c6506d921c23e12c72f2aa8cb63044d0277efef7` | 3.00 |
+| `frost-nova` | magic | [`frost-nova.png`](../assets-source/p6-ui/originals/cutouts/frost-nova.png) | `7ea42a44489928e2859209b58242c1d23129c18f0753dc31ce7e9aab17edd93d` | 3.00 |
 
 ---
 
@@ -118,17 +131,17 @@ Paul: check each item you approve for `P6-T6` runtime promotion into `public/ass
 
 | # | Asset / System | Independent score | Owner approval |
 | --- | --- | ---: | --- |
-| 1 | Runic Machine Gun (`machine_gun.glb`) | 86 | - [ ] Approved |
-| 2 | Runic Broadsword (`sword.glb`) | 89 | - [ ] Approved |
-| 3 | Bearded Battle Axe (`battle_axe.glb`) | 87 | - [ ] Approved |
-| 4 | Blunderbuss Shotgun (`shotgun.glb`) | 86 | - [ ] Approved |
-| 5 | Alchemical Grenade (`grenade.glb`) | 85 | - [ ] Approved |
-| 6 | Chain-Link Fence — intact / torn_mesh / collapsed_breach (alpha-MASK, no DoubleSide) | 88 | - [ ] Approved |
-| 7 | Reinforced Stone Wall — intact / cracked_masonry / rubble_breach | 86 | - [ ] Approved |
-| 8 | Floor Spike Trap (`spike_trap.glb`) | 85 | - [ ] Approved |
-| 9 | Barbed Wire Strip (`barbed_wire.glb`) | 86 | - [ ] Approved |
-| 10 | Automated Ballista / Arcane Turret (`ballista_turret.glb`) | 85 | - [ ] Approved |
-| 11 | Phase 6 Custom Spell & Grenade Shaders (`src/render/magic-shaders.ts`) | — (9/9 tests) | - [ ] Approved |
-| 12 | Phase 6 Higgsfield War-Chest Icons (11 remaining icons) | Pending paid-credit confirmation | - [ ] Credits confirmed |
+| 1 | Runic Machine Gun (`machine_gun.glb`) | 86 | - [x] Approved |
+| 2 | Runic Broadsword (`sword.glb`) | 89 | - [x] Approved |
+| 3 | Bearded Battle Axe (`battle_axe.glb`) | 87 | - [x] Approved |
+| 4 | Blunderbuss Shotgun (`shotgun.glb`) | 86 | - [x] Approved |
+| 5 | Alchemical Grenade (`grenade.glb`) | 85 | - [x] Approved |
+| 6 | Chain-Link Fence — intact / torn_mesh / collapsed_breach (alpha-MASK, no DoubleSide) | 88 | - [x] Approved |
+| 7 | Reinforced Stone Wall — intact / cracked_masonry / rubble_breach | 86 | - [x] Approved |
+| 8 | Floor Spike Trap (`spike_trap.glb`) | 85 | - [x] Approved |
+| 9 | Barbed Wire Strip (`barbed_wire.glb`) | 86 | - [x] Approved |
+| 10 | Automated Ballista / Arcane Turret (`ballista_turret.glb`) | 85 | - [x] Approved |
+| 11 | Phase 6 Custom Spell & Grenade Shaders (`src/render/magic-shaders.ts`) | — (9/9 tests) | - [x] Approved |
+| 12 | Phase 6 Higgsfield War-Chest Icons (11 new RGBA cutouts) | Staged (33.00 credits) | - [ ] Approved |
 
 - [ ] **Batch sign-off:** Paul Robello approves the Phase 6 Blender 5.2.2 LTS asset & shader batch above for `P6-T6` runtime promotion.

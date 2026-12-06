@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "phase": "P6-T4",
+  "styleReferenceJobId": "119f7ac3-a7eb-44f5-baf4-7ac7c0e070ec",
+  "approval_status": "pending_owner_review",
+  "totalQuotedCredits": 33.0,
+  "icons": [
+    {
+      "key": "sword",
+      "branch": "weapons",
+      "rawFile": "originals/icons/sword.png",
+      "rawSha256": "e438c842016c6a070e402e15da2adcc3d03c73b52e5e1f0a0e007d16990d6a49",
+      "cutoutFile": "originals/cutouts/sword.png",
+      "cutoutSha256": "ebcfcdaa3e76ec2b30f96f011f3ac16d69f36b36ea905d0accda1f633fbd9f82",
+      "cutoutBytes": 1179397,
+      "generationJobId": "7773d52e-e9c7-44ba-bdb3-0589452fa643",
+      "cutoutJobId": "bc49be8c-6314-4b07-9622-f8b6f5fbbe21",
+      "quotedCredits": 3.0
+    },
+    {
+      "key": "battle-axe",
+      "branch": "weapons",
+      "rawFile": "originals/icons/battle-axe.png",
+      "rawSha256": "93d503a5f916596f35cfd455d9100dc30f89e35014cc6996701749c2e52edff5",
+      "cutoutFile": "originals/cutouts/battle-axe.png",
+      "cutoutSha256": "a28a88a1c1e944056ea17fdebba04cb3d02f4e6b3cd972946a476042347a5b29",
+      "cutoutBytes": 1170865,
+      "generationJobId": "acedb7b0-ede2-4d6f-bdb7-9aa5c5c66ac4",
+      "cutoutJobId": "2d06ce4e-3509-4b1d-a601-bcf9d4da5f75",
+      "quotedCredits": 3.0
+    },
+    {
+      "key": "shotgun",
+      "branch": "weapons",
+      "rawFile": "originals/icons/shotgun.png",
+      "rawSha256": "22e4a1c132885876a092b826be934d6540b57fbdb074e7e5855f1204bc9d66b8",
+      "cutoutFile": "originals/cutouts/shotgun.png",
+      "cutoutSha256": "262016aa83bff23923a2f9c27baaefa95511a484e3d00fc2cef062089019f547",
+      "cutoutBytes": 1177180,
+      "generationJobId": "cee93bb8-8e9d-422e-bb9f-107695f04d42",
+      "cutoutJobId": "26b3d11f-ea54-4bf6-b305-87abd17790db",
+      "quotedCredits": 3.0
+    },
+    {
+      "key": "grenade",
+      "branch": "weapons",
+      "rawFile": "originals/icons/grenade.png",
+      "rawSha256": "e50e635392dd47e68ffa2818a37a6865312ef6da2a632dd56c43061379160f50",
+      "cutoutFile": "originals/cutouts/grenade.png",
+      "cutoutSha256": "f0abae83151d45f467af72401fecff62fb73ddc2c91903fe47ccab0a33626b5c",
+      "cutoutBytes": 1365047,
+      "generationJobId": "00cf4906-b5f0-4fc9-a704-6114ac2bfb30",
+      "cutoutJobId": "cbf63a6a-274f-4e62-974a-6bec2c40bd54",
+      "quotedCredits": 3.0
+    },
+    {
+      "key": "stone-wall",
+      "branch": "fortifications",
+      "rawFile": "originals/icons/stone-wall.png",
+      "rawSha256": "fa6ae676cf0688ad4bdd3ad783c87f1e74df345253e4f7caa15e93445292435a",
+      "cutoutFile": "originals/cutouts/stone-wall.png",
+      "cutoutSha256": "9164717b3e9cab0662094feea0534dd000e8acc24b47dd2a51710a5e30ae421f",
+      "cutoutBytes": 1318270,
+      "generationJobId": "1bfcb185-8680-4271-82b7-d54007c216fc",
+      "cutoutJobId": "fb3f2863-a772-4f81-beaa-576421e0d264",
+      "quotedCredits": 3.0
+    },
+    {
+      "key": "spike-trap",
+      "branch": "fortifications",
+      "rawFile": "originals/icons/spike-trap.png",
+      "rawSha256": "1130bb5981a14a4b2b4deb0816eafb85f53d5181f827a3731a654605d351e83d",
+      "cutoutFile": "originals/cutouts/spike-trap.png",
+      "cutoutSha256": "e8df98ec654727c9a5a04185bf85f1866548425ab8c895c30c426dd771e1484d",
+      "cutoutBytes": 1625390,
+      "generationJobId": "b4aa6985-0947-417a-9dfd-f214ae913c52",
+      "cutoutJobId": "91e576a6-729a-44e6-976f-1cc0347851df",
+      "quotedCredits": 3.0
+    },
+    {
+      "key": "barbed-wire",
+      "branch": "fortifications",
+      "rawFile": "originals/icons/barbed-wire.png",
+      "rawSha256": "41f1fbf46b88b09a5bd2d1777e03b776d2707708042eea2771e68e6dd6e11c8d",
+      "cutoutFile": "originals/cutouts/barbed-wire.png",
+      "cutoutSha256": "55fc6d46bd65fa763ff598c2469018c7b0b847c49ae5d060cb55636e9892c4a4",
+      "cutoutBytes": 1430627,
+      "generationJobId": "bdca09d4-30de-475e-92d7-3453f347f586",
+      "cutoutJobId": "3cabfc8c-2fe3-4ba2-a642-6d4a1d67999f",
+      "quotedCredits": 3.0
+    },
+    {
+      "key": "ballista-turret",
+      "branch": "fortifications",
+      "rawFile": "originals/icons/ballista-turret.png",
+      "rawSha256": "9368660de8017a5c5cfaf39970a4e6c2d64266ad89d48e8bf27e48107af0d901",
+      "cutoutFile": "originals/cutouts/ballista-turret.png",
+      "cutoutSha256": "d71423de00d1e03ef3fea1d9075242f91fbf19ea714257666b22bfc335971471",
+      "cutoutBytes": 1623830,
+      "generationJobId": "96f0761b-cbd9-443f-814e-457dfe432b74",
+      "cutoutJobId": "d4fe65b0-0d1d-4e8c-a2e8-a38f23c7dae8",
+      "quotedCredits": 3.0
+    },
+    {
+      "key": "fireball",
+      "branch": "magic",
+      "rawFile": "originals/icons/fireball.png",
+      "rawSha256": "6f91c7940f4842370859c842929ab90ebe4d83d729a94e21c8bb420f21e1fc1f",
+      "cutoutFile": "originals/cutouts/fireball.png",
+      "cutoutSha256": "5d8114f4f99629ff7bc3e3340bb2f25322bd5da4e920d0bdd8fe6a763b62c08e",
+      "cutoutBytes": 1329854,
+      "generationJobId": "df2dbfd4-a1a0-4c63-bd47-793de573c9f4",
+      "cutoutJobId": "24572420-f5c0-4466-8db9-e3fbfb768a12",
+      "quotedCredits": 3.0
+    },
+    {
+      "key": "chain-lightning",
+      "branch": "magic",
+      "rawFile": "originals/icons/chain-lightning.png",
+      "rawSha256": "5fbec4667c5fd88eb21977125eb4c0f76e3613d2795a3a85c8f323269ba74495",
+      "cutoutFile": "originals/cutouts/chain-lightning.png",
+      "cutoutSha256": "95b5020cf6edb50b868d8178c6506d921c23e12c72f2aa8cb63044d0277efef7",
+      "cutoutBytes": 1239817,
+      "generationJobId": "354c56ea-a963-4ffe-b36b-bee7de90a590",
+      "cutoutJobId": "4a0300a8-2571-4f89-b03a-b5fa01fab7f8",
+      "quotedCredits": 3.0
+    },
+    {
+      "key": "frost-nova",
+      "branch": "magic",
+      "rawFile": "originals/icons/frost-nova.png",
+      "rawSha256": "f1700da9733916772971968f8766ce3863c3a8f14ef8978f929b2c18fba0ff4f",
+      "cutoutFile": "originals/cutouts/frost-nova.png",
+      "cutoutSha256": "7ea42a44489928e2859209b58242c1d23129c18f0753dc31ce7e9aab17edd93d",
+      "cutoutBytes": 1324511,
+      "generationJobId": "9a6a2ca1-8b08-4820-bc07-d751dab43a54",
+      "cutoutJobId": "80fed30f-e3b2-4475-8c35-5fac25442ea5",
+      "quotedCredits": 3.0
+    }
+  ]
+}

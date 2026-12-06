@@ -1,0 +1,39 @@
+{
+  "cue": "blade-heavy-whoosh",
+  "started_at_utc": "2026-12-06T02:01:44+00:00",
+  "provider": "ElevenLabs",
+  "url": "https://api.elevenlabs.io/v1/sound-generation?output_format=mp3_44100_128",
+  "request": {
+    "text": "Heavy steel greatsword swung fast through the air, deep powerful blade whoosh with a sharp metallic edge whistle, single crisp swing, isolated dark-fantasy game sound effect with no music or speech",
+    "duration_seconds": 0.7,
+    "prompt_influence": 0.65,
+    "loop": false,
+    "model_id": "eleven_text_to_sound_v2"
+  },
+  "retry_reason": null,
+  "billing_preflight": {
+    "observed_at_utc": "2026-12-06T02:01:37+00:00",
+    "tier": "starter",
+    "status": "active",
+    "character_count": 12759,
+    "character_limit": 68736,
+    "next_character_count_reset_unix": 1796525464,
+    "max_credit_limit_extension": 0,
+    "can_extend_character_limit": false,
+    "overage": {
+      "amount": "0",
+      "currency": "usd"
+    }
+  },
+  "rights": {
+    "plan": "starter",
+    "account_status": "active",
+    "use": "Paid plan permits commercial incorporation into a game, subject to terms and prohibited-use policy. Private project review only for isolated clips. Standalone distribution and public sample libraries are outside this review package.",
+    "terms": [
+      "https://elevenlabs.io/terms-of-use",
+      "https://elevenlabs.io/elevenapi-terms",
+      "https://elevenlabs.io/creative-terms",
+      "https://elevenlabs.io/docs/overview/administration/billing"
+    ]
+  }
+}

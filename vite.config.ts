@@ -79,6 +79,7 @@ export default defineConfig(({ command, mode }): UserConfig => {
           '**/.git/**',
           '**/assets-source/audio/sfx/**',
           '**/assets-source/audio/music/**',
+          '**/assets-source/audio/p6-sfx/**',
           '**/audition.html',
           '**/scripts/audition/**',
           '**/.local/table-war-sfx/**',

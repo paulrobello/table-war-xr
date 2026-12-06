@@ -1,0 +1,11 @@
+{
+  "ended_at_utc": "2026-12-06T02:02:10+00:00",
+  "http_status": 200,
+  "file": "response.mp3",
+  "bytes": 15089,
+  "sha256": "d5822d7bfd335a9438d9173d2db9c52faa17685c22bac0e1ba3d2cfad2d7b260",
+  "response_headers": {
+    "content-type": "audio/mpeg",
+    "character-cost": "9"
+  }
+}

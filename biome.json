@@ -24,6 +24,10 @@
         "assets-source/audio/sfx/raw/**",
         "assets-source/audio/sfx/staging/**",
         "assets-source/audio/sfx/usage.json",
+        "assets-source/audio/p6-sfx/raw/**",
+        "assets-source/audio/p6-sfx/staging/**",
+        "assets-source/audio/p6-sfx/usage.json",
+        "assets-source/audio/p6-sfx/audition.html",
         "assets-source/audio/music/raw/**",
         "assets-source/audio/music/staging/**",
         "assets-source/audio/music/provenance.json"

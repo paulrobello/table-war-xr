@@ -954,36 +954,43 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
     },
   });
 
-  // XR pointer raycaster + visible laser beam and hit dot for flat spatial panels (War-Chest, Settings, HUD).
+  // XR pointer raycaster + visible 3D glowing laser beam and hit dot for spatial menus (War-Chest,
+  // Settings, Radial Wheel, HUD, Placement Guide). A 3D cylinder stays readable on Quest 3 stereo
+  // where 1 px GL_LINES disappear against bright passthrough rooms.
   const uiPointer: Pointer = createPointer({ far: 6 });
   const extraPanels: readonly MenuPanel[] = options.extraPanels ?? [];
   const allFlatPanels: readonly MenuPanel[] = [panel, settingsPanel, ...extraPanels];
-  const rayLinePositions = new Float32Array(6);
-  const rayLineGeo = new THREE.BufferGeometry();
-  rayLineGeo.setAttribute('position', new THREE.BufferAttribute(rayLinePositions, 3));
-  const rayLineMat = new THREE.LineBasicMaterial({
-    color: 0xf5b942,
+  const RAY_BEAM_UP = new THREE.Vector3(0, 1, 0);
+  const RAY_BEAM_COLOR_HOVER = 0xffd166;
+  const RAY_BEAM_COLOR_IDLE = 0x66d9ff;
+  const rayLineGeo = new THREE.CylinderGeometry(0.0022, 0.0022, 1, 6, 1, false);
+  const rayLineMat = new THREE.MeshBasicMaterial({
+    color: RAY_BEAM_COLOR_IDLE,
     transparent: true,
-    opacity: 0.9,
+    opacity: 0.92,
     depthTest: false,
     depthWrite: false,
+    toneMapped: false,
   });
-  const rayLine = new THREE.Line(rayLineGeo, rayLineMat);
+  const rayLine = new THREE.Mesh(rayLineGeo, rayLineMat);
   rayLine.name = 'war-chest-ui-ray';
   rayLine.visible = false;
   rayLine.frustumCulled = false;
+  rayLine.userData.skipArenaOcclusion = true;
   rayLine.renderOrder = (options.renderOrder ?? OVERLAY_RENDER_ORDER) + 90;
   root.add(rayLine);
 
-  const rayDotGeo = new THREE.SphereGeometry(0.006, 12, 10);
+  const rayDotGeo = new THREE.SphereGeometry(0.009, 12, 10);
   const rayDotMat = new THREE.MeshBasicMaterial({
-    color: 0xffd166,
+    color: RAY_BEAM_COLOR_HOVER,
     depthTest: false,
     depthWrite: false,
+    toneMapped: false,
   });
   const rayDot = new THREE.Mesh(rayDotGeo, rayDotMat);
   rayDot.name = 'war-chest-ui-dot';
   rayDot.visible = false;
+  rayDot.userData.skipArenaOcclusion = true;
   rayDot.renderOrder = (options.renderOrder ?? OVERLAY_RENDER_ORDER) + 91;
   root.add(rayDot);
 
@@ -994,11 +1001,35 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
   const scratchRayOrigin = new THREE.Vector3();
   const scratchRayDir = new THREE.Vector3();
   const scratchRayQuat = new THREE.Quaternion();
+  const scratchBeamDelta = new THREE.Vector3();
   const scratchViewerPos = new THREE.Vector3();
   const scratchViewerQuat = new THREE.Quaternion();
   const scratchViewerEuler = new THREE.Euler(0, 0, 0, 'YXZ');
   const scratchPanelForward = new THREE.Vector3();
   const flatRootsScratch: THREE.Object3D[] = [];
+
+  const orientRayBeam = (
+    ox: number,
+    oy: number,
+    oz: number,
+    tx: number,
+    ty: number,
+    tz: number,
+    colorHex: number,
+  ): void => {
+    scratchBeamDelta.set(tx - ox, ty - oy, tz - oz);
+    const len = scratchBeamDelta.length();
+    if (len < 1e-4) {
+      rayLine.visible = false;
+      return;
+    }
+    scratchBeamDelta.divideScalar(len);
+    rayLine.position.set((ox + tx) * 0.5, (oy + ty) * 0.5, (oz + tz) * 0.5);
+    rayLine.scale.set(1, len, 1);
+    rayLine.quaternion.setFromUnitVectors(RAY_BEAM_UP, scratchBeamDelta);
+    rayLineMat.color.setHex(colorHex);
+    rayLine.visible = true;
+  };
 
   const clearFlatHover = (): void => {
     if (activeHoverPanel) {
@@ -1397,9 +1428,14 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
 
     isPointingAtUi(source) {
       if (disposed) return false;
-      if (isOpen) return true;
+      if (isOpen || radialMenu.isModal) return true;
       if (source) return hoveredBySource.has(source);
-      return activeHoverPanel !== null;
+      for (const s of hoveredBySource.keys()) {
+        if (s.handedness === dominantHand || s.handedness === 'none') {
+          return true;
+        }
+      }
+      return false;
     },
 
     handleSelectStart(source) {
@@ -1546,7 +1582,36 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
           ensureRadialOnTop();
         }
 
-        // Raycast flat spatial panels (War-Chest, Settings, HUD) whenever the radial wheel is not modal.
+        // Resolve dominant pointer ray for menu-open fallback laser visibility (radial wheel or
+        // open flat panels when aiming between buttons).
+        let fallbackRayFound = false;
+        let fallbackOriginX = 0;
+        let fallbackOriginY = 0;
+        let fallbackOriginZ = 0;
+        let fallbackDirX = 0;
+        let fallbackDirY = 0;
+        let fallbackDirZ = -1;
+        const capturePointerFallback = (
+          source: XRInputSource,
+          ox: number,
+          oy: number,
+          oz: number,
+          dx: number,
+          dy: number,
+          dz: number,
+        ): void => {
+          if (!fallbackRayFound || source.handedness === dominantHand) {
+            fallbackRayFound = true;
+            fallbackOriginX = ox;
+            fallbackOriginY = oy;
+            fallbackOriginZ = oz;
+            fallbackDirX = dx;
+            fallbackDirY = dy;
+            fallbackDirZ = dz;
+          }
+        };
+
+        // Raycast flat spatial panels (War-Chest, Settings, HUD, Placement Guide) whenever the radial wheel is not modal.
         if (!radialMenu.isModal) {
           flatRootsScratch.length = 0;
           if (panelGroup.visible) {
@@ -1575,8 +1640,16 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
           let bestPointX = 0;
           let bestPointY = 0;
           let bestPointZ = 0;
+          let bestAnyPanelHit = false;
+          let bestAnyDist = Number.POSITIVE_INFINITY;
+          let bestAnyOriginX = 0;
+          let bestAnyOriginY = 0;
+          let bestAnyOriginZ = 0;
+          let bestAnyPointX = 0;
+          let bestAnyPointY = 0;
+          let bestAnyPointZ = 0;
 
-          if (flatRootsScratch.length > 0 && frame.session?.inputSources) {
+          if (frame.session?.inputSources) {
             for (let i = 0; i < flatRootsScratch.length; i += 1) {
               flatRootsScratch[i].updateWorldMatrix(true, true);
             }
@@ -1596,8 +1669,28 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
                 t.orientation.w,
               );
               scratchRayDir.set(0, 0, -1).applyQuaternion(scratchRayQuat).normalize();
+              capturePointerFallback(
+                source,
+                scratchRayOrigin.x,
+                scratchRayOrigin.y,
+                scratchRayOrigin.z,
+                scratchRayDir.x,
+                scratchRayDir.y,
+                scratchRayDir.z,
+              );
+              if (flatRootsScratch.length === 0) continue;
               const hit = uiPointer.cast(scratchRayOrigin, scratchRayDir, flatRootsScratch);
               if (!hit) continue;
+              if (hit.distance < bestAnyDist) {
+                bestAnyDist = hit.distance;
+                bestAnyPanelHit = true;
+                bestAnyOriginX = scratchRayOrigin.x;
+                bestAnyOriginY = scratchRayOrigin.y;
+                bestAnyOriginZ = scratchRayOrigin.z;
+                bestAnyPointX = hit.point.x;
+                bestAnyPointY = hit.point.y;
+                bestAnyPointZ = hit.point.z;
+              }
               let matchedPanel: MenuPanel | null = null;
               let matchedCell: string | null = null;
               for (let p = 0; p < allFlatPanels.length; p += 1) {
@@ -1636,21 +1729,119 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
               activeHoverPanel = bestHitPanel;
               activeHoverCellId = bestHitCellId;
             }
-            rayLinePositions[0] = bestOriginX;
-            rayLinePositions[1] = bestOriginY;
-            rayLinePositions[2] = bestOriginZ;
-            rayLinePositions[3] = bestPointX;
-            rayLinePositions[4] = bestPointY;
-            rayLinePositions[5] = bestPointZ;
-            (rayLineGeo.attributes.position as THREE.BufferAttribute).needsUpdate = true;
-            rayLine.visible = true;
+            orientRayBeam(
+              bestOriginX,
+              bestOriginY,
+              bestOriginZ,
+              bestPointX,
+              bestPointY,
+              bestPointZ,
+              RAY_BEAM_COLOR_HOVER,
+            );
+            rayDotMat.color.setHex(RAY_BEAM_COLOR_HOVER);
             rayDot.position.set(bestPointX, bestPointY, bestPointZ);
+            rayDot.visible = true;
+          } else if (bestAnyPanelHit) {
+            if (activeHoverPanel) {
+              activeHoverPanel.setHovered(null);
+              activeHoverPanel = null;
+              activeHoverCellId = null;
+            }
+            orientRayBeam(
+              bestAnyOriginX,
+              bestAnyOriginY,
+              bestAnyOriginZ,
+              bestAnyPointX,
+              bestAnyPointY,
+              bestAnyPointZ,
+              RAY_BEAM_COLOR_IDLE,
+            );
+            rayDotMat.color.setHex(RAY_BEAM_COLOR_IDLE);
+            rayDot.position.set(bestAnyPointX, bestAnyPointY, bestAnyPointZ);
             rayDot.visible = true;
           } else {
             clearFlatHover();
+            if (isOpen || panelGroup.visible) {
+              if (!fallbackRayFound) {
+                const domHand = inputState[dominantHand];
+                if (domHand.tracked && domHand.gesture.tracked) {
+                  fallbackRayFound = true;
+                  fallbackOriginX = domHand.gesture.aimOrigin.x;
+                  fallbackOriginY = domHand.gesture.aimOrigin.y;
+                  fallbackOriginZ = domHand.gesture.aimOrigin.z;
+                  fallbackDirX = domHand.gesture.aimDirection.x;
+                  fallbackDirY = domHand.gesture.aimDirection.y;
+                  fallbackDirZ = domHand.gesture.aimDirection.z;
+                }
+              }
+              if (fallbackRayFound) {
+                orientRayBeam(
+                  fallbackOriginX,
+                  fallbackOriginY,
+                  fallbackOriginZ,
+                  fallbackOriginX + fallbackDirX * 1.25,
+                  fallbackOriginY + fallbackDirY * 1.25,
+                  fallbackOriginZ + fallbackDirZ * 1.25,
+                  RAY_BEAM_COLOR_IDLE,
+                );
+              }
+            }
           }
         } else {
           clearFlatHover();
+          // Keep a visible pointer laser while the modal radial wheel is open so the player can see
+          // where the controller/hand ray aims across slices.
+          if (frame.session?.inputSources) {
+            for (const source of frame.session.inputSources) {
+              if (!source) continue;
+              const pose =
+                source.targetRaySpace && typeof frame.getPose === 'function'
+                  ? frame.getPose(source.targetRaySpace, referenceSpace)
+                  : undefined;
+              if (!pose?.transform) continue;
+              const t = pose.transform;
+              scratchRayOrigin.set(t.position.x, t.position.y, t.position.z);
+              scratchRayQuat.set(
+                t.orientation.x,
+                t.orientation.y,
+                t.orientation.z,
+                t.orientation.w,
+              );
+              scratchRayDir.set(0, 0, -1).applyQuaternion(scratchRayQuat).normalize();
+              capturePointerFallback(
+                source,
+                scratchRayOrigin.x,
+                scratchRayOrigin.y,
+                scratchRayOrigin.z,
+                scratchRayDir.x,
+                scratchRayDir.y,
+                scratchRayDir.z,
+              );
+            }
+          }
+          if (!fallbackRayFound) {
+            const domHand = inputState[dominantHand];
+            if (domHand.tracked && domHand.gesture.tracked) {
+              fallbackRayFound = true;
+              fallbackOriginX = domHand.gesture.aimOrigin.x;
+              fallbackOriginY = domHand.gesture.aimOrigin.y;
+              fallbackOriginZ = domHand.gesture.aimOrigin.z;
+              fallbackDirX = domHand.gesture.aimDirection.x;
+              fallbackDirY = domHand.gesture.aimDirection.y;
+              fallbackDirZ = domHand.gesture.aimDirection.z;
+            }
+          }
+          if (fallbackRayFound) {
+            orientRayBeam(
+              fallbackOriginX,
+              fallbackOriginY,
+              fallbackOriginZ,
+              fallbackOriginX + fallbackDirX * 0.9,
+              fallbackOriginY + fallbackDirY * 0.9,
+              fallbackOriginZ + fallbackDirZ * 0.9,
+              RAY_BEAM_COLOR_HOVER,
+            );
+          }
         }
       }
       radialSkin.update();

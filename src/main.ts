@@ -15,7 +15,7 @@ import {
   type SpatialAudioEngine,
 } from './audio/spatial-audio.ts';
 import { getDefenseSpec } from './content/defenses.ts';
-import { getEnemySpec } from './content/enemies.ts';
+import { type EnemyArchetypeId, getEnemySpec, type SeverZone } from './content/enemies.ts';
 import { BASE_KEEP_MAX_HP, BASE_STARTING_GOLD, computeMetaBonuses } from './content/meta-tree.ts';
 import { getWeaponSpec, type WeaponId } from './content/weapons.ts';
 import { type ActionBus, createActionBus } from './core/actions.ts';
@@ -80,6 +80,7 @@ import {
 import {
   type CombatEngine,
   createCombatEngine,
+  type SimEnemy,
   type SimEvent,
   type SimSnapshot,
 } from './sim/combat-engine.ts';
@@ -736,6 +737,33 @@ export function bootTableWarApp(
   let activeDefense: string | null = null;
   let practiceModeActive = false;
   let prevNonDomCancelPinch = false;
+  let prevMenuOpenForWeapons = false;
+  let uiWeaponGraceSec = 0;
+  let uiTriggerReleaseLatch = false;
+  let weaponsSuppressedNow = false;
+
+  interface DecapitatedFountainState {
+    readonly enemyId: string;
+    readonly archetype: EnemyArchetypeId;
+    readonly x: number;
+    readonly y: number;
+    readonly z: number;
+    readonly baseYaw: number;
+    readonly heightMeters: number;
+    readonly severedZones: readonly SeverZone[];
+    readonly fallDirX: number;
+    readonly fallDirZ: number;
+    elapsedSec: number;
+    readonly durationSec: number;
+    nextJetSec: number;
+    midPoolSpawned: boolean;
+    readonly renderEnemy: SimEnemy;
+  }
+  const DECAP_FOUNTAIN_DURATION_SEC = 0.72;
+  const DECAP_FOUNTAIN_JET_INTERVAL_SEC = 0.045;
+  const decapitatedFountains = new Map<string, DecapitatedFountainState>();
+  const combinedSyncEnemiesScratch: SimEnemy[] = [];
+  const scratchFountainDir = new THREE.Vector3();
   let profileMetaSouls = 0;
   let profileUnlockedNodes: string[] = [];
   let profileUpgradeLevels: Record<string, number> = {};
@@ -1073,14 +1101,25 @@ export function bootTableWarApp(
 
     const ragdolls = ragdollPool ? ragdollPool.getActiveRagdolls() : [];
     const severed = ragdollPool ? ragdollPool.getActiveSeveredParts() : [];
-    const activeEnemies = snap ? snap.activeEnemies : [];
+    const snapEnemies = snap ? snap.activeEnemies : [];
+    let renderEnemies: readonly SimEnemy[] = snapEnemies;
+    if (decapitatedFountains.size > 0) {
+      combinedSyncEnemiesScratch.length = 0;
+      for (let i = 0; i < snapEnemies.length; i += 1) {
+        combinedSyncEnemiesScratch.push(snapEnemies[i]);
+      }
+      decapitatedFountains.forEach((entry) => {
+        combinedSyncEnemiesScratch.push(entry.renderEnemy);
+      });
+      renderEnemies = combinedSyncEnemiesScratch;
+    }
 
     blockouts.sync({
       arenaPlaced: true,
       keepHp: snap ? snap.keepHp : BASE_KEEP_MAX_HP,
       keepMaxHp: snap ? snap.keepMaxHp : BASE_KEEP_MAX_HP,
       keepHitFlashSec: keepHitFlashSec,
-      enemies: activeEnemies,
+      enemies: renderEnemies,
       ragdolls,
       severedParts: severed,
       defenses: snap ? snap.defenses : [],
@@ -1097,7 +1136,7 @@ export function bootTableWarApp(
       timeSec: combatClockSec,
     });
 
-    lastSyncedEnemies = activeEnemies.length;
+    lastSyncedEnemies = snapEnemies.length;
     lastSyncedRagdolls = ragdolls.length;
     lastSyncedDecals = goreVfx.getActiveCounts().pools;
   }
@@ -1180,6 +1219,7 @@ export function bootTableWarApp(
     weaponManager.reset();
     goreVfx.clear();
     magicShaders.reset();
+    decapitatedFountains.clear();
     goreVfx.setArenaSurface(
       resolved.navArena.width,
       resolved.navArena.depth,
@@ -1236,6 +1276,11 @@ export function bootTableWarApp(
     weaponManager.reset();
     goreVfx.clear();
     magicShaders.reset();
+    decapitatedFountains.clear();
+    uiWeaponGraceSec = 0;
+    uiTriggerReleaseLatch = false;
+    prevMenuOpenForWeapons = false;
+    weaponsSuppressedNow = false;
     equippedWeapon = 'bare_hands';
     activeDefense = null;
     runRewardsAwarded = false;
@@ -1249,6 +1294,7 @@ export function bootTableWarApp(
     enemyId: string,
     impulse: readonly [number, number, number],
     grabbed = false,
+    overrideDetachedZones?: readonly SeverZone[],
   ): number | null {
     if (!ragdollPool || !combatEngine) return null;
     const existing = ragdollPool.findSlotByEnemyId(enemyId);
@@ -1264,8 +1310,111 @@ export function bootTableWarApp(
       initialImpulse: impulse,
       grabbed,
       boneTransforms,
+      detachedZones: overrideDetachedZones ?? enemy.severedZones,
     });
     return slotId >= 0 ? slotId : null;
+  }
+
+  function startDecapitationFountain(
+    enemy: SimEnemy,
+    impulse: readonly [number, number, number],
+  ): void {
+    if (decapitatedFountains.has(enemy.id)) return;
+    const spec = getEnemySpec(enemy.archetype);
+    const heightMeters = spec.heightMeters;
+    const horizLen = Math.hypot(impulse[0], impulse[2]);
+    const fallDirX = horizLen > 1e-4 ? impulse[0] / horizLen : -Math.sin(enemy.yawRadians);
+    const fallDirZ = horizLen > 1e-4 ? impulse[2] / horizLen : -Math.cos(enemy.yawRadians);
+    const severedZones: SeverZone[] = enemy.severedZones.includes('head')
+      ? [...enemy.severedZones]
+      : [...enemy.severedZones, 'head'];
+    const renderEnemy: SimEnemy = {
+      ...enemy,
+      state: 'marching',
+      hp: 0,
+      hitFlashSec: 0.14,
+      severedZones,
+    };
+    decapitatedFountains.set(enemy.id, {
+      enemyId: enemy.id,
+      archetype: enemy.archetype,
+      x: enemy.x,
+      y: enemy.y,
+      z: enemy.z,
+      baseYaw: enemy.yawRadians,
+      heightMeters,
+      severedZones,
+      fallDirX,
+      fallDirZ,
+      elapsedSec: 0,
+      durationSec: DECAP_FOUNTAIN_DURATION_SEC,
+      nextJetSec: 0,
+      midPoolSpawned: false,
+      renderEnemy,
+    });
+  }
+
+  function updateDecapitatedFountains(dt: number): void {
+    if (decapitatedFountains.size === 0) return;
+    const completed: DecapitatedFountainState[] = [];
+    decapitatedFountains.forEach((entry) => {
+      entry.elapsedSec += dt;
+      // Slight headless stagger sway before collapsing into a ragdoll.
+      const progress = Math.min(1, entry.elapsedSec / entry.durationSec);
+      entry.renderEnemy.yawRadians =
+        entry.baseYaw + Math.sin(entry.elapsedSec * 14) * 0.18 * (1 - progress * 0.4);
+      entry.renderEnemy.hitFlashSec = Math.max(0, entry.renderEnemy.hitFlashSec - dt);
+
+      while (entry.elapsedSec >= entry.nextJetSec && entry.nextJetSec < entry.durationSec) {
+        const phase = entry.nextJetSec * 19;
+        scratchFountainDir
+          .set(Math.sin(phase) * 0.22, 1.0, Math.cos(phase * 1.13) * 0.22)
+          .normalize();
+        const pressure = 1.45 - progress * 0.45;
+        goreVfx.spawnBloodJet(
+          [entry.x, entry.y + entry.heightMeters * 0.78, entry.z],
+          scratchFountainDir,
+          7,
+          pressure,
+          entry.archetype,
+        );
+        entry.nextJetSec += DECAP_FOUNTAIN_JET_INTERVAL_SEC;
+      }
+
+      if (!entry.midPoolSpawned && progress >= 0.45) {
+        entry.midPoolSpawned = true;
+        const poolY = entry.y <= -0.1 ? activeFloorOffsetY : 0;
+        goreVfx.spawnBloodPool(
+          entry.x,
+          poolY,
+          entry.z,
+          entry.archetype === 'troll_brute' ? 0.11 : 0.07,
+          entry.archetype,
+        );
+      }
+
+      if (entry.elapsedSec >= entry.durationSec) {
+        completed.push(entry);
+      }
+    });
+
+    for (let i = 0; i < completed.length; i += 1) {
+      const entry = completed[i];
+      decapitatedFountains.delete(entry.enemyId);
+      if (ragdollPool && ragdollPool.findSlotByEnemyId(entry.enemyId) === null) {
+        const boneTransforms = blockouts.captureRagdollPose(entry.enemyId) ?? undefined;
+        ragdollPool.activateFromEnemy({
+          enemyId: entry.enemyId,
+          archetype: entry.archetype,
+          position: [entry.x, entry.y, entry.z],
+          yawRadians: entry.renderEnemy.yawRadians,
+          initialImpulse: [entry.fallDirX * 0.55, 0.15, entry.fallDirZ * 0.55],
+          grabbed: false,
+          boneTransforms,
+          detachedZones: entry.severedZones,
+        });
+      }
+    }
   }
 
   function handleGameOver(
@@ -1412,7 +1561,31 @@ export function bootTableWarApp(
           const archetype = enemy?.archetype ?? null;
           const existingSlot = ragdollPool ? ragdollPool.findSlotByEnemyId(ev.enemyId) : null;
           let spawned = 0;
-          if (
+          if (ev.zone === 'head' && ragdollPool && enemy && existingSlot === null) {
+            // Pop the head cleanly upward into the air and hold the headless body upright for a
+            // pressurized neck blood fountain before it tips over into a headless ragdoll.
+            const headPopImpulse: readonly [number, number, number] = [
+              ev.impulse[0] * 0.22,
+              Math.max(2.6, Math.abs(ev.impulse[1]) + 2.0),
+              ev.impulse[2] * 0.22,
+            ];
+            const sevRes = ragdollPool.spawnDetachedLimb(
+              ev.enemyId,
+              enemy.archetype,
+              'head',
+              [enemy.x, enemy.y, enemy.z],
+              enemy.yawRadians,
+              headPopImpulse,
+            );
+            const neckHeight = getEnemySpec(enemy.archetype).heightMeters * 0.78;
+            scratchFountainDir.set(0, 1, 0);
+            spawned = goreVfx.spawnDismembermentBurst(
+              sevRes.severed ? sevRes.seamPosition : [enemy.x, enemy.y + neckHeight, enemy.z],
+              scratchFountainDir,
+              { archetype, intensity: 1.65, droplets: 26 },
+            );
+            startDecapitationFountain(enemy, ev.impulse);
+          } else if (
             ragdollPool &&
             enemy &&
             enemy.state !== 'dead' &&
@@ -1465,14 +1638,15 @@ export function bootTableWarApp(
           break;
         }
         case 'enemy_killed': {
-          if (ev.weaponId !== 'edge_throw') {
-            ensureEnemyRagdoll(ev.enemyId, ev.impulse, false);
+          const hasDecapFountain = decapitatedFountains.has(ev.enemyId);
+          if (ev.weaponId !== 'edge_throw' && !hasDecapFountain) {
+            ensureEnemyRagdoll(ev.enemyId, ev.impulse, false, ev.severedZones);
           }
           const jet = goreVfx.spawnBloodJet(
             [ev.x, Math.max(activeFloorOffsetY + 0.02, ev.y + 0.06), ev.z],
-            normalFromImpulse(ev.impulse),
+            hasDecapFountain ? UP_AXIS : normalFromImpulse(ev.impulse),
             14,
-            1.2,
+            hasDecapFountain ? 1.45 : 1.2,
             ev.archetype,
           );
           const poolY = ev.y <= -0.1 ? activeFloorOffsetY : 0;
@@ -2222,6 +2396,7 @@ export function bootTableWarApp(
     if (
       !isArenaPlacedForRender() ||
       weaponManager.activeBuildTool !== 'none' ||
+      weaponsSuppressedNow ||
       (warChestMenu?.isOpen ?? false)
     ) {
       return;
@@ -2568,6 +2743,8 @@ export function bootTableWarApp(
       processSimEvents(simEvents);
     }
 
+    updateDecapitatedFountains(safeDt);
+
     if (physicsWorld && ragdollPool) {
       physicsWorld.step(safeDt);
       const impactEvents = ragdollPool.update(safeDt);
@@ -2674,9 +2851,14 @@ export function bootTableWarApp(
   const onXrSelectStart = (event: XRInputSourceEvent): void => {
     if (disposed || xrSessionBlurred) return;
     warChestMenu?.handleSelectStart(event.inputSource);
+    const pointingAtUi = warChestMenu?.isPointingAtUi(event.inputSource) ?? false;
+    if (pointingAtUi) {
+      uiTriggerReleaseLatch = true;
+      uiWeaponGraceSec = Math.max(uiWeaponGraceSec, 0.25);
+    }
     if (
       isMrPlacingBase() &&
-      !(warChestMenu?.isPointingAtUi(event.inputSource) ?? false) &&
+      !pointingAtUi &&
       arenaManager.placementMode === 'auto' &&
       arenaManager.calibrationPreview.corners.length === 0
     ) {
@@ -2702,6 +2884,8 @@ export function bootTableWarApp(
 
     const handled = warChestMenu?.handleSelect(event.inputSource) ?? false;
     if (handled) {
+      uiTriggerReleaseLatch = true;
+      uiWeaponGraceSec = Math.max(uiWeaponGraceSec, 0.28);
       if (wasDragSource) {
         arenaManager.endCalibrationDrag();
       }
@@ -3055,6 +3239,7 @@ export function bootTableWarApp(
       },
       onSnapToFloor: () => {
         arenaManager.snapToFloor();
+        arenaOcclusion.setArenaFootprint(arenaManager.spec);
         inputRig.pulse(inputRig.state.dominantHand, 'tick');
       },
     });
@@ -3598,7 +3783,31 @@ export function bootTableWarApp(
       }
       warChestMenu?.update(inputState, frame, referenceSpace, dt);
       const menuOpenNow = warChestMenu?.isOpen ?? false;
-      weaponManager.setMenuOpen(menuOpenNow);
+      const pointingAtUiNow = warChestMenu?.isPointingAtUi() ?? false;
+      const domHandForUi = inputState[inputState.dominantHand];
+      const domTriggerHeld =
+        domHandForUi.tracked &&
+        (domHandForUi.gesture.pinchActive ||
+          domHandForUi.gesture.triggerCurl >= 0.25 ||
+          domHandForUi.gesture.fistActive);
+      if (prevMenuOpenForWeapons && !menuOpenNow && domTriggerHeld) {
+        uiTriggerReleaseLatch = true;
+        uiWeaponGraceSec = Math.max(uiWeaponGraceSec, 0.25);
+      }
+      prevMenuOpenForWeapons = menuOpenNow;
+      if (uiWeaponGraceSec > 0) {
+        uiWeaponGraceSec = Math.max(0, uiWeaponGraceSec - dt);
+      }
+      if (uiTriggerReleaseLatch && !domTriggerHeld && !menuOpenNow && !pointingAtUiNow) {
+        uiTriggerReleaseLatch = false;
+      }
+      weaponsSuppressedNow =
+        menuOpenNow ||
+        pointingAtUiNow ||
+        fsm.phase === 'place_base' ||
+        uiWeaponGraceSec > 0 ||
+        uiTriggerReleaseLatch;
+      weaponManager.setMenuOpen(weaponsSuppressedNow);
       if (arenaManager.mode === 'vr') {
         const domSide = inputState.dominantHand;
         const offSide = domSide === 'right' ? 'left' : 'right';
@@ -3680,6 +3889,7 @@ export function bootTableWarApp(
         wpState.hasCursor &&
         domHandFrame.tracked &&
         domHandFrame.gesture.tracked &&
+        !weaponsSuppressedNow &&
         !(warChestMenu?.isOpen ?? false)
       ) {
         const origin = domHandFrame.gesture.aimOrigin;

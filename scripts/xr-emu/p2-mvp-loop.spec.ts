@@ -1733,14 +1733,39 @@ try {
         await api.frames(3);
         const aimActive = app.weaponManager.handgun.state.aimActive;
 
-        // Re-track current enemy position and aim using the triggerCurl=0.9 finger orientation
+        // Re-track current enemy position and aim using the triggerCurl=0.9 finger orientation.
+        // Also correct any tiny residual roll/up-vector barrel offset measured at the pitched restPose.
+        const actualRestMuzzleW = arenaToWorld(
+          app.weaponManager.handgun.state.muzzleOrigin.x,
+          app.weaponManager.handgun.state.muzzleOrigin.y,
+          app.weaponManager.handgun.state.muzzleOrigin.z,
+        );
+        const expectedRestMuzzleW = arenaToWorld(
+          t0.x,
+          0.89 *
+            (t0.archetype === 'orc_marauder'
+              ? 0.17
+              : t0.archetype === 'skeleton_sapper'
+                ? 0.15
+                : 0.13) +
+            0.16,
+          t0.z + 0.18,
+        );
+        const corrX = expectedRestMuzzleW.x - actualRestMuzzleW.x;
+        const corrY = expectedRestMuzzleW.y - actualRestMuzzleW.y;
+        const corrZ = expectedRestMuzzleW.z - actualRestMuzzleW.z;
+
         const t1 = engine.getEnemy(enemyTarget.id) ?? t0;
         const firePose = computePistolPoseForTarget(t1, firePistolAim, fireMuzzleOffset);
         api.setHandPose({
           hand: 'right',
           poseId: 'pistol',
           triggerCurl: 0.9,
-          position: firePose.position,
+          position: {
+            x: firePose.position.x + corrX,
+            y: firePose.position.y + corrY,
+            z: firePose.position.z + corrZ,
+          },
           quaternion: firePose.quaternion,
         });
         await api.frames(2);

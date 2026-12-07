@@ -6,6 +6,8 @@ import { createArenaOcclusion } from '../src/mr/occlusion.ts';
 import { createRagdollPool, SEVERABLE_JOINT_NAMES } from '../src/physics/ragdoll-pool.ts';
 import { initRapier, TableWarPhysicsWorld } from '../src/physics/rapier-world.ts';
 import { createBlockoutRenderer } from '../src/render/blockouts.ts';
+import { createEntityRenderer } from '../src/render/entity-renderer.ts';
+import { createRiftPortalMaterial } from '../src/render/portal-shader.ts';
 import { createCombatEngine } from '../src/sim/combat-engine.ts';
 import { createBareHandsController } from '../src/weapons/bare-hands.ts';
 import { resolveWeaponUpVector } from '../src/weapons/types.ts';
@@ -525,5 +527,265 @@ describe('Quest 3 playtest UX fixes (F1-F11)', () => {
     const grabEvents = grabHands.step(fastPinch, 1 / 60, { enemies: [enemy] });
     expect(grabEvents.some((e) => e.type === 'grab_start' && e.enemyId === 'enemy-1')).toBe(true);
     expect(grabEvents.some((e) => e.type === 'hit')).toBe(false);
+  });
+
+  it('seals rift portal sides and rear with a DoubleSide vortex, obsidian void liner, and back aperture', () => {
+    const portalMat = createRiftPortalMaterial();
+    expect(portalMat.material.side).toBe(THREE.DoubleSide);
+    portalMat.dispose();
+
+    const arenaRoot = new THREE.Group();
+    const entities = createEntityRenderer(arenaRoot, { maxEnemies: 4, maxRagdolls: 2 });
+    const scene = new THREE.Group();
+    const aperture = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.194, 0.26),
+      new THREE.MeshBasicMaterial(),
+    );
+    aperture.name = 'aperture';
+    const body = new THREE.Mesh(
+      new THREE.BoxGeometry(0.26, 0.34, 0.08),
+      new THREE.MeshStandardMaterial(),
+    );
+    body.name = 'body';
+    scene.add(aperture, body);
+
+    expect(entities.installTemplate('rift_portal', { scene, animations: [] })).toBe(true);
+    const portalVisual = arenaRoot.getObjectByName('promoted-rift-portal-0');
+    expect(portalVisual).toBeTruthy();
+    const liner = portalVisual?.getObjectByName('rift-portal-void-liner') as THREE.Mesh;
+    const backAperture = portalVisual?.getObjectByName('rift-portal-aperture-back') as THREE.Mesh;
+    expect(liner).toBeInstanceOf(THREE.Mesh);
+    expect(liner.userData.skipArenaOcclusion).toBe(true);
+    expect((liner.material as THREE.MeshBasicMaterial).side).toBe(THREE.DoubleSide);
+    expect(backAperture).toBeInstanceOf(THREE.Mesh);
+    expect(backAperture.material).toBe(entities.portalMaterial.material);
+    expect(backAperture.userData.skipArenaOcclusion).toBe(true);
+    entities.dispose();
+  });
+
+  it('drops floating floor triangles from Quest 3 room mesh occluders while keeping vertical wall occlusion', () => {
+    const mockRenderer = {
+      xr: {
+        isPresenting: true,
+        getCamera: () => ({ cameras: [new THREE.PerspectiveCamera()] }),
+        getDepthSensingMesh: () => null,
+        getBinding: () => {
+          throw new ReferenceError('unavailable');
+        },
+      },
+    } as unknown as THREE.WebGLRenderer;
+    const scene = new THREE.Scene();
+    const occlusion = createArenaOcclusion(mockRenderer, {
+      mode: 'mesh',
+      occluderParent: scene,
+    });
+
+    // Combined global room mesh containing 2 horizontal carpet triangles floating at y=0.04m
+    // plus 2 vertical wall triangles spanning y=0..2m at z=-2m.
+    const globalSource = {} as XRMesh;
+    const floorSource = {} as XRMesh;
+    const fakeRoomScan = {
+      floorY: () => 0,
+      surfaces: new Map([
+        [
+          floorSource,
+          {
+            source: floorSource,
+            type: 'mesh' as const,
+            kind: 'floor' as const,
+            tracked: true,
+            lastChangedTime: 1,
+            matrix: new THREE.Matrix4(),
+            vertices: new Float32Array([-2, 0.05, -2, 2, 0.05, -2, 2, 0.05, 2]),
+            indices: new Uint32Array([0, 1, 2]),
+          },
+        ],
+        [
+          globalSource,
+          {
+            source: globalSource,
+            type: 'mesh' as const,
+            kind: 'other' as const,
+            tracked: true,
+            lastChangedTime: 1,
+            matrix: new THREE.Matrix4(),
+            vertices: new Float32Array([
+              // Floating floor quad (y = 0.04)
+              -2, 0.04, -2, 2, 0.04, -2, 2, 0.04, 2, -2, 0.04, 2,
+              // Vertical wall quad (z = -2, y = 0..2)
+              -2, 0, -2, 2, 0, -2, 2, 2, -2, -2, 2, -2,
+            ]),
+            indices: new Uint32Array([
+              0,
+              1,
+              2,
+              0,
+              2,
+              3, // floor tris (must be stripped)
+              4,
+              5,
+              6,
+              4,
+              6,
+              7, // wall tris (must be kept)
+            ]),
+          },
+        ],
+      ]),
+    };
+
+    const source = occlusion.update(null, null, fakeRoomScan as never);
+    expect(source).toBe('mesh');
+    // Dedicated floor mesh skipped; only the filtered global mesh remains with its 2 wall triangles (6 indices).
+    expect(occlusion.meshOccluderGroup.children).toHaveLength(1);
+    const mesh = occlusion.meshOccluderGroup.children[0] as THREE.Mesh;
+    expect(mesh.name).toBe('room-occluder-other');
+    expect(mesh.geometry.index?.count).toBe(6);
+    occlusion.dispose();
+  });
+
+  it('renders a 3D mesh laser beam when menus are open and blocks all weapons while interacting with UI', () => {
+    const bus = createActionBus();
+    const rig = createInputRig({ mountVisuals: false });
+    const chest = createWarChestMenu({ actionBus: bus, inputRig: rig });
+    const rayObj = chest.root.getObjectByName('war-chest-ui-ray');
+    expect(rayObj).toBeInstanceOf(THREE.Mesh);
+
+    chest.open();
+    const fakeFrame = {
+      session: { inputSources: [] },
+      getViewerPose: () => ({
+        transform: {
+          position: { x: 0, y: 1.5, z: 0 },
+          orientation: { x: 0, y: 0, z: 0, w: 1 },
+        },
+      }),
+    } as unknown as XRFrame;
+    const openInput = makeMinimalInput({
+      pos: new THREE.Vector3(0.2, 1.3, -0.3),
+      aimDir: new THREE.Vector3(0, 0, -1),
+      sourceKind: 'controller',
+    });
+    chest.update(openInput, fakeFrame, {} as XRReferenceSpace, 1 / 72);
+    expect(rayObj?.visible).toBe(true);
+    chest.dispose();
+    rig.dispose();
+
+    // WeaponManager.setMenuOpen(true) must suppress handgun, machine_gun, and shotgun triggers.
+    const manager = createWeaponManager({ initialWeaponId: 'handgun' });
+    manager.setMenuOpen(true);
+    const enemy = {
+      id: 'e-1',
+      archetype: 'goblin_raider' as const,
+      x: 0,
+      y: 0,
+      z: -0.35,
+      yawRadians: 0,
+      hp: 30,
+      maxHp: 30,
+      state: 'marching' as const,
+    };
+    const firingInput = makeMinimalInput({
+      pinchActive: true,
+      pos: new THREE.Vector3(0, 0.1, 0),
+      aimDir: new THREE.Vector3(0, 0, -1),
+      sourceKind: 'controller',
+    });
+    const handgunEvents = manager.step(firingInput, 1 / 72, {
+      enemies: [enemy],
+      defenses: [],
+      availableGold: 500,
+    });
+    expect(handgunEvents).toHaveLength(0);
+
+    manager.equipWeapon('machine_gun');
+    const mgEvents = manager.step(firingInput, 1 / 72, {
+      enemies: [enemy],
+      defenses: [],
+      availableGold: 500,
+    });
+    expect(mgEvents).toHaveLength(0);
+  });
+
+  it('reduces firearm limb-only knockback without blocking severing and always decapitates on fatal headshots', async () => {
+    const engine = createCombatEngine({
+      seed: 42,
+      arena: {
+        width: 1.2,
+        depth: 0.9,
+        elevated: false,
+        climbEdges: [],
+      },
+      practiceMode: true,
+    });
+    engine.startWave(true);
+    for (let i = 0; i < 120 && engine.getSnapshot().activeEnemies.length < 2; i += 1) {
+      engine.step(1 / 60);
+    }
+    const enemies = engine.getSnapshot().activeEnemies;
+    expect(enemies.length).toBeGreaterThanOrEqual(2);
+    const targetLimb = enemies[0];
+    const targetHead = enemies[1];
+
+    // Non-fatal handgun limb shot (impulse 8.5) must NOT stun-launch the living enemy body.
+    engine.flushEvents();
+    engine.applyHit({
+      enemyId: targetLimb.id,
+      zone: 'left_arm',
+      damage: 10,
+      impulse: [0, 1, -8.5],
+      weaponId: 'handgun',
+    });
+    const limbEvents = engine.flushEvents();
+    const afterLimb = engine.getEnemy(targetLimb.id);
+    expect(afterLimb?.state).not.toBe('ragdoll_stunned');
+    const dmgEv = limbEvents.find((e) => e.type === 'enemy_damaged');
+    expect(
+      dmgEv && dmgEv.type === 'enemy_damaged' ? Math.hypot(...dmgEv.impulse) : 99,
+    ).toBeLessThan(2.5);
+
+    // Fatal headshot with small damage must STILL pop the head off (`newlySevered` includes 'head').
+    // First whittle HP down via torso tap, then finish with a small headshot.
+    engine.applyHit({
+      enemyId: targetHead.id,
+      zone: 'torso',
+      damage: Math.max(0, targetHead.hp - 5),
+      impulse: [0, 0, -1],
+      weaponId: 'machine_gun',
+    });
+    engine.flushEvents();
+    const decapRes = engine.applyHit({
+      enemyId: targetHead.id,
+      zone: 'head',
+      damage: 10,
+      impulse: [0, 0, -1],
+      weaponId: 'machine_gun',
+    });
+    expect(decapRes.killed).toBe(true);
+    expect(decapRes.newlySevered).toContain('head');
+
+    // RagdollPool must honor detachedZones so headless corpses do not spawn a second head.
+    await initRapier();
+    const world = new TableWarPhysicsWorld({
+      width: 1.2,
+      depth: 0.9,
+      elevated: false,
+      tableY: 0,
+      floorY: 0,
+    });
+    const pool = createRagdollPool(world);
+    const slotId = pool.activateFromEnemy({
+      enemyId: 'decap-test',
+      archetype: 'goblin_raider',
+      position: [0, 0, 0],
+      detachedZones: ['head', 'left_arm'],
+    });
+    expect(slotId).toBeGreaterThanOrEqual(0);
+    const snap = pool.getActiveRagdolls().find((r) => r.enemyId === 'decap-test');
+    expect(snap?.parts.head.detached).toBe(true);
+    expect(snap?.parts.left_arm.detached).toBe(true);
+    expect(snap?.parts.right_arm.detached).toBe(false);
+    pool.dispose();
+    world.dispose();
   });
 });

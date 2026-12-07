@@ -91,6 +91,7 @@ export interface ActivateRagdollInput {
   readonly initialImpulse?: Vec3Input;
   readonly grabbed?: boolean;
   readonly boneTransforms?: Partial<Record<RagdollPartName, RagdollBoneTransformInput>>;
+  readonly detachedZones?: readonly SeverZone[];
 }
 
 export interface RagdollPoolOptions {
@@ -907,9 +908,32 @@ export function createRagdollPool(
     slot.tableImpactEmitted = false;
     slot.floorImpactEmitted = false;
 
+    const preDetached: Record<RagdollPartName, boolean> = {
+      torso: false,
+      head: false,
+      left_arm: false,
+      right_arm: false,
+      left_leg: false,
+      right_leg: false,
+    };
+    if (input.detachedZones) {
+      for (let i = 0; i < input.detachedZones.length; i += 1) {
+        const z = input.detachedZones[i];
+        if (z === 'torso_split') {
+          preDetached.left_leg = true;
+          preDetached.right_leg = true;
+          slot.torsoSplit = true;
+        } else {
+          preDetached[z] = true;
+        }
+      }
+    }
+    const parkY = -100 - slot.slotId * 2;
+
     for (const partSpec of ENEMY_ANATOMY_PART_SPECS) {
       const partName = partSpec.part;
-      slot.detached[partName] = false;
+      const isDetached = preDetached[partName];
+      slot.detached[partName] = isDetached;
       const body = slot.bodies[partName];
       const collider = slot.colliders[partName];
 
@@ -921,6 +945,11 @@ export function createRagdollPool(
       }
       collider.setMass(Math.max(0.04, totalMass * partSpec.massFraction));
       body.recomputeMassPropertiesFromColliders();
+
+      if (isDetached) {
+        parkBody(body, parkY);
+        continue;
+      }
 
       const customPose = input.boneTransforms?.[partName];
       const lx = partSpec.offsetXRatio * height;
@@ -974,6 +1003,10 @@ export function createRagdollPool(
     const motorMaxForce = 0.35 * totalMass;
 
     for (const jSpec of JOINT_SPECS) {
+      if (slot.detached[jSpec.part]) {
+        slot.joints[jSpec.part] = null;
+        continue;
+      }
       const jointData = RAPIER_NS.JointData.spherical(
         {
           x: jSpec.torsoAnchorRatio[0] * height,

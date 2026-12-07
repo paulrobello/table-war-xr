@@ -120,7 +120,8 @@ void main() {
   col *= uIntensity * (1.0 + pulse * 1.8);
   col += uCrimson * pulse * smoothstep(1.0, 0.0, r) * 0.8;
 
-  float alpha = 1.0 - smoothstep(0.93 + pulse * 0.05, 1.03 + pulse * 0.08, r);
+  float edgeDist = p.y >= 0.0 ? length(p) : max(abs(p.x), max(0.0, (-p.y - 1.12) * 2.0));
+  float alpha = 1.0 - smoothstep(0.99, 1.08, edgeDist);
   gl_FragColor = vec4(col, alpha);
 
   #include <tonemapping_fragment>
@@ -157,7 +158,7 @@ export function createRiftPortalMaterial(): RiftPortalMaterialHandle {
     fragmentShader: RIFT_PORTAL_FRAGMENT_SHADER,
     transparent: true,
     depthWrite: false,
-    side: THREE.FrontSide,
+    side: THREE.DoubleSide,
   });
 
   return {

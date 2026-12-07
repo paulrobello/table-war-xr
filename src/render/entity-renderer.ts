@@ -1057,6 +1057,25 @@ export function createEntityRenderer(
   // Rift portals
   // =========================================================================
   const portalAttachments: PortalAttachment[] = [];
+  const portalVoidShape = new THREE.Shape();
+  portalVoidShape.moveTo(-0.103, 0.002);
+  portalVoidShape.lineTo(0.103, 0.002);
+  portalVoidShape.lineTo(0.103, 0.17);
+  portalVoidShape.absarc(0, 0.17, 0.103, 0, Math.PI, false);
+  portalVoidShape.closePath();
+  const portalVoidGeo = new THREE.ExtrudeGeometry(portalVoidShape, {
+    depth: 0.036,
+    bevelEnabled: false,
+    curveSegments: 20,
+  });
+  portalVoidGeo.translate(0, 0, -0.034);
+  ownedGeometries.add(portalVoidGeo);
+  const portalVoidMat = new THREE.MeshBasicMaterial({
+    name: 'rift-portal-void-liner',
+    color: 0x0b0416,
+    side: THREE.DoubleSide,
+  });
+  ownedMaterials.add(portalVoidMat);
 
   function installPortal(asset: PromotedGltfAsset): boolean {
     let index = 0;
@@ -1065,16 +1084,40 @@ export function createEntityRenderer(
       if (!slotRoot) break;
       const visual = asset.scene.clone(true);
       visual.name = `promoted-rift-portal-${index}`;
+      let apertureMesh: THREE.Mesh | null = null;
       visual.traverse((obj) => {
         if (!(obj instanceof THREE.Mesh)) return;
         if (obj.name.includes('aperture')) {
           bindRiftApertureMesh(obj, portalMaterial);
+          apertureMesh = obj;
         } else {
           obj.castShadow = true;
           obj.receiveShadow = true;
           obj.material = wrap ? wrap(obj.material as THREE.Material) : obj.material;
         }
       });
+      // Fill the stone arch interior thickness with an opaque obsidian void liner and a rear
+      // vortex sheet so oblique side and rear views never reveal empty room geometry through the arch.
+      const voidLiner = new THREE.Mesh(portalVoidGeo, portalVoidMat);
+      voidLiner.name = 'rift-portal-void-liner';
+      voidLiner.userData.skipArenaOcclusion = true;
+      voidLiner.castShadow = false;
+      voidLiner.receiveShadow = false;
+      voidLiner.renderOrder = 1;
+      visual.add(voidLiner);
+
+      if (apertureMesh) {
+        const frontAperture: THREE.Mesh = apertureMesh;
+        const backAperture = new THREE.Mesh(frontAperture.geometry, portalMaterial.material);
+        backAperture.name = 'rift-portal-aperture-back';
+        backAperture.position.copy(frontAperture.position);
+        backAperture.position.z -= 0.04;
+        backAperture.quaternion.copy(frontAperture.quaternion);
+        backAperture.scale.copy(frontAperture.scale);
+        bindRiftApertureMesh(backAperture, portalMaterial);
+        visual.add(backAperture);
+      }
+
       // The blockout slot already registers its own `mouth` (same 0.17 / 0.02 m pose) with
       // PortalOcclusion; the GLB `mouth` empty stays an unregistered marker.
       slotRoot.add(visual);

@@ -138,6 +138,93 @@ export function createWeaponManager(options: WeaponManagerOptions = {}): WeaponM
   const wallPlacer = createWallPlacer();
   const arenaTransformer: ArenaInputTransformer = createArenaInputTransformer();
   const idleRightInput = createUntrackedIdleInput('right');
+  const makeMutableSuppressedSide = (handedness: 'left' | 'right') => ({
+    tracked: false,
+    sourceKind: 'none' as InputRigState['left']['sourceKind'],
+    gesture: {
+      tracked: false,
+      sourceKind: 'none' as InputRigState['left']['sourceKind'],
+      handedness,
+      wristPosition: new THREE.Vector3(),
+      wristQuaternion: new THREE.Quaternion(),
+      palmNormal: new THREE.Vector3(),
+      aimOrigin: new THREE.Vector3(),
+      aimDirection: new THREE.Vector3(0, 0, -1),
+      pinchActive: false,
+      pinchStrength: 0,
+      pinchMidpoint: new THREE.Vector3(),
+      fistActive: false,
+      fistStrength: 0,
+      pistolPoseActive: false,
+      triggerCurl: 0,
+      openPalmUp: false,
+      thumbIndexSpanActive: false,
+      thumbIndexSpanMeters: 0,
+      thumbTip: new THREE.Vector3(),
+      indexTip: new THREE.Vector3(),
+    },
+    currentVelocity: {
+      linear: new THREE.Vector3(),
+      angular: new THREE.Vector3(),
+      speed: 0,
+    },
+    releaseVelocity: {
+      linear: new THREE.Vector3(),
+      angular: new THREE.Vector3(),
+      speed: 0,
+    },
+  });
+  const suppressedInput = {
+    left: makeMutableSuppressedSide('left'),
+    right: makeMutableSuppressedSide('right'),
+    activeInputKind: 'none' as InputRigState['activeInputKind'],
+    dominantHand: 'right' as InputRigState['dominantHand'],
+  };
+
+  const copySuppressedSide = (
+    dst: ReturnType<typeof makeMutableSuppressedSide>,
+    src: InputRigState['left'],
+  ): void => {
+    dst.tracked = src.tracked;
+    dst.sourceKind = src.sourceKind;
+    const dg = dst.gesture;
+    const sg = src.gesture;
+    dg.tracked = sg.tracked;
+    dg.sourceKind = sg.sourceKind;
+    dg.wristPosition.copy(sg.wristPosition);
+    dg.wristQuaternion.copy(sg.wristQuaternion);
+    dg.palmNormal.copy(sg.palmNormal);
+    dg.aimOrigin.copy(sg.aimOrigin);
+    dg.aimDirection.copy(sg.aimDirection);
+    dg.pinchMidpoint.copy(sg.pinchMidpoint);
+    dg.thumbTip.copy(sg.thumbTip);
+    dg.indexTip.copy(sg.indexTip);
+    // Zero all trigger/grip/gesture activations and swing velocities so menus never fire weapons,
+    // while keeping pistolPoseActive so a held handgun stays visually seated in hand.
+    dg.pinchActive = false;
+    dg.pinchStrength = 0;
+    dg.fistActive = false;
+    dg.fistStrength = 0;
+    dg.pistolPoseActive = sg.pistolPoseActive;
+    dg.triggerCurl = 0;
+    dg.openPalmUp = false;
+    dg.thumbIndexSpanActive = false;
+    dg.thumbIndexSpanMeters = 0;
+    dst.currentVelocity.linear.set(0, 0, 0);
+    dst.currentVelocity.angular.set(0, 0, 0);
+    dst.currentVelocity.speed = 0;
+    dst.releaseVelocity.linear.set(0, 0, 0);
+    dst.releaseVelocity.angular.set(0, 0, 0);
+    dst.releaseVelocity.speed = 0;
+  };
+
+  const buildSuppressedInput = (src: InputRigState): InputRigState => {
+    suppressedInput.activeInputKind = src.activeInputKind;
+    suppressedInput.dominantHand = src.dominantHand;
+    copySuppressedSide(suppressedInput.left, src.left);
+    copySuppressedSide(suppressedInput.right, src.right);
+    return suppressedInput;
+  };
   const darkMagicContext: { -readonly [K in keyof DarkMagicStepContext]: DarkMagicStepContext[K] } =
     {
       enemies: [],
@@ -274,44 +361,46 @@ export function createWeaponManager(options: WeaponManagerOptions = {}): WeaponM
         ? arenaTransformer.transform(inputState, context.arenaWorldMatrix)
         : inputState;
 
+      const activeInput = menuOpen ? buildSuppressedInput(localInput) : localInput;
+
       let primaryEvents: readonly WeaponCombatEvent[] = EMPTY_WEAPON_EVENTS;
       lastDarkMagicEvents = EMPTY_DARK_MAGIC_EVENTS;
       const magicActive = activeBuildTool === 'none' && activeWeaponId === 'dark_magic';
       if (magicActive) {
-        lastDarkMagicEvents = stepDarkMagic(localInput, dt, context);
+        lastDarkMagicEvents = stepDarkMagic(activeInput, dt, context);
       } else if (darkMagic.frozenCount() > 0 || darkMagic.activeProjectileCount() > 0) {
         lastDarkMagicEvents = stepDarkMagic(idleRightInput, dt, context);
       }
       if (activeBuildTool !== 'none') {
-        primaryEvents = wallPlacer.step(activeBuildTool, localInput, dt, context);
+        primaryEvents = wallPlacer.step(activeBuildTool, activeInput, dt, context);
       } else {
         switch (activeWeaponId) {
           case 'bare_hands':
-            primaryEvents = bareHands.step(localInput, dt, context);
+            primaryEvents = bareHands.step(activeInput, dt, context);
             break;
           case 'spear':
-            primaryEvents = spear.step(localInput, dt, context);
+            primaryEvents = spear.step(activeInput, dt, context);
             break;
           case 'bow_arrow':
-            primaryEvents = bowArrow.step(localInput, dt, context);
+            primaryEvents = bowArrow.step(activeInput, dt, context);
             break;
           case 'handgun':
-            primaryEvents = handgun.step(localInput, dt, context);
+            primaryEvents = handgun.step(activeInput, dt, context);
             break;
           case 'machine_gun':
-            primaryEvents = machineGun.step(localInput, dt, context);
+            primaryEvents = machineGun.step(activeInput, dt, context);
             break;
           case 'sword':
-            primaryEvents = sword.step(localInput, dt, context);
+            primaryEvents = sword.step(activeInput, dt, context);
             break;
           case 'battle_axe':
-            primaryEvents = battleAxe.step(localInput, dt, context);
+            primaryEvents = battleAxe.step(activeInput, dt, context);
             break;
           case 'shotgun':
-            primaryEvents = shotgun.step(localInput, dt, context);
+            primaryEvents = shotgun.step(activeInput, dt, context);
             break;
           case 'grenade':
-            primaryEvents = grenade.step(localInput, dt, context);
+            primaryEvents = grenade.step(activeInput, dt, context);
             break;
           case 'dark_magic':
             break;

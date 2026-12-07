@@ -782,6 +782,27 @@ export function createCombatEngine(config: CombatEngineConfig = {}): CombatEngin
 
     const effectiveDamage = Math.round(rawDamage * critMultiplier * 100) / 100;
     const impulseMag = Math.hypot(input.impulse[0], input.impulse[1], input.impulse[2]);
+    const isFirearm =
+      input.weaponId === 'handgun' ||
+      input.weaponId === 'machine_gun' ||
+      input.weaponId === 'shotgun';
+    const isLimbZone =
+      input.zone === 'left_arm' ||
+      input.zone === 'right_arm' ||
+      input.zone === 'left_leg' ||
+      input.zone === 'right_leg';
+    // Firearms hitting only a limb still sever cleanly (full severScore + sever impulse) without
+    // flinging the living enemy body across the battlefield.
+    const bodyImpulseScale = isFirearm && isLimbZone ? 0.18 : 1;
+    const bodyImpulse: readonly [number, number, number] =
+      bodyImpulseScale === 1
+        ? input.impulse
+        : [
+            input.impulse[0] * bodyImpulseScale,
+            input.impulse[1] * bodyImpulseScale,
+            input.impulse[2] * bodyImpulseScale,
+          ];
+    const bodyImpulseMag = impulseMag * bodyImpulseScale;
     const severScore = effectiveDamage * severMultiplier + impulseMag * 2;
 
     const limbDamage = getLimbSeverDamage(enemy.id);
@@ -798,9 +819,10 @@ export function createCombatEngine(config: CombatEngineConfig = {}): CombatEngin
     } else {
       const severZone: SeverZone = input.zone;
       limbDamage[severZone] += severScore;
+      const fatalHeadshot = severZone === 'head' && enemy.hp - effectiveDamage <= 0;
       if (
         !enemy.severedZones.includes(severZone) &&
-        limbDamage[severZone] >= spec.severThresholds[severZone]
+        (fatalHeadshot || limbDamage[severZone] >= spec.severThresholds[severZone])
       ) {
         newlySevered.push(severZone);
       }
@@ -825,7 +847,7 @@ export function createCombatEngine(config: CombatEngineConfig = {}): CombatEngin
         x: enemy.x,
         y: enemy.y,
         z: enemy.z,
-        impulse: input.impulse,
+        impulse: bodyImpulse,
       },
       localBatch,
     );
@@ -888,13 +910,13 @@ export function createCombatEngine(config: CombatEngineConfig = {}): CombatEngin
           x: enemy.x,
           y: enemy.y,
           z: enemy.z,
-          impulse: input.impulse,
+          impulse: bodyImpulse,
         },
         localBatch,
       );
     } else {
       enemy.hitFlashSec = 0.15;
-      if (impulseMag >= STUN_IMPULSE_THRESHOLD && enemy.state !== 'grabbed') {
+      if (bodyImpulseMag >= STUN_IMPULSE_THRESHOLD && enemy.state !== 'grabbed') {
         enemy.state = 'ragdoll_stunned';
         enemy.stunnedRemainingSec = Math.max(enemy.stunnedRemainingSec, 0.75);
       }

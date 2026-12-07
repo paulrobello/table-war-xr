@@ -328,7 +328,10 @@ export function createBareHandsController(): BareHandsController {
               quaternion: [q.x, q.y, q.z, q.w],
             });
           }
-        } else if (grabPoseActive && frame.currentVelocity.speed < spec.fistSmashSpeedThreshold) {
+        } else if (
+          grabPoseActive &&
+          (gesture.pinchActive || frame.currentVelocity.speed < spec.fistSmashSpeedThreshold)
+        ) {
           resolveGrabPoint(frame, scratchGrabPos);
           let candidate = findNearestGrabbableEnemy(
             scratchGrabPos.x,
@@ -360,11 +363,12 @@ export function createBareHandsController(): BareHandsController {
           }
         }
 
-        // Fist Smash & open-hand swat: when NOT holding an enemy and hand speed >= threshold, off cooldown.
+        // Fist Smash & open-hand swat: when NOT holding an enemy, NOT pinching to grab, and hand speed >= threshold.
         if (
           slot.heldEnemyId === null &&
           !grabbedThisFrame &&
           tracked &&
+          !gesture.pinchActive &&
           slot.smashCooldownSec <= 0 &&
           frame.currentVelocity.speed >= spec.fistSmashSpeedThreshold
         ) {

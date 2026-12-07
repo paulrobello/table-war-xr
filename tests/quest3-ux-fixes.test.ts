@@ -501,5 +501,18 @@ describe('Quest 3 playtest UX fixes (F1-F11)', () => {
     });
     const smashEvents = bareHands.step(smashInput, 1 / 60, { enemies: [enemy] });
     expect(smashEvents.some((e) => e.type === 'hit' && e.enemyId === 'enemy-1')).toBe(true);
+
+    // Fast pinch reach-down must grab the enemy instead of accidentally fist-smashing them
+    const grabHands = createBareHandsController();
+    const fastPinch = makeMinimalInput({
+      fistActive: false,
+      pinchActive: true,
+      pos: new THREE.Vector3(0, 0.06, 0),
+      speed: 4.0,
+      sourceKind: 'hand',
+    });
+    const grabEvents = grabHands.step(fastPinch, 1 / 60, { enemies: [enemy] });
+    expect(grabEvents.some((e) => e.type === 'grab_start' && e.enemyId === 'enemy-1')).toBe(true);
+    expect(grabEvents.some((e) => e.type === 'hit')).toBe(false);
   });
 });

@@ -1624,15 +1624,22 @@ try {
       });
       await api.frames(2);
       const rgFire = app.inputRig.state.right.gesture;
+      const hgFireMuzzleW = app.weaponManager.handgun.state.aimActive
+        ? arenaToWorld(
+            app.weaponManager.handgun.state.muzzleOrigin.x,
+            app.weaponManager.handgun.state.muzzleOrigin.y,
+            app.weaponManager.handgun.state.muzzleOrigin.z,
+          )
+        : rgFire.aimOrigin;
       const firePistolAim = {
         x: rgFire.aimDirection.x,
         y: rgFire.aimDirection.y,
         z: rgFire.aimDirection.z,
       };
       const fireMuzzleOffset = {
-        x: rgFire.aimOrigin.x - hgCalPos.x,
-        y: rgFire.aimOrigin.y - hgCalPos.y,
-        z: rgFire.aimOrigin.z - hgCalPos.z,
+        x: hgFireMuzzleW.x - hgCalPos.x,
+        y: hgFireMuzzleW.y - hgCalPos.y,
+        z: hgFireMuzzleW.z - hgCalPos.z,
       };
 
       api.setHandPose({
@@ -1644,15 +1651,22 @@ try {
       });
       await api.frames(2);
       const rg = app.inputRig.state.right.gesture;
+      const hgRestMuzzleW = app.weaponManager.handgun.state.aimActive
+        ? arenaToWorld(
+            app.weaponManager.handgun.state.muzzleOrigin.x,
+            app.weaponManager.handgun.state.muzzleOrigin.y,
+            app.weaponManager.handgun.state.muzzleOrigin.z,
+          )
+        : rg.aimOrigin;
       const basePistolAim = {
         x: rg.aimDirection.x,
         y: rg.aimDirection.y,
         z: rg.aimDirection.z,
       };
       const baseMuzzleOffset = {
-        x: rg.aimOrigin.x - hgCalPos.x,
-        y: rg.aimOrigin.y - hgCalPos.y,
-        z: rg.aimOrigin.z - hgCalPos.z,
+        x: hgRestMuzzleW.x - hgCalPos.x,
+        y: hgRestMuzzleW.y - hgCalPos.y,
+        z: hgRestMuzzleW.z - hgCalPos.z,
       };
 
       const anyHgAlive = ensureLiveEnemy();

@@ -90,10 +90,8 @@ export function formatPlacementStatusText(state: PlacementGuideState): string {
     const dStr =
       state.tableDistanceMeters !== undefined ? `D ${state.tableDistanceMeters.toFixed(2)} m` : '';
     const metrics = [hStr, dStr].filter(Boolean).join(' · ');
-    const prefix = metrics ? `VR Table (${metrics})` : 'VR Table';
-    return inputKind === 'hand'
-      ? `${prefix} · Pinch-drag to move, or tap Confirm`
-      : `${prefix} · Grab/Sticks to move, Trigger to confirm`;
+    const prefix = metrics ? `VR Table · ${metrics}` : 'VR Table';
+    return inputKind === 'hand' ? `${prefix} · Pinch-drag to move` : `${prefix} · Grab/Stick move`;
   }
   if (preview.statusMessage) {
     return preview.statusMessage;
@@ -157,7 +155,7 @@ export function createPlacementGuide(options: PlacementGuideOptions = {}): Place
   const rowHeight = 0.056;
   const rowGap = 0.012;
   const cellGap = 0.014;
-  const renderOrder = options.renderOrder ?? OVERLAY_RENDER_ORDER + 10;
+  const renderOrder = options.renderOrder ?? OVERLAY_RENDER_ORDER + 15;
 
   const root = new THREE.Group();
   root.name = 'table-war-placement-guide';
@@ -233,7 +231,7 @@ export function createPlacementGuide(options: PlacementGuideOptions = {}): Place
       },
       {
         id: 'dist_closer',
-        label: 'Closer',
+        label: 'Closer -',
         weight: 1,
         backplate: true,
         onSelect: () => {
@@ -242,7 +240,7 @@ export function createPlacementGuide(options: PlacementGuideOptions = {}): Place
       },
       {
         id: 'dist_further',
-        label: 'Further',
+        label: 'Further +',
         weight: 1,
         backplate: true,
         onSelect: () => {
@@ -294,7 +292,7 @@ export function createPlacementGuide(options: PlacementGuideOptions = {}): Place
   root.add(trim, backdrop);
 
   const textBatch = new PlacementTextBatch();
-  textBatch.renderOrder = renderOrder + 1;
+  textBatch.renderOrder = renderOrder + 3;
   root.add(textBatch);
 
   const trackedTexts = new Map<Text, number>();
@@ -338,8 +336,21 @@ export function createPlacementGuide(options: PlacementGuideOptions = {}): Place
     if (!disposed) syncTextBatchMatrices();
   };
 
+  const enforceTextBatchOverlayMaterial = (): void => {
+    const mat = textBatch.material;
+    const mats = Array.isArray(mat) ? mat : mat ? [mat] : [];
+    for (let i = 0; i < mats.length; i += 1) {
+      const m = mats[i];
+      if (m) {
+        m.depthTest = false;
+        m.depthWrite = false;
+      }
+    }
+  };
+
   const onBatchSynced = (): void => {
     if (disposed) return;
+    enforceTextBatchOverlayMaterial();
     for (const text of trackedTexts.keys()) {
       if (text.textRenderInfo && text.layers) {
         text.layers.set(HIDDEN_TEXT_LAYER);
@@ -380,18 +391,27 @@ export function createPlacementGuide(options: PlacementGuideOptions = {}): Place
     }
   };
 
+  const quickConfirmCell = panel.root.getObjectByName(`${panelName}-quick_confirm`);
+  const quickConfirmMrX = quickConfirmCell?.position.x ?? 0;
+
   registerTextMembers();
   setCellVisible('reset_corners', false);
   setCellVisible('dist_closer', false);
   setCellVisible('dist_further', false);
   const stopKeepAbove = keepAbove(root, renderOrder);
-  root.traverse((node) => {
+  trim.renderOrder = renderOrder;
+  backdrop.renderOrder = renderOrder + 1;
+  textBatch.renderOrder = renderOrder + 3;
+  panel.root.traverse((node) => {
     if ((node as THREE.Mesh).isMesh) {
+      const isLabelText = node.parent?.userData.labelTextObject === node;
+      node.renderOrder = isLabelText ? renderOrder + 3 : renderOrder + 2;
       const mat = (node as THREE.Mesh).material;
       const mats = Array.isArray(mat) ? mat : mat ? [mat] : [];
       for (let i = 0; i < mats.length; i += 1) {
         const m = mats[i];
         if (m) {
+          m.transparent = true;
           m.depthTest = false;
           m.depthWrite = false;
         }
@@ -456,6 +476,9 @@ export function createPlacementGuide(options: PlacementGuideOptions = {}): Place
         lastDistVisible = nextDistVisible;
         setCellVisible('dist_closer', nextDistVisible);
         setCellVisible('dist_further', nextDistVisible);
+        if (quickConfirmCell) {
+          quickConfirmCell.position.x = mode === 'vr' ? 0 : quickConfirmMrX;
+        }
         changed = true;
       }
       if (changed) {

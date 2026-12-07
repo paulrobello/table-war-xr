@@ -289,6 +289,8 @@ export function createHudPanel(options: HudPanelOptions = {}): HudPanel {
   const barBgGeo = new THREE.PlaneGeometry(barWidth, barHeight);
   const barBgMat = new THREE.MeshBasicMaterial({
     color: 0x241a24,
+    transparent: true,
+    opacity: 0.96,
     depthTest: false,
     depthWrite: false,
   });
@@ -299,6 +301,8 @@ export function createHudPanel(options: HudPanelOptions = {}): HudPanel {
   const barFillGeo = new THREE.PlaneGeometry(barWidth, barHeight - 0.004);
   const barFillMat = new THREE.MeshBasicMaterial({
     color: hpBarColorHex(stats.keepHp / stats.keepMaxHp),
+    transparent: true,
+    opacity: 0.98,
     depthTest: false,
     depthWrite: false,
   });
@@ -312,7 +316,7 @@ export function createHudPanel(options: HudPanelOptions = {}): HudPanel {
   root.add(barGroup);
 
   const textBatch = new HudTextBatch();
-  textBatch.renderOrder = renderOrder + 1;
+  textBatch.renderOrder = renderOrder + 4;
   root.add(textBatch);
 
   const trackedTexts = new Map<Text, number>();
@@ -356,8 +360,21 @@ export function createHudPanel(options: HudPanelOptions = {}): HudPanel {
     }
   };
 
+  const enforceTextBatchOverlayMaterial = (): void => {
+    const mat = textBatch.material;
+    const mats = Array.isArray(mat) ? mat : mat ? [mat] : [];
+    for (let i = 0; i < mats.length; i += 1) {
+      const m = mats[i];
+      if (m) {
+        m.depthTest = false;
+        m.depthWrite = false;
+      }
+    }
+  };
+
   const onBatchSynced = (): void => {
     if (disposed) return;
+    enforceTextBatchOverlayMaterial();
     for (const text of trackedTexts.keys()) {
       if (text.textRenderInfo && text.layers) {
         text.layers.set(HIDDEN_TEXT_LAYER);
@@ -421,19 +438,30 @@ export function createHudPanel(options: HudPanelOptions = {}): HudPanel {
   updateReloadVisibility();
   updateDefineTableVisibility();
   const stopKeepAbove = keepAbove(root, renderOrder);
-  root.traverse((node) => {
-    if ((node as THREE.Mesh).isMesh) {
-      const mat = (node as THREE.Mesh).material;
-      const mats = Array.isArray(mat) ? mat : mat ? [mat] : [];
-      for (let i = 0; i < mats.length; i += 1) {
-        const m = mats[i];
-        if (m) {
-          m.depthTest = false;
-          m.depthWrite = false;
+  const applyTieredOverlayOrder = (): void => {
+    trim.renderOrder = renderOrder;
+    backdrop.renderOrder = renderOrder + 1;
+    barBg.renderOrder = renderOrder + 2;
+    barFill.renderOrder = renderOrder + 3;
+    textBatch.renderOrder = renderOrder + 4;
+    panel.root.traverse((node) => {
+      if ((node as THREE.Mesh).isMesh) {
+        const isLabelText = node.parent?.userData.labelTextObject === node;
+        node.renderOrder = isLabelText ? renderOrder + 4 : renderOrder + 2;
+        const mat = (node as THREE.Mesh).material;
+        const mats = Array.isArray(mat) ? mat : mat ? [mat] : [];
+        for (let i = 0; i < mats.length; i += 1) {
+          const m = mats[i];
+          if (m) {
+            m.transparent = true;
+            m.depthTest = false;
+            m.depthWrite = false;
+          }
         }
       }
-    }
-  });
+    });
+  };
+  applyTieredOverlayOrder();
   syncTextBatchMatrices();
 
   return {

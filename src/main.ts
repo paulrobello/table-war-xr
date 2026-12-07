@@ -3264,6 +3264,9 @@ export function bootTableWarApp(
 
   const unsubRestartRun = actionBus.subscribeType('restart_run', () => {
     if (!sessionManager.presenting) return;
+    if (!fsm.canTransition('prep') && fsm.canTransition('game_over')) {
+      fsm.transition('game_over');
+    }
     if (fsm.canTransition('prep')) {
       fsm.transition('prep');
     }
@@ -3274,6 +3277,9 @@ export function bootTableWarApp(
     practiceModeActive = action.enabled ?? !practiceModeActive;
     warChestMenu?.setPracticeMode(practiceModeActive);
     if (!sessionManager.presenting) return;
+    if (!fsm.canTransition('prep') && fsm.canTransition('game_over')) {
+      fsm.transition('game_over');
+    }
     if (fsm.canTransition('prep')) {
       fsm.transition('prep');
     }
@@ -3422,7 +3428,7 @@ export function bootTableWarApp(
           if (!placementGuidePosed) {
             positionPlacementGuide();
           }
-          placementGuide.setVisible(true);
+          placementGuide.setVisible(!(warChestMenu?.isOpen ?? false));
           placementGuide.setState({
             mode: 'mr',
             preview: arenaManager.calibrationPreview,
@@ -3554,7 +3560,7 @@ export function bootTableWarApp(
           if (!placementGuidePosed) {
             positionPlacementGuide();
           }
-          placementGuide.setVisible(true);
+          placementGuide.setVisible(!(warChestMenu?.isOpen ?? false));
           placementGuide.setState({
             mode: 'vr',
             preview: arenaManager.calibrationPreview,
@@ -3591,7 +3597,22 @@ export function bootTableWarApp(
         arenaOcclusion.update(frame, referenceSpace, arenaManager.roomScan);
       }
       warChestMenu?.update(inputState, frame, referenceSpace, dt);
-      weaponManager.setMenuOpen(warChestMenu?.isOpen ?? false);
+      const menuOpenNow = warChestMenu?.isOpen ?? false;
+      weaponManager.setMenuOpen(menuOpenNow);
+      if (arenaManager.mode === 'vr') {
+        const domSide = inputState.dominantHand;
+        const offSide = domSide === 'right' ? 'left' : 'right';
+        const heldWeapon = weaponManager.activeWeaponId;
+        const hideDomHandForWeapon =
+          !menuOpenNow &&
+          fsm.phase !== 'place_base' &&
+          weaponManager.activeBuildTool === 'none' &&
+          heldWeapon !== 'bare_hands' &&
+          heldWeapon !== 'bow_arrow' &&
+          heldWeapon !== 'dark_magic';
+        inputRig.setHiddenHandVisual(domSide, hideDomHandForWeapon);
+        inputRig.setHiddenHandVisual(offSide, false);
+      }
 
       // Non-dominant pinch exits wall/defense build mode cleanly back to the equipped weapon.
       if (weaponManager.activeBuildTool !== 'none') {
@@ -3635,9 +3656,15 @@ export function bootTableWarApp(
             );
           }
         } else if (arenaManager.mode === 'vr') {
-          const vrSpec = arenaManager.spec;
-          onPlacementConfirmed(vrSpec);
-          for (const resolve of resolvers) resolve(vrSpec);
+          void arenaManager.confirmPlacement(frame, referenceSpace).then(
+            (vrSpec) => {
+              onPlacementConfirmed(vrSpec);
+              for (const resolve of resolvers) resolve(vrSpec);
+            },
+            () => {
+              for (const resolve of resolvers) resolve(null);
+            },
+          );
         } else {
           for (const resolve of resolvers) resolve(null);
         }

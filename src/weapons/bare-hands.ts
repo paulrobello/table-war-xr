@@ -288,7 +288,9 @@ export function createBareHandsController(): BareHandsController {
         }
 
         const tracked = frame.tracked && gesture.tracked;
-        const grabPoseActive = tracked && (gesture.pinchActive || gesture.fistActive);
+        const grabPoseActive =
+          tracked &&
+          (gesture.pinchActive || (frame.sourceKind === 'controller' && gesture.fistActive));
         const grabRisingEdge = !slot.prevGrabGestureActive && grabPoseActive;
 
         if (tracked) {

@@ -7,6 +7,7 @@ import { createRagdollPool, SEVERABLE_JOINT_NAMES } from '../src/physics/ragdoll
 import { initRapier, TableWarPhysicsWorld } from '../src/physics/rapier-world.ts';
 import { createBlockoutRenderer } from '../src/render/blockouts.ts';
 import { createCombatEngine } from '../src/sim/combat-engine.ts';
+import { createBareHandsController } from '../src/weapons/bare-hands.ts';
 import { resolveWeaponUpVector } from '../src/weapons/types.ts';
 import { createWeaponManager } from '../src/weapons/weapon-manager.ts';
 import { createHudPanel } from '../src/xr/hud-panel.ts';
@@ -402,5 +403,103 @@ describe('Quest 3 playtest UX fixes (F1-F11)', () => {
     expect(guide.pressControl('placement-guide-snap_floor')).toBe(true);
     expect(onFloor).toHaveBeenCalledTimes(1);
     guide.dispose();
+  });
+
+  it('keeps promoted VR table free of blockout legs, clears climb edges on floor, and tiers overlay renderOrder', async () => {
+    const scene = new THREE.Scene();
+    const manager = createArenaManager(scene);
+    await manager.enterMode('vr', null, { position: new THREE.Vector3(0, 1.5, 0), yaw: 0 });
+
+    const vt = manager.arenaRoot.getObjectByName('virtual-war-table');
+    expect(vt).toBeTruthy();
+    const fakePromoted = new THREE.Group();
+    fakePromoted.name = 'promoted-vr-table';
+    vt?.add(fakePromoted);
+
+    // Nudging height keeps promoted table visible and never re-exposes blockout legs
+    manager.nudgeTablePose(0.1, -0.08, 0);
+    expect(fakePromoted.visible).toBe(true);
+    expect(manager.arenaRoot.getObjectByName('virtual-table-leg-0')?.visible).toBe(false);
+    expect(manager.spec?.elevated).toBe(true);
+    expect(manager.spec?.climbEdges.length).toBeGreaterThan(0);
+
+    // Snapping to floor hides promoted table legs, clears elevated & climbEdges, and shows flush floor slab
+    manager.snapToFloor();
+    expect(fakePromoted.visible).toBe(false);
+    expect(manager.arenaRoot.getObjectByName('virtual-table-leg-0')?.visible).toBe(false);
+    expect(manager.arenaRoot.getObjectByName('virtual-table-slab')?.visible).toBe(true);
+    expect(manager.spec?.elevated).toBe(false);
+    expect(manager.spec?.elevationAboveFloor).toBeCloseTo(0, 4);
+    expect(manager.spec?.climbEdges).toHaveLength(0);
+    manager.dispose();
+
+    // Spatial UI panels must strictly tier trim < backdrop < cell backplate < text
+    const hud = createHudPanel();
+    const hudTrim = hud.root.getObjectByName('hud-trim') as THREE.Mesh;
+    const hudBackdrop = hud.root.getObjectByName('hud-backdrop') as THREE.Mesh;
+    const hudCell = hud.panel.root.getObjectByName('hud-restart_match') as THREE.Mesh;
+    expect(hudTrim.renderOrder).toBeLessThan(hudBackdrop.renderOrder);
+    expect(hudBackdrop.renderOrder).toBeLessThan(hudCell.renderOrder);
+    expect(hudCell.renderOrder).toBeLessThan(hud.textBatch.renderOrder);
+    hud.dispose();
+
+    const guide = createPlacementGuide();
+    const gTrim = guide.root.getObjectByName('placement-guide-trim') as THREE.Mesh;
+    const gBackdrop = guide.root.getObjectByName('placement-guide-backdrop') as THREE.Mesh;
+    const gCell = guide.panel.root.getObjectByName('placement-guide-snap_floor') as THREE.Mesh;
+    expect(gTrim.renderOrder).toBeLessThan(gBackdrop.renderOrder);
+    expect(gBackdrop.renderOrder).toBeLessThan(gCell.renderOrder);
+    expect(gTrim.renderOrder).toBeGreaterThan(hudCell.renderOrder);
+    guide.dispose();
+
+    const bus = createActionBus();
+    const rig = createInputRig({ mountVisuals: false });
+    const chest = createWarChestMenu({ actionBus: bus, inputRig: rig });
+    const cBackdrop = chest.root.getObjectByName('war-chest-backdrop') as THREE.Mesh;
+    const cCell = chest.root.getObjectByName('war-chest-close') as THREE.Mesh;
+    expect(cBackdrop).toBeTruthy();
+    expect(cCell).toBeTruthy();
+    expect(cBackdrop.renderOrder).toBeGreaterThan(gCell.renderOrder);
+    expect(cCell.renderOrder).toBeGreaterThan(cBackdrop.renderOrder);
+    chest.dispose();
+    rig.dispose();
+  });
+
+  it('prevents optical-hand fist windup from grabbing enemies so fist-smash lands cleanly', () => {
+    const bareHands = createBareHandsController();
+    const enemy = {
+      id: 'enemy-1',
+      archetype: 'goblin_raider' as const,
+      x: 0,
+      y: 0,
+      z: 0,
+      yawRadians: 0,
+      hp: 30,
+      maxHp: 30,
+      state: 'marching' as const,
+    };
+
+    // Slow fist windup above enemy must NOT grab them
+    const windupInput = makeMinimalInput({
+      fistActive: true,
+      pinchActive: false,
+      pos: new THREE.Vector3(0, 0.12, 0),
+      speed: 0.3,
+      sourceKind: 'hand',
+    });
+    const windupEvents = bareHands.step(windupInput, 1 / 60, { enemies: [enemy] });
+    expect(windupEvents.some((e) => e.type === 'grab_start')).toBe(false);
+    expect(bareHands.isHoldingEnemy('right')).toBe(false);
+
+    // Fast downward fist strike must smash the enemy
+    const smashInput = makeMinimalInput({
+      fistActive: true,
+      pinchActive: false,
+      pos: new THREE.Vector3(0, 0.04, 0),
+      speed: 3.5,
+      sourceKind: 'hand',
+    });
+    const smashEvents = bareHands.step(smashInput, 1 / 60, { enemies: [enemy] });
+    expect(smashEvents.some((e) => e.type === 'hit' && e.enemyId === 'enemy-1')).toBe(true);
   });
 });

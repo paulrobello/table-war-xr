@@ -65,6 +65,7 @@ export interface InputRig {
   setDominantHand(handedness: Handedness): void;
   setCamera(camera: THREE.Object3D | null): void;
   setMode(mode: 'mr' | 'vr' | null): void;
+  setHiddenHandVisual(handedness: Handedness, hidden: boolean): void;
   pulse(handedness: Handedness, preset: HapticPreset): boolean;
   getInputSource(handedness: Handedness): XRInputSource | null;
   getHandVisual(handedness: Handedness): StandardHand | null;
@@ -333,6 +334,7 @@ export function createInputRig(options: InputRigOptions = {}): InputRig {
 
   let lastTimeSeconds: number | null = null;
   let activeXrMode: 'mr' | 'vr' | null = null;
+  const hiddenHandVisuals: Record<Handedness, boolean> = { left: false, right: false };
   let disposed = false;
 
   const batchForVisual = (hand: XRHand): VisualJointBatch => {
@@ -448,9 +450,20 @@ export function createInputRig(options: InputRigOptions = {}): InputRig {
 
     setMode(mode) {
       activeXrMode = mode;
-      if (mode === 'mr') {
+      if (mode === 'mr' || mode === null) {
         visuals.left?.hide();
         visuals.right?.hide();
+      }
+      if (mode === null) {
+        hiddenHandVisuals.left = false;
+        hiddenHandVisuals.right = false;
+      }
+    },
+
+    setHiddenHandVisual(handedness, hidden) {
+      hiddenHandVisuals[handedness] = hidden;
+      if (hidden) {
+        visuals[handedness]?.hide();
       }
     },
 
@@ -589,9 +602,9 @@ export function createInputRig(options: InputRigOptions = {}): InputRig {
 
         const visual = visuals[side];
         if (visual) {
-          if (activeXrMode === 'mr') {
-            // In MR passthrough, real hands and Touch controllers are visible directly; hide the
-            // virtual StandardHand mesh so it never clips through controllers or real hands.
+          if (activeXrMode === 'mr' || hiddenHandVisuals[side]) {
+            // In MR passthrough, real hands and Touch controllers are visible directly; in VR,
+            // suppress the open glove mesh while that hand holds a physical weapon model.
             visual.hide();
           } else if (nextKind === 'hand' && chosenSource.hand) {
             syncSyntheticHand(chosenSource.hand, frame, referenceSpace, side);

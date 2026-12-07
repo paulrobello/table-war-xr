@@ -459,7 +459,7 @@ ${shader.fragmentShader.replace(
     float pulse = 0.65 + 0.35 * sin(uKeepTime * 3.2 + veinNoise * 12.0);
     diffuseColor.rgb *= 1.0 - crack * 0.55 - uKeepDamage * 0.18;
     totalEmissiveRadiance += vec3(1.0, 0.55, 0.16) * crack * pulse * (0.8 + uKeepDamage * 1.6);
-    totalEmissiveRadiance += vec3(1.0, 0.32, 0.16) * uKeepFlash * 0.9;
+    totalEmissiveRadiance += vec3(0.45, 0.09, 0.04) * uKeepFlash * 0.45;
   }`,
 )}`;
   };

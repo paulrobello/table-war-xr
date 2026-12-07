@@ -325,12 +325,12 @@ export function createVrWarRoomEnvironment(
       const tone = hash01(seed) > 0.82 ? 0x4f554f : 0x5a5f66;
       paint(geo, tone, 0.28, seed);
       stoneParts.push(
-        placed(geo, -half + tile * (ix + 0.5), 0.0, -half + tile * (iz + 0.5), 0, 0, 0),
+        placed(geo, -half + tile * (ix + 0.5), -0.014, -half + tile * (iz + 0.5), 0, 0, 0),
       );
     }
   }
   const grout = paint(new THREE.PlaneGeometry(half * 2, half * 2), 0x24262b);
-  stoneParts.push(placed(grout, 0, -0.008, 0, -Math.PI / 2));
+  stoneParts.push(placed(grout, 0, -0.022, 0, -Math.PI / 2));
 
   const wallSpecs: Array<[number, number, number, number]> = [
     [0, -half, half * 2, 0.3],
@@ -383,10 +383,10 @@ export function createVrWarRoomEnvironment(
       0,
     ),
   );
-  const dais = paint(new THREE.CylinderGeometry(1.7, 1.9, 0.06, 20), 0x3c3a47, 0.04, 77);
-  stoneParts.push(placed(dais, 0, 0.03, -0.6));
-  const daisInlay = paint(new THREE.TorusGeometry(1.45, 0.02, 4, 32), 0xb58942, 0, 78);
-  stoneParts.push(placed(daisInlay, 0, 0.062, -0.6, -Math.PI / 2));
+  const dais = paint(new THREE.CylinderGeometry(1.7, 1.9, 0.012, 20), 0x3c3a47, 0.04, 77);
+  stoneParts.push(placed(dais, 0, -0.008, -0.6));
+  const daisInlay = paint(new THREE.TorusGeometry(1.45, 0.012, 4, 32), 0xb58942, 0, 78);
+  stoneParts.push(placed(daisInlay, 0, -0.002, -0.6, -Math.PI / 2));
 
   const stoneGeo = mergeOwned(stoneParts);
   const stoneMesh = new THREE.Mesh(stoneGeo, kit.stone);

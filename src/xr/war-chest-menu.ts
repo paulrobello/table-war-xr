@@ -750,16 +750,89 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
   settingsPanel.root.visible = false;
   panelGroup.add(settingsPanel.root);
 
-  const panelBaseOrder = options.renderOrder ?? OVERLAY_RENDER_ORDER;
+  const panelBaseOrder = (options.renderOrder ?? OVERLAY_RENDER_ORDER) + 30;
+  const createPanelBackdrop = (
+    namePrefix: string,
+    panelWidth: number,
+  ): {
+    readonly group: THREE.Group;
+    readonly trim: THREE.Mesh;
+    readonly backdrop: THREE.Mesh;
+    syncHeight(height: number): void;
+    dispose(): void;
+  } => {
+    const group = new THREE.Group();
+    group.name = `${namePrefix}-frame`;
+    const padX = 0.024;
+    const padY = 0.022;
+    const w = panelWidth + padX * 2;
+    const trimGeo = new THREE.PlaneGeometry(1, 1);
+    const trimMat = new THREE.MeshBasicMaterial({
+      color: 0xb88b3a,
+      transparent: true,
+      opacity: 0.85,
+      depthTest: false,
+      depthWrite: false,
+    });
+    const trim = new THREE.Mesh(trimGeo, trimMat);
+    trim.name = `${namePrefix}-trim`;
+    trim.renderOrder = panelBaseOrder;
+    trim.raycast = () => undefined;
+
+    const backdropGeo = new THREE.PlaneGeometry(1, 1);
+    const backdropMat = new THREE.MeshBasicMaterial({
+      color: 0x120e16,
+      transparent: true,
+      opacity: 0.94,
+      depthTest: false,
+      depthWrite: false,
+    });
+    const backdrop = new THREE.Mesh(backdropGeo, backdropMat);
+    backdrop.name = `${namePrefix}-backdrop`;
+    backdrop.renderOrder = panelBaseOrder + 1;
+    backdrop.raycast = () => undefined;
+
+    group.add(trim, backdrop);
+
+    const syncHeight = (height: number): void => {
+      const h = Math.max(0.12, height) + padY * 2;
+      trim.scale.set(w + 0.008, h + 0.008, 1);
+      trim.position.set(0, -height / 2, -0.006);
+      backdrop.scale.set(w, h, 1);
+      backdrop.position.set(0, -height / 2, -0.005);
+    };
+    return {
+      group,
+      trim,
+      backdrop,
+      syncHeight,
+      dispose() {
+        trimGeo.dispose();
+        trimMat.dispose();
+        backdropGeo.dispose();
+        backdropMat.dispose();
+      },
+    };
+  };
+
+  const mainFrame = createPanelBackdrop('war-chest', 0.48);
+  panelGroup.add(mainFrame.group);
+  const settingsFrame = createPanelBackdrop('war-chest-settings', 0.46);
+  settingsFrame.group.position.set(0.5, 0, 0);
+  settingsFrame.group.visible = false;
+  panelGroup.add(settingsFrame.group);
+
   const applyOverlayMaterials = (target: THREE.Object3D, order: number): void => {
     target.traverse((node) => {
       if ((node as THREE.Mesh).isMesh || (node as THREE.Line).isLine) {
-        node.renderOrder = Math.max(node.renderOrder, order);
+        const isLabelText = node.parent?.userData.labelTextObject === node;
+        node.renderOrder = isLabelText ? order + 3 : order + 2;
         const mat = (node as THREE.Mesh).material;
         const mats = Array.isArray(mat) ? mat : mat ? [mat] : [];
         for (let i = 0; i < mats.length; i += 1) {
           const m = mats[i];
-          if (m && (m.depthTest !== false || m.depthWrite !== false)) {
+          if (m) {
+            m.transparent = true;
             m.depthTest = false;
             m.depthWrite = false;
           }
@@ -771,7 +844,9 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
   const refreshPanel = (): void => {
     if (disposed) return;
     panel.setRows(buildBranchRows());
+    mainFrame.syncHeight(panel.height);
     applyOverlayMaterials(panel.root, panelBaseOrder);
+    settingsFrame.group.visible = isSettingsOpen;
     radialItems = buildRadialItems();
   };
 
@@ -784,9 +859,14 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
   const refreshSettingsPanel = (): void => {
     if (disposed) return;
     settingsPanel.setRows(buildSettingsRows());
+    settingsFrame.syncHeight(settingsPanel.height);
+    settingsFrame.group.visible = isSettingsOpen;
     applyOverlayMaterials(settingsPanel.root, panelBaseOrder);
   };
-  applyOverlayMaterials(panelGroup, panelBaseOrder);
+  mainFrame.syncHeight(panel.height);
+  settingsFrame.syncHeight(settingsPanel.height);
+  applyOverlayMaterials(panel.root, panelBaseOrder);
+  applyOverlayMaterials(settingsPanel.root, panelBaseOrder);
 
   // Page changes reset the wheel and re-open it next update via pendingRadialReopenSource,
   // which primes the toolkit clock so requestOpen() is not dropped once uptime exceeds 1s.
@@ -949,12 +1029,12 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
     scratchViewerEuler.setFromQuaternion(scratchViewerQuat, 'YXZ');
     const yaw = scratchViewerEuler.y;
     scratchPanelForward.set(-Math.sin(yaw), 0, -Math.cos(yaw));
-    // Place the panel comfortably 0.72 m in front of the player, shifted slightly left when Settings is open.
-    const dist = 0.72;
-    const xOffset = isSettingsOpen ? -0.24 : 0;
+    // Place the panel comfortably in front of the player, stepping back slightly when Settings is open so both panels fit in view.
+    const dist = isSettingsOpen ? 0.88 : 0.72;
+    const xOffset = isSettingsOpen ? -0.25 : 0;
     panelGroup.position.set(
       scratchViewerPos.x + scratchPanelForward.x * dist + Math.cos(yaw) * xOffset,
-      scratchViewerPos.y + 0.14,
+      scratchViewerPos.y + 0.08,
       scratchViewerPos.z + scratchPanelForward.z * dist - Math.sin(yaw) * xOffset,
     );
     panelGroup.quaternion.setFromAxisAngle(scratchRayDir.set(0, 1, 0), yaw);
@@ -989,6 +1069,7 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
     panelGroup.visible = false;
     isSettingsOpen = false;
     settingsPanel.root.visible = false;
+    settingsFrame.group.visible = false;
     pendingRadialReopenSource = null;
     radialView = 'root';
     panelOverflow = false;
@@ -1455,7 +1536,8 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
         // Never show flat panels at the same time as the modal radial wheel so they cannot clip it.
         panelGroup.visible = isOpen && !radialMenu.isModal;
         if (panelGroup.visible) {
-          applyOverlayMaterials(panelGroup, panelBaseOrder);
+          applyOverlayMaterials(panel.root, panelBaseOrder);
+          applyOverlayMaterials(settingsPanel.root, panelBaseOrder);
           if (!wasPanelVisible && !hasExplicitPanelAnchor) {
             positionPanelInFrontOfViewer(frame, referenceSpace);
           }
@@ -1589,6 +1671,8 @@ export function createWarChestMenu(options: WarChestMenuOptions): WarChestMenu {
       disposeScalableLabel(watchButton);
       panel.dispose();
       settingsPanel.dispose();
+      mainFrame.dispose();
+      settingsFrame.dispose();
       rayLineGeo.dispose();
       rayLineMat.dispose();
       rayDotGeo.dispose();

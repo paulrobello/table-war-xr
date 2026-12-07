@@ -894,10 +894,34 @@ export function createArenaManager(
     const effectiveHeight = userAdjustedPose
       ? Math.max(0, basePosition.y - floorY)
       : spec.elevationAboveFloor;
-    const showLegs = effectiveHeight >= 0.08;
+    const isFloorMode = effectiveHeight < 0.12;
+    const promotedTable = virtualTableGroup.getObjectByName('promoted-vr-table');
+
+    if (promotedTable) {
+      promotedTable.visible = !isFloorMode;
+      if (!isFloorMode) {
+        tableTopMesh.visible = false;
+        tableRimMesh.visible = false;
+        for (let i = 0; i < 4; i += 1) {
+          tableLegs[i].visible = false;
+        }
+        virtualTableGroup.visible = true;
+        return;
+      }
+    }
+
+    const showLegs = !isFloorMode;
+    const slabThicknessScale = isFloorMode ? 0.32 : 1;
+    const slabHalfH = 0.03 * slabThicknessScale;
+    tableTopMesh.visible = true;
+    tableTopMesh.scale.set(Math.max(0.36, w - 0.02), slabThicknessScale, Math.max(0.36, d - 0.02));
+    tableTopMesh.position.set(0, -slabHalfH, 0);
+
+    tableRimMesh.visible = true;
+    tableRimMesh.scale.set(w, isFloorMode ? 0.45 : 1, d);
+    tableRimMesh.position.set(0, isFloorMode ? -0.007 : -0.015, 0);
+
     const legH = Math.max(0.05, effectiveHeight - 0.04);
-    tableTopMesh.scale.set(Math.max(0.36, w - 0.02), 1, Math.max(0.36, d - 0.02));
-    tableRimMesh.scale.set(w, 1, d);
     const legOffsetX = w * 0.5 - 0.08;
     const legOffsetZ = d * 0.5 - 0.08;
     const legCenterY = -0.04 - legH * 0.5;
@@ -913,6 +937,49 @@ export function createArenaManager(
       tableLegs[i].position.set(corners[i][0], legCenterY, corners[i][1]);
     }
     virtualTableGroup.visible = true;
+  }
+
+  function syncSpecElevation(floorY: number): void {
+    if (!currentSpec) return;
+    const elevation = Math.max(0, basePosition.y - floorY);
+    const elevated = elevation >= ELEVATED_THRESHOLD_METERS;
+    const poly = currentSpec.polygonXZ;
+    const climbEdges: ArenaSurfaceSpec['climbEdges'][number][] =
+      elevated && poly.length >= 3
+        ? poly.map((a, idx) => {
+            const b = poly[(idx + 1) % poly.length];
+            const dx = b.x - a.x;
+            const dz = b.z - a.z;
+            const length = Math.hypot(dx, dz) || 1;
+            const midX = (a.x + b.x) * 0.5;
+            const midZ = (a.z + b.z) * 0.5;
+            let nx = dz / length;
+            let nz = -dx / length;
+            if (midX * nx + midZ * nz < 0) {
+              nx = -nx;
+              nz = -nz;
+            }
+            return {
+              id: `edge-${idx}`,
+              start: new THREE.Vector3(a.x, 0, a.z),
+              end: new THREE.Vector3(b.x, 0, b.z),
+              outwardNormal: new THREE.Vector3(nx, 0, nz),
+              length,
+              dropHeight: elevation,
+            };
+          })
+        : [];
+    currentSpec = {
+      ...currentSpec,
+      worldMatrix: currentSpec.worldMatrix.compose(
+        basePosition,
+        baseQuaternion,
+        _scratchScale.set(1, 1, 1),
+      ),
+      elevated,
+      elevationAboveFloor: elevation,
+      climbEdges,
+    };
   }
 
   function updatePreviewVisual(spec: ArenaSurfaceSpec | null): void {
@@ -1897,7 +1964,7 @@ export function createArenaManager(
       baseQuaternion.premultiply(_scratchQuat).normalize();
     }
     userAdjustedPose = true;
-    currentSpec.worldMatrix.compose(basePosition, baseQuaternion, _scratchScale.set(1, 1, 1));
+    syncSpecElevation(floorY);
     syncVirtualTableGeometry(currentSpec);
     applyRootTransformWithSeatedOffset();
     return true;
@@ -1930,7 +1997,7 @@ export function createArenaManager(
       nextZ,
     );
     userAdjustedPose = true;
-    currentSpec.worldMatrix.compose(basePosition, baseQuaternion, _scratchScale.set(1, 1, 1));
+    syncSpecElevation(floorY);
     syncVirtualTableGeometry(currentSpec);
     applyRootTransformWithSeatedOffset();
     return true;
@@ -2276,7 +2343,7 @@ export function createArenaManager(
         }
         basePosition.y = floorY;
         userAdjustedPose = true;
-        currentSpec.worldMatrix.compose(basePosition, baseQuaternion, _scratchScale.set(1, 1, 1));
+        syncSpecElevation(floorY);
         syncVirtualTableGeometry(currentSpec);
         applyRootTransformWithSeatedOffset();
       }

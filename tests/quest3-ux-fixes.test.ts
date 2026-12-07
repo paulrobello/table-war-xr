@@ -3,10 +3,15 @@ import { describe, expect, it, vi } from 'vitest';
 import { createActionBus, type GameAction } from '../src/core/actions.ts';
 import { createArenaManager } from '../src/mr/arena-manager.ts';
 import { createArenaOcclusion } from '../src/mr/occlusion.ts';
+import { createRagdollPool, SEVERABLE_JOINT_NAMES } from '../src/physics/ragdoll-pool.ts';
+import { initRapier, TableWarPhysicsWorld } from '../src/physics/rapier-world.ts';
+import { createBlockoutRenderer } from '../src/render/blockouts.ts';
 import { createCombatEngine } from '../src/sim/combat-engine.ts';
+import { resolveWeaponUpVector } from '../src/weapons/types.ts';
 import { createWeaponManager } from '../src/weapons/weapon-manager.ts';
 import { createHudPanel } from '../src/xr/hud-panel.ts';
 import { createInputRig, type InputRigState } from '../src/xr/input-rig.ts';
+import { createPlacementGuide } from '../src/xr/placement-guide.ts';
 import { createWarChestMenu } from '../src/xr/war-chest-menu.ts';
 
 function makeMinimalInput(overrides?: {
@@ -15,19 +20,23 @@ function makeMinimalInput(overrides?: {
   pos?: THREE.Vector3;
   aimDir?: THREE.Vector3;
   speed?: number;
+  sourceKind?: 'hand' | 'controller';
+  wristQuaternion?: THREE.Quaternion;
 }): InputRigState {
   const pos = overrides?.pos ?? new THREE.Vector3(0, 0.08, 0.25);
   const aimDir = overrides?.aimDir ?? new THREE.Vector3(0, -0.5, -0.866).normalize();
   const speed = overrides?.speed ?? 0;
+  const activeKind = overrides?.sourceKind ?? 'hand';
+  const wristQuat = overrides?.wristQuaternion ?? new THREE.Quaternion();
   const makeSide = (handedness: 'left' | 'right', active: boolean) => ({
     tracked: active,
-    sourceKind: (active ? 'hand' : 'none') as 'hand' | 'none',
+    sourceKind: (active ? activeKind : 'none') as 'hand' | 'controller' | 'none',
     gesture: {
       tracked: active,
-      sourceKind: (active ? 'hand' : 'none') as 'hand' | 'none',
+      sourceKind: (active ? activeKind : 'none') as 'hand' | 'controller' | 'none',
       handedness,
       wristPosition: pos.clone(),
-      wristQuaternion: new THREE.Quaternion(),
+      wristQuaternion: wristQuat.clone(),
       palmNormal: new THREE.Vector3(0, -1, 0),
       aimOrigin: pos.clone(),
       aimDirection: aimDir.clone(),
@@ -231,5 +240,167 @@ describe('Quest 3 playtest UX fixes (F1-F11)', () => {
     const throwEvents = manager.step(releaseIn, 1 / 60, { enemies: [] });
     expect(throwEvents.some((e) => e.type === 'grenade_throw')).toBe(true);
     expect(manager.grenade.state.phase).toBe('thrown');
+  });
+
+  it('rolls handgun, machine gun, and sword 1:1 with controller wrist roll and aligns muzzle offset', () => {
+    const manager = createWeaponManager();
+    const rolledQuat = new THREE.Quaternion().setFromAxisAngle(
+      new THREE.Vector3(0, 0, 1),
+      Math.PI / 2,
+    );
+    const input = makeMinimalInput({
+      sourceKind: 'controller',
+      pos: new THREE.Vector3(0.2, 0.4, 0.3),
+      aimDir: new THREE.Vector3(0, 0, -1),
+      wristQuaternion: rolledQuat,
+    });
+
+    const outUp = new THREE.Vector3();
+    resolveWeaponUpVector(input.right.gesture, new THREE.Vector3(0, 0, -1), outUp);
+    expect(outUp.x).toBeCloseTo(-1, 4);
+    expect(outUp.y).toBeCloseTo(0, 4);
+
+    manager.equipWeapon('handgun');
+    manager.step(input, 1 / 60, { enemies: [] });
+    expect(manager.handgun.state.upDirection?.x).toBeCloseTo(-1, 4);
+    // Barrel (+0.048 along rolled upDirection = -X) shifts muzzle X by -0.048
+    expect(manager.handgun.state.muzzleOrigin.x).toBeCloseTo(0.2 - 0.048, 3);
+    expect(manager.handgun.state.muzzleOrigin.y).toBeCloseTo(0.4, 3);
+
+    const root = new THREE.Group();
+    const blockouts = createBlockoutRenderer(root);
+    blockouts.sync({
+      arenaPlaced: true,
+      keepHp: 100,
+      keepMaxHp: 100,
+      enemies: [],
+      defenses: [],
+      portals: [],
+      activeWeaponId: 'handgun',
+      handgun: manager.handgun.state,
+    });
+    const gunObj = root.getObjectByName('weapon-blockout-handgun') as THREE.Object3D;
+    const localUpWorld = new THREE.Vector3(0, 1, 0).applyQuaternion(gunObj.quaternion);
+    expect(localUpWorld.x).toBeCloseTo(-1, 3);
+    expect(localUpWorld.y).toBeCloseTo(0, 3);
+    blockouts.dispose();
+
+    manager.equipWeapon('machine_gun');
+    manager.step(input, 1 / 60, { enemies: [] });
+    expect(manager.machineGun.state.upDirection.x).toBeCloseTo(-1, 4);
+
+    manager.equipWeapon('sword');
+    manager.step(input, 1 / 60, { enemies: [] });
+    expect(manager.sword.state.upDirection.x).toBeCloseTo(-1, 4);
+  });
+
+  it('keeps picked-up ragdoll limbs flush with torso sockets and supports living-enemy detached limbs', async () => {
+    await initRapier();
+    const physicsWorld = new TableWarPhysicsWorld({
+      width: 1.4,
+      depth: 1.0,
+      tableY: 0,
+      elevated: true,
+      floorY: -0.78,
+    });
+    const pool = createRagdollPool(physicsWorld);
+
+    // Living-enemy detached limb spawns tumbling part without converting enemy into a ragdoll
+    const detached = pool.spawnDetachedLimb(
+      'orc-alive',
+      'orc_marauder',
+      'left_arm',
+      [0.2, 0, -0.2],
+      0,
+      [1.2, 1.8, -0.5],
+    );
+    expect(detached.severed).toBe(true);
+    expect(pool.activeSeveredCount()).toBe(1);
+    expect(pool.activeRagdollCount()).toBe(0);
+
+    // Picked-up goblin ragdoll dragged sharply keeps attached limbs flush to torso sockets
+    const slotId = pool.activateFromEnemy({
+      enemyId: 'gob-grab',
+      archetype: 'goblin_raider',
+      position: [0, 0.05, 0],
+      yawRadians: 0,
+      grabbed: true,
+    });
+    pool.setGrabAnchor(slotId, [0.25, 0.4, -0.15]);
+    physicsWorld.step(1 / 60);
+    pool.update(1 / 60);
+    pool.setGrabAnchor(slotId, [0.35, 0.55, -0.25]);
+    physicsWorld.step(1 / 60);
+    pool.update(1 / 60);
+
+    const rag = pool.getRagdollSlot(slotId);
+    expect(rag).not.toBeNull();
+    if (rag) {
+      const torsoPos = new THREE.Vector3(rag.parts.torso.x, rag.parts.torso.y, rag.parts.torso.z);
+      for (const part of SEVERABLE_JOINT_NAMES) {
+        const p = rag.parts[part];
+        const dist = torsoPos.distanceTo(new THREE.Vector3(p.x, p.y, p.z));
+        // On a 0.13 m tall goblin, attached limb centers stay tightly bound within ~0.075 m of torso
+        expect(dist).toBeLessThan(0.075);
+      }
+    }
+
+    pool.dispose();
+    physicsWorld.dispose();
+  });
+
+  it('accumulates limb damage across multiple gunshots to sever limbs on tough enemies', () => {
+    const engine = createCombatEngine({
+      seed: 101,
+      arena: { width: 1.4, depth: 1.0, elevated: true, climbEdges: [] },
+      practiceMode: true,
+    });
+    for (let i = 0; i < 60; i += 1) engine.step(0.05);
+    const orc = engine.getSnapshot().activeEnemies.find((e) => e.archetype === 'orc_marauder');
+    expect(orc).toBeDefined();
+    if (!orc) return;
+
+    // Machine gun does 9 dmg (severScore ~14.7 < Orc left_arm threshold 38) per bullet.
+    // Multiple bullets to left_arm must accumulate and pop left_arm off while Orc is still alive!
+    let severedArm = false;
+    for (let shot = 0; shot < 4; shot += 1) {
+      const res = engine.applyHit({
+        enemyId: orc.id,
+        zone: 'left_arm',
+        damage: 9,
+        impulse: [0.8, 0.2, -0.8],
+        weaponId: 'machine_gun',
+      });
+      if (res.newlySevered.includes('left_arm')) {
+        severedArm = true;
+        break;
+      }
+    }
+    expect(severedArm).toBe(true);
+    expect(engine.getEnemy(orc.id)?.hp ?? 0).toBeGreaterThan(0);
+  });
+
+  it('supports placing the battlefield directly on the floor in MR and VR via snapToFloor and PlacementGuide', async () => {
+    const scene = new THREE.Scene();
+    const manager = createArenaManager(scene);
+
+    await manager.enterMode('mr', null);
+    manager.snapToFloor();
+    expect(manager.manualPlaneY).toBeCloseTo(0, 4);
+    expect(manager.tableHeightMeters).toBeCloseTo(0, 4);
+
+    await manager.enterMode('vr', null, { position: new THREE.Vector3(0, 1.5, 0), yaw: 0 });
+    manager.snapToFloor();
+    expect(manager.root.position.y).toBeCloseTo(0, 4);
+    const leg0 = manager.arenaRoot.getObjectByName('virtual-table-leg-0');
+    expect(leg0?.visible).toBe(false);
+    manager.dispose();
+
+    const onFloor = vi.fn();
+    const guide = createPlacementGuide({ onSnapToFloor: onFloor });
+    guide.setVisible(true);
+    expect(guide.pressControl('placement-guide-snap_floor')).toBe(true);
+    expect(onFloor).toHaveBeenCalledTimes(1);
+    guide.dispose();
   });
 });

@@ -134,6 +134,14 @@ export interface RagdollPool {
   setGrabAnchor(slotId: number, handPos: Vec3Input, handQuat?: QuatInput): boolean;
   releaseGrab(slotId: number, throwVelocity: Vec3Input, angularVelocity?: Vec3Input): boolean;
   severLimb(slotId: number, zone: SeverZone, severImpulse: Vec3Input): SeverResult;
+  spawnDetachedLimb(
+    enemyId: string,
+    archetype: EnemyArchetypeId,
+    zone: SeverZone,
+    enemyPosition: Vec3Input,
+    enemyYawRadians: number,
+    severImpulse: Vec3Input,
+  ): SeverResult;
   update(dt: number): readonly RagdollImpactEvent[];
   getActiveRagdolls(): readonly ActiveRagdollSnapshot[];
   getActiveSeveredParts(): readonly ActiveSeveredPartSnapshot[];
@@ -654,6 +662,53 @@ export function createRagdollPool(
     return victim;
   }
 
+  /**
+   * Projects every attached limb rigid body directly onto its spherical joint socket on the torso
+   * while preserving rotational freedom, eliminating Rapier solver gap/stretch when grabbed or flung.
+   */
+  function enforceAttachedLimbSockets(slot: RagdollSlotState, forceAll: boolean): void {
+    const spec = getEnemySpec(slot.archetype);
+    const height = spec ? spec.heightMeters : 0.15;
+    const torso = slot.bodies.torso;
+    const torsoPos = torso.translation();
+    const torsoRot = torso.rotation();
+    for (let i = 0; i < JOINT_SPECS.length; i += 1) {
+      const jSpec = JOINT_SPECS[i];
+      if (slot.detached[jSpec.part]) continue;
+      const limbBody = slot.bodies[jSpec.part];
+      const limbPos = limbBody.translation();
+      const limbRot = limbBody.rotation();
+      const torsoOff = rotateVecByQuat(
+        jSpec.torsoAnchorRatio[0] * height,
+        jSpec.torsoAnchorRatio[1] * height,
+        jSpec.torsoAnchorRatio[2] * height,
+        torsoRot.x,
+        torsoRot.y,
+        torsoRot.z,
+        torsoRot.w,
+      );
+      const limbOff = rotateVecByQuat(
+        jSpec.limbAnchorRatio[0] * height,
+        jSpec.limbAnchorRatio[1] * height,
+        jSpec.limbAnchorRatio[2] * height,
+        limbRot.x,
+        limbRot.y,
+        limbRot.z,
+        limbRot.w,
+      );
+      const targetX = torsoPos.x + torsoOff.x - limbOff.x;
+      const targetY = torsoPos.y + torsoOff.y - limbOff.y;
+      const targetZ = torsoPos.z + torsoOff.z - limbOff.z;
+      const errSq =
+        (targetX - limbPos.x) * (targetX - limbPos.x) +
+        (targetY - limbPos.y) * (targetY - limbPos.y) +
+        (targetZ - limbPos.z) * (targetZ - limbPos.z);
+      if (forceAll || errSq > 0.002 * 0.002) {
+        limbBody.setTranslation({ x: targetX, y: targetY, z: targetZ }, false);
+      }
+    }
+  }
+
   function applyGrabTrackingToSlot(slot: RagdollSlotState): void {
     const torso = slot.bodies.torso;
     torso.translation(scratchVec);
@@ -709,11 +764,25 @@ export function createRagdollPool(
       }
     }
 
+    // Carry attached limbs smoothly with the torso velocity and keep sockets flush while held.
     for (const partName of RAGDOLL_PART_NAMES) {
-      if (!slot.detached[partName]) {
-        slot.bodies[partName].wakeUp();
+      if (slot.detached[partName]) continue;
+      const body = slot.bodies[partName];
+      if (partName !== 'torso') {
+        body.setGravityScale(0.35, false);
+        const curV = body.linvel();
+        body.setLinvel(
+          {
+            x: vel.x * 0.8 + curV.x * 0.2,
+            y: vel.y * 0.8 + curV.y * 0.2,
+            z: vel.z * 0.8 + curV.z * 0.2,
+          },
+          false,
+        );
       }
+      body.wakeUp();
     }
+    enforceAttachedLimbSockets(slot, true);
   }
 
   function spawnSeveredPartFromPose(
@@ -993,6 +1062,7 @@ export function createRagdollPool(
     for (const partName of RAGDOLL_PART_NAMES) {
       if (slot.detached[partName]) continue;
       const body = slot.bodies[partName];
+      body.setGravityScale(1, false);
       body.setLinvel(vel, true);
       if (partName === 'torso') {
         body.setAngvel(ang, true);
@@ -1181,6 +1251,102 @@ export function createRagdollPool(
     };
   }
 
+  function spawnDetachedLimb(
+    enemyId: string,
+    archetype: EnemyArchetypeId,
+    zone: SeverZone,
+    enemyPosition: Vec3Input,
+    enemyYawRadians: number,
+    severImpulse: Vec3Input,
+  ): SeverResult {
+    const emptyResult: SeverResult = {
+      severed: false,
+      zone,
+      seamPosition: [0, 0, 0],
+      seamNormal: [0, 1, 0],
+      severedSlotId: null,
+    };
+    if (disposed || physicsWorld.isDisposed()) return emptyResult;
+
+    const spec = getEnemySpec(archetype);
+    const height = spec ? spec.heightMeters : 0.15;
+    const totalMass = ARCHETYPE_MASS_KG[archetype] ?? 0.9;
+    const rootPos = readVec3(enemyPosition);
+    const impulse = readVec3(severImpulse);
+    const yaw = Number.isFinite(enemyYawRadians) ? enemyYawRadians : 0;
+    const sinY = Math.sin(yaw);
+    const cosY = Math.cos(yaw);
+    const partRot = {
+      x: 0,
+      y: Math.sin(yaw * 0.5),
+      z: 0,
+      w: Math.cos(yaw * 0.5),
+    };
+
+    const partKey: RagdollPartName = zone === 'torso_split' ? 'left_leg' : zone;
+    const partSpec = PART_SPEC_BY_NAME[partKey];
+    const lx = (zone === 'torso_split' ? 0 : partSpec.offsetXRatio) * height;
+    const ly = (zone === 'torso_split' ? 0.3 : partSpec.offsetYRatio) * height;
+    const lz = partSpec.offsetZRatio * height;
+    const worldPos = {
+      x: rootPos.x + lx * cosY + lz * sinY,
+      y: rootPos.y + ly,
+      z: rootPos.z - lx * sinY + lz * cosY,
+    };
+
+    const sevSlot = claimSeveredSlot();
+    const isWaistChunk = zone === 'torso_split';
+    const radius = isWaistChunk ? 0.11 * height : partSpec.colliderRadiusRatio * height;
+    const halfHeight =
+      zone === 'head'
+        ? 0.001
+        : isWaistChunk
+          ? 0.06 * height
+          : partSpec.colliderHalfHeightRatio * height;
+    const partMass = Math.max(0.06, totalMass * (isWaistChunk ? 0.24 : partSpec.massFraction));
+
+    sevSlot.collider.setRadius(radius);
+    sevSlot.collider.setHalfHeight(halfHeight);
+    sevSlot.collider.setMass(partMass);
+    sevSlot.body.recomputeMassPropertiesFromColliders();
+
+    sevSlot.body.setTranslation(worldPos, true);
+    sevSlot.body.setRotation(partRot, true);
+    sevSlot.body.resetForces(true);
+    sevSlot.body.resetTorques(true);
+    sevSlot.body.setGravityScale(1, true);
+    sevSlot.body.setEnabled(true);
+
+    const dv = clampSpeedVector(
+      impulse.x / totalMass,
+      Math.max(1.2, impulse.y / totalMass + 0.9),
+      impulse.z / totalMass,
+      12.0,
+    );
+    sevSlot.body.setLinvel(dv, true);
+    sevSlot.body.setAngvel({ x: dv.z * 9, y: 5, z: -dv.x * 9 }, true);
+    sevSlot.body.wakeUp();
+
+    sevSlot.active = true;
+    sevSlot.activationSeq = nextActivationSeq;
+    nextActivationSeq += 1;
+    sevSlot.sourceRagdollSlotId = -1;
+    sevSlot.enemyId = enemyId;
+    sevSlot.archetype = archetype;
+    sevSlot.zone = zone;
+    sevSlot.sleeping = false;
+    sevSlot.lowSpeedElapsedSec = 0;
+    sevSlot.settledElapsedSec = 0;
+
+    return {
+      severed: true,
+      zone,
+      seamPosition: [worldPos.x, worldPos.y, worldPos.z],
+      seamNormal: normalizeVec3Tuple(dv.x, dv.y, dv.z),
+      severedSlotId: sevSlot.slotId,
+    };
+  }
+
   function update(dt: number): readonly RagdollImpactEvent[] {
     if (disposed || physicsWorld.isDisposed() || !Number.isFinite(dt) || dt <= 0) {
       return [];
@@ -1197,6 +1363,10 @@ export function createRagdollPool(
         slot.bodies.torso.translation(scratchVec);
         slot.peakY = Math.max(slot.peakY, scratchVec.y);
         continue;
+      }
+
+      if (!slot.sleeping) {
+        enforceAttachedLimbSockets(slot, false);
       }
 
       const torso = slot.bodies.torso;
@@ -1469,6 +1639,7 @@ export function createRagdollPool(
     setGrabAnchor,
     releaseGrab,
     severLimb,
+    spawnDetachedLimb,
     update,
     getActiveRagdolls,
     getActiveSeveredParts,

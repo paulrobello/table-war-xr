@@ -36,11 +36,16 @@ import {
   type SettingsStore,
   type SettingsV1,
 } from './persist/settings.ts';
-import { createHandColliderRig, type HandColliderRig } from './physics/hand-colliders.ts';
+import {
+  createHandColliderRig,
+  type HandColliderRig,
+  raycastEnemies,
+} from './physics/hand-colliders.ts';
 import {
   createRagdollPool,
   type RagdollImpactEvent,
   type RagdollPool,
+  SEVERABLE_JOINT_NAMES,
 } from './physics/ragdoll-pool.ts';
 import { initRapier, TableWarPhysicsWorld } from './physics/rapier-world.ts';
 import { createStreamingAssetLoader, type StreamingAssetLoader } from './render/asset-loader.ts';
@@ -774,9 +779,11 @@ export function bootTableWarApp(
   const scratchGuideEuler = new THREE.Euler(0, 0, 0, 'YXZ');
   const scratchWallWorldCursor = new THREE.Vector3();
   const scratchAimStart = new THREE.Vector3();
+  const scratchAimDir = new THREE.Vector3();
   const scratchAimEnd = new THREE.Vector3();
   const scratchAimVel = new THREE.Vector3();
   const scratchMagicIdlePos = new THREE.Vector3();
+  const scratchAimEnemies: SimSnapshot['activeEnemies'][number][] = [];
   const aimLocalTransformer = createArenaInputTransformer();
   let xrSessionBlurred = false;
 
@@ -895,10 +902,16 @@ export function bootTableWarApp(
   };
 
   const chainPoints: Array<readonly [number, number, number]> = [];
-  const p6PoseScratch: { -readonly [K in keyof P6WeaponPose]: P6WeaponPose[K] } = {
+  const p6PoseScratch: {
+    modelId: P6WeaponPose['modelId'];
+    position: THREE.Vector3;
+    forward: THREE.Vector3;
+    up: THREE.Vector3;
+  } = {
     modelId: 'machine_gun',
     position: new THREE.Vector3(),
     forward: new THREE.Vector3(0, 0, -1),
+    up: new THREE.Vector3(0, 1, 0),
   };
 
   function normalFromImpulse(
@@ -1096,23 +1109,28 @@ export function bootTableWarApp(
       case 'machine_gun': {
         const st = weaponManager.machineGun.state;
         if (!st.aimActive) return null;
-        return writeP6Pose(id, st.gripOrigin, st.aimDirection);
+        return writeP6Pose(id, st.gripOrigin, st.aimDirection, st.upDirection);
       }
       case 'shotgun': {
         const st = weaponManager.shotgun.state;
         if (!st.aimActive) return null;
-        return writeP6Pose(id, st.gripOrigin, st.aimDirection);
+        return writeP6Pose(id, st.gripOrigin, st.aimDirection, st.upDirection);
       }
       case 'sword':
       case 'battle_axe': {
         const st = (id === 'sword' ? weaponManager.sword : weaponManager.battleAxe).state;
         if (!st.active) return null;
-        return writeP6Pose(id, st.gripPosition, st.bladeAxis);
+        return writeP6Pose(id, st.gripPosition, st.bladeAxis, st.upDirection);
       }
       case 'grenade': {
         const st = weaponManager.grenade.state;
         if (st.phase === 'cooldown') return null;
-        return writeP6Pose(id, st.position, st.velocity.lengthSq() > 1e-6 ? st.velocity : UP_AXIS);
+        return writeP6Pose(
+          id,
+          st.position,
+          st.velocity.lengthSq() > 1e-6 ? st.velocity : UP_AXIS,
+          UP_AXIS,
+        );
       }
       default:
         return null;
@@ -1123,12 +1141,18 @@ export function bootTableWarApp(
     modelId: P6WeaponPose['modelId'],
     position: THREE.Vector3,
     forward: THREE.Vector3,
+    up?: THREE.Vector3,
   ): P6WeaponPose {
     p6PoseScratch.modelId = modelId;
     p6PoseScratch.position.copy(position);
     p6PoseScratch.forward.copy(forward);
     if (p6PoseScratch.forward.lengthSq() < 1e-8) p6PoseScratch.forward.set(0, 0, -1);
     p6PoseScratch.forward.normalize();
+    if (up && up.lengthSq() > 1e-8) {
+      p6PoseScratch.up.copy(up).normalize();
+    } else {
+      p6PoseScratch.up.copy(UP_AXIS);
+    }
     return p6PoseScratch;
   }
 
@@ -1384,11 +1408,27 @@ export function bootTableWarApp(
           break;
         }
         case 'enemy_dismembered': {
-          const archetype = combatEngine.getEnemy(ev.enemyId)?.archetype ?? null;
-          const slotId = ensureEnemyRagdoll(ev.enemyId, ev.impulse, false);
+          const enemy = combatEngine.getEnemy(ev.enemyId);
+          const archetype = enemy?.archetype ?? null;
+          const existingSlot = ragdollPool ? ragdollPool.findSlotByEnemyId(ev.enemyId) : null;
           let spawned = 0;
-          if (slotId !== null && ragdollPool) {
-            const sevRes = ragdollPool.severLimb(slotId, ev.zone, ev.impulse);
+          if (
+            ragdollPool &&
+            enemy &&
+            enemy.state !== 'dead' &&
+            enemy.hp > 0 &&
+            existingSlot === null
+          ) {
+            // Keep living enemies marching/fighting with bleeding stumps while launching the
+            // severed limb as a physical tumbling body.
+            const sevRes = ragdollPool.spawnDetachedLimb(
+              ev.enemyId,
+              enemy.archetype,
+              ev.zone,
+              [enemy.x, enemy.y, enemy.z],
+              enemy.yawRadians,
+              ev.impulse,
+            );
             spawned = sevRes.severed
               ? goreVfx.spawnDismembermentBurst(sevRes.seamPosition, sevRes.seamNormal, {
                   archetype,
@@ -1400,11 +1440,26 @@ export function bootTableWarApp(
                   { archetype, intensity: 1.2, droplets: 24 },
                 );
           } else {
-            spawned = goreVfx.spawnDismembermentBurst(
-              [ev.x, ev.y + 0.08, ev.z],
-              normalFromImpulse(ev.impulse),
-              { archetype, intensity: 1.3 },
-            );
+            const slotId = ensureEnemyRagdoll(ev.enemyId, ev.impulse, false);
+            if (slotId !== null && ragdollPool) {
+              const sevRes = ragdollPool.severLimb(slotId, ev.zone, ev.impulse);
+              spawned = sevRes.severed
+                ? goreVfx.spawnDismembermentBurst(sevRes.seamPosition, sevRes.seamNormal, {
+                    archetype,
+                    intensity: 1.35,
+                  })
+                : goreVfx.spawnDismembermentBurst(
+                    [ev.x, ev.y + 0.08, ev.z],
+                    normalFromImpulse(ev.impulse),
+                    { archetype, intensity: 1.2, droplets: 24 },
+                  );
+            } else {
+              spawned = goreVfx.spawnDismembermentBurst(
+                [ev.x, ev.y + 0.08, ev.z],
+                normalFromImpulse(ev.impulse),
+                { archetype, intensity: 1.3 },
+              );
+            }
           }
           countVfx('limb_severed', spawned);
           break;
@@ -1565,6 +1620,134 @@ export function bootTableWarApp(
     }
   }
 
+  function trySeverRagdollLimbByRay(
+    origin: readonly [number, number, number],
+    direction: readonly [number, number, number],
+    maxRange: number,
+    impulseMag: number,
+  ): void {
+    if (!ragdollPool) return;
+    const len = Math.hypot(direction[0], direction[1], direction[2]);
+    if (len < 1e-6) return;
+    const dx = direction[0] / len;
+    const dy = direction[1] / len;
+    const dz = direction[2] / len;
+
+    const ragdolls = ragdollPool.getActiveRagdolls();
+    let bestSlot = -1;
+    let bestPart: (typeof SEVERABLE_JOINT_NAMES)[number] | null = null;
+    let bestArch: SimSnapshot['activeEnemies'][number]['archetype'] | null = null;
+    let bestT = maxRange;
+
+    for (let i = 0; i < ragdolls.length; i += 1) {
+      const rag = ragdolls[i];
+      const hitRadius = Math.max(0.026, getEnemySpec(rag.archetype).heightMeters * 0.22);
+      const hitRadSq = hitRadius * hitRadius;
+      for (let j = 0; j < SEVERABLE_JOINT_NAMES.length; j += 1) {
+        const part = SEVERABLE_JOINT_NAMES[j];
+        const pose = rag.parts[part];
+        if (pose.detached) continue;
+        const rx = pose.x - origin[0];
+        const ry = pose.y - origin[1];
+        const rz = pose.z - origin[2];
+        const t = rx * dx + ry * dy + rz * dz;
+        if (t < 0.02 || t >= bestT) continue;
+        const px = rx - dx * t;
+        const py = ry - dy * t;
+        const pz = rz - dz * t;
+        if (px * px + py * py + pz * pz <= hitRadSq) {
+          bestT = t;
+          bestSlot = rag.slotId;
+          bestPart = part;
+          bestArch = rag.archetype;
+        }
+      }
+    }
+
+    if (bestSlot >= 0 && bestPart) {
+      const imp: readonly [number, number, number] = [
+        dx * impulseMag,
+        Math.max(1.2, dy * impulseMag + 0.8),
+        dz * impulseMag,
+      ];
+      const sevRes = ragdollPool.severLimb(bestSlot, bestPart, imp);
+      if (sevRes.severed) {
+        goreVfx.spawnDismembermentBurst(sevRes.seamPosition, sevRes.seamNormal, {
+          archetype: bestArch,
+          intensity: 1.3,
+        });
+        scratchAudioWorldPos
+          .set(sevRes.seamPosition[0], sevRes.seamPosition[1], sevRes.seamPosition[2])
+          .applyMatrix4(arenaManager.arenaRoot.matrixWorld);
+        spatialAudio.playSfx('limb-sever-01', {
+          position: {
+            x: scratchAudioWorldPos.x,
+            y: scratchAudioWorldPos.y,
+            z: scratchAudioWorldPos.z,
+          },
+        });
+      }
+    }
+  }
+
+  function trySeverRagdollLimbBySegment(
+    start: readonly [number, number, number],
+    end: readonly [number, number, number],
+    impulseMag: number,
+  ): void {
+    if (!ragdollPool) return;
+    const abx = end[0] - start[0];
+    const aby = end[1] - start[1];
+    const abz = end[2] - start[2];
+    const abLenSq = abx * abx + aby * aby + abz * abz;
+    if (abLenSq < 1e-8) return;
+
+    const ragdolls = ragdollPool.getActiveRagdolls();
+    let severedCount = 0;
+    for (let i = 0; i < ragdolls.length && severedCount < 2; i += 1) {
+      const rag = ragdolls[i];
+      const hitRadius = Math.max(0.038, getEnemySpec(rag.archetype).heightMeters * 0.25);
+      const hitRadSq = hitRadius * hitRadius;
+      for (let j = 0; j < SEVERABLE_JOINT_NAMES.length && severedCount < 2; j += 1) {
+        const part = SEVERABLE_JOINT_NAMES[j];
+        const pose = rag.parts[part];
+        if (pose.detached) continue;
+        const apx = pose.x - start[0];
+        const apy = pose.y - start[1];
+        const apz = pose.z - start[2];
+        const t = Math.min(1, Math.max(0, (apx * abx + apy * aby + apz * abz) / abLenSq));
+        const cx = start[0] + abx * t;
+        const cy = start[1] + aby * t;
+        const cz = start[2] + abz * t;
+        const distSq = (pose.x - cx) ** 2 + (pose.y - cy) ** 2 + (pose.z - cz) ** 2;
+        if (distSq <= hitRadSq) {
+          const sevRes = ragdollPool.severLimb(rag.slotId, part, [
+            0,
+            Math.max(1.6, impulseMag * 0.6),
+            0,
+          ]);
+          if (sevRes.severed) {
+            severedCount += 1;
+            goreVfx.spawnDismembermentBurst(sevRes.seamPosition, sevRes.seamNormal, {
+              archetype: rag.archetype,
+              intensity: 1.3,
+            });
+            scratchAudioWorldPos
+              .set(sevRes.seamPosition[0], sevRes.seamPosition[1], sevRes.seamPosition[2])
+              .applyMatrix4(arenaManager.arenaRoot.matrixWorld);
+            spatialAudio.playSfx('limb-sever-01', {
+              position: {
+                x: scratchAudioWorldPos.x,
+                y: scratchAudioWorldPos.y,
+                z: scratchAudioWorldPos.z,
+              },
+            });
+          }
+        }
+      }
+    }
+  }
+
   function processWeaponEvents(events: readonly WeaponCombatEvent[]): void {
     if (!combatEngine || events.length === 0) return;
 
@@ -1599,6 +1782,7 @@ export function bootTableWarApp(
           });
           countVfx('weapon_fire', spawned);
           countP6(p6Moment, spatialAudio.playbackCount(), spawned);
+          trySeverRagdollLimbByRay(ev.origin, ev.direction, 5.0, 2.2);
           break;
         }
         case 'shotgun_blast': {
@@ -1613,6 +1797,7 @@ export function bootTableWarApp(
           });
           countVfx('weapon_fire', spawned);
           countP6(p6Moment, spatialAudio.playbackCount(), spawned);
+          trySeverRagdollLimbByRay(ev.origin, ev.direction, 2.2, 4.0);
           break;
         }
         case 'blade_swing': {
@@ -1624,6 +1809,13 @@ export function bootTableWarApp(
               from: ev.tipPosition,
               to: [ev.tipPosition[0], ev.tipPosition[1] + 0.01, ev.tipPosition[2]],
             }),
+          );
+          const bladeState =
+            ev.weaponId === 'sword' ? weaponManager.sword.state : weaponManager.battleAxe.state;
+          trySeverRagdollLimbBySegment(
+            [bladeState.edgeStart.x, bladeState.edgeStart.y, bladeState.edgeStart.z],
+            [bladeState.edgeTip.x, bladeState.edgeTip.y, bladeState.edgeTip.z],
+            3.0,
           );
           break;
         }
@@ -1871,6 +2063,7 @@ export function bootTableWarApp(
               direction: ev.direction,
             }),
           );
+          trySeverRagdollLimbByRay(ev.origin, ev.direction, 6.0, 3.2);
           break;
         }
       }
@@ -2038,6 +2231,12 @@ export function bootTableWarApp(
     const domTracked = domFrame.tracked && domFrame.gesture.tracked;
     const weaponId = weaponManager.activeWeaponId;
 
+    scratchAimEnemies.length = 0;
+    for (let i = 0; i < snap.activeEnemies.length; i += 1) {
+      const e = snap.activeEnemies[i];
+      if (e.state !== 'dead') scratchAimEnemies.push(e);
+    }
+
     const showStraightAim = (
       origin: THREE.Vector3,
       dir: THREE.Vector3,
@@ -2046,35 +2245,21 @@ export function bootTableWarApp(
     ): void => {
       if (dir.lengthSq() < 1e-6) return;
       scratchAimStart.copy(origin);
-      // Snap endpoint onto any enemy close to the aim ray so target lock is immediately obvious.
+      scratchAimDir.copy(dir).normalize();
+
+      // Cast strictly along the weapon's true barrel direction using the exact hit-zone raycast;
+      // never bend the aiming line sideways toward nearby enemies.
       let bestDist = maxDist;
       let hitEnemy = false;
-      for (let i = 0; i < snap.activeEnemies.length; i += 1) {
-        const e = snap.activeEnemies[i];
-        if (e.state === 'dead') continue;
-        const ey = e.y + getEnemySpec(e.archetype).heightMeters * 0.55;
-        const rx = e.x - origin.x;
-        const ry = ey - origin.y;
-        const rz = e.z - origin.z;
-        const t = rx * dir.x + ry * dir.y + rz * dir.z;
-        if (t < 0.05 || t > bestDist) continue;
-        const px = rx - dir.x * t;
-        const py = ry - dir.y * t;
-        const pz = rz - dir.z * t;
-        if (px * px + py * py + pz * pz <= 0.1 * 0.1) {
-          bestDist = t;
-          scratchAimEnd.set(e.x, ey, e.z);
-          hitEnemy = true;
-        }
+      const hit = raycastEnemies(origin, scratchAimDir, maxDist, scratchAimEnemies);
+      if (hit) {
+        bestDist = hit.t * maxDist;
+        hitEnemy = true;
+      } else if (origin.y > 0 && scratchAimDir.y < -0.04) {
+        const tableT = -origin.y / scratchAimDir.y;
+        if (tableT > 0.05 && tableT < bestDist) bestDist = tableT;
       }
-      if (!hitEnemy) {
-        // Clamp to tabletop plane (Y = 0) if aiming downward.
-        if (origin.y > 0 && dir.y < -0.04) {
-          const tableT = -origin.y / dir.y;
-          if (tableT > 0.05 && tableT < bestDist) bestDist = tableT;
-        }
-        scratchAimEnd.copy(origin).addScaledVector(dir, bestDist);
-      }
+      scratchAimEnd.copy(origin).addScaledVector(scratchAimDir, bestDist);
       weaponAimPositions[0] = scratchAimStart.x;
       weaponAimPositions[1] = scratchAimStart.y;
       weaponAimPositions[2] = scratchAimStart.z;
@@ -2187,41 +2372,44 @@ export function bootTableWarApp(
       case 'bare_hands': {
         if (domTracked && !weaponManager.bareHands.isHoldingEnemy()) {
           const g = domFrame.gesture;
-          // Show subtle golden-amber telekinetic grab sight when pointing at an enemy from range.
-          let targetEnemy: SimSnapshot['activeEnemies'][number] | null = null;
-          let bestPerpSq = 0.14 * 0.14;
-          for (let i = 0; i < snap.activeEnemies.length; i += 1) {
-            const e = snap.activeEnemies[i];
-            if (e.state === 'dead' || !(combatEngine?.canOneHandGrab(e.id) ?? false)) continue;
-            const ey = e.y + 0.08;
-            const rx = e.x - g.aimOrigin.x;
-            const ry = ey - g.aimOrigin.y;
-            const rz = e.z - g.aimOrigin.z;
-            const t = rx * g.aimDirection.x + ry * g.aimDirection.y + rz * g.aimDirection.z;
-            if (t < 0.05 || t > 1.8) continue;
-            const px = rx - g.aimDirection.x * t;
-            const py = ry - g.aimDirection.y * t;
-            const pz = rz - g.aimDirection.z * t;
-            const perpSq = px * px + py * py + pz * pz;
-            if (perpSq <= bestPerpSq) {
-              bestPerpSq = perpSq;
-              targetEnemy = e;
+          // Show subtle golden-amber telekinetic grab sight strictly along the hand's aim ray.
+          if (g.aimDirection.lengthSq() > 1e-6) {
+            scratchAimDir.copy(g.aimDirection).normalize();
+            let bestT = -1;
+            let bestPerpSq = 0.12 * 0.12;
+            for (let i = 0; i < snap.activeEnemies.length; i += 1) {
+              const e = snap.activeEnemies[i];
+              if (e.state === 'dead' || !(combatEngine?.canOneHandGrab(e.id) ?? false)) continue;
+              const ey = e.y + 0.08;
+              const rx = e.x - g.aimOrigin.x;
+              const ry = ey - g.aimOrigin.y;
+              const rz = e.z - g.aimOrigin.z;
+              const t = rx * scratchAimDir.x + ry * scratchAimDir.y + rz * scratchAimDir.z;
+              if (t < 0.05 || t > 1.8) continue;
+              const px = rx - scratchAimDir.x * t;
+              const py = ry - scratchAimDir.y * t;
+              const pz = rz - scratchAimDir.z * t;
+              const perpSq = px * px + py * py + pz * pz;
+              if (perpSq <= bestPerpSq) {
+                bestPerpSq = perpSq;
+                bestT = t;
+              }
             }
-          }
-          if (targetEnemy) {
-            const ey = targetEnemy.y + 0.08;
-            weaponAimPositions[0] = g.aimOrigin.x;
-            weaponAimPositions[1] = g.aimOrigin.y;
-            weaponAimPositions[2] = g.aimOrigin.z;
-            weaponAimPositions[3] = targetEnemy.x;
-            weaponAimPositions[4] = ey;
-            weaponAimPositions[5] = targetEnemy.z;
-            (weaponAimGeo.attributes.position as THREE.BufferAttribute).needsUpdate = true;
-            weaponAimMat.color.setHex(0xf5b942);
-            weaponAimDotMat.color.setHex(0xf5b942);
-            weaponAimLine.visible = true;
-            weaponAimDot.position.set(targetEnemy.x, ey, targetEnemy.z);
-            weaponAimDot.visible = true;
+            if (bestT > 0) {
+              scratchAimEnd.copy(g.aimOrigin).addScaledVector(scratchAimDir, bestT);
+              weaponAimPositions[0] = g.aimOrigin.x;
+              weaponAimPositions[1] = g.aimOrigin.y;
+              weaponAimPositions[2] = g.aimOrigin.z;
+              weaponAimPositions[3] = scratchAimEnd.x;
+              weaponAimPositions[4] = scratchAimEnd.y;
+              weaponAimPositions[5] = scratchAimEnd.z;
+              (weaponAimGeo.attributes.position as THREE.BufferAttribute).needsUpdate = true;
+              weaponAimMat.color.setHex(0xf5b942);
+              weaponAimDotMat.color.setHex(0xf5b942);
+              weaponAimLine.visible = true;
+              weaponAimDot.position.copy(scratchAimEnd);
+              weaponAimDot.visible = true;
+            }
           }
         }
         break;
@@ -2864,6 +3052,10 @@ export function bootTableWarApp(
           arenaManager.nudgeTablePose(deltaMeters, 0, 0);
           inputRig.pulse(inputRig.state.dominantHand, 'tick');
         }
+      },
+      onSnapToFloor: () => {
+        arenaManager.snapToFloor();
+        inputRig.pulse(inputRig.state.dominantHand, 'tick');
       },
     });
     placementGuide.setVisible(false);

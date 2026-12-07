@@ -541,3 +541,26 @@ export function createArenaInputTransformer(): ArenaInputTransformer {
     },
   };
 }
+
+const _weaponUpScratch = new THREE.Vector3();
+
+/**
+ * Computes a held weapon's true local +Y (up) axis orthogonal to `forward` so weapons roll 1:1
+ * with the player's controller or optical hand without gimbal-lock twist.
+ */
+export function resolveWeaponUpVector(
+  gesture: HandGestureSnapshot,
+  forward: THREE.Vector3,
+  outUp: THREE.Vector3,
+): THREE.Vector3 {
+  _weaponUpScratch.set(0, 1, 0).applyQuaternion(gesture.wristQuaternion);
+
+  _weaponUpScratch.addScaledVector(forward, -_weaponUpScratch.dot(forward));
+  if (_weaponUpScratch.lengthSq() < 1e-6) {
+    _weaponUpScratch.set(0, 1, 0).addScaledVector(forward, -forward.y);
+    if (_weaponUpScratch.lengthSq() < 1e-6) {
+      _weaponUpScratch.set(1, 0, 0).addScaledVector(forward, -forward.x);
+    }
+  }
+  return outUp.copy(_weaponUpScratch).normalize();
+}

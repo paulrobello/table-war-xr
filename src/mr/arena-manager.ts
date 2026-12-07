@@ -125,6 +125,7 @@ export interface ArenaManager {
   setDirectCursor(point: THREE.Vector3 | null): void;
   setPlacementMode(mode: ArenaPlacementMode): void;
   adjustManualPlaneHeight(deltaMeters: number): void;
+  snapToFloor(): void;
   nudgeTablePose(
     deltaDistanceMeters: number,
     deltaHeightMeters: number,
@@ -891,9 +892,10 @@ export function createArenaManager(
     const d = Math.max(0.4, spec.depth);
     const floorY = mode === 'mr' ? (resolveEffectiveFloorY() ?? 0) : 0;
     const effectiveHeight = userAdjustedPose
-      ? Math.max(0.14, basePosition.y - floorY)
+      ? Math.max(0, basePosition.y - floorY)
       : spec.elevationAboveFloor;
-    const legH = Math.max(0.1, effectiveHeight - 0.04);
+    const showLegs = effectiveHeight >= 0.08;
+    const legH = Math.max(0.05, effectiveHeight - 0.04);
     tableTopMesh.scale.set(Math.max(0.36, w - 0.02), 1, Math.max(0.36, d - 0.02));
     tableRimMesh.scale.set(w, 1, d);
     const legOffsetX = w * 0.5 - 0.08;
@@ -906,6 +908,7 @@ export function createArenaManager(
       [-legOffsetX, legOffsetZ],
     ];
     for (let i = 0; i < 4; i += 1) {
+      tableLegs[i].visible = showLegs;
       tableLegs[i].scale.set(1, legH, 1);
       tableLegs[i].position.set(corners[i][0], legCenterY, corners[i][1]);
     }
@@ -1111,29 +1114,35 @@ export function createArenaManager(
     hasHandHit = false;
     if (!hasHandPointer) return null;
 
+    const floorModeForced = manualPlaneHeightOffset <= -virtualElevation + 0.02;
     let bestCandidate: CachedCandidate | null = null;
     let bestT = Number.POSITIVE_INFINITY;
 
-    for (let i = 0; i < cachedCandidates.length; i += 1) {
-      const entry = cachedCandidates[i];
-      _rayLocalOrigin.copy(handPointerOrigin).applyMatrix4(entry.inverseWorld);
-      _rayWorldEnd.copy(handPointerOrigin).add(handPointerDirection);
-      _rayLocalDir.copy(_rayWorldEnd).applyMatrix4(entry.inverseWorld).sub(_rayLocalOrigin);
-      if (Math.abs(_rayLocalDir.y) < 1e-5) continue;
-      const t = -_rayLocalOrigin.y / _rayLocalDir.y;
-      if (t <= 0.05 || t > 6.0 || t >= bestT) continue;
-      _rayLocalHit.copy(_rayLocalOrigin).addScaledVector(_rayLocalDir, t);
-      const signed = signedDistanceToLocalPolygonXZ(
-        entry.spec.polygonXZ,
-        _rayLocalHit.x,
-        _rayLocalHit.z,
-      );
-      if (signed <= 0.14) {
-        bestT = t;
-        bestCandidate = entry;
-        handHitPoint.copy(handPointerOrigin).addScaledVector(handPointerDirection, t);
-        handHitNormal.set(0, 1, 0);
-        hasHandHit = true;
+    if (!floorModeForced) {
+      for (let i = 0; i < cachedCandidates.length; i += 1) {
+        const entry = cachedCandidates[i];
+        _rayLocalOrigin.copy(handPointerOrigin).applyMatrix4(entry.inverseWorld);
+        _rayWorldEnd.copy(handPointerOrigin).add(handPointerDirection);
+        _rayLocalDir.copy(_rayWorldEnd).applyMatrix4(entry.inverseWorld).sub(_rayLocalOrigin);
+        if (Math.abs(_rayLocalDir.y) < 1e-5) continue;
+        const t = -_rayLocalOrigin.y / _rayLocalDir.y;
+        if (t <= 0.05 || t > 6.0 || t >= bestT) continue;
+        _rayLocalHit.copy(_rayLocalOrigin).addScaledVector(_rayLocalDir, t);
+        const signed = signedDistanceToLocalPolygonXZ(
+          entry.spec.polygonXZ,
+          _rayLocalHit.x,
+          _rayLocalHit.z,
+        );
+        // Floor planes are clipped to 2.4 m at room center by extractArenaSurface; allow aiming
+        // anywhere across the room floor so users can place or drag a battlefield on the floor.
+        const isFloorHit = entry.spec.surfaceKind === 'floor' && t <= 5.5;
+        if (signed <= 0.14 || isFloorHit) {
+          bestT = t;
+          bestCandidate = entry;
+          handHitPoint.copy(handPointerOrigin).addScaledVector(handPointerDirection, t);
+          handHitNormal.set(0, 1, 0);
+          hasHandHit = true;
+        }
       }
     }
 
@@ -1161,17 +1170,19 @@ export function createArenaManager(
       return null;
     }
 
-    // No scanned room surface under the hand ray: intersect a comfortable horizontal plane at tabletop height.
+    // No scanned room surface under the hand ray (or Floor mode active): intersect the target plane.
     const floorY = resolveEffectiveFloorY() ?? 0;
-    const targetPlaneY = clampFinite(
-      floorY + virtualElevation + manualPlaneHeightOffset,
-      floorY + 0.02,
-      Math.max(floorY + 0.02, handPointerOrigin.y - 0.12),
-      floorY + virtualElevation,
-    );
-    if (handPointerDirection.y < -0.05) {
+    const targetPlaneY = floorModeForced
+      ? floorY
+      : clampFinite(
+          floorY + virtualElevation + manualPlaneHeightOffset,
+          floorY,
+          Math.max(floorY, handPointerOrigin.y - 0.12),
+          floorY + virtualElevation,
+        );
+    if (handPointerDirection.y < -0.04) {
       const t = (targetPlaneY - handPointerOrigin.y) / handPointerDirection.y;
-      if (t > 0.15 && t < 4.5) {
+      if (t > 0.12 && t < 6.0) {
         handHitPoint.copy(handPointerOrigin).addScaledVector(handPointerDirection, t);
         handHitNormal.set(0, 1, 0);
         handHitMatrix.makeRotationY(anchorViewerYaw).setPosition(handHitPoint);
@@ -1877,7 +1888,7 @@ export function createArenaManager(
     basePosition.z = anchorViewerPosition.z + dirZ * nextDist;
     basePosition.y = clampFinite(
       basePosition.y + deltaHeightMeters,
-      floorY + 0.15,
+      floorY,
       floorY + 1.65,
       basePosition.y,
     );
@@ -1915,7 +1926,7 @@ export function createArenaManager(
     }
     basePosition.set(
       nextX,
-      clampFinite(basePosition.y + deltaY, floorY + 0.15, floorY + 1.65, basePosition.y),
+      clampFinite(basePosition.y + deltaY, floorY, floorY + 1.65, basePosition.y),
       nextZ,
     );
     userAdjustedPose = true;
@@ -2189,7 +2200,7 @@ export function createArenaManager(
       const floorY = mode === 'mr' ? (resolveEffectiveFloorY() ?? 0) : 0;
       return clampFinite(
         floorY + virtualElevation + manualPlaneHeightOffset,
-        floorY + 0.02,
+        floorY,
         floorY + 1.65,
         floorY + virtualElevation,
       );
@@ -2199,7 +2210,7 @@ export function createArenaManager(
       if (currentSpec) {
         return Math.max(0, arenaRoot.position.y - floorY);
       }
-      return clampFinite(virtualElevation + manualPlaneHeightOffset, 0.02, 1.65, virtualElevation);
+      return clampFinite(virtualElevation + manualPlaneHeightOffset, 0, 1.65, virtualElevation);
     },
     get tableDistanceMeters() {
       if (!currentSpec) return seatedSettings.tableDistanceCm * 0.01;
@@ -2248,7 +2259,27 @@ export function createArenaManager(
     },
     adjustManualPlaneHeight(deltaMeters) {
       if (!Number.isFinite(deltaMeters)) return;
-      manualPlaneHeightOffset = clampFinite(manualPlaneHeightOffset + deltaMeters, -0.75, 0.8, 0);
+      manualPlaneHeightOffset = clampFinite(
+        manualPlaneHeightOffset + deltaMeters,
+        -virtualElevation,
+        0.8,
+        0,
+      );
+    },
+    snapToFloor() {
+      const floorY = mode === 'mr' ? (resolveEffectiveFloorY() ?? 0) : 0;
+      manualPlaneHeightOffset = -virtualElevation;
+      if (mode === 'vr' && currentSpec) {
+        if (!userAdjustedPose) {
+          basePosition.copy(arenaRoot.position);
+          baseQuaternion.copy(arenaRoot.quaternion);
+        }
+        basePosition.y = floorY;
+        userAdjustedPose = true;
+        currentSpec.worldMatrix.compose(basePosition, baseQuaternion, _scratchScale.set(1, 1, 1));
+        syncVirtualTableGeometry(currentSpec);
+        applyRootTransformWithSeatedOffset();
+      }
     },
     nudgeTablePose,
     translateTableWorld,

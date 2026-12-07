@@ -115,6 +115,7 @@ export interface P6WeaponPose {
   readonly modelId: P6WeaponModelId;
   readonly position: THREE.Vector3;
   readonly forward: THREE.Vector3;
+  readonly up?: THREE.Vector3;
 }
 
 export interface BlockoutSyncState {
@@ -1576,14 +1577,19 @@ export function createBlockoutRenderer(
   const weaponBasisMat = new THREE.Matrix4();
   const lastWeaponRight = new THREE.Vector3(1, 0, 0);
 
-  function orientWeaponStable(target: THREE.Object3D, forward: THREE.Vector3): void {
+  function orientWeaponStable(
+    target: THREE.Object3D,
+    forward: THREE.Vector3,
+    refUp?: THREE.Vector3 | null,
+  ): void {
     scratchDir.copy(forward);
     if (scratchDir.lengthSq() > 1e-8) {
       scratchDir.normalize();
     } else {
       scratchDir.set(0, 0, -1);
     }
-    scratchRight.crossVectors(plusY, scratchDir);
+    const desiredUp = refUp && refUp.lengthSq() > 1e-6 ? refUp : plusY;
+    scratchRight.crossVectors(desiredUp, scratchDir);
     if (scratchRight.lengthSq() < 0.01) {
       scratchRight
         .copy(lastWeaponRight)
@@ -1613,7 +1619,11 @@ export function createBlockoutRenderer(
     if (showSpear && spear) {
       spearGroup.visible = true;
       spearGroup.position.copy(spear.gripPosition);
-      orientWeaponStable(spearGroup, spear.shaftDirection);
+      orientWeaponStable(
+        spearGroup,
+        spear.shaftDirection,
+        spear.mode === 'held' ? spear.upDirection : null,
+      );
     } else {
       spearGroup.visible = false;
     }
@@ -1628,7 +1638,7 @@ export function createBlockoutRenderer(
       handgun !== undefined;
     if (showHandgun && handgun) {
       handgunGroup.visible = true;
-      orientWeaponStable(handgunGroup, handgun.aimDirection);
+      orientWeaponStable(handgunGroup, handgun.aimDirection, handgun.upDirection);
       if (handgun.recoilKick > 0) {
         scratchQuat.setFromAxisAngle(scratchPos.set(1, 0, 0), -handgun.recoilKick * 0.28);
         handgunGroup.quaternion.multiply(scratchQuat);

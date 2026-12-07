@@ -1034,12 +1034,13 @@ export function createEntityRenderer(
       }
       holder.visible = true;
       holder.position.copy(pose.position);
-      // Basis: +Z along forward, +X horizontal; near-vertical forwards reuse last frame's right
-      // axis so a raised blade does not spin through the world-up singularity.
+      // Basis: +Z along forward, +Y aligned with the hand/controller's rolled up axis (or world +Y
+      // when omitted); near-collinear inputs reuse last frame's right axis to avoid singularity spin.
       sC.copy(pose.forward);
       if (sC.lengthSq() < 1e-8) sC.set(0, 0, -1);
       sC.normalize();
-      sA.crossVectors(plusY, sC);
+      const desiredUp = pose.up && pose.up.lengthSq() > 1e-6 ? pose.up : plusY;
+      sA.crossVectors(desiredUp, sC);
       if (sA.lengthSq() < 0.01) {
         sA.copy(p6LastRight).addScaledVector(sC, -p6LastRight.dot(sC));
         if (sA.lengthSq() < 1e-8) sA.set(1, 0, 0).addScaledVector(sC, -sC.x);
@@ -1472,7 +1473,29 @@ export function createEntityRenderer(
       if (mesh) mesh.visible = false;
     }
     if (sev.zone === 'torso_split') {
-      rig.root.visible = false;
+      // Render both legs together as the severed lower half tumbling off the waist body.
+      const leftMesh = rig.limbMeshes.left_leg;
+      const rightMesh = rig.limbMeshes.right_leg;
+      if (leftMesh) leftMesh.visible = true;
+      if (rightMesh) rightMesh.visible = true;
+      const torsoBone = rig.bones.torso;
+      template.torsoParentInverse.decompose(
+        torsoBone.position,
+        torsoBone.quaternion,
+        torsoBone.scale,
+      );
+      const height = ENEMY_BY_ID[sev.archetype].heightMeters;
+      sPos.set(sev.x, sev.y, sev.z);
+      sQuat.set(sev.qx, sev.qy, sev.qz, sev.qw);
+      for (const legPart of ['left_leg', 'right_leg'] as const) {
+        const sign = legPart === 'left_leg' ? 1 : -1;
+        sA.set(sign * 0.11 * height, -0.08 * height, 0)
+          .applyQuaternion(sQuat)
+          .add(sPos);
+        sM.compose(sA, sQuat, unitScale).multiply(template.offsets[legPart]);
+        const bone = rig.bones[legPart];
+        sM.decompose(bone.position, bone.quaternion, bone.scale);
+      }
       return;
     }
     const part: RagdollPartName = sev.zone;

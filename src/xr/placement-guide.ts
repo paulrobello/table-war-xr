@@ -26,6 +26,7 @@ export interface PlacementGuideOptions {
   readonly onQuickConfirm?: () => void;
   readonly onAdjustHeight?: (deltaMeters: number) => void;
   readonly onAdjustDistance?: (deltaMeters: number) => void;
+  readonly onSnapToFloor?: () => void;
   readonly renderOrder?: number;
   readonly name?: string;
 }
@@ -126,11 +127,12 @@ export function formatPlacementStatusText(state: PlacementGuideState): string {
       : 'Tap 3 table corners with hand, or pinch & drag square';
   }
   if (inputKind === 'controller') {
+    const hVal = state.tableHeightMeters;
     const hHint =
-      state.tableHeightMeters !== undefined ? ` (H ${state.tableHeightMeters.toFixed(2)} m)` : '';
+      hVal !== undefined ? (hVal <= 0.03 ? ' (Floor)' : ` (H ${hVal.toFixed(2)} m)`) : '';
     return hasScannedSurface
-      ? 'Hold Trigger & drag square, or click scanned table'
-      : `Hold Trigger & drag square on table · Stick adjusts height${hHint}`;
+      ? `Hold Trigger & drag square, or click surface${hHint}`
+      : `Hold Trigger & drag square · Stick adjusts height${hHint}`;
   }
   return 'Define table: tap 3 corners with hands or drag with controller';
 }
@@ -218,6 +220,15 @@ export function createPlacementGuide(options: PlacementGuideOptions = {}): Place
         backplate: true,
         onSelect: () => {
           if (!disposed) options.onAdjustHeight?.(0.05);
+        },
+      },
+      {
+        id: 'snap_floor',
+        label: 'On Floor',
+        weight: 1,
+        backplate: true,
+        onSelect: () => {
+          if (!disposed) options.onSnapToFloor?.();
         },
       },
       {
@@ -395,6 +406,7 @@ export function createPlacementGuide(options: PlacementGuideOptions = {}): Place
     'quick_confirm',
     'height_down',
     'height_up',
+    'snap_floor',
     'dist_closer',
     'dist_further',
   ] as const;

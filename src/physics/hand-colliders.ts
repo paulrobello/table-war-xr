@@ -98,7 +98,7 @@ export const ENEMY_ANATOMY_PART_SPECS: readonly EnemyAnatomyPartSpec[] = Object.
     offsetZRatio: 0,
     colliderRadiusRatio: 0.11,
     colliderHalfHeightRatio: 0,
-    hitSphereRadiusRatio: 0.125,
+    hitSphereRadiusRatio: 0.145,
     massFraction: 0.12,
   },
   {
@@ -108,7 +108,7 @@ export const ENEMY_ANATOMY_PART_SPECS: readonly EnemyAnatomyPartSpec[] = Object.
     offsetZRatio: 0,
     colliderRadiusRatio: 0.12,
     colliderHalfHeightRatio: 0.06,
-    hitSphereRadiusRatio: 0.165,
+    hitSphereRadiusRatio: 0.145,
     massFraction: 0.44,
   },
   {
@@ -118,7 +118,7 @@ export const ENEMY_ANATOMY_PART_SPECS: readonly EnemyAnatomyPartSpec[] = Object.
     offsetZRatio: 0,
     colliderRadiusRatio: 0.055,
     colliderHalfHeightRatio: 0.1,
-    hitSphereRadiusRatio: 0.095,
+    hitSphereRadiusRatio: 0.12,
     massFraction: 0.09,
   },
   {
@@ -128,7 +128,7 @@ export const ENEMY_ANATOMY_PART_SPECS: readonly EnemyAnatomyPartSpec[] = Object.
     offsetZRatio: 0,
     colliderRadiusRatio: 0.055,
     colliderHalfHeightRatio: 0.1,
-    hitSphereRadiusRatio: 0.095,
+    hitSphereRadiusRatio: 0.12,
     massFraction: 0.09,
   },
   {
@@ -138,7 +138,7 @@ export const ENEMY_ANATOMY_PART_SPECS: readonly EnemyAnatomyPartSpec[] = Object.
     offsetZRatio: 0,
     colliderRadiusRatio: 0.075,
     colliderHalfHeightRatio: 0.12,
-    hitSphereRadiusRatio: 0.11,
+    hitSphereRadiusRatio: 0.13,
     massFraction: 0.13,
   },
   {
@@ -148,18 +148,18 @@ export const ENEMY_ANATOMY_PART_SPECS: readonly EnemyAnatomyPartSpec[] = Object.
     offsetZRatio: 0,
     colliderRadiusRatio: 0.075,
     colliderHalfHeightRatio: 0.12,
-    hitSphereRadiusRatio: 0.11,
+    hitSphereRadiusRatio: 0.13,
     massFraction: 0.13,
   },
 ]);
 
 const HIT_ZONE_PRIORITY: Readonly<Record<HitZone, number>> = {
   head: 0,
-  torso: 1,
-  left_arm: 2,
-  right_arm: 3,
-  left_leg: 4,
-  right_leg: 5,
+  left_arm: 1,
+  right_arm: 2,
+  left_leg: 3,
+  right_leg: 4,
+  torso: 5,
 };
 
 const DEFAULT_HAND_RADIUS_METERS = 0.038;

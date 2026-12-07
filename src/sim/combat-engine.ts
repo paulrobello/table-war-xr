@@ -557,7 +557,24 @@ export function createCombatEngine(config: CombatEngineConfig = {}): CombatEngin
 
   const enemies: SimEnemy[] = [];
   const enemyById = new Map<string, SimEnemy>();
+  const limbSeverDamageByEnemyId = new Map<string, Record<SeverZone, number>>();
   const pendingEvents: SimEvent[] = [];
+
+  function getLimbSeverDamage(enemyId: string): Record<SeverZone, number> {
+    let record = limbSeverDamageByEnemyId.get(enemyId);
+    if (!record) {
+      record = {
+        head: 0,
+        left_arm: 0,
+        right_arm: 0,
+        left_leg: 0,
+        right_leg: 0,
+        torso_split: 0,
+      };
+      limbSeverDamageByEnemyId.set(enemyId, record);
+    }
+    return record;
+  }
 
   // P6 expansion defenses. The trap RNG is a fork so the shared wave/ai/loot streams never shift.
   const trapSystem = createTrapSystem({ store: defenseStore, rng: rng.loot.fork(TRAP_RNG_SALT) });
@@ -767,20 +784,23 @@ export function createCombatEngine(config: CombatEngineConfig = {}): CombatEngin
     const impulseMag = Math.hypot(input.impulse[0], input.impulse[1], input.impulse[2]);
     const severScore = effectiveDamage * severMultiplier + impulseMag * 2;
 
+    const limbDamage = getLimbSeverDamage(enemy.id);
     const newlySevered: SeverZone[] = [];
     if (input.zone === 'torso') {
+      limbDamage.torso_split += severScore;
       if (
         !enemy.severedZones.includes('torso_split') &&
         enemy.hp - effectiveDamage <= 0 &&
-        severScore >= spec.severThresholds.torso_split
+        limbDamage.torso_split >= spec.severThresholds.torso_split
       ) {
         newlySevered.push('torso_split');
       }
     } else {
       const severZone: SeverZone = input.zone;
+      limbDamage[severZone] += severScore;
       if (
         !enemy.severedZones.includes(severZone) &&
-        severScore >= spec.severThresholds[severZone]
+        limbDamage[severZone] >= spec.severThresholds[severZone]
       ) {
         newlySevered.push(severZone);
       }

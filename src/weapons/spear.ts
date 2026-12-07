@@ -7,6 +7,7 @@ import {
   EMPTY_WEAPON_EVENTS,
   isEnemyTargetAlive,
   otherHandedness,
+  resolveWeaponUpVector,
   type WeaponCombatEvent,
   type WeaponEnemyTarget,
   type WeaponStepContext,
@@ -37,6 +38,7 @@ export interface SpearState {
   readonly gripPosition: THREE.Vector3;
   readonly tipPosition: THREE.Vector3;
   readonly shaftDirection: THREE.Vector3;
+  readonly upDirection?: THREE.Vector3;
   readonly velocity: THREE.Vector3;
   readonly throwElapsedSec: number;
   readonly pinned: boolean;
@@ -99,6 +101,7 @@ export function createSpearController(): SpearController {
     gripPosition: new THREE.Vector3(),
     tipPosition: new THREE.Vector3(0, 0, -SPEAR_TIP_OFFSET_METERS),
     shaftDirection: new THREE.Vector3(0, 0, -1),
+    upDirection: new THREE.Vector3(0, 1, 0),
     velocity: new THREE.Vector3(),
     throwElapsedSec: 0,
     pinned: false,
@@ -185,6 +188,7 @@ export function createSpearController(): SpearController {
       mutableState.twoHandStabilized = false;
       mutableState.gripPosition.set(0, 0, 0);
       mutableState.shaftDirection.set(0, 0, -1);
+      mutableState.upDirection.set(0, 1, 0);
       mutableState.tipPosition.set(0, 0, -SPEAR_TIP_OFFSET_METERS);
       mutableState.velocity.set(0, 0, 0);
       mutableState.throwElapsedSec = 0;
@@ -355,6 +359,7 @@ export function createSpearController(): SpearController {
       mutableState.tipPosition
         .copy(mutableState.gripPosition)
         .addScaledVector(mutableState.shaftDirection, SPEAR_TIP_OFFSET_METERS);
+      resolveWeaponUpVector(dom.gesture, mutableState.shaftDirection, mutableState.upDirection);
       mutableState.velocity.copy(dom.currentVelocity.linear);
 
       const gripHeld = dom.gesture.fistActive || dom.gesture.pinchActive;

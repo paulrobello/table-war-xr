@@ -7,6 +7,7 @@ import {
   EMPTY_WEAPON_EVENTS,
   isEnemyTargetAlive,
   otherHandedness,
+  resolveWeaponUpVector,
   type WeaponCombatEvent,
   type WeaponEnemyTarget,
   type WeaponStepContext,
@@ -41,6 +42,7 @@ export interface ShotgunState {
   readonly gripOrigin: THREE.Vector3;
   readonly muzzleOrigin: THREE.Vector3;
   readonly aimDirection: THREE.Vector3;
+  readonly upDirection: THREE.Vector3;
   readonly ammo: number;
   readonly magazineSize: number;
   readonly reloading: boolean;
@@ -103,6 +105,7 @@ export function createShotgunController(): ShotgunController {
     gripOrigin: new THREE.Vector3(),
     muzzleOrigin: new THREE.Vector3(),
     aimDirection: new THREE.Vector3(0, 0, -1),
+    upDirection: new THREE.Vector3(0, 1, 0),
     ammo: spec.magazineSize,
     magazineSize: spec.magazineSize,
     reloading: false,
@@ -267,6 +270,7 @@ export function createShotgunController(): ShotgunController {
       mutableState.aimActive = false;
       mutableState.muzzleOrigin.set(0, 0, 0);
       mutableState.aimDirection.set(0, 0, -1);
+      mutableState.upDirection.set(0, 1, 0);
       mutableState.ammo = spec.magazineSize;
       mutableState.reloading = false;
       mutableState.reloadProgress = 0;
@@ -321,11 +325,11 @@ export function createShotgunController(): ShotgunController {
       } else {
         mutableState.aimDirection.set(0, 0, -1).applyQuaternion(g.wristQuaternion).normalize();
       }
-      // Compute true barrel muzzle matching shotgun.glb muzzleSocket (0, +0.042, +0.234).
-      scratchRight.set(0, 1, 0).cross(mutableState.aimDirection);
-      if (scratchRight.lengthSq() < 1e-6) scratchRight.set(1, 0, 0);
-      else scratchRight.normalize();
-      scratchUp.crossVectors(mutableState.aimDirection, scratchRight).normalize();
+      // Compute true barrel muzzle matching shotgun.glb muzzleSocket (0, +0.042, +0.234)
+      // using the hand/controller's rolled up vector.
+      resolveWeaponUpVector(g, mutableState.aimDirection, mutableState.upDirection);
+      scratchUp.copy(mutableState.upDirection);
+      scratchRight.crossVectors(scratchUp, mutableState.aimDirection).normalize();
       mutableState.muzzleOrigin
         .copy(mutableState.gripOrigin)
         .addScaledVector(scratchUp, 0.042)

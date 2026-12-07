@@ -8,6 +8,7 @@ import {
   EMPTY_WEAPON_EVENTS,
   isEnemyTargetAlive,
   type MeleeBladeWeaponId,
+  resolveWeaponUpVector,
   type WeaponCombatEvent,
   type WeaponEnemyTarget,
   type WeaponStepContext,
@@ -17,8 +18,8 @@ export const BLADE_TRACK_HZ = 60;
 export const BLADE_MAX_SUBSTEPS = 4;
 /** Edge sample spacing kept below the smallest Goblin hit-zone diameter so no zone slips between samples. */
 export const BLADE_EDGE_SAMPLE_SPACING_METERS = 0.03;
-/** Max `|cos|` between swing velocity and blade-plane normal for an edge-aligned cleave (~30° off-plane). */
-export const BLADE_EDGE_ALIGNMENT_MAX_COS = 0.5;
+/** Max `|cos|` between swing velocity and blade-plane normal for an edge-aligned cleave (~45° off-plane). */
+export const BLADE_EDGE_ALIGNMENT_MAX_COS = 0.7;
 export const BLADE_FLAT_SLAP_DAMAGE_RATIO = 0.35;
 export const BLADE_FLAT_SLAP_IMPULSE_RATIO = 0.5;
 export const BLADE_MAX_SPEED_IMPULSE_SCALE = 1.6;
@@ -56,6 +57,7 @@ export interface MeleeBladeState {
   readonly swingSpeed: number;
   readonly gripPosition: THREE.Vector3;
   readonly bladeAxis: THREE.Vector3;
+  readonly upDirection: THREE.Vector3;
   readonly planeNormal: THREE.Vector3;
   readonly edgeStart: THREE.Vector3;
   readonly edgeTip: THREE.Vector3;
@@ -96,6 +98,7 @@ export function createMeleeBladeController(weaponId: MeleeBladeWeaponId): MeleeB
     swingSpeed: 0,
     gripPosition: new THREE.Vector3(),
     bladeAxis: new THREE.Vector3(0, 0, -1),
+    upDirection: new THREE.Vector3(0, 1, 0),
     planeNormal: new THREE.Vector3(1, 0, 0),
     edgeStart: new THREE.Vector3(0, 0, -geometry.edgeStartMeters),
     edgeTip: new THREE.Vector3(0, 0, -geometry.edgeEndMeters),
@@ -184,6 +187,7 @@ export function createMeleeBladeController(weaponId: MeleeBladeWeaponId): MeleeB
       mutableState.swingSpeed = 0;
       mutableState.gripPosition.set(0, 0, 0);
       mutableState.bladeAxis.set(0, 0, -1);
+      mutableState.upDirection.set(0, 1, 0);
       mutableState.planeNormal.set(1, 0, 0);
       mutableState.edgeStart.set(0, 0, -geometry.edgeStartMeters);
       mutableState.edgeTip.set(0, 0, -geometry.edgeEndMeters);
@@ -213,6 +217,7 @@ export function createMeleeBladeController(weaponId: MeleeBladeWeaponId): MeleeB
       mutableState.active = true;
       mutableState.gripPosition.copy(g.wristPosition);
       resolveAxis(g.aimDirection, g.wristQuaternion, mutableState.bladeAxis);
+      resolveWeaponUpVector(g, mutableState.bladeAxis, mutableState.upDirection);
       resolvePlaneNormal(
         g.palmNormal,
         g.wristQuaternion,

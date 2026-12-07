@@ -502,6 +502,17 @@ describe('Quest 3 playtest UX fixes (F1-F11)', () => {
     const smashEvents = bareHands.step(smashInput, 1 / 60, { enemies: [enemy] });
     expect(smashEvents.some((e) => e.type === 'hit' && e.enemyId === 'enemy-1')).toBe(true);
 
+    // Moving an open optical hand quickly over an enemy to reach for them must NOT kill them
+    const openHover = makeMinimalInput({
+      fistActive: false,
+      pinchActive: false,
+      pos: new THREE.Vector3(0, 0.12, 0),
+      speed: 4.0,
+      sourceKind: 'hand',
+    });
+    const hoverEvents = bareHands.step(openHover, 1 / 60, { enemies: [enemy] });
+    expect(hoverEvents.some((e) => e.type === 'hit')).toBe(false);
+
     // Fast pinch reach-down must grab the enemy instead of accidentally fist-smashing them
     const grabHands = createBareHandsController();
     const fastPinch = makeMinimalInput({

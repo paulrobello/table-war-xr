@@ -363,12 +363,15 @@ export function createBareHandsController(): BareHandsController {
           }
         }
 
-        // Fist Smash & open-hand swat: when NOT holding an enemy, NOT pinching to grab, and hand speed >= threshold.
+        // Fist Smash (optical hand requires a closed fist so reaching with an open hand never kills
+        // the target before you pinch to grab; Touch controllers can smash/swat when not pinching).
+        const smashGestureReady =
+          frame.sourceKind === 'controller' ? !gesture.pinchActive : gesture.fistActive;
         if (
           slot.heldEnemyId === null &&
           !grabbedThisFrame &&
           tracked &&
-          !gesture.pinchActive &&
+          smashGestureReady &&
           slot.smashCooldownSec <= 0 &&
           frame.currentVelocity.speed >= spec.fistSmashSpeedThreshold
         ) {

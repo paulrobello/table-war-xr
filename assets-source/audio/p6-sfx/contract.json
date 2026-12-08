@@ -394,7 +394,18 @@
           "prompt_influence": 0.55
         }
       },
-      "selected_take": "take-03"
+      "composite_tail": {
+        "head_start_s": 0.14,
+        "head_end_s": 0.245,
+        "head_gain": 0.72,
+        "tail_file": "raw/grenade-fuse-sizzle/take-01/response.mp3",
+        "tail_start_s": 0.05,
+        "tail_end_s": 0.85,
+        "tail_gain": 1.0,
+        "overlap_s": 0.025,
+        "fade_out_s": 0.08
+      },
+      "selected_take": "take-07"
     },
     {
       "id": "grenade-fuse-sizzle",

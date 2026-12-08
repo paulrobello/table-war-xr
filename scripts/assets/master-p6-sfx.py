@@ -71,10 +71,81 @@ g.SFX, g.RAW, g.USAGE_PATH, g.WORKSPACE = SFX, RAW, USAGE_PATH, WORKSPACE
 
 require = m.require
 P4_VALIDATE_AUDIO = m.validate_audio
+P4_SHAPE_ONE_SHOT = m.shape_one_shot
 PEAK_LIMITED_FLOOR_LUFS = -32.0
 sha = m.sha
 read_json = m.read_json
 write_json = m.write_json
+
+
+def shape_one_shot_p6(data: array, cue: Json) -> tuple[array, Json]:
+    splice = cue.get("composite_tail")
+    if not splice:
+        return P4_SHAPE_ONE_SHOT(data, cue)
+
+    tail_path = SFX / splice["tail_file"]
+    require(tail_path.is_file(), f"{cue['id']}: missing composite_tail {tail_path}")
+    tail_raw = m.decode(tail_path, "highpass=f=45", channels=m.CHANNELS)
+
+    head_start = round(splice["head_start_s"] * m.SR)
+    head_end = round(splice["head_end_s"] * m.SR)
+    tail_start = round(splice["tail_start_s"] * m.SR)
+    tail_end = round(splice["tail_end_s"] * m.SR)
+    overlap = round(splice["overlap_s"] * m.SR)
+    fade_out = round(splice["fade_out_s"] * m.SR)
+    head_gain = float(splice.get("head_gain", 1.0))
+    tail_gain = float(splice.get("tail_gain", 1.0))
+
+    head = array("f", data[head_start * m.CHANNELS : head_end * m.CHANNELS])
+    tail = array("f", tail_raw[tail_start * m.CHANNELS : tail_end * m.CHANNELS])
+    head_frames = len(head) // m.CHANNELS
+    tail_frames = len(tail) // m.CHANNELS
+    require(
+        head_frames > overlap > 0 and tail_frames > overlap + fade_out,
+        f"{cue['id']}: invalid composite_tail slice bounds",
+    )
+
+    fade_in = min(round(0.002 * m.SR), head_frames // 4)
+    for frame in range(fade_in):
+        s = frame / fade_in
+        head[frame * 2] *= s
+        head[frame * 2 + 1] *= s
+
+    total_frames = head_frames + tail_frames - overlap
+    ms_frames = m.SR // 1000
+    low_frames = round(cue["duration_range_seconds"][0] * m.SR)
+    aligned_frames = math.ceil(max(low_frames, total_frames) / ms_frames) * ms_frames
+    result = array("f", [0.0]) * (aligned_frames * m.CHANNELS)
+
+    for frame in range(head_frames):
+        env = head_gain
+        if frame >= head_frames - overlap:
+            env *= (head_frames - frame) / overlap
+        result[frame * 2] += head[frame * 2] * env
+        result[frame * 2 + 1] += head[frame * 2 + 1] * env
+
+    tail_offset = head_frames - overlap
+    for frame in range(tail_frames):
+        env = tail_gain
+        if frame < overlap:
+            env *= frame / overlap
+        if frame >= tail_frames - fade_out:
+            env *= (tail_frames - frame) / fade_out
+        idx = (tail_offset + frame) * 2
+        result[idx] += tail[frame * 2] * env
+        result[idx + 1] += tail[frame * 2 + 1] * env
+
+    return result, {
+        "source_start_frame": head_start,
+        "source_end_frame": head_end,
+        "composite_tail_file": splice["tail_file"],
+        "composite_tail_sha256": sha(tail_path),
+        "composite_tail_start_frame": tail_start,
+        "composite_tail_end_frame": tail_end,
+        "composite_overlap_frames": overlap,
+        "fade_in_frames": fade_in,
+        "fade_out_frames": fade_out,
+    }
 
 
 def validate_derivative(
@@ -112,6 +183,7 @@ def check_peak_limited(record: Json, delivery: Json) -> None:
 
 
 m.validate_audio = validate_derivative
+m.shape_one_shot = shape_one_shot_p6
 
 
 def script_hashes() -> Json:

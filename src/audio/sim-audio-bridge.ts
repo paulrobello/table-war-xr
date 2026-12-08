@@ -75,7 +75,7 @@ const DEFENSE_CUES: Readonly<Record<string, DefenseCueSet>> = Object.freeze({
     breached: 'chainlink-rattle-snap',
     damagedGain: 0.7,
   },
-  barbed_wire: { damaged: 'barbed-wire-snare', breached: 'barbed-wire-snare', damagedGain: 0.6 },
+  barbed_wire: { damaged: 'barbed-wire-snare', breached: 'barbed-wire-snare', damagedGain: 0.85 },
   spike_trap: {
     damaged: 'chainlink-rattle-snap',
     breached: 'chainlink-rattle-snap',

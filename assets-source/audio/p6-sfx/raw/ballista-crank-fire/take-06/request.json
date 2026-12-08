@@ -1,0 +1,39 @@
+{
+  "cue": "ballista-crank-fire",
+  "started_at_utc": "2026-12-08T18:04:46+00:00",
+  "provider": "ElevenLabs",
+  "url": "https://api.elevenlabs.io/v1/sound-generation?output_format=mp3_44100_128",
+  "request": {
+    "text": "Wooden siege ballista firing in one continuous unbroken sound with no pauses: loud wooden ratchet winch cranking tightly click-click-click-clack overlapping straight into an explosive heavy crossbow bowstring snap, loud timber thwack, and roaring iron bolt firing whoosh",
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.5,
+    "loop": false,
+    "model_id": "eleven_text_to_sound_v2"
+  },
+  "retry_reason": "Technical gate rejection: take-05 had 571ms interior silence before the main body; need continuous unbroken ratchet crank straight into loud bowstring snap and bolt launch",
+  "billing_preflight": {
+    "observed_at_utc": "2026-12-08T18:04:46+00:00",
+    "tier": "starter",
+    "status": "active",
+    "character_count": 195,
+    "character_limit": 85686,
+    "next_character_count_reset_unix": 1799205910,
+    "max_credit_limit_extension": 0,
+    "can_extend_character_limit": false,
+    "overage": {
+      "amount": "0",
+      "currency": "usd"
+    }
+  },
+  "rights": {
+    "plan": "starter",
+    "account_status": "active",
+    "use": "Paid plan permits commercial incorporation into a game, subject to terms and prohibited-use policy. Private project review only for isolated clips. Standalone distribution and public sample libraries are outside this review package.",
+    "terms": [
+      "https://elevenlabs.io/terms-of-use",
+      "https://elevenlabs.io/elevenapi-terms",
+      "https://elevenlabs.io/creative-terms",
+      "https://elevenlabs.io/docs/overview/administration/billing"
+    ]
+  }
+}

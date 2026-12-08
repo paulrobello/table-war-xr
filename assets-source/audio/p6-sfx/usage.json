@@ -7,9 +7,9 @@
   "included_credit_limit": 85686,
   "opening_character_count": 12759,
   "opening_observed_at_utc": "2026-12-06T02:01:22+00:00",
-  "final_character_count": 114,
-  "final_observed_at_utc": "2026-12-06T05:57:35+00:00",
-  "remaining_credits": 85572,
+  "final_character_count": 195,
+  "final_observed_at_utc": "2026-12-08T18:04:50+00:00",
+  "remaining_credits": 85491,
   "max_credit_limit_extension": 0,
   "can_extend_character_limit": false,
   "overage": {
@@ -18,9 +18,9 @@
   },
   "initial_takes": 20,
   "initial_character_cost_sum": 277,
-  "retry_takes": 12,
-  "retry_character_cost_sum": 138,
-  "total_character_cost_sum": 415,
-  "meter_delta": -12645,
+  "retry_takes": 19,
+  "retry_character_cost_sum": 224,
+  "total_character_cost_sum": 501,
+  "meter_delta": -12564,
   "reconciliation": "Tracks opening/final subscription meter against sum of HTTP character-cost headers across archived takes."
 }

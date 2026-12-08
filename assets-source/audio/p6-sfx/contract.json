@@ -6,11 +6,11 @@
   "model_id": "eleven_text_to_sound_v2",
   "endpoint": "https://api.elevenlabs.io/v1/sound-generation",
   "output_format": "mp3_44100_128",
-  "max_attempts_per_cue": 5,
+  "max_attempts_per_cue": 7,
   "spend_authorization": {
     "authorized_by": "Paul Robello",
-    "authorized_on": "2026-12-05",
-    "scope": "ElevenLabs sound-generation API spend for P6-T5: 20 first-pass requests plus at most one documented retry per cue."
+    "authorized_on": "2026-12-08",
+    "scope": "ElevenLabs sound-generation API spend for P6-T5: 20 first-pass requests plus documented owner-directed audition retries."
   },
   "rights": {
     "plan": "starter",
@@ -303,9 +303,14 @@
         },
         "take-03": {
           "text": "Single heavy melee weapon swung fast through empty air, deep low-pitched air-cutting wind whoosh fading cleanly into silence, misses target completely, no impact, no hit, no metal sound, isolated game sound effect with no music or speech"
+        },
+        "take-04": {
+          "text": "Heavy medieval broadsword and battle axe swinging fast through the air, deep bassy low-pitched air whoosh, thick chesty wind rush and weighty swoop, dark warm low-end swoosh, close-up melee combat foley, isolated sound effect",
+          "duration_seconds": 0.7,
+          "prompt_influence": 0.5
         }
       },
-      "selected_take": "take-03"
+      "selected_take": "take-04"
     },
     {
       "id": "blade-cleave-sever",
@@ -377,9 +382,19 @@
           "text": "Loud metal ring pulled free with a clear clink immediately into a loud roaring fireworks fuse flare and sustained pressurized steam flame hiss, loud full-bodied sound from start to finish, isolated sound effect",
           "duration_seconds": 1.0,
           "prompt_influence": 0.7
+        },
+        "take-06": {
+          "text": "Pulling a single safety pin with one sharp metallic pull-tab clink, then immediately lighting a bright sizzling gunpowder fuse with a loud steady fiery sparkler hiss, two clean distinct sounds in sequence, close-up foley",
+          "duration_seconds": 1.05,
+          "prompt_influence": 0.45
+        },
+        "take-07": {
+          "text": "Hand grenade pin pulled out with one crisp metallic snap and ring clink, immediately igniting a loud roaring match-head flare and fierce sizzling burning cannon fuse hiss",
+          "duration_seconds": 1.05,
+          "prompt_influence": 0.55
         }
       },
-      "selected_take": "take-05"
+      "selected_take": "take-03"
     },
     {
       "id": "grenade-fuse-sizzle",
@@ -460,9 +475,14 @@
       "retry_parameters": {
         "take-02": {
           "text": "Loud dense steel barbed wire coils snapping taut and whipping tight with resonant metallic twangs, harsh scraping iron barbs and heavy ripping snag, full-bodied foreground volume, isolated dark-fantasy game sound effect with no music or speech"
+        },
+        "take-03": {
+          "text": "Loud aggressive coiled steel barbed wire snapping taut and violently scraping and snagging, heavy resonant wire twangs and harsh rasping iron barbs ripping through leather and armor, dense foreground combat sound effect",
+          "duration_seconds": 1.0,
+          "prompt_influence": 0.5
         }
       },
-      "selected_take": "take-02"
+      "selected_take": "take-03"
     },
     {
       "id": "ballista-crank-fire",
@@ -486,9 +506,19 @@
           "text": "Crossbow ratchet winch cranking click-click-click then a taut bowstring snapping with a loud elastic twang and arrow zipping fast through the air, isolated sound effect",
           "duration_seconds": 1.8,
           "prompt_influence": 0.75
+        },
+        "take-05": {
+          "text": "Brief fast wooden siege ratchet cranking three quick clicks in half a second, then snapping cleanly into a loud thunderous heavy crossbow bowstring twang and massive iron bolt launching with a powerful punchy whoosh",
+          "duration_seconds": 1.8,
+          "prompt_influence": 0.45
+        },
+        "take-06": {
+          "text": "Wooden siege ballista firing in one continuous unbroken sound with no pauses: loud wooden ratchet winch cranking tightly click-click-click-clack overlapping straight into an explosive heavy crossbow bowstring snap, loud timber thwack, and roaring iron bolt firing whoosh",
+          "duration_seconds": 1.5,
+          "prompt_influence": 0.5
         }
       },
-      "selected_take": "take-04"
+      "selected_take": "take-06"
     },
     {
       "id": "fireball-conjure-explode",
@@ -514,9 +544,14 @@
       "retry_parameters": {
         "take-02": {
           "text": "Continuous high-voltage electric arc sizzling and crackling, rapid sharp Tesla coil zaps, buzzing electrical current and snapping plasma sparks arcing through the air, no bass impact or explosion, isolated dark-fantasy game sound effect with no music or speech"
+        },
+        "take-03": {
+          "text": "Continuous high-voltage Tesla coil electrical arc sizzling and crackling loudly, rapid sharp electric static zaps, bright buzzing voltage hum and snapping blue lightning sparks flickering rapidly through the air",
+          "duration_seconds": 1.4,
+          "prompt_influence": 0.55
         }
       },
-      "selected_take": "take-02"
+      "selected_take": "take-03"
     },
     {
       "id": "frost-nova-freeze-shatter",

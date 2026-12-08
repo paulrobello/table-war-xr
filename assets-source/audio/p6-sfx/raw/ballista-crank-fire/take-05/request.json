@@ -1,0 +1,39 @@
+{
+  "cue": "ballista-crank-fire",
+  "started_at_utc": "2026-12-08T18:02:58+00:00",
+  "provider": "ElevenLabs",
+  "url": "https://api.elevenlabs.io/v1/sound-generation?output_format=mp3_44100_128",
+  "request": {
+    "text": "Brief fast wooden siege ratchet cranking three quick clicks in half a second, then snapping cleanly into a loud thunderous heavy crossbow bowstring twang and massive iron bolt launching with a powerful punchy whoosh",
+    "duration_seconds": 1.8,
+    "prompt_influence": 0.45,
+    "loop": false,
+    "model_id": "eleven_text_to_sound_v2"
+  },
+  "retry_reason": "Owner audition note: take-04 had crank sound but no bolt fire sound; need crank followed by loud bowstring twang and bolt launch",
+  "billing_preflight": {
+    "observed_at_utc": "2026-12-08T18:02:58+00:00",
+    "tier": "starter",
+    "status": "active",
+    "character_count": 124,
+    "character_limit": 85686,
+    "next_character_count_reset_unix": 1799205910,
+    "max_credit_limit_extension": 0,
+    "can_extend_character_limit": false,
+    "overage": {
+      "amount": "0",
+      "currency": "usd"
+    }
+  },
+  "rights": {
+    "plan": "starter",
+    "account_status": "active",
+    "use": "Paid plan permits commercial incorporation into a game, subject to terms and prohibited-use policy. Private project review only for isolated clips. Standalone distribution and public sample libraries are outside this review package.",
+    "terms": [
+      "https://elevenlabs.io/terms-of-use",
+      "https://elevenlabs.io/elevenapi-terms",
+      "https://elevenlabs.io/creative-terms",
+      "https://elevenlabs.io/docs/overview/administration/billing"
+    ]
+  }
+}

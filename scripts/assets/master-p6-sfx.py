@@ -36,9 +36,20 @@ AUDITION_CSS = ROOT / "scripts/audition/audition.css"
 WORKSPACE = ROOT / ".local/table-war-p6-sfx"
 MASTER_SFX = ROOT / "scripts/assets/master-sfx.py"
 GENERATE_SFX = ROOT / "scripts/assets/generate-sfx.py"
-APPROVAL_STATUS = "approved_by_owner"
+PENDING_OWNER_REVIEW_CUES: frozenset[str] = frozenset(
+    {
+        "blade-heavy-whoosh",
+        "grenade-ignite-hiss",
+        "barbed-wire-snare",
+        "ballista-crank-fire",
+        "chain-lightning-crackle",
+    }
+)
+APPROVAL_STATUS = (
+    "pending_owner_review" if PENDING_OWNER_REVIEW_CUES else "approved_by_owner"
+)
 APPROVED_BY = "Paul Robello"
-APPROVED_AT_UTC = "2026-12-06T05:59:39Z"
+APPROVED_AT_UTC = "2026-12-08T17:59:20Z"
 REVIEW_STORAGE_KEY = "table-war-xr.p6-sfx-audition.v1"
 AUDITION_PORT = 4276
 Json = dict[str, Any]
@@ -245,7 +256,11 @@ def build_provenance(contract: Json, catalog: Json, catalog_path: Path) -> Json:
                 "prompt_influence": entry["prompt_influence"],
                 "loop": entry["loop"],
                 "peak_limited": entry["peak_limited"],
-                "approval_status": APPROVAL_STATUS,
+                "approval_status": (
+                    "pending_owner_review"
+                    if entry["id"] in PENDING_OWNER_REVIEW_CUES
+                    else "approved_by_owner"
+                ),
                 "raw": {
                     "audio_file": entry["source"]["file"],
                     "audio_sha256": entry["source"]["sha256"],
@@ -357,7 +372,15 @@ def validate_all(contract: Json, directory: Path) -> Json:
     require(
         catalog["approval_status"] == APPROVAL_STATUS
         and provenance["approval_status"] == APPROVAL_STATUS
-        and all(cue["approval_status"] == APPROVAL_STATUS for cue in provenance["cues"]),
+        and all(
+            cue["approval_status"]
+            == (
+                "pending_owner_review"
+                if cue["id"] in PENDING_OWNER_REVIEW_CUES
+                else "approved_by_owner"
+            )
+            for cue in provenance["cues"]
+        ),
         "unexpected approval status",
     )
     require(
@@ -716,7 +739,8 @@ async function playScenario(scenario, card) {
     const buffers = new Map();
     await Promise.all(
       [...new Set(scenario.steps.map((step) => step.cueId))].map(async (id) => {
-        buffers.set(id, await buffer(`staging/${cuesById.get(id).derivatives[codec].file}`));
+        const cue = cuesById.get(id);
+        buffers.set(id, await buffer(`staging/${cue.derivatives[codec].file}?v=${encodeURIComponent(cue.selectedTake)}`));
       }),
     );
     if (activeCard !== card) return;
@@ -824,7 +848,7 @@ function masteredPane(cue) {
   const load = () => {
     const clip = cue.derivatives[select.value === 'mp3' ? 'mp3' : 'ogg'];
     player.pause();
-    player.src = `staging/${clip.file}`;
+    player.src = `staging/${clip.file}?v=${encodeURIComponent(cue.selectedTake)}`;
     info.textContent = telemetry(clip, true);
   };
   select.value = canOpus() ? 'ogg' : 'mp3';

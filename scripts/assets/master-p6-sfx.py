@@ -36,20 +36,12 @@ AUDITION_CSS = ROOT / "scripts/audition/audition.css"
 WORKSPACE = ROOT / ".local/table-war-p6-sfx"
 MASTER_SFX = ROOT / "scripts/assets/master-sfx.py"
 GENERATE_SFX = ROOT / "scripts/assets/generate-sfx.py"
-PENDING_OWNER_REVIEW_CUES: frozenset[str] = frozenset(
-    {
-        "blade-heavy-whoosh",
-        "grenade-ignite-hiss",
-        "barbed-wire-snare",
-        "ballista-crank-fire",
-        "chain-lightning-crackle",
-    }
-)
+PENDING_OWNER_REVIEW_CUES: frozenset[str] = frozenset()
 APPROVAL_STATUS = (
     "pending_owner_review" if PENDING_OWNER_REVIEW_CUES else "approved_by_owner"
 )
 APPROVED_BY = "Paul Robello"
-APPROVED_AT_UTC = "2026-12-08T17:59:20Z"
+APPROVED_AT_UTC = "2026-12-08T18:19:51Z"
 REVIEW_STORAGE_KEY = "table-war-xr.p6-sfx-audition.v1"
 AUDITION_PORT = 4276
 Json = dict[str, Any]

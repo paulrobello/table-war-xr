@@ -356,31 +356,31 @@
     },
     "assets/audio/sfx/ballista-crank-fire.mp3": {
       "approval_status": "approved_by_owner",
-      "bytes": 20781,
+      "bytes": 19245,
       "category": "audio_sfx",
       "path": "./assets/audio/sfx/ballista-crank-fire.mp3",
-      "sha256": "1259111a28e75f54359fdf3078fd3d9c03352892f25315a083b069076cbf5a49"
+      "sha256": "0fc6465373ed2149307f00e3d49e774197188153cb91692abb12812ff0e64f58"
     },
     "assets/audio/sfx/ballista-crank-fire.ogg": {
       "approval_status": "approved_by_owner",
-      "bytes": 17702,
+      "bytes": 12967,
       "category": "audio_sfx",
       "path": "./assets/audio/sfx/ballista-crank-fire.ogg",
-      "sha256": "f3603310d556632210f8b7ad5304439fdbed8a50fe4ae0a05805ec4e93c1967c"
+      "sha256": "02712ebe2577b72b8527b817772c4ee819424ef35c566ef65b663bf626cb851d"
     },
     "assets/audio/sfx/barbed-wire-snare.mp3": {
       "approval_status": "approved_by_owner",
-      "bytes": 5037,
+      "bytes": 6957,
       "category": "audio_sfx",
       "path": "./assets/audio/sfx/barbed-wire-snare.mp3",
-      "sha256": "6d878247a07e5a03063f88a4913866df2d17831ca377e7e5aa0e8e280db61020"
+      "sha256": "4e8a485ee3e9f0d3299d153d29a2fbda088ff64e0b1299ee71b1513f3e93f0d3"
     },
     "assets/audio/sfx/barbed-wire-snare.ogg": {
       "approval_status": "approved_by_owner",
-      "bytes": 3380,
+      "bytes": 3784,
       "category": "audio_sfx",
       "path": "./assets/audio/sfx/barbed-wire-snare.ogg",
-      "sha256": "3833bf3dfecc6130e6eab341496a57c4254d6d45ac7b8473f08c4191fe944533"
+      "sha256": "361e86dd7e1605a6f838140bc215d97f9a7d8d8f67c31b74de6c2876b090c148"
     },
     "assets/audio/sfx/blade-armor-clang.mp3": {
       "approval_status": "approved_by_owner",
@@ -412,17 +412,17 @@
     },
     "assets/audio/sfx/blade-heavy-whoosh.mp3": {
       "approval_status": "approved_by_owner",
-      "bytes": 5805,
+      "bytes": 7341,
       "category": "audio_sfx",
       "path": "./assets/audio/sfx/blade-heavy-whoosh.mp3",
-      "sha256": "a09bda0fb676d829a597c7e59eee4bd3131b3be34fadba028b943a76b4896dac"
+      "sha256": "cd3dd02e99665d4c346a405a19b022267fce9a6881a19820db506d1478a11b59"
     },
     "assets/audio/sfx/blade-heavy-whoosh.ogg": {
       "approval_status": "approved_by_owner",
-      "bytes": 3318,
+      "bytes": 4695,
       "category": "audio_sfx",
       "path": "./assets/audio/sfx/blade-heavy-whoosh.ogg",
-      "sha256": "d52d6f07319ac7f5d334b3f04f3efc87ea3205ce69a60ff719c1516480ee5e0e"
+      "sha256": "2cbbfd0c3a8bcbf02c3b57563d75a6b7751bde726d9476d4e69ebb9db3cafeec"
     },
     "assets/audio/sfx/blood-splat-01.mp3": {
       "approval_status": "approved_by_owner",
@@ -513,14 +513,14 @@
       "bytes": 22317,
       "category": "audio_sfx",
       "path": "./assets/audio/sfx/chain-lightning-crackle.mp3",
-      "sha256": "5b86906ebd31a920d9522db0d75e08222b80147b256c4de1021a74cbccab39f8"
+      "sha256": "1019e85a430fc488e3e2bdb457e5c7813d122ae0ab9fd349c1305ebe10b2f49e"
     },
     "assets/audio/sfx/chain-lightning-crackle.ogg": {
       "approval_status": "approved_by_owner",
-      "bytes": 15202,
+      "bytes": 16308,
       "category": "audio_sfx",
       "path": "./assets/audio/sfx/chain-lightning-crackle.ogg",
-      "sha256": "1fba5bbcbef6196923c62c96fa7bbcfd73d860dfbe456216e090c11482d6ef63"
+      "sha256": "103af76f760db4eca659e414dbe633f0c27f11f19fb622ef9da1d625b5cddc98"
     },
     "assets/audio/sfx/chainlink-rattle-snap.mp3": {
       "approval_status": "approved_by_owner",
@@ -636,17 +636,17 @@
     },
     "assets/audio/sfx/grenade-ignite-hiss.mp3": {
       "approval_status": "approved_by_owner",
-      "bytes": 11181,
+      "bytes": 15021,
       "category": "audio_sfx",
       "path": "./assets/audio/sfx/grenade-ignite-hiss.mp3",
-      "sha256": "db20e29a2efc02f9594ed4fb8a34987cb3e4def05afc42bd67897ad869c1c7d6"
+      "sha256": "1191a9b0dbc77398313b4e672f35f7bd82858799d0b6d73d8798093d8fcadef8"
     },
     "assets/audio/sfx/grenade-ignite-hiss.ogg": {
       "approval_status": "approved_by_owner",
-      "bytes": 8028,
+      "bytes": 10846,
       "category": "audio_sfx",
       "path": "./assets/audio/sfx/grenade-ignite-hiss.ogg",
-      "sha256": "7644f7d68dd7ef491a44d447c70700cece87ed8f58450275ebc610f9c26dc0f2"
+      "sha256": "6298b9ef5c106a6f05fce59fab860551391b9e4533756f03a78aba95a3a38402"
     },
     "assets/audio/sfx/grenade-shrapnel-blast.mp3": {
       "approval_status": "approved_by_owner",

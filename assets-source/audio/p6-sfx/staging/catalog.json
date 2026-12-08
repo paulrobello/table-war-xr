@@ -1,17 +1,17 @@
 {
   "schema_version": 1,
   "phase": "P6-T5",
-  "generated_at_utc": "2026-12-08T18:13:53+00:00",
+  "generated_at_utc": "2026-12-08T18:20:26+00:00",
   "contract_sha256": "1d45d33a088f0ee32c641e9f2409aa84bf076ca7e8526833f61ededb0715543c",
   "scripts": {
-    "master_p6_sfx_sha256": "390867655023cf73c560d99e6d03c8df26415f6182b447e28880aebb0b823ee1",
+    "master_p6_sfx_sha256": "f7a41fd742baacf2d770956f8b8f3864084ba95aceaf8be49f52e6f9a6227b0e",
     "master_sfx_sha256": "2f50c17d4e57fe8f824a525d8c02e056e124492eb4a6968c9a96940f0d0fd2fb",
     "generate_sfx_sha256": "2d3be4735fa6fa861a9d110ad05a548a48731b0ed2f4f9d763907ea990aa7b08"
   },
   "ffmpeg": "ffmpeg version 9.1 Copyright (c) 2000-2026 the FFmpeg developers",
-  "approval_status": "pending_owner_review",
+  "approval_status": "approved_by_owner",
   "approved_by": "Paul Robello",
-  "approved_at_utc": "2026-12-08T17:59:20Z",
+  "approved_at_utc": "2026-12-08T18:19:51Z",
   "target_lufs": -16.0,
   "lufs_tolerance_db": 2.0,
   "max_true_peak_dbtp": -1.0,

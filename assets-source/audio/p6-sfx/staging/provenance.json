@@ -2,10 +2,10 @@
   "schema_version": 1,
   "project": "table-war-xr",
   "phase": "P6-T5",
-  "generated_at_utc": "2026-12-08T18:13:53+00:00",
-  "approval_status": "pending_owner_review",
+  "generated_at_utc": "2026-12-08T18:20:26+00:00",
+  "approval_status": "approved_by_owner",
   "approved_by": "Paul Robello",
-  "approved_at_utc": "2026-12-08T17:59:20Z",
+  "approved_at_utc": "2026-12-08T18:19:51Z",
   "provider": "ElevenLabs",
   "model_id": "eleven_text_to_sound_v2",
   "output_format": "mp3_44100_128",
@@ -55,10 +55,10 @@
     "ffmpeg": "ffmpeg version 9.1 Copyright (c) 2000-2026 the FFmpeg developers",
     "contract_sha256": "1d45d33a088f0ee32c641e9f2409aa84bf076ca7e8526833f61ededb0715543c",
     "mastering_script": "scripts/assets/master-p6-sfx.py",
-    "master_p6_sfx_sha256": "390867655023cf73c560d99e6d03c8df26415f6182b447e28880aebb0b823ee1",
+    "master_p6_sfx_sha256": "f7a41fd742baacf2d770956f8b8f3864084ba95aceaf8be49f52e6f9a6227b0e",
     "master_sfx_sha256": "2f50c17d4e57fe8f824a525d8c02e056e124492eb4a6968c9a96940f0d0fd2fb",
     "generate_sfx_sha256": "2d3be4735fa6fa861a9d110ad05a548a48731b0ed2f4f9d763907ea990aa7b08",
-    "catalog_sha256": "a6be75566b38a7357281c8bc29629884a2b6f2822f546c1c295cd5fede510ff7"
+    "catalog_sha256": "e183ed683f5e9e1ac1f33154b9422a05898d624b9d63f7ff43ebe3e2a17808c2"
   },
   "delivery": {
     "sample_rate_hz": 48000,
@@ -237,7 +237,7 @@
       "prompt_influence": 0.5,
       "loop": false,
       "peak_limited": true,
-      "approval_status": "pending_owner_review",
+      "approval_status": "approved_by_owner",
       "raw": {
         "audio_file": "raw/blade-heavy-whoosh/take-04/response.mp3",
         "audio_sha256": "82f6f69d574ab6af45efe3a226f2e8b40fe4c6514d3b45fa7bb89a321420d6c5",
@@ -477,7 +477,7 @@
       "prompt_influence": 0.55,
       "loop": false,
       "peak_limited": false,
-      "approval_status": "pending_owner_review",
+      "approval_status": "approved_by_owner",
       "raw": {
         "audio_file": "raw/grenade-ignite-hiss/take-07/response.mp3",
         "audio_sha256": "5ea2e9548290c85c6fce0a13437357873429af2f6fc0ca4eeedb8cc06cd33821",
@@ -813,7 +813,7 @@
       "prompt_influence": 0.5,
       "loop": false,
       "peak_limited": true,
-      "approval_status": "pending_owner_review",
+      "approval_status": "approved_by_owner",
       "raw": {
         "audio_file": "raw/barbed-wire-snare/take-03/response.mp3",
         "audio_sha256": "6ace937178b6912219e4386817c03f6476b2238334750d9075cb9fdd6fe124c9",
@@ -861,7 +861,7 @@
       "prompt_influence": 0.5,
       "loop": false,
       "peak_limited": true,
-      "approval_status": "pending_owner_review",
+      "approval_status": "approved_by_owner",
       "raw": {
         "audio_file": "raw/ballista-crank-fire/take-06/response.mp3",
         "audio_sha256": "5764b604143308da8e3b7fdfcb8b4b8c5d6c13847d0af0dd5f8bc74a66251a78",
@@ -957,7 +957,7 @@
       "prompt_influence": 0.55,
       "loop": false,
       "peak_limited": false,
-      "approval_status": "pending_owner_review",
+      "approval_status": "approved_by_owner",
       "raw": {
         "audio_file": "raw/chain-lightning-crackle/take-03/response.mp3",
         "audio_sha256": "ca9e4073e04ceb60ce39f247e8e3a5e0dc6be27bd8043f358bcf061991d0cd04",
